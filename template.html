@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 6.0 Expert</title>
+<title>MegaSena Lab 6.1 Expert</title>
+<script id="deploymentCloud" type="application/json">__DEPLOYMENT_CLOUD__</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Análise estatística, cobertura combinatória e conferência de carteiras da Mega-Sena.">
@@ -48,6 +49,28 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 @media(max-width:700px){.expert-hero{padding:17px}.expert-hero p{font-size:13px}.expert-hero-code{min-width:35px;font-size:26px}.expert-result-grid{grid-template-columns:1fr;gap:7px}.expert-num{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.expert-num>div{min-height:42px}.expert-num small{font-size:9px}.expert-table td input{min-width:87px;width:90px}.expert-bars .barrow{grid-template-columns:78px 1fr 55px}.expert-hero h2{font-size:24px}}
 
 @media(min-width:701px){.data-controls select#baseType{min-width:175px}.nav button{font-size:13px;padding:10px 12px}}
+
+/* 6.1: equal-width independent fields, no intrinsic select overflow. */
+.top{flex-wrap:wrap;gap:18px 24px}
+.top>div:first-child{min-width:0;flex:1 1 220px}
+.data-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(100%,414px);flex:0 1 414px;min-width:0}
+.data-controls .field{min-width:0;max-width:100%;gap:6px}
+.data-controls select,.data-controls select#baseType{width:100%;min-width:0;max-width:100%;height:44px}
+.controls{column-gap:14px;row-gap:12px}
+.controls+.controls{margin-top:14px}
+.controls>.field{min-width:0;flex:1 1 180px;max-width:100%}
+.controls>.field>input,.controls>.field>select{width:100%;min-width:0;max-width:100%}
+.controls>.btn{min-height:44px;max-width:100%}
+#groupLedger{margin-top:16px}
+#groupSummary,.cloud-summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 14px}
+#groupStatus{margin:8px 0}
+#cloudSetup{border:1px solid var(--line);background:#f6f9f7;padding:14px;border-radius:12px;margin:14px 0}
+#cloudSetup summary{cursor:pointer;color:var(--accent);font-weight:700}
+#cloudSetup .controls{margin-top:12px}
+.cloud-summary .pro-tag{white-space:normal}
+#cloudStateLabel{font-weight:750}
+@media(max-width:700px){.top>div:first-child{flex:auto}.data-controls{width:100%;flex:auto;gap:12px}.controls>.field{flex:1 1 150px}.controls>.btn{flex:0 1 auto}.cloud-summary{align-items:flex-start}}
+@media(max-width:350px){.data-controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -71,10 +94,10 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 <button data-page="history"><span>▤</span>Base histórica</button>
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 6.0 Expert</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 6.1 Expert</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 6.0 · Expert</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 6.1 · Expert</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -178,7 +201,7 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 <div class="controls"><div class="field"><label for="savePrice">Preço de referência da combinação simples (R$)</label><input id="savePrice" type="number" min="0" step=".01" value="6"></div><label class="checkline"><input id="saveConfirmed" type="checkbox">Marcar como aposta realizada (declaração manual)</label></div>
 <details><summary>Bolão opcional — participantes e cotas</summary><p class="hint">Use apelidos ou nomes curtos. Um participante por linha, no formato Nome;quantidade de cotas. Não inclua CPF, telefone ou dados bancários.</p><textarea id="groupInput" rows="4" placeholder="Participante A;2&#10;Participante B;1"></textarea></details>
 <div class="controls"><button class="btn secondary" id="saveCurrent">Usar carteira atual</button><button class="btn" id="saveBtn">Salvar carteira</button></div><div id="saveStatus" class="hint" role="status"></div></div>
-<div class="card" style="margin-top:18px"><div class="card-head"><div><h2>Carteiras salvas</h2><div id="storeStatus" class="hint" role="status">Abrindo banco local...</div></div><div class="controls"><button class="btn secondary" id="backupBtn">Backup JSON</button><button class="btn secondary" id="savedPrint">Imprimir / PDF</button><label class="btn secondary file-label">Restaurar backup<input id="restoreFile" type="file" accept=".json,application/json"></label></div></div><div id="savedList"></div></div>
+<div class="card" style="margin-top:18px"><div class="card-head"><div><h2>Carteiras salvas</h2><div id="storeStatus" class="hint" role="status">Abrindo banco local...</div></div><div class="controls"><button class="btn secondary" id="backupBtn">Backup JSON</button><button class="btn secondary" id="savedPrint">Imprimir / PDF</button><label class="btn secondary file-label">Restaurar backup<input id="restoreFile" type="file" accept=".json,application/json"></label></div></div><p class="hint">Veio de uma versão HTML local ou de outro aparelho? Exporte o Backup JSON naquele dispositivo e restaure aqui. O navegador não compartilha automaticamente os dados entre endereços.</p><div id="savedList"></div></div>
 <div id="savedDetail" style="margin-top:18px"></div>
 </section>
 <section class="section" id="budget">
@@ -188,17 +211,20 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 <div class="card" style="margin-top:18px"><h2>Verificar fechamento matemático</h2><p class="hint">Auditoria exata da carteira dentro de um universo de 6 a 20 dezenas. Verifica todas as combinações de seis do universo; qualquer garantia é condicionada a TODAS as dezenas sorteadas estarem nele.</p><div class="controls"><div class="field"><label for="closurePool">Universo de dezenas (separadas por espaço)</label><input id="closurePool" type="text" placeholder="01 02 03 04 05 06 07 08"></div><button id="closureRun" class="btn">Verificar fechamento</button></div><div id="closureResult"></div></div>
 </section>
 <section class="section" id="settings">
-<div class="pro-hero"><div><div class="kicker">Dados e sincronização</div><h2>Configurações</h2><p>Use a versão local sem conta ou configure seu próprio projeto Supabase.</p></div><span class="pro-mark">⚙</span></div>
-<div class="card"><h2>Sincronizar com Supabase</h2><p class="hint">Opcional. Execute o arquivo de esquema SQL do projeto em seu Supabase antes de conectar. Use somente a chave pública publishable ou anon, nunca a service_role ou chave secreta. As políticas RLS isolam os registros por usuário.</p>
-<div class="controls"><div class="field"><label for="cloudUrl">URL pública do projeto</label><input id="cloudUrl" type="url" placeholder="https://seu-projeto.supabase.co"></div><div class="field"><label for="cloudKey">Chave pública</label><input id="cloudKey" type="text" autocomplete="off" placeholder="sb_publishable_..."></div><button class="btn secondary" id="cloudConfig">Salvar configuração</button></div>
-<div class="controls"><div class="field"><label for="cloudEmail">E-mail</label><input id="cloudEmail" type="email" autocomplete="email"></div><div class="field"><label for="cloudPassword">Senha</label><input id="cloudPassword" type="password" autocomplete="current-password"></div><button class="btn" id="cloudLogin">Entrar</button><button class="btn secondary" id="cloudLogout" disabled>Sair</button></div>
+<div class="pro-hero"><div><div class="kicker">Dados e sincronização</div><h2>Configurações</h2><p>Acesse suas carteiras neste dispositivo ou sincronize com uma conta na nuvem.</p></div><span class="pro-mark">⚙</span></div>
+<div class="card"><h2>Sincronizar com Supabase</h2>
+<div class="cloud-summary"><span id="cloudStateLabel" class="pro-tag tag-warning">Modo local · nuvem não configurada</span><span id="cloudLocalCount" class="hint">Carregando carteiras...</span></div>
+<p id="cloudHelp" class="hint">O banco online ainda precisa ser configurado. Seus palpites locais continuam disponíveis sem login.</p>
+<details id="cloudSetup" open><summary>Configuração do servidor Supabase</summary><p class="hint">O administrador configura uma vez a URL e a chave pública publishable ou anon. Nunca use a chave service_role ou chave secreta. Execute primeiro o schema e a migração 6.0 com RLS.</p>
+<div class="controls"><div class="field"><label for="cloudUrl">URL pública do projeto</label><input id="cloudUrl" type="url" placeholder="https://seu-projeto.supabase.co"></div><div class="field"><label for="cloudKey">Chave pública</label><input id="cloudKey" type="text" autocomplete="off" placeholder="sb_publishable_..."></div><button class="btn secondary" id="cloudConfig">Salvar configuração</button></div></details>
+<div class="controls"><div class="field"><label for="cloudEmail">E-mail da conta</label><input id="cloudEmail" type="email" autocomplete="email"></div><div class="field"><label for="cloudPassword">Senha</label><input id="cloudPassword" type="password" autocomplete="current-password"></div><button class="btn" id="cloudLogin" disabled>Entrar</button><button class="btn secondary" id="cloudLogout" disabled>Sair</button></div>
 <div id="cloudStatus" class="notice" role="status">Não conectado. Nenhum dado é enviado automaticamente.</div>
-<div class="controls"><button class="btn secondary" id="cloudPull" disabled>Baixar minhas carteiras</button><button class="btn secondary" id="cloudPush" disabled>Enviar todas as carteiras locais</button></div><p class="hint">Sincronização manual. Enviar inclui os registros de jogos e eventuais apelidos e cotas de bolões. Conflitos de ID com conteúdo diferente não são sobrescritos automaticamente.</p><div id="cloudList"></div></div>
+<div class="controls"><button class="btn secondary" id="cloudPull" disabled>Baixar minhas carteiras</button><button class="btn secondary" id="cloudPush" disabled>Enviar todas as carteiras locais</button><button class="btn secondary" id="settingsLocal">Ver carteiras locais</button><button class="btn secondary" id="settingsRestore">Restaurar backup JSON</button></div><p class="hint">Sincronização manual. Enviar inclui os registros de jogos e eventuais apelidos e cotas de bolões. Conflitos de ID com conteúdo diferente não são sobrescritos automaticamente. A senha não é armazenada.</p><div id="cloudList"></div></div>
 <div class="card" style="margin-top:18px"><h2>Publicação e atualização</h2><p>O pacote inclui site estático, script de atualização do histórico oficial e instruções de hospedagem no GitHub Pages. Não é necessário servidor próprio para o modo local.</p><div id="baseInfo" class="notice"></div><button id="gotoHistory" class="btn secondary">Gerenciar base histórica</button></div>
 </section>
 
 <section class="section" id="dashboard">
- <div class="expert-hero"><div><div class="kicker">Painel de acompanhamento</div><h2>Visão de desempenho</h2><p>Confira suas carteiras registradas e acompanhe a disponibilidade dos resultados.</p></div><div class="expert-hero-code">6.0</div></div>
+ <div class="expert-hero"><div><div class="kicker">Painel de acompanhamento</div><h2>Visão de desempenho</h2><p>Confira suas carteiras registradas e acompanhe a disponibilidade dos resultados.</p></div><div class="expert-hero-code">6.1</div></div>
  <div id="dashMetrics" class="grid4"></div>
  <div class="grid2"><div class="card"><h2>Acompanhamento das carteiras</h2><p class="hint">Acumulado de registros locais; não significa prêmio recebido.</p><div id="dashHits"></div></div><div class="card"><h2>Atualização da base</h2><div id="dashBase"></div><div class="controls"><button class="btn" id="dashUpdate">Consultar CAIXA</button><button class="btn secondary" id="dashHistory">Base histórica</button></div><div id="dashUpdateStatus" class="hint" role="status"></div></div></div>
  <div class="card"><div class="card-head"><div><h2>Desempenho registrado por carteira</h2><div class="hint">Separação entre registros anteriores à data do sorteio e análises retrospectivas; data local não é carimbo oficial.</div></div><div class="pro-actions"><button class="btn secondary" id="dashExport">Exportar CSV</button><button class="btn secondary" id="dashPrint">Imprimir / PDF</button></div></div>
@@ -222,8 +248,8 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 </section>
 <section class="section" id="groups">
  <div class="expert-hero"><div><div class="kicker">Bolão Manager</div><h2>Gestão de bolões</h2><p>Controle cotas e valores declarados localmente; compartilhe uma cópia somente com usuários autorizados.</p></div><span class="expert-hero-code">▣</span></div>
- <div class="card"><h2>Registro local de cotas e conferência</h2><p class="hint">Crie a carteira com participantes na aba Meus palpites. Os valores informados são manuais, não representam pagamentos verificados e não movimentam dinheiro.</p><div class="controls"><div class="field"><label for="groupRecord">Carteira com participantes</label><select id="groupRecord"><option value="">Selecione</option></select></div><button id="groupGoto" class="btn secondary">Cadastrar carteira</button><button id="groupPrint" class="btn secondary">Imprimir / PDF</button></div><div id="groupLedger"></div><div id="groupStatus" class="hint" role="status"></div></div>
- <div class="card" style="margin-top:18px"><h2>Bolões compartilhados na nuvem</h2><p class="hint">Requer Supabase com migração 6.0 e login. O proprietário publica um snapshot de jogos e cotas; membros autorizados têm leitura. Dados de pagamentos locais não são compartilhados. Não é grupo público, nem registro de aposta.</p><div class="controls"><button class="btn secondary" id="groupsConfig">Configurar login</button><button class="btn secondary" id="groupsRefresh">Consultar grupos</button><button class="btn" id="groupsPublish">Publicar carteira selecionada</button></div><div class="notice" id="groupsUser">Entre no Supabase para obter o identificador da conta.</div><div id="groupsCloudStatus" class="hint" role="status"></div><div id="groupsCloudList"></div><div id="groupsCloudDetail"></div></div>
+ <div class="card"><h2>Registro local de cotas e conferência</h2><p class="hint">Selecione qualquer carteira salva. Se ainda não tiver participantes, crie um bolão a partir dela, sem alterar o original. Os valores são declarações manuais.</p><div id="groupSummary" class="hint" role="status">Carregando carteiras...</div><div class="controls"><div class="field"><label for="groupRecord">Carteira local</label><select id="groupRecord"><option value="">Selecione</option></select></div><button id="groupGoto" class="btn secondary">Meus palpites</button><button id="groupRestore" class="btn secondary">Restaurar backup</button><button id="groupPrint" class="btn secondary" disabled>Imprimir / PDF</button></div><div id="groupLedger"></div><div id="groupStatus" class="hint" role="status"></div></div>
+ <div class="card" style="margin-top:18px"><h2>Bolões compartilhados na nuvem</h2><p class="hint">O proprietário entra na nuvem e publica um snapshot de jogos e cotas; membros autorizados têm leitura. Dados de pagamentos locais não são compartilhados. Não é grupo público, nem registro de aposta.</p><div class="controls"><button class="btn secondary" id="groupsConfig">Configurar login</button><button class="btn secondary" id="groupsRefresh" disabled>Consultar grupos</button><button class="btn" id="groupsPublish" disabled>Publicar carteira selecionada</button></div><div class="notice" id="groupsUser">Entre no Supabase para obter o identificador da conta.</div><div id="groupsCloudStatus" class="hint" role="status"></div><div id="groupsCloudList"></div><div id="groupsCloudDetail"></div></div>
 </section>
 
 <footer class="footer">MegaSena Lab • Análise histórica e educacional. Não registra apostas, não conecta a sites de apostas e não promete ganhos.</footer>

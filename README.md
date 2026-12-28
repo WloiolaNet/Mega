@@ -1,5 +1,13 @@
-# MegaSena Lab 6.0 Expert
+# MegaSena Lab 6.1 Expert
 Aplicação de análise histórica e engenharia combinatória. Consolida as etapas 5.1 Cloud, 5.2 Analytics, 5.3 Intelligence, 5.4 Bolão Manager e 6.0 Expert. Não realiza apostas, não movimenta pagamentos e não prevê resultados.
+
+## Revisão 6.1
+- Ajuste de espaçamento e largura em filtros e controles (desktop e celular).
+- Gestão de bolões lista todas as carteiras locais e permite criar um bolão a partir de uma carteira sem participantes, preservando o original.
+- Configurações indicam o estado da nuvem, disponibilizam restauração de backup e aceitam configuração pública de implantação.
+- O site foi publicado em https://wloiolanet.github.io/Mega/ na versão 6.0. A implantação 6.1 depende de envio dos arquivos revisados. O Supabase ainda não foi provisionado.
+- Banco local usa o mesmo IndexedDB para preservar as carteiras na mesma origem. Migração de arquivo HTML/ outro dispositivo é feita via backup JSON.
+
 
 ## Iniciar / migrar
 1. Abra **MegaSena_Lab.html** em Chrome/Edge/Firefox/Safari atualizado. INICIAR.cmd auxilia no Windows. Todo o motor e os resultados iniciais estão incluídos no HTML; não há backend obrigatório.
@@ -22,7 +30,7 @@ Aplicação de análise histórica e engenharia combinatória. Consolida as etap
 - **PDF/CSV/WhatsApp:** impressão via navegador, arquivo CSV para Excel, texto ou TXT compartilhável para WhatsApp. Gera mensagem/arquivo; usuário escolhe destinatário e envia.
 
 ## Publicação GitHub Pages e Supabase
-Leia **PUBLICACAO.md**. Os arquivos estão prontos, mas não foi criado um projeto/repositório ativo do proprietário nesta entrega. Não há link público real, autenticação real ou sincronização real ainda. Os dados públicos ficam no HTML e nos CSV do repositório, enquanto o Supabase hospeda somente carteiras e snapshots autorizados.
+Leia **PUBLICACAO.md**. Os arquivos estão prontos, mas não foi criado um projeto/repositório ativo do proprietário nesta entrega. A primeira versão online está no endereço acima; autenticação e sincronização reais ainda dependem do Supabase. Os dados públicos ficam no HTML e nos CSV do repositório, enquanto o Supabase hospeda somente carteiras e snapshots autorizados.
 
 ## Segurança e preservação
 - Nunca coloque senhas, chave service_role, secret keys ou backups privados no GitHub. Chave Supabase publishable/anon pública + RLS é a integração do aplicativo.
@@ -35,4 +43,4 @@ Leia **PUBLICACAO.md**. Os arquivos estão prontos, mas não foi criado um proje
 - npm test roda testes de motor sem dependência de rede; testes históricos da v5 foram verificados na base inicial desta entrega. Workflow usa test_expert.js, adaptável a atualizações de resultados.
 - Para navegador: instale Node/Playwright, npx playwright install chromium e npm run test:browser (opcional CHROMIUM_PATH). Testes independentes de contas reais usam rotas simuladas.
 - npm run test:rls (PGlite/PostgreSQL local) testa a política com a estrutura de autenticação simulada. Veja TESTES_V6.md.
-- Sem publicação real em conta GitHub/Supabase nesta sessão; sem teste físico em Android/iPhone; interface adaptada e testada com desktop/móvel em Chromium.
+- Sem Supabase real provisionado; sem teste físico em Android/iPhone; interface adaptada e testada com desktop/móvel em Chromium.

@@ -6,10 +6,15 @@ const exCSV=(name,head,rows)=>download(name,[head,...rows].map(a=>a.map(csvValue
 function onExpertPage(page){if(page==='dashboard')renderDashboard();if(page==='expert'||page==='groups')renderExpertSelects();if(page==='groups'){renderLedger();refreshExpertAuth()}}
 function onExpertData(){renderExpertSelects();if($('dashboard').classList.contains('active'))renderDashboard();if($('groups').classList.contains('active'))renderLedger()}
 function renderExpertSelects(){
- for(const [id,subset] of [['exactSaved',records],['groupRecord',records.filter(r=>r.group.length)]]){
-  const el=$(id);if(!el)return;const v=el.value;el.innerHTML='<option value="">Selecione</option>'+subset.map(r=>'<option value="'+r.id+'">'+esc(r.name)+' · '+esc(recordTitle(r))+'</option>').join('');if(subset.some(r=>r.id===v))el.value=v;
+ for(const [id,subset] of [['exactSaved',records],['groupRecord',records]]){
+  const el=$(id);if(!el)return;const v=el.value;el.innerHTML='<option value="">'+(subset.length?'Selecione':'Nenhuma carteira neste navegador')+'</option>'+subset.map(r=>'<option value="'+r.id+'">'+esc(r.name)+' · '+esc(recordTitle(r))+(id==='groupRecord'?' · '+(r.group.length?r.group.length+' participante(s)':'sem participantes'):'')+'</option>').join('');
+  if(subset.some(r=>r.id===v))el.value=v;
+  else if(id==='groupRecord'&&subset.length)el.value=subset.find(r=>r.group.length)?.id||subset[0].id;
  }
+ $('groupSummary').textContent=records.length+' carteira(s) local(is) · '+records.filter(r=>r.group.length).length+' bolão(ões) com participantes';
+ updateGroupButtons();
 }
+function updateGroupButtons(){const r=records.find(x=>x.id===$('groupRecord')?.value);$('groupPrint').disabled=!r?.group.length;$('groupsPublish').disabled=!cloudSession||!r?.group.length;}
 function generationMeta(parsed){
  if(!gameContext||gameText(parsed)!==gameText(games))return undefined;
  return {method:gameContext.evolutionary?'Evolutivo · '+modes[gameContext.mode]:modes[gameContext.mode]||'Manual',objective:gameContext.evolutionary?gameContext.evolutionary.objective:optimization?.objective||'',seed:gameContext.evolutionary?.seed??optimization?.seed??null,base:gameContext.scope+' · '+gameContext.firstContest+'–'+gameContext.lastContest}
@@ -140,9 +145,17 @@ async function saveLedgerLocal(r,meta){expertLedger[r.id]=validLedger(meta,r);tr
 const cents=v=>{if(v===''||v===undefined||v===null)return null;const n=Number(v);if(!Number.isFinite(n)||n<0||n>1e12)throw Error('Informe valor monetário válido.');return Math.round(n*100)};
 const amt=c=>c===null?'—':money(c/100);
 $('groupGoto').onclick=()=>setPage('mygames');
-$('groupRecord').onchange=()=>{renderLedger();status5('groupStatus','')};
+$('groupRestore').onclick=()=>{setPage('mygames');$('restoreFile').click()};
+$('groupRecord').onchange=()=>{renderLedger();updateGroupButtons();status5('groupStatus','')};
 function renderLedger(){
- const r=records.find(x=>x.id===$('groupRecord').value);if(!r){$('groupLedger').innerHTML='<div class="empty">Selecione uma carteira com participantes.</div>';return}
+ const r=records.find(x=>x.id===$('groupRecord').value);updateGroupButtons();
+ if(!r){$('groupLedger').innerHTML='<div class="empty">'+(records.length?'Selecione uma carteira acima.':'Você ainda não tem carteiras neste navegador. Use Meus palpites, restaure um backup da versão anterior ou carregue suas carteiras na nuvem.')+'</div>';return}
+ if(!r.group.length){
+  $('groupLedger').innerHTML='<div class="subcard"><h3>'+esc(r.name)+'</h3><p class="hint">'+esc(recordTitle(r))+' · '+r.games.length+' jogos · sem participantes cadastrados</p><div class="field"><label for="groupNewParticipants">Participantes e cotas (Nome;cotas, um por linha)</label><textarea id="groupNewParticipants" rows="4" placeholder="Participante A;2&#10;Participante B;1"></textarea></div><p class="hint">Será criada uma nova carteira de bolão com os mesmos jogos. A original permanece intacta.</p><div class="controls"><button class="btn" id="groupCreateFrom">Criar bolão desta carteira</button><button class="btn secondary" id="groupOpenOriginal">Abrir carteira original</button></div></div>';
+  $('groupOpenOriginal').onclick=()=>{setPage('mygames');showRecord(r.id)};
+  $('groupCreateFrom').onclick=async()=>{try{const group=parseParticipants($('groupNewParticipants').value);if(!group.length)throw Error('Informe pelo menos um participante com cotas.');const newRecord=Lab5.makeRecord({...r,name:(r.name.slice(0,91)+' · bolão'),group,confirmed:false});records=[newRecord,...records];const ok=await persistRecords();renderSaved();$('groupRecord').value=newRecord.id;renderLedger();status5('groupStatus',ok?'Bolão criado e salvo. A carteira original foi preservada.':'Bolão criado nesta sessão. Exporte o backup.')}catch(e){status5('groupStatus',e.message)}};
+  return;
+ }
  try{
   const meta=ledgerMeta(r),res=Lab5.targetResult(r,fullRows,viradaRows),l=Lab6.ledger(r,res,meta.paid,meta.rates);
   $('groupLedger').innerHTML='<div class="expert-result-grid">'+exCard('Custo nominal de referência',amt(l.costCents),'Não é cobrança oficial')+exCard('Contribuições declaradas',amt(l.paid),'Controle manual')+exCard('Prêmios potenciais',amt(l.payout),res?(l.payout===null?'Informe o rateio por faixa':'Valor teórico bruto'):'Resultado pendente')+'</div><h3>'+esc(r.name)+' · '+esc(recordTitle(r))+'</h3><div class="hint">'+(res?'Concurso '+res.contest+' · '+dateFmt(res.date)+' · '+l.counts.map((c,i)=>['quadras','quinas','senas'][i]+': '+intFmt(c)).join(' · '):'Resultado do alvo não disponível na base.')+'</div><div class="tablewrap expert-table"><table><thead><tr><th>Participante</th><th>Cotas</th><th>Referência</th><th>Valor declarado (R$)</th><th>Saldo de referência</th><th>Rateio bruto potencial</th></tr></thead><tbody>'+l.rows.map((p,i)=>'<tr><td><strong>'+esc(p.name)+'</strong></td><td>'+p.shares+'</td><td>'+amt(p.cost)+'</td><td><input type="number" min="0" step=".01" data-paid="'+i+'" value="'+(p.paid/100).toFixed(2)+'" aria-label="Contribuição declarada de '+esc(p.name)+'"></td><td>'+amt(p.balance)+'</td><td>'+amt(p.payout)+'</td></tr>').join('')+'</tbody></table></div><h3 style="margin-top:14px">Rateio por combinação simples premiada</h3><p class="hint">Use valores oficiais e confirme a faixa e o concurso. O cálculo divide centavos proporcionalmente às cotas, mas não comprova aposta ou pagamento. O rateio efetivo mudaria se outras apostas ganhadoras fossem registradas.</p><div class="controls">'+['Quadra','Quina','Sena'].map((p,i)=>'<div class="field expert-field"><label for="groupRate'+i+'">'+p+' (R$)</label><input id="groupRate'+i+'" type="number" step=".01" min="0" placeholder="Não informado" value="'+(meta.rates[i]===null?'':(meta.rates[i]/100).toFixed(2))+'"></div>').join('')+'<button class="btn secondary" id="groupRateOfficial" '+(res?'':'disabled')+'>Consultar rateio oficial</button></div><div class="hint">Origem dos valores: '+(meta.source==='caixa'?'CAIXA · consulta validada':meta.source==='manual'?'informação manual':'não informado')+'</div><div class="controls"><button class="btn" id="groupSaveLedger">Gravar controles locais</button><button class="btn secondary" id="groupCSV">Exportar CSV</button></div>';
@@ -169,9 +182,9 @@ $('restoreFile').onchange=async()=>{
 const isUUID=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 function refreshExpertAuth(){
  const on=!!cloudSession;if(!$('groupsUser'))return;
- for(const id of ['groupsRefresh','groupsPublish'])$(id).disabled=!on;
+ $('groupsRefresh').disabled=!on;updateGroupButtons();
  if(on){$('groupsUser').textContent='Identificador da sua conta (compartilhe somente com o proprietário para obter acesso): '+cloudSession.user.id}
- else{$('groupsUser').textContent='Entre no Supabase para consultar os grupos. Nenhum dado privado é enviado sem ação explícita.';cloudGroups=[];$('groupsCloudList').innerHTML='';$('groupsCloudDetail').innerHTML=''}
+ else{$('groupsUser').textContent=cloudConfig?'Entre com sua conta para consultar os grupos. Nenhum dado privado é enviado sem ação explícita.':'Banco online ainda não configurado. Você pode gerenciar bolões localmente sem login.';cloudGroups=[];$('groupsCloudList').innerHTML='';$('groupsCloudDetail').innerHTML=''}
 }
 $('groupsConfig').onclick=()=>setPage('settings');
 async function listGroups(){
@@ -190,7 +203,7 @@ async function refreshGroups(){
 $('groupsRefresh').onclick=()=>refreshGroups();
 $('groupsPublish').onclick=async()=>{
  const r=records.find(x=>x.id===$('groupRecord').value);
- if(!cloudSession||!r){status5('groupsCloudStatus','Entre e selecione uma carteira com cotas.');return}
+ if(!cloudSession||!r?.group.length){status5('groupsCloudStatus','Entre e selecione uma carteira com cotas.');return}
  if(!confirm('Publicar uma cópia de jogos, nome e apelidos/cotas desta carteira no Supabase? Somente a sua conta e membros que você autorizar poderão consultá-la. Os valores declarados de contribuição não serão enviados.'))return;
  try{const id=Lab5.makeRecord({...r}).id;await cloudRequest('/rest/v1/lab6_groups','POST',{id,owner_id:cloudSession.user.id,payload:r});await refreshGroups();status5('groupsCloudStatus','Snapshot publicado. Abra o grupo para autorizar membros.')}catch(e){status5('groupsCloudStatus',e.message)}
 };
@@ -213,4 +226,4 @@ async function showShared(id){
   try{await members()}catch(e){status5('groupsCloudStatus',e.message)}
  }else $('groupLeave').onclick=async()=>{if(!confirm('Remover seu acesso a este grupo?'))return;try{await cloudRequest('/rest/v1/lab6_group_members?group_id=eq.'+id+'&member_id=eq.'+user,'DELETE');$('groupsCloudDetail').innerHTML='';await refreshGroups()}catch(e){status5('groupsCloudStatus',e.message)}}
 }
-proInit.then(async()=>{try{const l=await dbGet('expertLedger');if(l&&typeof l==='object'&&!Array.isArray(l)){for(const r of records)if(l[r.id])expertLedger[r.id]=validLedger(l[r.id],r)}}catch(e){status5('groupStatus','Controles locais não carregados: '+e.message)}renderExpertSelects();renderDashboard();refreshExpertAuth()});
+proInit.then(async()=>{try{const l=await dbGet('expertLedger');if(l&&typeof l==='object'&&!Array.isArray(l)){for(const r of records)if(l[r.id])expertLedger[r.id]=validLedger(l[r.id],r)}}catch(e){status5('groupStatus','Controles locais não carregados: '+e.message)}renderExpertSelects();renderDashboard();if($('groups').classList.contains('active'))renderLedger();refreshExpertAuth()});

@@ -14,6 +14,7 @@ function parseGamesText(text){
  const games=lines.map(line=>{const tokens=line.trim().split(/[\s,;\-]+/).filter(Boolean);if(tokens.some(t=>!/^\d{1,2}$/.test(t)))throw Error('Use somente dezenas numéricas separadas por espaço, uma linha por jogo.');return tokens.map(Number).sort((a,b)=>a-b)});
  if(!Lab5.safeGames(games))throw Error('Informe de 1 a 200 jogos de 6 a 20 dezenas distintas (01–60).');return games
 }
+function parseParticipants(text){return text.trim().split(/\r?\n/).filter(l=>l.trim()).map(l=>{const p=l.split(';');if(p.length!==2)throw Error('Use Nome;cotas em cada linha do bolão.');return {name:p[0],shares:Number(p[1])}})}
 const gameText=g=>g.map(a=>a.map(fmt).join(' ')).join('\n');
 function updateBaseInfo(){
  const integ=Lab4.integrity(fullRows,viradaRows);
@@ -81,19 +82,19 @@ $('saveCurrent').onclick=fillSave;
 $('saveKind').onchange=()=>{$('saveTarget').value='';$('saveTarget').placeholder=$('saveKind').value==='virada'?'Ex.: 2026':'Número do concurso'};
 $('saveBtn').onclick=async()=>{
  try{
-  const group=$('groupInput').value.trim().split(/\r?\n/).filter(Boolean).map(l=>{const p=l.split(';');if(p.length!==2)throw Error('Use Nome;cotas em cada linha do bolão.');return {name:p[0],shares:Number(p[1])}});
+  const group=parseParticipants($('groupInput').value);
   const parsed=parseGamesText($('saveGamesText').value),generation=typeof generationMeta==='function'?generationMeta(parsed):undefined;
   const r=Lab5.makeRecord({name:$('saveName').value,kind:$('saveKind').value,target:Number($('saveTarget').value),games:parsed,price:Number($('savePrice').value),group,confirmed:$('saveConfirmed').checked,generation});
   records=[r,...records];const ok=await persistRecords();renderSaved();status5('saveStatus',ok?'Carteira salva neste navegador.':'Carteira mantida nesta sessão; faça backup JSON.');$('saveConfirmed').checked=false;showRecord(r.id)
  }catch(e){status5('saveStatus',e.message)}
 };
 function renderSaved(){
- $('savedList').innerHTML=records.length?records.map(r=>{const result=Lab5.targetResult(r,fullRows,viradaRows),n=r.games.reduce((s,g)=>s+Lab.comb(g.length,6),0),best=result?Math.max(...Lab5.against(r.games,result).map(g=>g.hits)):null;return '<div class="pro-card"><div class="card-head"><div><h3>'+esc(r.name)+'</h3><p class="hint">'+recordTitle(r)+' · '+r.games.length+' jogos · '+intFmt(n)+' combinações nominais · referência '+money(n*r.price)+'</p><span class="pro-tag '+(result?'':'tag-warning')+'">'+(result?'Resultado disponível · máx. '+best+'/6':'Aguardando resultado na base')+'</span> <span class="pro-tag">'+(r.confirmed?'Aposta declarada':'Palpite simulado')+'</span></div><div class="pro-actions"><button class="btn" data-record="'+r.id+'">Conferir / abrir</button><button class="btn secondary" data-share="'+r.id+'">WhatsApp</button><button class="btn secondary" data-history-record="'+r.id+'">Histórico</button><button class="btn secondary" data-delete="'+r.id+'">Excluir local</button></div></div></div>'}).join(''):'<div class="empty">Nenhuma carteira salva.</div>';
+ $('savedList').innerHTML=records.length?records.map(r=>{const result=Lab5.targetResult(r,fullRows,viradaRows),n=r.games.reduce((s,g)=>s+Lab.comb(g.length,6),0),best=result?Math.max(...Lab5.against(r.games,result).map(g=>g.hits)):null;return '<div class="pro-card"><div class="card-head"><div><h3>'+esc(r.name)+'</h3><p class="hint">'+recordTitle(r)+' · '+r.games.length+' jogos · '+intFmt(n)+' combinações nominais · referência '+money(n*r.price)+'</p><span class="pro-tag '+(result?'':'tag-warning')+'">'+(result?'Resultado disponível · máx. '+best+'/6':'Aguardando resultado na base')+'</span> <span class="pro-tag">'+(r.confirmed?'Aposta declarada':'Palpite simulado')+'</span></div><div class="pro-actions"><button class="btn" data-record="'+r.id+'">Conferir / abrir</button><button class="btn secondary" data-share="'+r.id+'">WhatsApp</button><button class="btn secondary" data-history-record="'+r.id+'">Histórico</button><button class="btn secondary" data-delete="'+r.id+'">Excluir local</button></div></div></div>'}).join(''):'<div class="empty">Nenhuma carteira salva neste navegador. Gere uma carteira, restaure seu Backup JSON ou entre na nuvem em Configurações.</div>';
  document.querySelectorAll('[data-record]').forEach(b=>b.onclick=()=>showRecord(b.dataset.record));
  document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>{const r=records.find(x=>x.id===b.dataset.share);if(r)shareGames(r.name+' — '+recordTitle(r),r.games)});
  document.querySelectorAll('[data-history-record]').forEach(b=>b.onclick=()=>{const r=records.find(x=>x.id===b.dataset.historyRecord);if(r){activateBase(r.kind);if(activeBase!==r.kind){alert('Importe a base geral antes de conferir.');return}setPage('conference');$('confInput').value=gameText(r.games);runConf()}});
  document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir esta carteira somente do navegador?'))return;records=records.filter(r=>r.id!==b.dataset.delete);if(typeof removeExpertLedger==='function')await removeExpertLedger(b.dataset.delete);await persistRecords();renderSaved();$('savedDetail').innerHTML=''})
- if(typeof onExpertData==='function')onExpertData();
+ if(typeof onExpertData==='function')onExpertData();updateCloudSummary();
 }
 function showRecord(id){
  const r=records.find(a=>a.id===id);if(!r)return;
@@ -144,7 +145,19 @@ function validateCloud(url,key){
  if(!safe)throw Error('Use uma chave pública publishable ou JWT com role anon. Chaves secretas não são aceitas.');
  return {url:u.origin,key}
 }
-function cloudButtons(){const on=!!cloudSession;if(typeof refreshExpertAuth==='function')refreshExpertAuth();for(const id of ['cloudLogout','cloudPull','cloudPush'])$(id).disabled=!on;$('cloudLogin').disabled=on}
+function updateCloudSummary(){
+ const state=$('cloudStateLabel'),configured=!!cloudConfig,on=!!cloudSession;
+ if(!state)return;
+ state.className='pro-tag'+(!configured?' tag-warning':'');
+ state.textContent=on?'Nuvem conectada':configured?'Servidor configurado · faça login':'Modo local · nuvem não configurada';
+ $('cloudLocalCount').textContent=records.length+' carteira(s) neste navegador';
+ $('cloudHelp').textContent=on?'Suas carteiras ficam separadas por conta. Baixe ou envie quando desejar.':configured?'Entre com o e-mail e a senha da sua conta para carregar carteiras na nuvem.':'O administrador precisa ativar o Supabase. Enquanto isso, gere, salve e restaure carteiras localmente.';
+}
+function cloudButtons(){const on=!!cloudSession;if(typeof refreshExpertAuth==='function')refreshExpertAuth();for(const id of ['cloudLogout','cloudPull','cloudPush'])$(id).disabled=!on;$('cloudLogin').disabled=on||!cloudConfig;updateCloudSummary()}
+function applyCloudConfig(cfg){cloudConfig=validateCloud(cfg.url,cfg.key);$('cloudUrl').value=cloudConfig.url;$('cloudKey').value=cloudConfig.key;$('cloudSetup').open=false;cloudButtons()}
+$('settingsLocal').onclick=()=>{setPage('mygames');$('savedList').scrollIntoView({block:'nearest'})};
+$('settingsRestore').onclick=()=>{setPage('mygames');$('restoreFile').click()};
+
 async function cloudRequest(path,method='GET',body,authed=true){
  if(!cloudConfig)throw Error('Configure seu projeto Supabase.');
  if(authed&&!cloudSession)throw Error('Entre para sincronizar.');
@@ -154,7 +167,7 @@ async function cloudRequest(path,method='GET',body,authed=true){
  if(!r.ok){if(r.status===401&&authed){cloudSession=null;cloudButtons();throw Error('Sessão expirada ou não autorizada. Entre novamente.')} if(r.status===409)throw Error('Conflito de registro na nuvem; baixe e confira antes de enviar novamente.');throw Error('Supabase retornou HTTP '+r.status+'. Confira credenciais, schema e políticas RLS.')}
  const t=await r.text();return t?JSON.parse(t):null
 }
-$('cloudConfig').onclick=async()=>{try{cloudConfig=validateCloud($('cloudUrl').value,$('cloudKey').value);cloudSession=null;cloudButtons();$('cloudList').innerHTML='';try{await dbSet('cloudConfig',cloudConfig);status5('cloudStatus','Configuração pública salva. Entre com uma conta criada no seu projeto.')}catch(e){status5('cloudStatus','Configuração válida nesta sessão. Não foi persistida.')}}catch(e){status5('cloudStatus',e.message)}};
+$('cloudConfig').onclick=async()=>{try{const next=validateCloud($('cloudUrl').value,$('cloudKey').value);cloudSession=null;applyCloudConfig(next);$('cloudList').innerHTML='';try{await dbSet('cloudConfig',cloudConfig);status5('cloudStatus','Configuração pública salva. Entre com uma conta criada no seu projeto.')}catch(e){status5('cloudStatus','Configuração válida nesta sessão. Não foi persistida.')}}catch(e){status5('cloudStatus',e.message)}};
 $('cloudLogin').onclick=async()=>{try{
  if(!cloudConfig)throw Error('Salve a configuração primeiro.');
  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||!password)throw Error('Preencha e-mail e senha.');$('cloudLogin').disabled=true;
@@ -192,8 +205,9 @@ const proInit=(async function initProfessional(){
    const check=Lab4.integrity(fullRows,candidateVirada);if(!check.mismatches.length&&candidateVirada.at(-1).year>=viradaRows.at(-1).year)viradaRows=candidateVirada;
    rows=activeBase==='all'?fullRows:viradaRows;render()
   }
-  const cfg=await dbGet('cloudConfig');if(cfg){cloudConfig=validateCloud(cfg.url,cfg.key);$('cloudUrl').value=cloudConfig.url;$('cloudKey').value=cloudConfig.key;status5('cloudStatus','Configuração pública carregada. Entre novamente para sincronizar.')}
+  const cfg=await dbGet('cloudConfig');if(cfg){try{applyCloudConfig(cfg);status5('cloudStatus','Configuração pública carregada. Entre novamente para sincronizar.')}catch(e){status5('cloudStatus','Configuração local inválida: '+e.message)}}
   status5('storeStatus',records.length+' carteiras disponíveis no banco deste navegador.');
  }catch(e){status5('storeStatus','Atenção: '+e.message+' · faça backup JSON; sincronização é opcional.')}
+ if(!cloudConfig){try{const deployed=JSON.parse($('deploymentCloud').textContent);if(deployed){applyCloudConfig(deployed);status5('cloudStatus','Servidor do site configurado. Entre com sua conta.')}}catch(e){status5('cloudStatus','Configuração do site inválida: '+e.message)}}
  renderSaved();updateBaseInfo();cloudButtons();$('budgetRun').onclick()
 })();

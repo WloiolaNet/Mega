@@ -1,8 +1,16 @@
 from pathlib import Path
+import json, re
 p=Path(__file__).resolve().parent
 s=(p/'template.html').read_text(encoding='utf-8')
 tags=[('__DATA__','dados/mega_da_virada.csv'),('__FULL_DATA__','dados/megasena_completa.csv'),('__ENGINE__','engine.js'),('__ANALYTICS__','analytics.js'),('__PROFESSIONAL__','professional.js'),('__EXPERT__','expert.js'),('__VIEW__','view.js'),('__PRO_VIEW__','pro_view.js'),('__EXPERT_VIEW__','expert_view.js')]
 for tag,file in tags:
     s=s.replace(tag,(p/file).read_text(encoding='utf-8'))
+config_file=p/'supabase/public-config.json'
+config=None
+if config_file.exists():
+    config=json.loads(config_file.read_text(encoding='utf-8'))
+    if not isinstance(config,dict) or set(config)!={'url','key'} or not re.fullmatch(r'https://[a-z0-9-]+\.supabase\.co/?',str(config['url'])) or not re.fullmatch(r'sb_publishable_[A-Za-z0-9_-]{10,}',str(config['key'])):
+        raise ValueError('public-config.json deve ter apenas URL HTTPS Supabase e chave sb_publishable_ pública.')
+s=s.replace('__DEPLOYMENT_CLOUD__',json.dumps(config,ensure_ascii=True))
 (p/'MegaSena_Lab.html').write_text(s,encoding='utf-8')
 (p/'index.html').write_text(s,encoding='utf-8')

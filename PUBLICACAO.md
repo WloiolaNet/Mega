@@ -1,4 +1,4 @@
-# Implantação 6.0 Cloud — GitHub Pages + Supabase
+# Implantação 6.1 Cloud — GitHub Pages + Supabase
 
 ## 1. GitHub Pages
 - Crie um repositório em sua conta, por exemplo megasena-lab, vazio e sem dados privados. Extraia o ZIP e envie os arquivos da raiz para a branch main (incluindo a pasta oculta .github/workflows). Use GitHub Desktop ou Git se o upload pelo navegador não preservar a pasta oculta.
@@ -11,6 +11,8 @@
 Documentação: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
 
 ## 2. Banco Supabase
+- Na 6.1, para que os usuários vejam apenas a etapa de login, crie o arquivo **supabase/public-config.json** (URL HTTPS do projeto e chave sb_publishable_ pública) e execute python build.py. Modelo: `{"url":"https://SEU-PROJETO.supabase.co","key":"sb_publishable_SUA_CHAVE_PUBLICA"}`. Substitua os exemplos por valores reais. O build rejeita chaves não-públicas. A configuração já salva localmente pelo usuário tem prioridade. Não coloque senha de banco, senha de usuário, chave secreta ou service_role no código público. Sem esse arquivo, o app continua em modo local com configuração opcional.
+- Para migrar carteiras de um HTML local ou aparelho diferente: abra Meus palpites na origem → Backup JSON; depois na página publicada → Restaurar backup.
 - Crie um projeto na sua conta. Não há projeto/hospedagem real provisionado nesta entrega.
 - No SQL Editor, execute supabase/schema.sql (tabela privada lab5_portfolios, RLS) e **depois** supabase/migration_6.sql (lab6_groups, lab6_group_members, função de verificação e RLS). Se já executou a 5.0, basta aplicar migration_6.sql; schema.sql é idempotente para a estrutura original. Não apaga os dados 5.0.
 - Em Authentication → Users, crie duas ou três contas de teste. Use login e-mail/senha configurado no projeto. Não publique credenciais do administrador.
