@@ -95,7 +95,7 @@ function renderSaved(){
  document.querySelectorAll('[data-cloud-save]').forEach(b=>b.onclick=()=>saveRecordCloud(b.dataset.cloudSave,b));
  document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>{const r=records.find(x=>x.id===b.dataset.share);if(r)shareGames(r.name+' — '+recordTitle(r),r.games)});
  document.querySelectorAll('[data-history-record]').forEach(b=>b.onclick=()=>{const r=records.find(x=>x.id===b.dataset.historyRecord);if(r){activateBase(r.kind);if(activeBase!==r.kind){alert('Importe a base geral antes de conferir.');return}setPage('conference');$('confInput').value=gameText(r.games);runConf()}});
- document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir esta carteira somente do navegador?'))return;records=records.filter(r=>r.id!==b.dataset.delete);if(typeof removeExpertLedger==='function')await removeExpertLedger(b.dataset.delete);await persistRecords();renderSaved();$('savedDetail').innerHTML=''})
+ document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir esta carteira somente do navegador? Se já foi publicada em um grupo, o bolão e seus pagamentos continuam no servidor. Para excluir o bolão publicado, acesse Meus grupos.'))return;records=records.filter(r=>r.id!==b.dataset.delete);if(typeof removeExpertLedger==='function')await removeExpertLedger(b.dataset.delete);await persistRecords();renderSaved();$('savedDetail').innerHTML=''})
  if(typeof mgBindSaved==='function')mgBindSaved();if(typeof onExpertData==='function')onExpertData();updateCloudSummary();
 }
 function showRecord(id){

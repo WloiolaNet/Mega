@@ -44,7 +44,7 @@
     </div>
    </div>
    <div id="mgAuditPanel" data-mg-pane="audit" role="tabpanel" aria-labelledby="mgTabAudit" hidden><div class="card"><details class="mg-details" open><summary data-icon="clipboard-list">Auditoria do grupo</summary><div id="mgAuditList"></div></details></div></div>
-   <div id="mgPanePools" data-mg-pane="pools" role="tabpanel" aria-labelledby="mgTabPools" class="card mg-pools-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="ticket" aria-hidden="true"></span><div><h3>Bolões do grupo</h3></div></div><div class="mg-toolbar"><div class="field"><label for="mgPool">Bolão</label><select id="mgPool"><option value="">Selecione um bolão</option></select></div><button id="mgRefreshPool" class="btn secondary" data-icon="refresh-cw">Atualizar bolão</button></div><div id="mgPoolDetail"></div></div>
+   <div id="mgPanePools" data-mg-pane="pools" role="tabpanel" aria-labelledby="mgTabPools" class="card mg-pools-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="ticket" aria-hidden="true"></span><div><h3>Bolões do grupo</h3></div></div><div class="mg-toolbar"><div class="field"><label for="mgPool">Bolão</label><select id="mgPool"><option value="">Selecione um bolão</option></select></div><button id="mgRefreshPool" class="btn secondary" data-icon="refresh-cw">Atualizar bolão</button></div><p class="hint" id="mgPoolScope">Cada bolão possui suas próprias cotas, pagamentos e comprovantes. Apagar uma carteira local não apaga um bolão publicado.</p><div id="mgPoolDetail"></div></div>
   </div>
  </div>
  <dialog id="mgReceiptDialog" aria-labelledby="mgReceiptTitle">
@@ -52,6 +52,14 @@
   <div id="mgReceiptPreview"></div>
   <div class="controls"><a id="mgReceiptOpen" class="btn secondary" target="_blank" rel="noopener noreferrer" hidden data-icon="external-link">Abrir PDF no navegador</a><a id="mgReceiptDownload" class="btn" data-icon="download">Baixar arquivo original</a></div>
   <p class="hint">Exibição local após autorização; fechar encerra a prévia. O arquivo baixado permanece no seu dispositivo.</p>
+ </dialog>
+ <dialog id="mgDeleteDialog" class="mg-delete-dialog" aria-labelledby="mgDeleteTitle">
+  <div class="mg-delete-header"><span class="mg-delete-icon" data-icon="trash-2" aria-hidden="true"></span><div><h2 id="mgDeleteTitle">Excluir bolão definitivamente</h2><p class="hint" id="mgDeletePoolName"></p></div><button id="mgDeleteClose" type="button" class="btn secondary" data-icon="x" aria-label="Fechar">Fechar</button></div>
+  <div id="mgDeleteCounts" class="mg-delete-counts"></div>
+  <div class="mg-delete-warning"><strong>Esta ação é irreversível.</strong><p>Os jogos, cotas, pagamentos, comprovantes bancários e visualizações deste bolão serão removidos. Isso não cancela nem estorna um Pix realizado. Guarde os registros necessários antes de continuar.</p><p>O grupo, integrantes, outros bolões e registro mínimo de auditoria serão mantidos.</p></div>
+  <p id="mgDeleteBlock" class="notice" hidden></p>
+  <div class="field"><label for="mgDeleteText">Digite EXCLUIR para confirmar</label><input id="mgDeleteText" autocomplete="off" spellcheck="false" placeholder="EXCLUIR"></div>
+  <div class="mg-delete-footer"><button id="mgDeleteCancel" type="button" class="btn secondary">Cancelar</button><button id="mgDeleteConfirm" type="button" class="btn mg-danger" data-icon="trash-2" disabled>Excluir definitivamente</button></div>
  </dialog>
  <div id="mgStatus" class="notice" role="status">O acesso aos dados de grupos exige login.</div>
 </section>

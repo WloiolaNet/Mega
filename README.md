@@ -1,4 +1,6 @@
-# MegaSena Lab 7.5.0 MultiGroup
+# MegaSena Lab 7.5.1 MultiGroup
+
+**Novidades 7.5.1:** [exclusão definitiva de bolões e comprovantes](README_7_5_1.md). Requer migration_7_5_1.sql.
 
 **Novidades 7.5.0:** [publicação central de resultados](README_7_5.md). Requer executar migration_7_5.sql antes de usar.
 

@@ -1,0 +1,20 @@
+.mg-pool-management{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid #e7e4e0;border-radius:13px;background:#faf9f8;margin:14px 0}
+.mg-pool-management .hint{margin:4px 0 0;font-size:13px}
+.btn.mg-danger-outline{color:#a92d32!important;border:1px solid #e4b7b8!important;background:#fff!important;flex-shrink:0}
+.btn.mg-danger-outline:hover:not(:disabled){background:#fff2f2!important}
+.btn.mg-danger{color:white!important;background:#b33840!important;border:1px solid #b33840!important}
+.btn.mg-danger:hover:not(:disabled){background:#982a31!important}.btn.mg-danger:disabled{opacity:.45}
+.mg-delete-dialog{color:#15332a;padding:26px;border:1px solid #dedfdd;border-radius:20px;width:min(660px,calc(100% - 28px));box-sizing:border-box;max-height:calc(100dvh - 28px);overflow:auto;box-shadow:0 20px 75px #123f3540;background:#fff}
+.mg-delete-dialog::backdrop{background:#0c2822aa;backdrop-filter:blur(2px)}
+.mg-delete-header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.mg-delete-header>div{flex:1;min-width:0}.mg-delete-header h2{font-size:20px;margin:0}.mg-delete-header .hint{margin:5px 0 0}
+.mg-delete-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#a92d32;background:#fae7e7;flex:none}
+.mg-delete-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.mg-delete-counts>div{border:1px solid #dfeae4;background:#f5f9f7;padding:12px;border-radius:11px;min-width:0}
+.mg-delete-counts span{display:block;color:#526f62;font-size:12px}.mg-delete-counts strong{display:block;font-size:23px;line-height:1.4}
+.mg-delete-warning{border:1px solid #edc9c9;background:#fff6f6;padding:15px;border-radius:12px;color:#752f32;font-size:14px;margin:16px 0;line-height:1.5}
+.mg-delete-warning p{margin:6px 0 0}.mg-delete-dialog .field input{width:100%;box-sizing:border-box}
+.mg-delete-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
+.mg-delete-pending{display:flex;gap:15px;justify-content:space-between;align-items:center;padding:18px;background:#fff8e7;border:1px solid #ecd596;border-radius:14px;margin:10px 0}
+.mg-delete-pending h3{margin:0}.mg-delete-pending p{margin:6px 0;color:#715a26}
+@media(max-width:600px){.mg-delete-dialog{padding:17px}.mg-delete-header{align-items:flex-start;flex-wrap:wrap}.mg-delete-header h2{font-size:18px}.mg-delete-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.mg-delete-footer button,.mg-pool-management button,.mg-delete-pending button{width:100%}.mg-pool-management,.mg-delete-pending{flex-direction:column;align-items:stretch}.mg-delete-pending>[data-icon]{align-self:start}}
