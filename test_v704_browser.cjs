@@ -3,6 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
 const br=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox']});
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',G='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',P='cccccccc-cccc-4ccc-8ccc-cccccccccccc',I='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',PAY='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 const groups=[],members=[],invites=[],pools=[],allocations=[],payments=[],pool_views=[],events=[],errors=[],uploads=[];
+let failNextUpload=false;
 const state={groups,members,invites,pools,allocations,payments,pool_views,events};
 const person=u=>members.find(m=>m.user_id===u&&m.active);
 const can=(u,a)=>u===A||person(u)?.access_role==='administrator'&&person(u).permissions.includes(a)||person(u)?.access_role==='participant'&&['receipt','ack'].includes(a);
@@ -37,7 +38,7 @@ async function login(user,width=1440){
  if(t==='events'&&!can(user,'audit')||t==='invites'&&!can(user,'members'))rows=[];
  return ok(rows)
  }
- if(url.pathname.startsWith('/storage/v1/object/')&&method==='POST'){assert.ok([A,B].includes(user));uploads.push(r.postDataBuffer());return ok({Key:'test'})}
+ if(url.pathname.startsWith('/storage/v1/object/')&&method==='POST'){assert.ok([A,B].includes(user));if(failNextUpload){failNextUpload=false;return bad()}uploads.push(r.postDataBuffer());return ok({Key:'test'})}
  if(url.pathname.startsWith('/storage/v1/object/authenticated/')&&method==='GET'){assert.ok([A,B].includes(user));const idx=payments.findIndex(p=>url.pathname.endsWith(p.receipt_path));assert.ok(idx>=0);return route.fulfill({status:200,headers:{...headers,'content-type':payments[idx].mime},body:uploads[idx]})}
  return route.fulfill({status:404,headers})
  });
@@ -60,7 +61,21 @@ await b.locator('#mgGamesDetails summary').click();await wait(b,'Visualização 
 await a.selectOption('#mgAllocUser',B);await a.fill('#mgAllocDue','6,00');await a.click('#mgAllocSave');await wait(a,'Cotas gravadas');
 assert.ok(await a.locator('#mgAdminPaySubmit').isVisible());await a.selectOption('#mgAdminPayUser',B);assert.equal(await a.locator('#mgAdminPayAmount').inputValue(),'6,00');await a.fill('#mgAdminPayAmount','3,00');
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH6sAAAAASUVORK5CYII=','base64');
-await a.locator('#mgAdminPayFile').setInputFiles({name:'teste.png',mimeType:'image/png',buffer:png});await a.click('#mgAdminPaySubmit');await wait(a,'Comprovante anexado para o integrante');assert.equal(payments[0].user_id,B);assert.equal(payments[0].uploaded_by,A);assert.equal(payments[0].status,'submitted');
+// 7.3.1: custom picker, invalid and oversized files, remove, drag/drop, no automatic upload.
+const adminBox=a.locator('[data-mg-upload]').filter({has:a.locator('#mgAdminPayFile')});
+assert.ok(await adminBox.locator('[data-mg-pick]').isVisible());assert.ok(await a.locator('#mgAdminPaySubmit').isDisabled());
+await a.locator('#mgAdminPayFile').setInputFiles({name:'arquivo-invalido.png',mimeType:'image/png',buffer:Buffer.from('not a png')});
+await adminBox.locator('.mg-file-error').waitFor({state:'visible'});assert.ok(await a.locator('#mgAdminPaySubmit').isDisabled());
+await a.locator('#mgAdminPayFile').setInputFiles({name:'grande.png',mimeType:'image/png',buffer:Buffer.alloc(5242881)});
+await adminBox.locator('.mg-file-error').waitFor({state:'visible'});assert.ok(await a.locator('#mgAdminPaySubmit').isDisabled());
+await adminBox.scrollIntoViewIfNeeded();await a.locator('#mgAdminPaySubmit').scrollIntoViewIfNeeded();await a.locator('.mg-receipt-form').first().screenshot({path:'/tmp/mega731-admin-empty.png'});
+const fc=a.waitForEvent('filechooser');await adminBox.locator('[data-mg-pick]').click();await (await fc).setFiles({name:'comprovante-teste.png',mimeType:'image/png',buffer:png});await adminBox.locator('[data-mg-selected]').waitFor({state:'visible'});
+assert.match(await adminBox.locator('[data-mg-filename]').textContent(),/comprovante-teste.png/);assert.equal(payments.length,0);assert.equal(uploads.length,0);
+await adminBox.locator('[data-mg-clear]').click();assert.ok(await adminBox.locator('[data-mg-selected]').isHidden());assert.ok(await a.locator('#mgAdminPaySubmit').isDisabled());
+await adminBox.locator('[data-mg-pick]').evaluate((el,bytes)=>{const d=new DataTransfer();d.items.add(new File([new Uint8Array(bytes)],'comprovante-arrastado.png',{type:'image/png'}));el.dispatchEvent(new DragEvent('drop',{dataTransfer:d,bubbles:true,cancelable:true}))},Array.from(png));
+await adminBox.locator('[data-mg-selected]').waitFor({state:'visible'});assert.match(await adminBox.locator('[data-mg-filename]').textContent(),/arrastado/);
+assert.ok(await a.locator('#mgAdminPaySubmit').isEnabled());assert.equal(payments.length,0);await a.locator('.mg-receipt-form').first().screenshot({path:'/tmp/mega731-admin-file.png'});
+await a.click('#mgAdminPaySubmit');await wait(a,'Comprovante anexado para o integrante');assert.equal(payments[0].user_id,B);assert.equal(payments[0].uploaded_by,A);assert.equal(payments[0].status,'submitted');
 assert.match(await a.locator('.mg-receipt-meta').first().textContent(),/Arquivo enviado por\s*Você/);
 await a.locator('[data-mg-preview]').first().click();await a.locator('#mgReceiptDialog').waitFor({state:'visible'});assert.ok(await a.locator('#mgReceiptPreview img').isVisible());assert.match(await a.locator('#mgReceiptDownload').getAttribute('href'),/^blob:/);await a.click('#mgReceiptClose');assert.ok(await a.locator('#mgReceiptDialog').isHidden());
 const dlP=a.waitForEvent('download');await a.locator('[data-mg-download]').first().click();const dl=await dlP;assert.match(dl.suggestedFilename(),/comprovante-pix-.*\.png/);
@@ -69,8 +84,18 @@ await b.locator('[data-mg-preview]').click();await b.locator('#mgReceiptDialog')
 await a.locator('[data-mg-confirm]').click();await wait(a,'Pagamento confirmado manualmente');
 await setLegacyAccess(a,'participant');await refresh(a);
 await refresh(b);await b.click('#mgAck');await wait(b,'Ciência confirmada');assert.ok(pool_views[0].ack_at);
-await refresh(b);assert.ok(await b.locator('#mgPaySubmit').isVisible());assert.equal(await b.locator('#mgPayAmount').inputValue(),'3,00');await b.locator('#mgPayFile').setInputFiles({name:'teste.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n%Synthetic test only\n%%EOF')});await b.click('#mgPaySubmit');await wait(b,'Aguardando conferência');await refresh(a);await a.locator('[data-mg-preview]').filter({hasText:'Visualizar comprovante'}).first().click();await a.locator('#mgReceiptDialog').waitFor({state:'visible'});assert.ok(await a.locator('#mgReceiptPreview img').isVisible());await a.click('#mgReceiptClose');await a.locator('[data-mg-preview]').last().click();await a.locator('#mgReceiptDialog').waitFor({state:'visible'});assert.ok(await a.locator('#mgReceiptOpen').isVisible());assert.match(await a.locator('#mgReceiptOpen').getAttribute('href'),/^blob:/);await a.click('#mgReceiptClose');await a.locator('[data-mg-confirm]').click();await wait(a,'Pagamento confirmado manualmente');assert.equal(payments.reduce((n,x)=>n+x.amount_cents,0),600);
+await refresh(b);assert.ok(await b.locator('#mgPaySubmit').isVisible());assert.equal(await b.locator('#mgPayAmount').inputValue(),'3,00');const pdf=Buffer.from('%PDF-1.4\n%Synthetic test only\n%%EOF');const memberBox=b.locator('[data-mg-upload]').filter({has:b.locator('#mgPayFile')});
+assert.ok(await b.locator('#mgPaySubmit').isDisabled());assert.ok(await b.locator('#mgPaySubmit').isVisible());
+assert.ok(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+await b.locator('.mg-receipt-form').screenshot({path:'/tmp/mega731-mobile-empty.png'});
+await b.locator('#mgPayFile').setInputFiles({name:'comprovante-participante.pdf',mimeType:'application/pdf',buffer:pdf});await memberBox.locator('[data-mg-selected]').waitFor({state:'visible'});
+await b.locator('.mg-receipt-form').screenshot({path:'/tmp/mega731-mobile-file.png'});
+assert.equal(payments.length,1);assert.equal(uploads.length,1);assert.ok(await b.locator('#mgPaySubmit').isEnabled());
+failNextUpload=true;await b.click('#mgPaySubmit');await wait(b,'Registro criado, envio não confirmado');
+const retryBox=b.locator('[data-mg-upload]');assert.ok(await retryBox.locator('[data-mg-pick]').isVisible());assert.ok(await b.locator('[data-mg-retry]').isDisabled());
+await retryBox.locator('input[type=file]').setInputFiles({name:'formato-incorreto.png',mimeType:'image/png',buffer:png});await retryBox.locator('.mg-file-error').waitFor({state:'visible'});assert.ok(await b.locator('[data-mg-retry]').isDisabled());
+await retryBox.locator('input[type=file]').setInputFiles({name:'retomar.pdf',mimeType:'application/pdf',buffer:pdf});await retryBox.locator('[data-mg-selected]').waitFor({state:'visible'});await b.click('[data-mg-retry]');await wait(b,'Comprovante enviado para conferência.');await refresh(a);await a.locator('[data-mg-preview]').filter({hasText:'Visualizar comprovante'}).first().click();await a.locator('#mgReceiptDialog').waitFor({state:'visible'});assert.ok(await a.locator('#mgReceiptPreview img').isVisible());await a.click('#mgReceiptClose');await a.locator('[data-mg-preview]').last().click();await a.locator('#mgReceiptDialog').waitFor({state:'visible'});assert.ok(await a.locator('#mgReceiptOpen').isVisible());assert.match(await a.locator('#mgReceiptOpen').getAttribute('href'),/^blob:/);await a.click('#mgReceiptClose');await a.locator('[data-mg-confirm]').click();await wait(a,'Pagamento confirmado manualmente');assert.equal(payments.reduce((n,x)=>n+x.amount_cents,0),600);
 await setLegacyAccess(a,'administrator',['publish'],['mygames']);await refresh(a);await refresh(b);assert.ok(await b.locator('#mgTabPublish').isVisible());await b.click('#mgTabPublish');assert.ok(await b.locator('#mgPublishPanel').isVisible());assert.ok(await b.locator('#mgAccessPanel').isHidden());assert.ok(await b.locator('#mgManageMembers').isHidden());assert.ok(await b.locator('#mgAllocSave').count()===0);assert.deepEqual(await b.locator('.nav button:not([hidden])').evaluateAll(bs=>bs.map(b=>b.dataset.page)),['mygames','multigroup']);
 await setLegacyAccess(a,'viewer');await refresh(a);await refresh(b);assert.ok(await b.locator('#mgPublishPanel').isHidden());assert.equal(await b.locator('#mgTabPools').getAttribute('aria-selected'),'true');assert.deepEqual(await b.locator('.nav button:not([hidden])').evaluateAll(bs=>bs.map(b=>b.dataset.page)),['multigroup']);assert.deepEqual(errors,[]);
-await br.close();console.log('OK 7.0.4: anexo administrativo para visualizador, autoria, prévia e download privados, conferência separada, participante e permissões.')
+await br.close();console.log('OK 7.3.1: seleção, validação, remoção, arrastar arquivo, envio explícito, retomada, anexo administrativo para visualizador, autoria, prévia e download privados, conferência separada, participante e permissões.')
 })().catch(e=>{console.error(e);process.exit(1)})

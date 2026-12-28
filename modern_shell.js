@@ -172,6 +172,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 */
 const uiIconMarkup = {
+    "file-up": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" />\n  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />\n  <path d=\"M12 12v6\" />\n  <path d=\"m15 15-3-3-3 3\" />",
     "check-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"m9 12 2 2 4-4\" />",
     "plus-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"M8 12h8\" />\n  <path d=\"M12 8v8\" />",
     "layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" />\n  <rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" />\n  <rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" />\n  <rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />",
@@ -367,3 +368,140 @@ const uiIconMarkup = {
     });
     observer.observe(document.body, { childList: true, subtree: true });
 })();
+const mgUploads = () => Array.from(document.querySelectorAll('[data-mg-upload]'));
+function mgReceiptRefreshControls() {
+    for (const box of mgUploads()) {
+        const submit = document.getElementById(box.dataset.submit || '');
+        const amount = document.getElementById(box.dataset.amount || '');
+        const user = document.getElementById(box.dataset.user || '');
+        let amountOk = true;
+        if (amount) {
+            try {
+                mgCents(amount.value);
+            }
+            catch {
+                amountOk = false;
+            }
+        }
+        if (submit)
+            submit.disabled = mgBusy || box.dataset.valid !== 'true' || !amountOk || !!(user && !user.value);
+        for (const button of box.querySelectorAll('button'))
+            button.disabled = mgBusy;
+        const native = box.querySelector('input[type=file]');
+        if (native)
+            native.disabled = mgBusy;
+    }
+}
+function mgReceiptInit(root) {
+    for (const box of root.querySelectorAll('[data-mg-upload]')) {
+        if (box.dataset.initialized)
+            continue;
+        box.dataset.initialized = 'true';
+        const input = box.querySelector('input[type=file]');
+        const pick = box.querySelector('[data-mg-pick]');
+        const pickText = box.querySelector('[data-mg-pick-text]');
+        const clear = box.querySelector('[data-mg-clear]');
+        const selection = box.querySelector('[data-mg-selected]');
+        const name = box.querySelector('[data-mg-filename]');
+        const size = box.querySelector('[data-mg-filesize]');
+        const status = box.querySelector('[data-mg-file-status]');
+        const exactMime = input.accept.includes(',') ? undefined : input.accept;
+        let revision = 0;
+        const setStatus = (msg, error = false) => {
+            status.textContent = msg;
+            status.hidden = !msg;
+            status.classList.toggle('mg-file-error', error);
+            pick.setAttribute('aria-invalid', String(error));
+            box.classList.toggle('mg-upload-invalid', error);
+        };
+        const reset = (message = '') => {
+            ++revision;
+            input.value = '';
+            box.dataset.valid = 'false';
+            box.classList.remove('mg-upload-ready');
+            selection.hidden = true;
+            name.textContent = '';
+            size.textContent = '';
+            pickText.textContent = 'Anexar comprovante bancário';
+            setStatus(message, !!message);
+            mgReceiptRefreshControls();
+        };
+        const validate = async () => {
+            const token = ++revision;
+            const file = input.files?.[0];
+            box.dataset.valid = 'false';
+            box.classList.remove('mg-upload-ready');
+            selection.hidden = true;
+            mgReceiptRefreshControls();
+            if (!file) {
+                reset();
+                return;
+            }
+            setStatus('Verificando formato do arquivo…');
+            try {
+                await mgValidateFile(file, exactMime);
+                if (!box.isConnected || token !== revision)
+                    return;
+                const sizeText = file.size < 1024 ? file.size + ' B' :
+                    file.size < 1048576 ? (file.size / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' KB' :
+                        (file.size / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' MB';
+                name.textContent = file.name;
+                name.title = file.name;
+                size.textContent = sizeText + ' · Pronto para enviar';
+                selection.hidden = false;
+                pickText.textContent = 'Trocar arquivo';
+                box.dataset.valid = 'true';
+                box.classList.add('mg-upload-ready');
+                setStatus('Arquivo selecionado. O envio ainda não foi realizado.');
+                mgReceiptRefreshControls();
+            }
+            catch (error) {
+                if (!box.isConnected || token !== revision)
+                    return;
+                reset(error instanceof Error ? error.message : 'Não foi possível validar o arquivo.');
+            }
+        };
+        pick.addEventListener('click', () => { if (!mgBusy)
+            input.click(); });
+        clear.addEventListener('click', () => { if (!mgBusy) {
+            reset();
+            pick.focus();
+        } });
+        input.addEventListener('change', () => { void validate(); });
+        for (const event of ['dragenter', 'dragover'])
+            pick.addEventListener(event, (e) => {
+                const d = e;
+                d.preventDefault();
+                if (d.dataTransfer)
+                    d.dataTransfer.dropEffect = mgBusy ? 'none' : 'copy';
+                if (!mgBusy)
+                    pick.classList.add('mg-drag-active');
+            });
+        pick.addEventListener('dragleave', () => pick.classList.remove('mg-drag-active'));
+        pick.addEventListener('drop', (e) => {
+            e.preventDefault();
+            pick.classList.remove('mg-drag-active');
+            if (mgBusy)
+                return;
+            const files = e.dataTransfer?.files;
+            if (!files || files.length !== 1) {
+                reset('Selecione apenas um arquivo por comprovante.');
+                return;
+            }
+            try {
+                const transfer = new DataTransfer();
+                transfer.items.add(files[0]);
+                input.files = transfer.files;
+                void validate();
+            }
+            catch {
+                reset('Use o botão para escolher o arquivo neste navegador.');
+            }
+        });
+        const amount = document.getElementById(box.dataset.amount || '');
+        const user = document.getElementById(box.dataset.user || '');
+        amount?.addEventListener('input', mgReceiptRefreshControls);
+        user?.addEventListener('change', mgReceiptRefreshControls);
+    }
+    mgReceiptRefreshControls();
+}

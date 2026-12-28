@@ -1,4 +1,6 @@
-# MegaSena Lab 7.3.0 MultiGroup
+# MegaSena Lab 7.3.1 MultiGroup
+
+**Novidades 7.3.1:** [novo cadastro de comprovantes e seleção de arquivos](README_7_3_1.md). Sem migração SQL.
 
 **Novidades 7.3.0:** [nova área de grupos, ícones Lucide e layout responsivo](README_7_3.md). Sem nova migração SQL.
 

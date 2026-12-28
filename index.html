@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 7.3.0 MultiGroup</title>
+<title>MegaSena Lab 7.3.1 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -398,6 +398,62 @@ summary.has-ui-icon>.ui-icon{margin:0 7px 2px 2px;vertical-align:middle;color:#0
 @media(max-width:420px){#multigroup .mg-group-header{padding:14px}.mg-head-stat{padding:10px}.mg-head-stat span{font-size:10px}.mg-head-stat strong{font-size:24px}.mg-tabbar button{gap:5px!important}#multigroup .mg-section-heading h3{font-size:16px}.mg-person-avatar{display:none}#multigroup .mg-roster-card th,#multigroup .mg-roster-card td{padding:9px 6px}#multigroup .mg-role-chip{font-size:10px}}
 @media print{.mg-tabbar,.mg-create,.mg-context,.mg-pane-inactive,#mgOwnerPanel{display:none!important}.mg-group-header{color:#000;background:white;box-shadow:none;border:1px solid #aaa}.mg-group-identity p,.mg-head-stat span{color:#333}.mg-member-badge{color:#333}.mg-head-stat{border-color:#999}}
 
+/* 7.3.1 - Private receipt upload: a single accessible, responsive file selection surface. */
+#multigroup .mg-receipt-form{background:#f7fbf8;border:1px solid #d8e9df;border-radius:14px;padding:18px;margin-top:12px}
+#multigroup .mg-receipt-form>h3{margin:0 0 6px;font-size:17px}
+#multigroup .mg-receipt-form>p.hint{margin:0 0 15px;line-height:1.5}
+#multigroup .mg-pay-layout{display:grid;grid-template-columns:minmax(260px,.92fr) minmax(0,1.08fr);gap:22px;align-items:start}
+#multigroup .mg-pay-information{display:grid;gap:10px;min-width:0}
+#multigroup .mg-pay-context{border:1px solid #dce7e0;background:#fff;border-radius:10px;min-width:0;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+#multigroup .mg-pay-context span{font-size:11px;color:var(--muted);font-weight:550}
+#multigroup .mg-pay-context strong{font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+#multigroup .mg-pay-values{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(96px,.8fr);gap:10px;align-items:end}
+#multigroup .mg-pay-values .mg-pay-method{min-height:65px;justify-content:center;padding:8px 12px}
+#multigroup .mg-pay-values .mg-pay-method strong{color:#0a7257}
+#multigroup .mg-pay-information .field label,#multigroup .mg-field-title{margin:0 0 6px;font-size:12px;font-weight:680;color:var(--ink)}
+#multigroup .mg-pay-information>.hint{margin:0;font-size:12px}
+#multigroup .mg-pay-attachment{min-width:0}
+#multigroup .mg-upload{position:relative;min-width:0}
+#multigroup .mg-upload-native{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;padding:0!important;border:0!important;pointer-events:none;left:0;top:0}
+#multigroup .mg-dropzone{width:100%;min-height:162px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;border:1.5px dashed #9abdaf;border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;padding:17px 12px;transition:background .15s,border-color .15s,box-shadow .15s}
+#multigroup .mg-dropzone:hover:not(:disabled),#multigroup .mg-dropzone.mg-drag-active{border-color:#087d61;background:#e9f7ef;box-shadow:0 0 0 2px #0b80611b}
+#multigroup .mg-dropzone:focus-visible,#multigroup .mg-file-clear:focus-visible{outline:3px solid #6cbca2;outline-offset:3px}
+#multigroup .mg-dropzone:disabled{cursor:wait;opacity:.75}
+#multigroup .mg-upload-symbol{width:45px;height:45px;background:#e4f3eb;border-radius:12px;color:#087d61;display:grid;place-items:center;margin:0 0 4px}
+#multigroup .mg-upload-symbol .ui-icon{width:26px;height:26px;stroke-width:1.8}
+#multigroup .mg-dropzone strong{font-size:14px;font-weight:740;line-height:1.35}
+#multigroup .mg-drop-instruction{font-size:12px;color:#547264;line-height:1.4}
+#multigroup .mg-drop-formats{font-size:11px;color:#577268}
+#multigroup .mg-upload-ready .mg-dropzone{min-height:104px;background:#f1faf5;border-color:#7bb79e;padding:10px}
+#multigroup .mg-upload-ready .mg-upload-symbol{width:31px;height:31px;border-radius:8px;margin:0}
+#multigroup .mg-upload-ready .mg-upload-symbol .ui-icon{width:19px;height:19px}
+#multigroup .mg-upload-ready .mg-drop-instruction{display:none}
+#multigroup .mg-upload-invalid .mg-dropzone{border-color:#c06b63;background:#fff8f7}
+#multigroup .mg-file-selected{display:flex;align-items:center;gap:9px;border:1px solid #cce6d6;border-radius:10px;background:#fff;padding:10px;margin-top:9px;min-width:0}
+#multigroup .mg-file-symbol{height:35px;width:35px;flex:none;background:#e2f3e9;color:#097656;display:grid;place-items:center;border-radius:8px}
+#multigroup .mg-file-symbol .ui-icon{width:20px;height:20px}
+#multigroup .mg-file-description{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#multigroup .mg-file-description strong{font-size:12px;overflow-wrap:anywhere;line-height:1.35;font-weight:680}
+#multigroup .mg-file-description span{font-size:11px;color:#397456}
+#multigroup .mg-file-clear{width:36px;height:36px;flex:none;border:1px solid #d9e6dd;border-radius:8px;background:#fff;color:#547065;cursor:pointer}
+#multigroup .mg-file-clear:hover:not(:disabled){color:#a33c36;background:#fff1ef;border-color:#efcfc9}
+#multigroup .mg-file-status{font-size:12px;color:#356c55;margin:8px 0 0;line-height:1.45}
+#multigroup .mg-file-status.mg-file-error{color:#a13c36;font-weight:650}
+#multigroup .mg-pay-privacy{display:flex;align-items:center;gap:7px;font-size:11px;margin:9px 0 0;color:#527264;line-height:1.45}
+#multigroup .mg-pay-privacy .ui-icon{width:14px;height:14px;color:#087d61}
+#multigroup .mg-pay-submit{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid #dce9e1;margin-top:14px;padding-top:14px}
+#multigroup .mg-pay-submit .hint{font-size:12px;margin:0}
+#multigroup .mg-pay-submit .btn{min-height:43px;flex-shrink:0}
+#multigroup .mg-pay-submit .btn:disabled,#multigroup .mg-retry-actions .btn:disabled{opacity:1;background:#e5ece7;border:1px solid #d4dfd8;color:#708378;cursor:not-allowed}
+#multigroup .mg-retry-form{margin:12px 0;padding:14px;border:1px solid #dce9e1;border-radius:12px;background:#f7fbf8}
+#multigroup .mg-retry-form .mg-upload{max-width:570px}
+#multigroup .mg-retry-actions{margin-top:13px!important;gap:9px}
+input[type=file]:not(.mg-upload-native){font:inherit;color:var(--ink);border:1px solid #d6e3dc;border-radius:10px;background:#fff;padding:6px;max-width:100%;min-width:0}
+input[type=file]::file-selector-button{font:inherit;font-weight:650;color:#12654e;border:1px solid #c9e0d2;border-radius:7px;background:#e9f5ee;padding:8px 12px;margin-right:9px;cursor:pointer}
+input[type=file]::file-selector-button:hover{background:#d9eee1}
+@media(max-width:1000px){#multigroup .mg-pay-layout{gap:14px;grid-template-columns:minmax(220px,1fr) minmax(0,1fr)}}
+@media(max-width:720px){#multigroup .mg-receipt-form{padding:12px}#multigroup .mg-pay-layout{grid-template-columns:minmax(0,1fr);gap:14px}#multigroup .mg-pay-submit{align-items:stretch;flex-direction:column}#multigroup .mg-pay-submit .btn{width:100%}#multigroup .mg-pay-values{grid-template-columns:minmax(0,1.25fr) minmax(90px,.75fr)}#multigroup .mg-dropzone{min-height:150px}}
+
 </style>
 </head>
 <body>
@@ -428,7 +484,7 @@ summary.has-ui-icon>.ui-icon{margin:0 7px 2px 2px;vertical-align:middle;color:#0
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 7.3.0 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 7.3.1 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -458,10 +514,10 @@ summary.has-ui-icon>.ui-icon{margin:0 7px 2px 2px;vertical-align:middle;color:#0
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.3.0 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.3.1 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 7.3.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 7.3.1 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -5506,7 +5562,7 @@ function mgAct(action){
  if(mgBusy)return Promise.resolve();
  if(!cloudSession){goCloudLogin();return Promise.resolve()}
  const session=cloudSession;mgBusy=true;const disabled=[...$('mgArea').querySelectorAll('button,select')].filter(b=>b.id!=='mgLogout').map(b=>[b,b.disabled]);disabled.forEach(([b])=>b.disabled=true);
- return Promise.resolve().then(()=>{mgRequireSession(session);mgStatus('Consultando o banco...');return action(session)}).catch(e=>{if(cloudSession===session)mgStatus(e.message)}).finally(()=>{for(const [b,was] of disabled)if(b.isConnected)b.disabled=was;mgBusy=false;if(cloudSession&&$('multigroup').classList.contains('active')&&(cloudSession!==session||mgQueuedRefresh)){mgQueuedRefresh=false;mgAct(mgLoadGroups)}});
+ return Promise.resolve().then(()=>{mgRequireSession(session);mgStatus('Consultando o banco...');return action(session)}).catch(e=>{if(cloudSession===session)mgStatus(e.message)}).finally(()=>{for(const [b,was] of disabled)if(b.isConnected)b.disabled=was;mgBusy=false;if(typeof mgReceiptRefreshControls==='function')mgReceiptRefreshControls();if(cloudSession&&$('multigroup').classList.contains('active')&&(cloudSession!==session||mgQueuedRefresh)){mgQueuedRefresh=false;mgAct(mgLoadGroups)}});
 }
 function mgOptions(values,placeholder,selected,fn){return '<option value="">'+esc(placeholder)+'</option>'+values.map(v=>'<option value="'+esc(mgId(v.id))+'"'+(v.id===selected?' selected':'')+'>'+esc(fn(v))+'</option>').join('')}
 function mgBind(id,action){const b=$(id);if(b)b.onclick=()=>mgAct(action)}
@@ -5573,6 +5629,20 @@ async function mgLoadPool(s){
  mgRenderPool(p);mgStatus('Bolão e registros autorizados carregados.');
 }
 function mgPaySum(user,status='confirmed'){return mgPayments.filter(p=>p.user_id===user&&p.status===status).reduce((a,x)=>a+Number(x.amount_cents),0)}
+function mgUploadField(id,submitId,accept='application/pdf,image/jpeg,image/png',amountId='',userId=''){
+ const formats=accept==='application/pdf'?'PDF':accept==='image/jpeg'?'JPG':accept==='image/png'?'PNG':'PDF, JPG ou PNG';
+ const safeId=esc(id),safeSubmit=esc(submitId);
+ return '<div class="mg-upload" data-mg-upload data-submit="'+safeSubmit+'" data-amount="'+esc(amountId)+'" data-user="'+esc(userId)+'" data-valid="false">'+
+ '<input class="mg-upload-native" id="'+safeId+'" type="file" accept="'+esc(accept)+'" aria-label="Comprovante bancário" tabindex="-1">'+
+ '<button type="button" class="mg-dropzone" data-mg-pick aria-describedby="'+safeId+'-formats '+safeId+'-status"><span class="mg-upload-symbol" data-icon="file-up" aria-hidden="true"></span><strong data-mg-pick-text>Anexar comprovante bancário</strong><span class="mg-drop-instruction">Clique ou arraste um arquivo aqui</span><span id="'+safeId+'-formats" class="mg-drop-formats">'+formats+' · até 5 MB</span></button>'+
+ '<div class="mg-file-selected" data-mg-selected hidden><span class="mg-file-symbol" data-icon="file-check" aria-hidden="true"></span><div class="mg-file-description"><strong data-mg-filename></strong><span data-mg-filesize></span></div><button class="mg-file-clear" type="button" data-icon="x" data-mg-clear aria-label="Remover arquivo selecionado" title="Remover arquivo selecionado"></button></div>'+
+ '<p id="'+safeId+'-status" class="mg-file-status" data-mg-file-status role="status" aria-live="polite" hidden></p></div>';
+}
+function mgPayContext(pool,member=''){
+ return '<div class="mg-pay-context"><span>Bolão</span><strong>'+esc(pool.name)+'</strong></div>'+(member?'<div class="mg-pay-context"><span>Participante</span><strong>'+esc(member)+'</strong></div>':'');
+}
+function mgPayMethod(){return '<div class="mg-pay-context mg-pay-method"><span>Forma de pagamento</span><strong>PIX</strong></div>';}
+function mgPayPrivacy(){return '<p class="mg-pay-privacy"><span data-icon="lock" aria-hidden="true"></span>Arquivo privado vinculado ao pagamento</p>';}
 function mgRenderPool(p){
  if(!Lab5.safeGames(p.games))throw Error('Jogos do bolão inválidos.');
  const result=Lab5.targetResult({kind:p.kind,target:p.target},fullRows,viradaRows);
@@ -5587,14 +5657,14 @@ function mgRenderPool(p){
   html+='<details class="mg-details" open><summary>Gerenciar cotas</summary><div class="controls"><div class="field"><label for="mgAllocUser">Integrante</label><select id="mgAllocUser"><option value="">Selecione</option>'+mgMembers.filter(m=>m.active).map(m=>'<option value="'+mgId(m.user_id)+'">'+esc(m.nickname)+'</option>').join('')+'</select></div><div class="field"><label for="mgAllocShares">Cotas</label><input id="mgAllocShares" type="number" min="1" max="100000" value="1"></div><div class="field"><label for="mgAllocDue">Valor total das cotas (R$)</label><input id="mgAllocDue" inputmode="decimal" placeholder="50,00"></div><button id="mgAllocSave" class="btn">Salvar cotas</button></div><p class="hint">Não altere cotas após registrar pagamento. Valores em centavos, sem cobrança automática.</p><div class="tablewrap"><table><thead><tr><th>Participante</th><th>Cotas</th><th>Valor</th><th>Confirmado</th><th>Saldo</th></tr></thead><tbody>'+mgAlloc.map(a=>'<tr><td>'+esc(mgName(a.user_id))+'</td><td>'+a.shares+'</td><td>'+mgMoney(a.due_cents)+'</td><td>'+mgMoney(mgPaySum(a.user_id))+'</td><td>'+mgMoney(Number(a.due_cents)-mgPaySum(a.user_id))+'</td></tr>').join('')+'</tbody></table></div></details>';
   const eligible=mgAlloc.filter(a=>mgMembers.some(m=>m.user_id===a.user_id&&m.active)&&Number(a.due_cents)>mgPaySum(a.user_id)&&!mgPayments.some(x=>x.user_id===a.user_id&&['uploading','submitted'].includes(x.status)));
   html+='<details class="mg-details" open><summary>Anexar comprovante de um integrante</summary><p class="hint">Anexe somente um comprovante bancário de Pix já realizado. O registro identifica quem está enviando e ficará pendente de conferência; não movimenta dinheiro.</p>';
-  if(eligible.length)html+='<div class="mg-payform"><div class="controls"><div class="field"><label for="mgAdminPayUser">Integrante com saldo</label><select id="mgAdminPayUser"><option value="">Selecione o integrante</option>'+eligible.map(a=>'<option value="'+mgId(a.user_id)+'">'+esc(mgName(a.user_id))+' · saldo '+mgMoney(Number(a.due_cents)-mgPaySum(a.user_id))+'</option>').join('')+'</select></div><div class="field"><label for="mgAdminPayAmount">Valor pago (R$)</label><input id="mgAdminPayAmount" inputmode="decimal" placeholder="0,00"></div><div class="field"><label for="mgAdminPayFile">Arquivo do comprovante (PDF, JPG ou PNG, até 5 MB)</label><input id="mgAdminPayFile" type="file" accept="application/pdf,image/jpeg,image/png" class="mg-receipt"></div><button id="mgAdminPaySubmit" class="btn">Anexar comprovante</button></div><p id="mgAdminPayBalance" class="hint">Selecione o integrante após atribuir as cotas.</p></div>';
+  if(eligible.length)html+='<div class="mg-payform mg-receipt-form"><div class="mg-pay-layout"><div class="mg-pay-information">'+mgPayContext(p)+'<div class="field"><label for="mgAdminPayUser">Participante com saldo</label><select id="mgAdminPayUser"><option value="">Selecione o integrante</option>'+eligible.map(a=>'<option value="'+mgId(a.user_id)+'">'+esc(mgName(a.user_id))+' · saldo '+mgMoney(Number(a.due_cents)-mgPaySum(a.user_id))+'</option>').join('')+'</select></div><div class="mg-pay-values"><div class="field"><label for="mgAdminPayAmount">Valor pago (R$)</label><input id="mgAdminPayAmount" inputmode="decimal" placeholder="0,00"></div>'+mgPayMethod()+'</div><p id="mgAdminPayBalance" class="hint">Selecione o integrante após atribuir as cotas.</p></div><div class="mg-pay-attachment"><div class="mg-field-title">Comprovante bancário</div>'+mgUploadField('mgAdminPayFile','mgAdminPaySubmit','application/pdf,image/jpeg,image/png','mgAdminPayAmount','mgAdminPayUser')+mgPayPrivacy()+'</div></div><div class="mg-pay-submit"><span class="hint">O registro ficará pendente de conferência.</span><button id="mgAdminPaySubmit" class="btn" data-icon="upload" disabled>Anexar comprovante</button></div></div>';
   else html+='<p class="notice">Nenhum integrante com cota ativa, saldo em aberto e sem pagamento pendente. Atribua cotas acima ou confira os envios existentes.</p>';
   html+='</details>';
  }
  const myPay=mgPayments.filter(pay=>pay.user_id===mgMe()),myPending=myPay.find(pay=>pay.status==='uploading'||pay.status==='submitted');
  if(me){const paid=mgPaySum(mgMe()),balance=Number(me.due_cents)-paid;
   html+='<h3>Minhas cotas e pagamentos</h3><div class="mg-statrow">'+[['Cotas',String(me.shares)],['Valor atribuído',mgMoney(me.due_cents)],['Confirmado',mgMoney(paid)],['Saldo',mgMoney(balance)]].map(([k,v])=>'<div class="theory-tile"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join('')+'</div>';
-  if(mgCan('receipt')&&balance>0&&!myPending)html+='<div class="mg-payform"><h3>Registrar Pix já realizado</h3><p class="hint">Envie somente o comprovante do seu próprio pagamento. Visível a você e ao administrador do grupo. Não é cobrança, transferência ou validação bancária.</p><div class="controls"><div class="field"><label for="mgPayAmount">Valor pago (R$)</label><input id="mgPayAmount" inputmode="decimal" value="'+esc((balance/100).toFixed(2).replace('.',','))+'"></div><div class="field"><label for="mgPayFile">Comprovante Pix (PDF, JPG ou PNG, até 5 MB)</label><input id="mgPayFile" type="file" accept="application/pdf,image/jpeg,image/png" class="mg-receipt"></div><button id="mgPaySubmit" class="btn">Enviar comprovante</button></div></div>';
+  if(mgCan('receipt')&&balance>0&&!myPending)html+='<div class="mg-payform mg-receipt-form"><h3>Registrar Pix já realizado</h3><p class="hint">Envie somente o comprovante do seu próprio pagamento. Visível a você e ao administrador do grupo. Não é cobrança, transferência ou validação bancária.</p><div class="mg-pay-layout"><div class="mg-pay-information">'+mgPayContext(p,mgName(mgMe()))+'<div class="mg-pay-values"><div class="field"><label for="mgPayAmount">Valor pago (R$)</label><input id="mgPayAmount" inputmode="decimal" value="'+esc((balance/100).toFixed(2).replace('.',','))+'"></div>'+mgPayMethod()+'</div></div><div class="mg-pay-attachment"><div class="mg-field-title">Comprovante bancário</div>'+mgUploadField('mgPayFile','mgPaySubmit','application/pdf,image/jpeg,image/png','mgPayAmount')+mgPayPrivacy()+'</div></div><div class="mg-pay-submit"><span class="hint">O registro ficará pendente de conferência.</span><button id="mgPaySubmit" class="btn" data-icon="upload" disabled>Enviar comprovante</button></div></div>';
   else if(myPending)html+='<p class="notice">'+esc(mgState(myPending.status))+'. Acompanhe o registro abaixo; somente um envio em aberto por bolão.</p>';
   else html+='<p class="notice">'+(balance<=0?'Saldo zerado pela conferência manual do administrador.':'Seu perfil permite somente consultar os registros.')+'</p>';
  }else html+='<p class="notice">Nenhuma cota atribuída à sua conta neste bolão.</p>';
@@ -5602,7 +5672,7 @@ function mgRenderPool(p){
  html+=mgPayments.length?mgPayments.map(pay=>{
   const own=pay.user_id===mgMe(),id=mgId(pay.id);
   let buttons='';
-  if(pay.status==='uploading'&&(owner||own&&mgCan('receipt')))buttons='<div class="controls"><div class="field"><label for="file-'+id+'">Retomar envio do comprovante</label><input type="file" id="file-'+id+'" accept="'+esc(pay.mime)+'"></div><button class="btn" data-mg-retry="'+id+'">Enviar arquivo</button><button class="btn secondary" data-mg-finalize="'+id+'">Confirmar arquivo já enviado</button><button class="btn secondary" data-mg-cancel="'+id+'">Cancelar envio</button></div>';
+  if(pay.status==='uploading'&&(owner||own&&mgCan('receipt')))buttons='<div class="mg-retry-form"><div class="mg-field-title">Retomar envio do comprovante</div>'+mgUploadField('file-'+id,'mgRetry-'+id,pay.mime)+mgPayPrivacy()+'<div class="controls mg-retry-actions"><button class="btn" id="mgRetry-'+id+'" data-mg-retry="'+id+'" data-icon="upload" disabled>Enviar arquivo</button><button class="btn secondary" data-mg-finalize="'+id+'">Confirmar arquivo já enviado</button><button class="btn secondary" data-mg-cancel="'+id+'">Cancelar envio</button></div></div>';
   if(['submitted','confirmed','rejected'].includes(pay.status))buttons+='<div class="controls"><button class="btn secondary" data-mg-preview="'+id+'">Visualizar comprovante</button><button class="btn secondary" data-mg-download="'+id+'">Baixar arquivo original</button></div>';
   if(owner&&pay.status==='submitted')buttons+='<div class="controls"><div class="field"><label for="note-'+id+'">Observação da conferência</label><input id="note-'+id+'" maxlength="300" placeholder="Opcional"></div><button class="btn" data-mg-confirm="'+id+'">Confirmar manualmente</button><button class="btn secondary" data-mg-reject="'+id+'">Recusar</button></div>';
   const actorLabel=uid=>uid?(uid===mgMe()?'Você':mgMembers.find(m=>m.user_id===uid)?.nickname||(uid===pay.user_id?mgName(uid):'Conta autorizada')):'Não registrado';
@@ -5611,13 +5681,14 @@ function mgRenderPool(p){
   return '<div class="mg-item"><div class="card-head"><div><strong>'+esc(mgName(pay.user_id))+' · '+mgMoney(pay.amount_cents)+'</strong><p class="hint">Pix · '+esc(mgDate(pay.submitted_at||pay.created_at))+'</p></div><span class="pro-tag '+(pay.status==='confirmed'?'':'tag-warning')+'">'+esc(mgState(pay.status))+'</span></div>'+receiptMeta+(pay.review_note?'<p class="hint">'+esc(pay.review_note)+'</p>':'')+buttons+'</div>';
  }).join(''):'<p class="hint">Nenhum pagamento registrado.</p>';
  $('mgPoolDetail').innerHTML=html;
+ if(typeof mgReceiptInit==='function')mgReceiptInit($('mgPoolDetail'));
  mgRenderTracking(p);
  $('mgGamesDetails').ontoggle=()=>{if($('mgGamesDetails')?.open&&mgPoolId===p.id)mgMarkViewed(p,false)};
  if($('mgSharePool'))$('mgSharePool').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent('Bolão privado no MegaSena Lab: '+p.name+'\nhttps://wloiolanet.github.io/Mega/#grupo='+mgId(p.group_id)+'&bolao='+mgId(p.id)),'_blank','noopener,noreferrer');
 
  mgBind('mgAllocSave',async s=>{const user=mgId($('mgAllocUser').value);const shares=mgPositive($('mgAllocShares').value,100000),due=mgCents($('mgAllocDue').value);await mgRpc(s,'set_allocation',{p_pool:mgId(mgPoolId),p_user:user,p_shares:shares,p_due_cents:due});await mgLoadPool(s);mgStatus('Cotas gravadas no banco.')});
  if($('mgAllocUser'))$('mgAllocUser').onchange=()=>{const a=mgAlloc.find(x=>x.user_id===$('mgAllocUser').value);if(a){$('mgAllocShares').value=a.shares;$('mgAllocDue').value=(Number(a.due_cents)/100).toFixed(2).replace('.',',')}else{$('mgAllocShares').value=1;$('mgAllocDue').value=''}};
- if($('mgAdminPayUser'))$('mgAdminPayUser').onchange=()=>{const a=mgAlloc.find(x=>x.user_id===$('mgAdminPayUser').value);const balance=a?Number(a.due_cents)-mgPaySum(a.user_id):0;$('mgAdminPayAmount').value=a?(balance/100).toFixed(2).replace('.',','):'';$('mgAdminPayBalance').textContent=a?'Saldo em aberto de '+mgName(a.user_id)+': '+mgMoney(balance):'Selecione o integrante após atribuir as cotas.'};
+ if($('mgAdminPayUser'))$('mgAdminPayUser').onchange=()=>{const a=mgAlloc.find(x=>x.user_id===$('mgAdminPayUser').value);const balance=a?Number(a.due_cents)-mgPaySum(a.user_id):0;$('mgAdminPayAmount').value=a?(balance/100).toFixed(2).replace('.',','):'';$('mgAdminPayBalance').textContent=a?'Saldo em aberto de '+mgName(a.user_id)+': '+mgMoney(balance):'Selecione o integrante após atribuir as cotas.';if(typeof mgReceiptRefreshControls==='function')mgReceiptRefreshControls()};
  mgBind('mgAdminPaySubmit',async s=>{
   if(!mgCan('finance'))throw Error('Operação não autorizada.');
   const user=mgId($('mgAdminPayUser').value),file=$('mgAdminPayFile').files[0],amount=mgCents($('mgAdminPayAmount').value),a=mgAlloc.find(x=>x.user_id===user);
@@ -6066,6 +6137,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 */
 const uiIconMarkup = {
+    "file-up": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" />\n  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />\n  <path d=\"M12 12v6\" />\n  <path d=\"m15 15-3-3-3 3\" />",
     "check-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"m9 12 2 2 4-4\" />",
     "plus-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"M8 12h8\" />\n  <path d=\"M12 8v8\" />",
     "layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" />\n  <rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" />\n  <rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" />\n  <rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />",
@@ -6261,6 +6333,143 @@ const uiIconMarkup = {
     });
     observer.observe(document.body, { childList: true, subtree: true });
 })();
+const mgUploads = () => Array.from(document.querySelectorAll('[data-mg-upload]'));
+function mgReceiptRefreshControls() {
+    for (const box of mgUploads()) {
+        const submit = document.getElementById(box.dataset.submit || '');
+        const amount = document.getElementById(box.dataset.amount || '');
+        const user = document.getElementById(box.dataset.user || '');
+        let amountOk = true;
+        if (amount) {
+            try {
+                mgCents(amount.value);
+            }
+            catch {
+                amountOk = false;
+            }
+        }
+        if (submit)
+            submit.disabled = mgBusy || box.dataset.valid !== 'true' || !amountOk || !!(user && !user.value);
+        for (const button of box.querySelectorAll('button'))
+            button.disabled = mgBusy;
+        const native = box.querySelector('input[type=file]');
+        if (native)
+            native.disabled = mgBusy;
+    }
+}
+function mgReceiptInit(root) {
+    for (const box of root.querySelectorAll('[data-mg-upload]')) {
+        if (box.dataset.initialized)
+            continue;
+        box.dataset.initialized = 'true';
+        const input = box.querySelector('input[type=file]');
+        const pick = box.querySelector('[data-mg-pick]');
+        const pickText = box.querySelector('[data-mg-pick-text]');
+        const clear = box.querySelector('[data-mg-clear]');
+        const selection = box.querySelector('[data-mg-selected]');
+        const name = box.querySelector('[data-mg-filename]');
+        const size = box.querySelector('[data-mg-filesize]');
+        const status = box.querySelector('[data-mg-file-status]');
+        const exactMime = input.accept.includes(',') ? undefined : input.accept;
+        let revision = 0;
+        const setStatus = (msg, error = false) => {
+            status.textContent = msg;
+            status.hidden = !msg;
+            status.classList.toggle('mg-file-error', error);
+            pick.setAttribute('aria-invalid', String(error));
+            box.classList.toggle('mg-upload-invalid', error);
+        };
+        const reset = (message = '') => {
+            ++revision;
+            input.value = '';
+            box.dataset.valid = 'false';
+            box.classList.remove('mg-upload-ready');
+            selection.hidden = true;
+            name.textContent = '';
+            size.textContent = '';
+            pickText.textContent = 'Anexar comprovante bancário';
+            setStatus(message, !!message);
+            mgReceiptRefreshControls();
+        };
+        const validate = async () => {
+            const token = ++revision;
+            const file = input.files?.[0];
+            box.dataset.valid = 'false';
+            box.classList.remove('mg-upload-ready');
+            selection.hidden = true;
+            mgReceiptRefreshControls();
+            if (!file) {
+                reset();
+                return;
+            }
+            setStatus('Verificando formato do arquivo…');
+            try {
+                await mgValidateFile(file, exactMime);
+                if (!box.isConnected || token !== revision)
+                    return;
+                const sizeText = file.size < 1024 ? file.size + ' B' :
+                    file.size < 1048576 ? (file.size / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' KB' :
+                        (file.size / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' MB';
+                name.textContent = file.name;
+                name.title = file.name;
+                size.textContent = sizeText + ' · Pronto para enviar';
+                selection.hidden = false;
+                pickText.textContent = 'Trocar arquivo';
+                box.dataset.valid = 'true';
+                box.classList.add('mg-upload-ready');
+                setStatus('Arquivo selecionado. O envio ainda não foi realizado.');
+                mgReceiptRefreshControls();
+            }
+            catch (error) {
+                if (!box.isConnected || token !== revision)
+                    return;
+                reset(error instanceof Error ? error.message : 'Não foi possível validar o arquivo.');
+            }
+        };
+        pick.addEventListener('click', () => { if (!mgBusy)
+            input.click(); });
+        clear.addEventListener('click', () => { if (!mgBusy) {
+            reset();
+            pick.focus();
+        } });
+        input.addEventListener('change', () => { void validate(); });
+        for (const event of ['dragenter', 'dragover'])
+            pick.addEventListener(event, (e) => {
+                const d = e;
+                d.preventDefault();
+                if (d.dataTransfer)
+                    d.dataTransfer.dropEffect = mgBusy ? 'none' : 'copy';
+                if (!mgBusy)
+                    pick.classList.add('mg-drag-active');
+            });
+        pick.addEventListener('dragleave', () => pick.classList.remove('mg-drag-active'));
+        pick.addEventListener('drop', (e) => {
+            e.preventDefault();
+            pick.classList.remove('mg-drag-active');
+            if (mgBusy)
+                return;
+            const files = e.dataTransfer?.files;
+            if (!files || files.length !== 1) {
+                reset('Selecione apenas um arquivo por comprovante.');
+                return;
+            }
+            try {
+                const transfer = new DataTransfer();
+                transfer.items.add(files[0]);
+                input.files = transfer.files;
+                void validate();
+            }
+            catch {
+                reset('Use o botão para escolher o arquivo neste navegador.');
+            }
+        });
+        const amount = document.getElementById(box.dataset.amount || '');
+        const user = document.getElementById(box.dataset.user || '');
+        amount?.addEventListener('input', mgReceiptRefreshControls);
+        user?.addEventListener('change', mgReceiptRefreshControls);
+    }
+    mgReceiptRefreshControls();
+}
 </script>
 <script>if(location.protocol==="https:" && "serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
 </body></html>

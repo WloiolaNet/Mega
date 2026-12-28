@@ -136,3 +136,59 @@ summary.has-ui-icon>.ui-icon{margin:0 7px 2px 2px;vertical-align:middle;color:#0
 }
 @media(max-width:420px){#multigroup .mg-group-header{padding:14px}.mg-head-stat{padding:10px}.mg-head-stat span{font-size:10px}.mg-head-stat strong{font-size:24px}.mg-tabbar button{gap:5px!important}#multigroup .mg-section-heading h3{font-size:16px}.mg-person-avatar{display:none}#multigroup .mg-roster-card th,#multigroup .mg-roster-card td{padding:9px 6px}#multigroup .mg-role-chip{font-size:10px}}
 @media print{.mg-tabbar,.mg-create,.mg-context,.mg-pane-inactive,#mgOwnerPanel{display:none!important}.mg-group-header{color:#000;background:white;box-shadow:none;border:1px solid #aaa}.mg-group-identity p,.mg-head-stat span{color:#333}.mg-member-badge{color:#333}.mg-head-stat{border-color:#999}}
+
+/* 7.3.1 - Private receipt upload: a single accessible, responsive file selection surface. */
+#multigroup .mg-receipt-form{background:#f7fbf8;border:1px solid #d8e9df;border-radius:14px;padding:18px;margin-top:12px}
+#multigroup .mg-receipt-form>h3{margin:0 0 6px;font-size:17px}
+#multigroup .mg-receipt-form>p.hint{margin:0 0 15px;line-height:1.5}
+#multigroup .mg-pay-layout{display:grid;grid-template-columns:minmax(260px,.92fr) minmax(0,1.08fr);gap:22px;align-items:start}
+#multigroup .mg-pay-information{display:grid;gap:10px;min-width:0}
+#multigroup .mg-pay-context{border:1px solid #dce7e0;background:#fff;border-radius:10px;min-width:0;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+#multigroup .mg-pay-context span{font-size:11px;color:var(--muted);font-weight:550}
+#multigroup .mg-pay-context strong{font-size:14px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+#multigroup .mg-pay-values{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(96px,.8fr);gap:10px;align-items:end}
+#multigroup .mg-pay-values .mg-pay-method{min-height:65px;justify-content:center;padding:8px 12px}
+#multigroup .mg-pay-values .mg-pay-method strong{color:#0a7257}
+#multigroup .mg-pay-information .field label,#multigroup .mg-field-title{margin:0 0 6px;font-size:12px;font-weight:680;color:var(--ink)}
+#multigroup .mg-pay-information>.hint{margin:0;font-size:12px}
+#multigroup .mg-pay-attachment{min-width:0}
+#multigroup .mg-upload{position:relative;min-width:0}
+#multigroup .mg-upload-native{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;padding:0!important;border:0!important;pointer-events:none;left:0;top:0}
+#multigroup .mg-dropzone{width:100%;min-height:162px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;border:1.5px dashed #9abdaf;border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;padding:17px 12px;transition:background .15s,border-color .15s,box-shadow .15s}
+#multigroup .mg-dropzone:hover:not(:disabled),#multigroup .mg-dropzone.mg-drag-active{border-color:#087d61;background:#e9f7ef;box-shadow:0 0 0 2px #0b80611b}
+#multigroup .mg-dropzone:focus-visible,#multigroup .mg-file-clear:focus-visible{outline:3px solid #6cbca2;outline-offset:3px}
+#multigroup .mg-dropzone:disabled{cursor:wait;opacity:.75}
+#multigroup .mg-upload-symbol{width:45px;height:45px;background:#e4f3eb;border-radius:12px;color:#087d61;display:grid;place-items:center;margin:0 0 4px}
+#multigroup .mg-upload-symbol .ui-icon{width:26px;height:26px;stroke-width:1.8}
+#multigroup .mg-dropzone strong{font-size:14px;font-weight:740;line-height:1.35}
+#multigroup .mg-drop-instruction{font-size:12px;color:#547264;line-height:1.4}
+#multigroup .mg-drop-formats{font-size:11px;color:#577268}
+#multigroup .mg-upload-ready .mg-dropzone{min-height:104px;background:#f1faf5;border-color:#7bb79e;padding:10px}
+#multigroup .mg-upload-ready .mg-upload-symbol{width:31px;height:31px;border-radius:8px;margin:0}
+#multigroup .mg-upload-ready .mg-upload-symbol .ui-icon{width:19px;height:19px}
+#multigroup .mg-upload-ready .mg-drop-instruction{display:none}
+#multigroup .mg-upload-invalid .mg-dropzone{border-color:#c06b63;background:#fff8f7}
+#multigroup .mg-file-selected{display:flex;align-items:center;gap:9px;border:1px solid #cce6d6;border-radius:10px;background:#fff;padding:10px;margin-top:9px;min-width:0}
+#multigroup .mg-file-symbol{height:35px;width:35px;flex:none;background:#e2f3e9;color:#097656;display:grid;place-items:center;border-radius:8px}
+#multigroup .mg-file-symbol .ui-icon{width:20px;height:20px}
+#multigroup .mg-file-description{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#multigroup .mg-file-description strong{font-size:12px;overflow-wrap:anywhere;line-height:1.35;font-weight:680}
+#multigroup .mg-file-description span{font-size:11px;color:#397456}
+#multigroup .mg-file-clear{width:36px;height:36px;flex:none;border:1px solid #d9e6dd;border-radius:8px;background:#fff;color:#547065;cursor:pointer}
+#multigroup .mg-file-clear:hover:not(:disabled){color:#a33c36;background:#fff1ef;border-color:#efcfc9}
+#multigroup .mg-file-status{font-size:12px;color:#356c55;margin:8px 0 0;line-height:1.45}
+#multigroup .mg-file-status.mg-file-error{color:#a13c36;font-weight:650}
+#multigroup .mg-pay-privacy{display:flex;align-items:center;gap:7px;font-size:11px;margin:9px 0 0;color:#527264;line-height:1.45}
+#multigroup .mg-pay-privacy .ui-icon{width:14px;height:14px;color:#087d61}
+#multigroup .mg-pay-submit{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid #dce9e1;margin-top:14px;padding-top:14px}
+#multigroup .mg-pay-submit .hint{font-size:12px;margin:0}
+#multigroup .mg-pay-submit .btn{min-height:43px;flex-shrink:0}
+#multigroup .mg-pay-submit .btn:disabled,#multigroup .mg-retry-actions .btn:disabled{opacity:1;background:#e5ece7;border:1px solid #d4dfd8;color:#708378;cursor:not-allowed}
+#multigroup .mg-retry-form{margin:12px 0;padding:14px;border:1px solid #dce9e1;border-radius:12px;background:#f7fbf8}
+#multigroup .mg-retry-form .mg-upload{max-width:570px}
+#multigroup .mg-retry-actions{margin-top:13px!important;gap:9px}
+input[type=file]:not(.mg-upload-native){font:inherit;color:var(--ink);border:1px solid #d6e3dc;border-radius:10px;background:#fff;padding:6px;max-width:100%;min-width:0}
+input[type=file]::file-selector-button{font:inherit;font-weight:650;color:#12654e;border:1px solid #c9e0d2;border-radius:7px;background:#e9f5ee;padding:8px 12px;margin-right:9px;cursor:pointer}
+input[type=file]::file-selector-button:hover{background:#d9eee1}
+@media(max-width:1000px){#multigroup .mg-pay-layout{gap:14px;grid-template-columns:minmax(220px,1fr) minmax(0,1fr)}}
+@media(max-width:720px){#multigroup .mg-receipt-form{padding:12px}#multigroup .mg-pay-layout{grid-template-columns:minmax(0,1fr);gap:14px}#multigroup .mg-pay-submit{align-items:stretch;flex-direction:column}#multigroup .mg-pay-submit .btn{width:100%}#multigroup .mg-pay-values{grid-template-columns:minmax(0,1.25fr) minmax(90px,.75fr)}#multigroup .mg-dropzone{min-height:150px}}
