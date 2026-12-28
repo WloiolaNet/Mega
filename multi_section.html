@@ -19,5 +19,11 @@
    <div id="mgAuditPanel" hidden><details class="mg-details"><summary>Auditoria do grupo</summary><div id="mgAuditList"></div></details></div><h3>Bolões do grupo</h3><div class="mg-toolbar"><div class="field"><label for="mgPool">Bolão</label><select id="mgPool"><option value="">Selecione um bolão</option></select></div><button id="mgRefreshPool" class="btn secondary">Atualizar bolão</button></div><div id="mgPoolDetail"></div></div>
   </div>
  </div>
+ <dialog id="mgReceiptDialog" aria-labelledby="mgReceiptTitle">
+  <div class="card-head"><div><h2 id="mgReceiptTitle">Comprovante privado</h2><p id="mgReceiptInfo" class="hint"></p></div><button id="mgReceiptClose" class="btn secondary" aria-label="Fechar comprovante">Fechar</button></div>
+  <div id="mgReceiptPreview"></div>
+  <div class="controls"><a id="mgReceiptOpen" class="btn secondary" target="_blank" rel="noopener noreferrer" hidden>Abrir PDF no navegador</a><a id="mgReceiptDownload" class="btn">Baixar arquivo original</a></div>
+  <p class="hint">Exibição local após autorização; fechar encerra a prévia. O arquivo baixado permanece no seu dispositivo.</p>
+ </dialog>
  <div id="mgStatus" class="notice" role="status">O acesso aos dados de grupos exige login.</div>
 </section>

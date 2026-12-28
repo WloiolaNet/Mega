@@ -1,6 +1,6 @@
-# MegaSena Lab 7.0.3 MultiGroup
+# MegaSena Lab 7.0.4 MultiGroup
 
-**Novidades 7.0.3:** [perfis, menus, publicação e visualizações](README_7_0_3.md). Aplique a migração 7.0.3 antes de publicar a interface.
+**Novidades 7.0.4:** [anexo administrativo de comprovantes, autoria e visualização privada](README_7_0_4.md). Aplique a migração 7.0.4 antes de publicar a interface.
 
 Veja [README_7_0_2.md](README_7_0_2.md): convites por e-mail confirmado e entrada automática.
 

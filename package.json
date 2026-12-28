@@ -1,6 +1,6 @@
 {
   "name": "megasena-lab-professional",
-  "version": "7.0.3",
+  "version": "7.0.4",
   "private": true,
   "description": "Ferramenta estática de análise histórica e combinatória",
   "scripts": {
@@ -8,7 +8,9 @@
     "test:browser": "node tests/test_browser.cjs && node tests/test_expert_browser.cjs && node tests/test_v61_browser.cjs",
     "test:rls": "node tests/test_rls.mjs",
     "test:rls:703": "node test_v703_rls.mjs",
-    "test:browser:703": "node test_v703_browser.cjs"
+    "test:browser:703": "node test_v703_browser.cjs",
+    "test:rls:704": "node test_v704_rls.mjs",
+    "test:browser:704": "node test_v704_browser.cjs"
   },
   "devDependencies": {
     "playwright": "^1.50.0",
