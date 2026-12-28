@@ -89,8 +89,9 @@ $('saveBtn').onclick=async()=>{
  }catch(e){status5('saveStatus',e.message)}
 };
 function renderSaved(){
- $('savedList').innerHTML=records.length?records.map(r=>{const result=Lab5.targetResult(r,fullRows,viradaRows),n=r.games.reduce((s,g)=>s+Lab.comb(g.length,6),0),best=result?Math.max(...Lab5.against(r.games,result).map(g=>g.hits)):null;return '<div class="pro-card"><div class="card-head"><div><h3>'+esc(r.name)+'</h3><p class="hint">'+recordTitle(r)+' · '+r.games.length+' jogos · '+intFmt(n)+' combinações nominais · referência '+money(n*r.price)+'</p><span class="pro-tag '+(result?'':'tag-warning')+'">'+(result?'Resultado disponível · máx. '+best+'/6':'Aguardando resultado na base')+'</span> <span class="pro-tag">'+(r.confirmed?'Aposta declarada':'Palpite simulado')+'</span></div><div class="pro-actions"><button class="btn" data-record="'+r.id+'">Conferir / abrir</button><button class="btn secondary" data-share="'+r.id+'">WhatsApp</button><button class="btn secondary" data-history-record="'+r.id+'">Histórico</button><button class="btn secondary" data-delete="'+r.id+'">Excluir local</button></div></div></div>'}).join(''):'<div class="empty">Nenhuma carteira salva neste navegador. Gere uma carteira, restaure seu Backup JSON ou entre na nuvem em Configurações.</div>';
+ $('savedList').innerHTML=records.length?records.map(r=>{const result=Lab5.targetResult(r,fullRows,viradaRows),n=r.games.reduce((s,g)=>s+Lab.comb(g.length,6),0),best=result?Math.max(...Lab5.against(r.games,result).map(g=>g.hits)):null;return '<div class="pro-card"><div class="card-head"><div><h3>'+esc(r.name)+'</h3><p class="hint">'+recordTitle(r)+' · '+r.games.length+' jogos · '+intFmt(n)+' combinações nominais · referência '+money(n*r.price)+'</p><span class="pro-tag '+(result?'':'tag-warning')+'">'+(result?'Resultado disponível · máx. '+best+'/6':'Aguardando resultado na base')+'</span> <span class="pro-tag">'+(r.confirmed?'Aposta declarada':'Palpite simulado')+'</span></div><div class="pro-actions"><button class="btn" data-record="'+r.id+'">Conferir / abrir</button><button class="btn secondary" data-cloud-save="'+r.id+'">Salvar no banco</button><button class="btn secondary" data-share="'+r.id+'">WhatsApp</button><button class="btn secondary" data-history-record="'+r.id+'">Histórico</button><button class="btn secondary" data-delete="'+r.id+'">Excluir local</button></div></div></div>'}).join(''):'<div class="empty">Nenhuma carteira salva neste navegador. Gere uma carteira, restaure seu Backup JSON ou entre na nuvem em Configurações.</div>';
  document.querySelectorAll('[data-record]').forEach(b=>b.onclick=()=>showRecord(b.dataset.record));
+ document.querySelectorAll('[data-cloud-save]').forEach(b=>b.onclick=()=>saveRecordCloud(b.dataset.cloudSave,b));
  document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>{const r=records.find(x=>x.id===b.dataset.share);if(r)shareGames(r.name+' — '+recordTitle(r),r.games)});
  document.querySelectorAll('[data-history-record]').forEach(b=>b.onclick=()=>{const r=records.find(x=>x.id===b.dataset.historyRecord);if(r){activateBase(r.kind);if(activeBase!==r.kind){alert('Importe a base geral antes de conferir.');return}setPage('conference');$('confInput').value=gameText(r.games);runConf()}});
  document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir esta carteira somente do navegador?'))return;records=records.filter(r=>r.id!==b.dataset.delete);if(typeof removeExpertLedger==='function')await removeExpertLedger(b.dataset.delete);await persistRecords();renderSaved();$('savedDetail').innerHTML=''})
@@ -179,6 +180,28 @@ $('cloudLogout').onclick=async()=>{try{if(cloudSession)await cloudRequest('/auth
 async function listCloud(){
  const out=[];for(let start=0;start<1000;start+=100){const r=await cloudRequest('/rest/v1/lab5_portfolios?select=id,payload&order=id.asc&limit=100&offset='+start);if(!Array.isArray(r))throw Error('Resposta inesperada.');for(const x of r){const normalized=Lab5.normalizeRecord(x.payload);if(x.id!==normalized.id)throw Error('Identidade de carteira não corresponde.');out.push(normalized)}if(r.length<100)return out}throw Error('Mais de 1.000 carteiras na nuvem; use exportação administrativa.')
 }
+function goCloudLogin(){setPage('settings');status5('cloudStatus','Entre com sua conta para salvar ou carregar carteiras do banco.');$('cloudEmail').focus()}
+async function saveRecordCloud(id,button){
+ if(!cloudSession){goCloudLogin();return}
+ const r=records.find(x=>x.id===id);if(!r)return;
+ const session=cloudSession;
+ if(!confirm('Salvar uma cópia de "'+r.name+'" no banco da conta '+session.user.email+'? Inclui os jogos e, se houver, nomes e cotas dos participantes.'))return;
+ button.disabled=true;
+ try{
+  status5('savedCloudStatus','Consultando o banco...');
+  const rows=await cloudRequest('/rest/v1/lab5_portfolios?select=id,payload&id=eq.'+encodeURIComponent(id));
+  if(cloudSession!==session)throw Error('A conta mudou; operação interrompida.');
+  if(!Array.isArray(rows)||rows.length>1)throw Error('Resposta inesperada do banco.');
+  if(rows.length){const old=Lab5.normalizeRecord(rows[0].payload);if(JSON.stringify(old)!==JSON.stringify(r))throw Error('Há uma versão diferente no banco. Nenhum registro foi sobrescrito.');status5('savedCloudStatus','Carteira já salva no banco. Nenhuma cópia duplicada criada.');return}
+  await cloudRequest('/rest/v1/lab5_portfolios','POST',{id:r.id,user_id:session.user.id,payload:r});
+  status5('savedCloudStatus','Carteira "'+r.name+'" salva no banco com sucesso.');
+ }catch(e){status5('savedCloudStatus','Não foi possível confirmar a gravação no banco. A carteira local foi preservada. '+e.message)}finally{button.disabled=false}
+}
+$('savedCloudPull').onclick=async()=>{
+ if(!cloudSession){goCloudLogin();return}
+ const session=cloudSession;$('savedCloudPull').disabled=true;
+ try{status5('savedCloudStatus','Carregando suas carteiras...');const items=await listCloud();if(cloudSession!==session)throw Error('A conta mudou; operação interrompida.');const r=mergeRecords(items),ok=await persistRecords();renderSaved();renderCloud(items);status5('savedCloudStatus',items.length+' no banco; '+r.added+' novas; '+r.conflicts+' conflitos preservados.'+(ok?'':' A cópia local não foi persistida; exporte um backup JSON.'))}catch(e){status5('savedCloudStatus',e.message)}finally{$('savedCloudPull').disabled=false}
+};
 function renderCloud(cloudRecords){
  $('cloudList').innerHTML=cloudRecords.length?'<h3>Minhas carteiras na nuvem</h3>'+cloudRecords.map(r=>'<div class="pro-card"><div class="card-head"><div><strong>'+esc(r.name)+'</strong><p class="hint">'+recordTitle(r)+' · '+r.games.length+' jogos</p></div><button class="btn secondary" data-cloud-delete="'+r.id+'">Excluir da nuvem</button></div></div>').join(''):'<p class="hint">Nenhuma carteira na nuvem.</p>';
  document.querySelectorAll('[data-cloud-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir da nuvem esta carteira? A cópia local permanece.'))return;try{await cloudRequest('/rest/v1/lab5_portfolios?id=eq.'+encodeURIComponent(b.dataset.cloudDelete),'DELETE');renderCloud(await listCloud());status5('cloudStatus','Registro excluído da nuvem.')}catch(e){status5('cloudStatus',e.message)}})

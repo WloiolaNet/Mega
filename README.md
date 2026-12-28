@@ -1,11 +1,18 @@
-# MegaSena Lab 6.1 Expert
+# MegaSena Lab 6.2 Expert
 Aplicação de análise histórica e engenharia combinatória. Consolida as etapas 5.1 Cloud, 5.2 Analytics, 5.3 Intelligence, 5.4 Bolão Manager e 6.0 Expert. Não realiza apostas, não movimenta pagamentos e não prevê resultados.
+
+## Revisão 6.2 — Banco de dados
+
+- Projeto Supabase provisionado com RLS; conexão pública incorporada ao site.
+- Em Meus palpites, Salvar no banco envia uma carteira selecionada e Carregar carteiras do banco recupera os registros da conta conectada. Não há envio automático.
+- Crie o usuário no painel Authentication → Users; utilize e-mail e senha no aplicativo.
+- Não coloque segredos no repositório. O arquivo public-config.json contém somente URL e chave pública.
 
 ## Revisão 6.1
 - Ajuste de espaçamento e largura em filtros e controles (desktop e celular).
 - Gestão de bolões lista todas as carteiras locais e permite criar um bolão a partir de uma carteira sem participantes, preservando o original.
 - Configurações indicam o estado da nuvem, disponibilizam restauração de backup e aceitam configuração pública de implantação.
-- O site foi publicado em https://wloiolanet.github.io/Mega/ na versão 6.0. A implantação 6.1 depende de envio dos arquivos revisados. O Supabase ainda não foi provisionado.
+- Site: https://wloiolanet.github.io/Mega/.
 - Banco local usa o mesmo IndexedDB para preservar as carteiras na mesma origem. Migração de arquivo HTML/ outro dispositivo é feita via backup JSON.
 
 

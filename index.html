@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 6.1 Expert</title>
-<script id="deploymentCloud" type="application/json">null</script>
+<title>MegaSena Lab 6.2 Expert</title>
+<script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Análise estatística, cobertura combinatória e conferência de carteiras da Mega-Sena.">
@@ -50,7 +50,7 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 
 @media(min-width:701px){.data-controls select#baseType{min-width:175px}.nav button{font-size:13px;padding:10px 12px}}
 
-/* 6.1: equal-width independent fields, no intrinsic select overflow. */
+/* 6.2: equal-width independent fields, no intrinsic select overflow. */
 .top{flex-wrap:wrap;gap:18px 24px}
 .top>div:first-child{min-width:0;flex:1 1 220px}
 .data-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(100%,414px);flex:0 1 414px;min-width:0}
@@ -94,10 +94,10 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 <button data-page="history"><span>▤</span>Base histórica</button>
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 6.1 Expert</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 6.2 Expert</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 6.1 · Expert</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 6.2 · Expert</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -201,7 +201,7 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 <div class="controls"><div class="field"><label for="savePrice">Preço de referência da combinação simples (R$)</label><input id="savePrice" type="number" min="0" step=".01" value="6"></div><label class="checkline"><input id="saveConfirmed" type="checkbox">Marcar como aposta realizada (declaração manual)</label></div>
 <details><summary>Bolão opcional — participantes e cotas</summary><p class="hint">Use apelidos ou nomes curtos. Um participante por linha, no formato Nome;quantidade de cotas. Não inclua CPF, telefone ou dados bancários.</p><textarea id="groupInput" rows="4" placeholder="Participante A;2&#10;Participante B;1"></textarea></details>
 <div class="controls"><button class="btn secondary" id="saveCurrent">Usar carteira atual</button><button class="btn" id="saveBtn">Salvar carteira</button></div><div id="saveStatus" class="hint" role="status"></div></div>
-<div class="card" style="margin-top:18px"><div class="card-head"><div><h2>Carteiras salvas</h2><div id="storeStatus" class="hint" role="status">Abrindo banco local...</div></div><div class="controls"><button class="btn secondary" id="backupBtn">Backup JSON</button><button class="btn secondary" id="savedPrint">Imprimir / PDF</button><label class="btn secondary file-label">Restaurar backup<input id="restoreFile" type="file" accept=".json,application/json"></label></div></div><p class="hint">Veio de uma versão HTML local ou de outro aparelho? Exporte o Backup JSON naquele dispositivo e restaure aqui. O navegador não compartilha automaticamente os dados entre endereços.</p><div id="savedList"></div></div>
+<div class="card" style="margin-top:18px"><div class="card-head"><div><h2>Carteiras salvas</h2><div id="storeStatus" class="hint" role="status">Abrindo banco local...</div></div><div class="controls"><button class="btn secondary" id="backupBtn">Backup JSON</button><button class="btn secondary" id="savedPrint">Imprimir / PDF</button><label class="btn secondary file-label">Restaurar backup<input id="restoreFile" type="file" accept=".json,application/json"></label></div></div><p class="hint">Veio de uma versão HTML local ou de outro aparelho? Exporte o Backup JSON naquele dispositivo e restaure aqui. O navegador não compartilha automaticamente os dados entre endereços.</p><div class="controls"><button class="btn secondary" id="savedCloudPull">Carregar carteiras do banco</button></div><div id="savedCloudStatus" class="notice" role="status">Acesse sua conta para sincronizar com o banco.</div><div id="savedList"></div></div>
 <div id="savedDetail" style="margin-top:18px"></div>
 </section>
 <section class="section" id="budget">
@@ -224,7 +224,7 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 </section>
 
 <section class="section" id="dashboard">
- <div class="expert-hero"><div><div class="kicker">Painel de acompanhamento</div><h2>Visão de desempenho</h2><p>Confira suas carteiras registradas e acompanhe a disponibilidade dos resultados.</p></div><div class="expert-hero-code">6.1</div></div>
+ <div class="expert-hero"><div><div class="kicker">Painel de acompanhamento</div><h2>Visão de desempenho</h2><p>Confira suas carteiras registradas e acompanhe a disponibilidade dos resultados.</p></div><div class="expert-hero-code">6.2</div></div>
  <div id="dashMetrics" class="grid4"></div>
  <div class="grid2"><div class="card"><h2>Acompanhamento das carteiras</h2><p class="hint">Acumulado de registros locais; não significa prêmio recebido.</p><div id="dashHits"></div></div><div class="card"><h2>Atualização da base</h2><div id="dashBase"></div><div class="controls"><button class="btn" id="dashUpdate">Consultar CAIXA</button><button class="btn secondary" id="dashHistory">Base histórica</button></div><div id="dashUpdateStatus" class="hint" role="status"></div></div></div>
  <div class="card"><div class="card-head"><div><h2>Desempenho registrado por carteira</h2><div class="hint">Separação entre registros anteriores à data do sorteio e análises retrospectivas; data local não é carimbo oficial.</div></div><div class="pro-actions"><button class="btn secondary" id="dashExport">Exportar CSV</button><button class="btn secondary" id="dashPrint">Imprimir / PDF</button></div></div>
@@ -4548,8 +4548,9 @@ $('saveBtn').onclick=async()=>{
  }catch(e){status5('saveStatus',e.message)}
 };
 function renderSaved(){
- $('savedList').innerHTML=records.length?records.map(r=>{const result=Lab5.targetResult(r,fullRows,viradaRows),n=r.games.reduce((s,g)=>s+Lab.comb(g.length,6),0),best=result?Math.max(...Lab5.against(r.games,result).map(g=>g.hits)):null;return '<div class="pro-card"><div class="card-head"><div><h3>'+esc(r.name)+'</h3><p class="hint">'+recordTitle(r)+' · '+r.games.length+' jogos · '+intFmt(n)+' combinações nominais · referência '+money(n*r.price)+'</p><span class="pro-tag '+(result?'':'tag-warning')+'">'+(result?'Resultado disponível · máx. '+best+'/6':'Aguardando resultado na base')+'</span> <span class="pro-tag">'+(r.confirmed?'Aposta declarada':'Palpite simulado')+'</span></div><div class="pro-actions"><button class="btn" data-record="'+r.id+'">Conferir / abrir</button><button class="btn secondary" data-share="'+r.id+'">WhatsApp</button><button class="btn secondary" data-history-record="'+r.id+'">Histórico</button><button class="btn secondary" data-delete="'+r.id+'">Excluir local</button></div></div></div>'}).join(''):'<div class="empty">Nenhuma carteira salva neste navegador. Gere uma carteira, restaure seu Backup JSON ou entre na nuvem em Configurações.</div>';
+ $('savedList').innerHTML=records.length?records.map(r=>{const result=Lab5.targetResult(r,fullRows,viradaRows),n=r.games.reduce((s,g)=>s+Lab.comb(g.length,6),0),best=result?Math.max(...Lab5.against(r.games,result).map(g=>g.hits)):null;return '<div class="pro-card"><div class="card-head"><div><h3>'+esc(r.name)+'</h3><p class="hint">'+recordTitle(r)+' · '+r.games.length+' jogos · '+intFmt(n)+' combinações nominais · referência '+money(n*r.price)+'</p><span class="pro-tag '+(result?'':'tag-warning')+'">'+(result?'Resultado disponível · máx. '+best+'/6':'Aguardando resultado na base')+'</span> <span class="pro-tag">'+(r.confirmed?'Aposta declarada':'Palpite simulado')+'</span></div><div class="pro-actions"><button class="btn" data-record="'+r.id+'">Conferir / abrir</button><button class="btn secondary" data-cloud-save="'+r.id+'">Salvar no banco</button><button class="btn secondary" data-share="'+r.id+'">WhatsApp</button><button class="btn secondary" data-history-record="'+r.id+'">Histórico</button><button class="btn secondary" data-delete="'+r.id+'">Excluir local</button></div></div></div>'}).join(''):'<div class="empty">Nenhuma carteira salva neste navegador. Gere uma carteira, restaure seu Backup JSON ou entre na nuvem em Configurações.</div>';
  document.querySelectorAll('[data-record]').forEach(b=>b.onclick=()=>showRecord(b.dataset.record));
+ document.querySelectorAll('[data-cloud-save]').forEach(b=>b.onclick=()=>saveRecordCloud(b.dataset.cloudSave,b));
  document.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>{const r=records.find(x=>x.id===b.dataset.share);if(r)shareGames(r.name+' — '+recordTitle(r),r.games)});
  document.querySelectorAll('[data-history-record]').forEach(b=>b.onclick=()=>{const r=records.find(x=>x.id===b.dataset.historyRecord);if(r){activateBase(r.kind);if(activeBase!==r.kind){alert('Importe a base geral antes de conferir.');return}setPage('conference');$('confInput').value=gameText(r.games);runConf()}});
  document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir esta carteira somente do navegador?'))return;records=records.filter(r=>r.id!==b.dataset.delete);if(typeof removeExpertLedger==='function')await removeExpertLedger(b.dataset.delete);await persistRecords();renderSaved();$('savedDetail').innerHTML=''})
@@ -4638,6 +4639,28 @@ $('cloudLogout').onclick=async()=>{try{if(cloudSession)await cloudRequest('/auth
 async function listCloud(){
  const out=[];for(let start=0;start<1000;start+=100){const r=await cloudRequest('/rest/v1/lab5_portfolios?select=id,payload&order=id.asc&limit=100&offset='+start);if(!Array.isArray(r))throw Error('Resposta inesperada.');for(const x of r){const normalized=Lab5.normalizeRecord(x.payload);if(x.id!==normalized.id)throw Error('Identidade de carteira não corresponde.');out.push(normalized)}if(r.length<100)return out}throw Error('Mais de 1.000 carteiras na nuvem; use exportação administrativa.')
 }
+function goCloudLogin(){setPage('settings');status5('cloudStatus','Entre com sua conta para salvar ou carregar carteiras do banco.');$('cloudEmail').focus()}
+async function saveRecordCloud(id,button){
+ if(!cloudSession){goCloudLogin();return}
+ const r=records.find(x=>x.id===id);if(!r)return;
+ const session=cloudSession;
+ if(!confirm('Salvar uma cópia de "'+r.name+'" no banco da conta '+session.user.email+'? Inclui os jogos e, se houver, nomes e cotas dos participantes.'))return;
+ button.disabled=true;
+ try{
+  status5('savedCloudStatus','Consultando o banco...');
+  const rows=await cloudRequest('/rest/v1/lab5_portfolios?select=id,payload&id=eq.'+encodeURIComponent(id));
+  if(cloudSession!==session)throw Error('A conta mudou; operação interrompida.');
+  if(!Array.isArray(rows)||rows.length>1)throw Error('Resposta inesperada do banco.');
+  if(rows.length){const old=Lab5.normalizeRecord(rows[0].payload);if(JSON.stringify(old)!==JSON.stringify(r))throw Error('Há uma versão diferente no banco. Nenhum registro foi sobrescrito.');status5('savedCloudStatus','Carteira já salva no banco. Nenhuma cópia duplicada criada.');return}
+  await cloudRequest('/rest/v1/lab5_portfolios','POST',{id:r.id,user_id:session.user.id,payload:r});
+  status5('savedCloudStatus','Carteira "'+r.name+'" salva no banco com sucesso.');
+ }catch(e){status5('savedCloudStatus','Não foi possível confirmar a gravação no banco. A carteira local foi preservada. '+e.message)}finally{button.disabled=false}
+}
+$('savedCloudPull').onclick=async()=>{
+ if(!cloudSession){goCloudLogin();return}
+ const session=cloudSession;$('savedCloudPull').disabled=true;
+ try{status5('savedCloudStatus','Carregando suas carteiras...');const items=await listCloud();if(cloudSession!==session)throw Error('A conta mudou; operação interrompida.');const r=mergeRecords(items),ok=await persistRecords();renderSaved();renderCloud(items);status5('savedCloudStatus',items.length+' no banco; '+r.added+' novas; '+r.conflicts+' conflitos preservados.'+(ok?'':' A cópia local não foi persistida; exporte um backup JSON.'))}catch(e){status5('savedCloudStatus',e.message)}finally{$('savedCloudPull').disabled=false}
+};
 function renderCloud(cloudRecords){
  $('cloudList').innerHTML=cloudRecords.length?'<h3>Minhas carteiras na nuvem</h3>'+cloudRecords.map(r=>'<div class="pro-card"><div class="card-head"><div><strong>'+esc(r.name)+'</strong><p class="hint">'+recordTitle(r)+' · '+r.games.length+' jogos</p></div><button class="btn secondary" data-cloud-delete="'+r.id+'">Excluir da nuvem</button></div></div>').join(''):'<p class="hint">Nenhuma carteira na nuvem.</p>';
  document.querySelectorAll('[data-cloud-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir da nuvem esta carteira? A cópia local permanece.'))return;try{await cloudRequest('/rest/v1/lab5_portfolios?id=eq.'+encodeURIComponent(b.dataset.cloudDelete),'DELETE');renderCloud(await listCloud());status5('cloudStatus','Registro excluído da nuvem.')}catch(e){status5('cloudStatus',e.message)}})
