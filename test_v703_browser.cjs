@@ -1,0 +1,62 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path');
+(async()=>{
+const br=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox']});
+const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',G='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',P='cccccccc-cccc-4ccc-8ccc-cccccccccccc',I='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',PAY='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+const groups=[],members=[],invites=[],pools=[],allocations=[],payments=[],pool_views=[],events=[],errors=[],uploads=[];
+const state={groups,members,invites,pools,allocations,payments,pool_views,events};
+const person=u=>members.find(m=>m.user_id===u&&m.active);
+const can=(u,a)=>u===A||person(u)?.access_role==='administrator'&&person(u).permissions.includes(a)||person(u)?.access_role==='participant'&&['receipt','ack'].includes(a);
+async function login(user,width=1440){
+ const ctx=await br.newContext({viewport:{width,height:900}});await ctx.route('https://*.supabase.co/**',async route=>{
+ const r=route.request(),url=new URL(r.url()),method=r.method(),headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
+ const ok=json=>route.fulfill({status:200,headers,json}),empty=()=>route.fulfill({status:204,headers}),bad=()=>route.fulfill({status:400,headers,json:{code:'P0001',message:'Acesso negado'}});
+ if(method==='OPTIONS')return empty();
+ if(url.pathname.includes('/auth/v1/token'))return ok({access_token:user,user:{id:user,email:user===A?'dono@example.com':'convidado@example.com'}});
+ if(url.pathname==='/auth/v1/logout')return empty();
+ if(url.pathname.startsWith('/rest/v1/rpc/lab7_')){
+ const a=url.pathname.split('lab7_')[1],b=r.postDataJSON();
+ if(a==='can_create_group')return ok(user===A);
+ if(a==='claim_email_invites'){if(user===B&&invites.length&&!person(B)){members.push({group_id:G,user_id:B,nickname:'Convidado',active:true,access_role:'viewer',permissions:[],menus:[]});invites[0].used_at=new Date().toISOString();return ok([G])}return ok([])}
+ if(a==='create_group'){assert.equal(user,A);groups.push({id:G,name:b.p_name,owner_id:A});members.push({group_id:G,user_id:A,nickname:b.p_nickname,active:true,access_role:'viewer',permissions:[],menus:[]});return ok(G)}
+ if(a==='make_email_invite'){assert.equal(user,A);invites.push({code:I,group_id:G,expires_at:'2099-01-01T00:00:00Z',invited_email:b.p_email,invited_name:b.p_nickname});return ok(I)}
+ if(a==='publish_saved'||a==='create_pool'){if(!can(user,'publish'))return bad();if(a==='publish_saved')assert.ok(b.p_record);pools.push({id:P,group_id:G,name:b.p_name,kind:b.p_kind,target:b.p_target,games:b.p_games});return ok(P)}
+ if(a==='set_access'){assert.equal(user,A);const m=person(b.p_user);m.access_role=b.p_role;m.permissions=b.p_permissions;m.menus=b.p_menus;return empty()}
+ if(a==='mark_view'){if(!person(user)||b.p_ack&&!can(user,'ack'))return bad();let v=pool_views.find(v=>v.user_id===user);if(!v){v={group_id:G,pool_id:P,user_id:user,first_seen_at:'2026-12-28T20:00:00Z'};pool_views.push(v)}v.last_seen_at='2026-12-28T20:00:00Z';if(b.p_ack)v.ack_at=v.last_seen_at;return empty()}
+ if(a==='set_allocation'){assert.equal(user,A);allocations.push({pool_id:P,group_id:G,user_id:b.p_user,shares:b.p_shares,due_cents:b.p_due_cents});return empty()}
+ if(a==='begin_payment'){assert.equal(user,B);assert.ok(can(B,'receipt'));payments.push({id:PAY,pool_id:P,group_id:G,user_id:B,amount_cents:b.p_amount,mime:b.p_mime,receipt_path:[G,P,B,PAY].join('/'),status:'uploading',created_at:'2026-12-28T20:00:00Z'});return ok(PAY)}
+ if(a==='submit_payment'){payments[0].status='submitted';return empty()}
+ if(a==='review_payment'){assert.equal(user,A);payments[0].status='confirmed';return empty()}
+ throw Error('RPC não simulada '+a);
+ }
+ if(url.pathname.startsWith('/rest/v1/lab7_')){
+ const t=url.pathname.split('lab7_')[1];if(!person(user))return ok([]);
+ let rows=state[t];if(!rows)throw Error('Tabela não simulada '+t);
+ if(t==='members'&&!can(user,'members')&&!can(user,'finance')&&!can(user,'audit'))rows=rows.filter(m=>m.user_id===user);
+ if(['payments','allocations'].includes(t)&&!can(user,'finance'))rows=rows.filter(x=>x.user_id===user);
+ if(t==='pool_views'&&!can(user,'audit'))rows=rows.filter(x=>x.user_id===user);
+ if(t==='events'&&!can(user,'audit')||t==='invites'&&!can(user,'members'))rows=[];
+ return ok(rows)
+ }
+ if(url.pathname.startsWith('/storage/v1/object/')&&method==='POST'){assert.equal(user,B);uploads.push(r.postDataBuffer());return ok({Key:'test'})}
+ return route.fulfill({status:404,headers})
+ });
+ const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+ await page.goto('file://'+path.resolve(__dirname,'index.html'));await page.waitForFunction(()=>!document.querySelector('#cloudLogin').disabled);await page.evaluate(()=>setPage('settings'));
+ await page.fill('#cloudEmail',user===A?'dono@example.com':'convidado@example.com');await page.fill('#cloudPassword','synthetic-only');await page.click('#cloudLogin');await page.waitForFunction(()=>document.querySelector('#multigroup').classList.contains('active'));return page
+}
+const wait=(p,txt)=>p.waitForFunction(t=>document.querySelector('#mgStatus').textContent.includes(t),txt);
+const refresh=async p=>{await p.click('#mgRefresh');await wait(p,'Bolão e registros')};
+const a=await login(A);await wait(a,'Nenhum grupo');assert.ok(await a.locator('#mgCreateCard').isVisible());await a.fill('#mgNewName','Grupo teste');await a.fill('#mgNewNick','Dono');await a.click('#mgCreate');await wait(a,'Grupo privado criado');
+await a.fill('#mgInviteEmail','convidado@example.com');await a.click('#mgMakeEmailInvite');await wait(a,'Convite direcionado registrado');
+await a.evaluate(()=>{records=[Lab5.makeRecord({name:'Carteira de teste',kind:'virada',target:2026,games:[[1,2,3,4,5,6]],price:6,group:[],confirmed:false})];renderSaved();setPage('mygames')});
+await a.locator('[data-mg-publish-record]').click();await a.waitForFunction(()=>document.querySelector('#mgPoolName').value==='Carteira de teste');await a.click('#mgCreatePool');await wait(a,'Bolão privado publicado');assert.equal(pools.length,1);
+const b=await login(B,390);await wait(b,'Grupo aberto automaticamente');assert.equal(await b.locator('#mgGroupName').textContent(),'Grupo teste');assert.ok(await b.locator('#mgCreateCard').isHidden());assert.ok(await b.locator('#mgJoinCard').isHidden());assert.ok(await b.locator('#mgOwnerPanel').isHidden());assert.deepEqual(await b.locator('.nav button:not([hidden])').evaluateAll(bs=>bs.map(b=>b.dataset.page)),['multigroup']);
+await b.evaluate(()=>setPage('generator'));assert.ok(await b.locator('#multigroup').evaluate(e=>e.classList.contains('active')));assert.ok(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+await b.locator('#mgGamesDetails summary').click();await wait(b,'Visualização registrada');assert.equal(pool_views.length,1);await refresh(a);assert.match(await a.locator('#mgTracking').textContent(),/Convidado/);
+await a.locator('#mgAccessPanel summary').click();await a.selectOption('#mgAccessUser',B);await a.selectOption('#mgAccessRole','participant');await a.click('#mgSaveAccess');await wait(a,'Perfil e permissões gravados');
+await refresh(b);await b.click('#mgAck');await wait(b,'Ciência confirmada');assert.ok(pool_views[0].ack_at);
+await a.selectOption('#mgAllocUser',B);await a.fill('#mgAllocDue','6,00');await a.click('#mgAllocSave');await wait(a,'Cotas gravadas');await refresh(b);assert.ok(await b.locator('#mgPaySubmit').isVisible());const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH6sAAAAASUVORK5CYII=','base64');await b.locator('#mgPayFile').setInputFiles({name:'teste.png',mimeType:'image/png',buffer:png});await b.click('#mgPaySubmit');await wait(b,'Aguardando conferência');await refresh(a);await a.locator('[data-mg-confirm]').click();await wait(a,'Pagamento confirmado manualmente');
+await a.selectOption('#mgAccessRole','administrator');await a.locator('[data-mg-function="publish"]').check();await a.locator('[data-mg-menu="mygames"]').check();await a.click('#mgSaveAccess');await wait(a,'Perfil e permissões gravados');await refresh(b);assert.ok(await b.locator('#mgPublishPanel').isVisible());assert.ok(await b.locator('#mgAccessPanel').isHidden());assert.ok(await b.locator('#mgManageMembers').isHidden());assert.ok(await b.locator('#mgAllocSave').count()===0);assert.deepEqual(await b.locator('.nav button:not([hidden])').evaluateAll(bs=>bs.map(b=>b.dataset.page)),['mygames','multigroup']);
+await a.selectOption('#mgAccessRole','viewer');await a.click('#mgSaveAccess');await wait(a,'Perfil e permissões gravados');await refresh(b);assert.ok(await b.locator('#mgPublishPanel').isHidden());assert.deepEqual(await b.locator('.nav button:not([hidden])').evaluateAll(bs=>bs.map(b=>b.dataset.page)),['multigroup']);assert.deepEqual(errors,[]);
+await br.close();console.log('OK 7.0.3: desktop e celular, carteira salva, login de visualizador, menus, controle de perfis, visualização, ciência, Pix simulado e revogação do delegado.')
+})().catch(e=>{console.error(e);process.exit(1)})
