@@ -1,4 +1,6 @@
-# MegaSena Lab 7.6.2 MultiGroup
+# MegaSena Lab 7.6.3 MultiGroup
+
+**Novidades 7.6.3:** Consulta online de resultados encerrados e rateios oficiais por faixa, contabilização separada de prêmios efetivamente recebidos e distribuições realizadas, cotas congeladas no primeiro recebimento, comprovantes privados e estimativa provisória de custos. Requer migration_7_6_3.sql após 7.6.0. A consulta nunca usa o prêmio estimado do próximo concurso.
 
 **Novidades 7.6.2:** Preço da carteira reaproveitado na publicação e preenchimento sugerido da despesa; confirmação explícita do pagamento real, alertas de custo e prevenção de sugestão duplicada. Nenhuma migração SQL adicional.
 

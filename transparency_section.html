@@ -39,7 +39,32 @@
   </div>
   <div class="tp-lower">
    <div class="card tp-card"><div class="tp-heading"><div class="mg-section-icon" data-icon="user-round"></div><div><h3>Minhas cotas e pagamentos</h3><p class="hint">Registros individuais da sua conta neste bolão.</p></div></div><div id="tpMine"></div></div>
-   <div class="card tp-card"><div class="tp-heading"><div class="mg-section-icon" data-icon="calculator"></div><div><h3>Simulação de rateio</h3><p class="hint">Apenas divisão aritmética por cotas atribuídas. Não é previsão ou garantia de prêmio.</p></div></div><div class="field"><label for="tpPrize">Valor hipotético a dividir (R$)</label><input id="tpPrize" inputmode="decimal" placeholder="Informe um valor"></div><div id="tpSplit" class="tp-split" aria-live="polite">Informe um valor para calcular.</div></div>
+   <div class="card tp-card"><div class="tp-heading"><div class="mg-section-icon" data-icon="calculator"></div><div><h3>Rateio da premiação</h3><p class="hint">Conferência após o sorteio. Somente valores efetivamente recebidos entram no livro financeiro.</p></div></div>
+    <div id="awOfficial" class="tp-split" aria-live="polite">Aguardando resultado.</div>
+    <div class="tp-actions"><button id="awRefresh" class="btn secondary" data-icon="refresh-cw">Consultar resultado oficial</button><button id="awPublishResult" class="btn secondary" data-icon="file-check" hidden>Preparar publicação do resultado</button></div>
+    <div id="awMine" class="tp-split">Nenhum recebimento confirmado.</div>
+    <div class="field" hidden><input id="tpPrize" inputmode="decimal"></div><div id="tpSplit" hidden></div>
+   </div>
+  </div>
+  <div class="card tp-card" id="awLedgerCard">
+   <div class="tp-heading"><div class="mg-section-icon" data-icon="receipt"></div><div><h3>Prestação de contas da premiação</h3><p class="hint">Recebimentos e distribuições já realizados. Arquivos privados; nenhum pagamento é executado pelo aplicativo.</p></div></div>
+   <div id="awLedger" class="tp-metrics"></div>
+   <p id="awStatus" class="hint" role="status" aria-live="polite"></p>
+   <div id="awAdmin" hidden>
+    <details class="mg-details" open><summary data-icon="plus-circle">Registrar movimentação já realizada</summary>
+    <div class="tp-expense-fields">
+     <div class="field"><label for="awKind">Tipo de registro</label><select id="awKind"><option value="received">Prêmio recebido</option><option value="distributed">Distribuição já realizada</option></select></div>
+     <div class="field"><label for="awDate">Data efetiva</label><input type="date" id="awDate"></div>
+     <div class="field"><label for="awAmount">Valor efetivo (R$)</label><input id="awAmount" inputmode="decimal" placeholder="0,00"></div>
+    </div>
+    <div class="field" id="awMemberField" hidden><label for="awMember">Integrante</label><select id="awMember"></select></div>
+    <div class="tp-file-block"><span data-icon="file-up" class="tp-file-icon"></span><div><strong>Comprovante (opcional)</strong><span class="hint" id="awFileName">PDF, JPG ou PNG · até 5 MB · privado</span></div><label for="awFile" class="btn secondary tp-file-label">Selecionar arquivo</label><input id="awFile" class="tp-file-input" type="file" accept="application/pdf,image/jpeg,image/png"></div>
+    <div class="tp-actions"><button id="awSave" class="btn" data-icon="save">Registrar valor efetivo</button></div>
+    <p class="hint">Na primeira declaração de recebimento, as cotas atribuídas são congeladas no livro de premiação. A distribuição é calculada em centavos, sem exceder o saldo individual.</p>
+    </details>
+    <div id="awParticipants"></div>
+   </div>
+   <div id="awEntries"></div>
   </div>
   <div class="card tp-card" id="tpFinancePanel" hidden><div class="tp-heading"><div class="mg-section-icon" data-icon="users-round"></div><div><h3>Arrecadação por integrante</h3><p class="hint">Visível exclusivamente à gestão financeira autorizada.</p></div></div><div id="tpParticipants"></div></div>
  </div>

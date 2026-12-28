@@ -40,7 +40,7 @@ async function official(n=null){
  try{const res=await fetch(CAIXA+(n===null?'':'/'+n),{signal:ctl.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});if(!res.ok)throw Error('CAIXA retornou HTTP '+res.status);const j=await res.json(),contest=Number(j.numero),nums=(j.listaDezenas||[]).map(Number).sort((a,b)=>a-b),parts=String(j.dataApuracao||'').split('/'),date=parts.length===3?parts.reverse().join('-'):'',today=new Date().toISOString().slice(0,10);
   if(j.tipoJogo!=='MEGA_SENA'||!Number.isInteger(contest)||contest<1||(n!==null&&contest!==n)||!Lab.valid(nums)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date>today)throw Error('Resposta histórica inválida.');
   const rates=[3,2,1].map(k=>{const x=j.listaRateioPremio?.find(a=>Number(a.faixa)===k),v=x?.valorPremio;return typeof v==='number'&&Number.isFinite(v)&&v>=0?Math.round(v*100):null});
-  return {contest,date,year:Number(date.slice(0,4)),nums,rates}
+  return {contest,date,year:Number(date.slice(0,4)),nums,rates,special:Number(j.indicadorConcursoEspecial)}
  }finally{clearTimeout(timer)}
 }
 const sameOfficial=(r,s)=>r.contest===s.contest&&r.date===s.date&&Lab.key(r.nums)===Lab.key(s.nums);

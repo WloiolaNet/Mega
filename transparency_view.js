@@ -54,7 +54,7 @@ function tpReset(){
  $('tpContent').hidden=true;$('tpFinancePanel').hidden=true;
  $('tpParticipants').replaceChildren();$('tpExpenseAdmin').replaceChildren();$('tpPrintReport')?.replaceChildren();document.body.classList.remove('tp-printing');
  for(const id of ['tpDescription','tpAmount','tpPrice','tpPrize','tpFile'])$(id).value='';
- tpClearExpenseDraft();$('tpExpenseDate').max=resDateLimit();$('tpExpenseSuggestion').hidden=true;$('tpPriceSource').hidden=true;tpStatus('Aguardando sincronização.');
+ tpClearExpenseDraft();if(window.awLedgerInitialized)awReset();$('tpExpenseDate').max=resDateLimit();$('tpExpenseSuggestion').hidden=true;$('tpPriceSource').hidden=true;tpStatus('Aguardando sincronização.');
 }
 function tpPopulate(){
  const active=mgPools.filter(p=>!p.deleting_at);
@@ -69,11 +69,11 @@ async function tpGroupLoaded(s){
 function tpMetric(label,val,detail='',ico='wallet',negative=false){return '<div class="tp-metric'+(negative?' tp-negative':'')+'"><span class="tp-metric-label"><span data-icon="'+esc(ico)+'" aria-hidden="true"></span>'+esc(label)+'</span><strong>'+esc(val)+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div>'}
 function tpMetricGroup(g){return tpMetric('Arrecadado confirmado',tpFmt(g.confirmed),'Conferência manual','wallet')+tpMetric('Total atribuído',tpFmt(g.due),'Cotas atribuídas','users-round')+tpMetric('Saldo a arrecadar',tpFmt(Math.max(0,g.due-g.confirmed)),tpFmt(g.submitted)+' em conferência','clock')+tpMetric('Custo estimado',g.missing_price?'Parcial · '+tpFmt(g.known_estimated_cost):tpFmt(g.known_estimated_cost),g.missing_price?g.missing_price+' bolão(ões) sem referência':'Combinações nominais','calculator')+tpMetric('Despesas declaradas',tpFmt(g.expenses),'Registros ativos','receipt')+tpMetric('Saldo de caixa registrado',tpFmt(g.confirmed-g.expenses),g.pools+' bolão(ões) · '+tpNum(g.games)+' jogos','chart-bar',g.confirmed<g.expenses)}
 function tpMetricPool(p){return tpMetric('Arrecadado confirmado',tpFmt(p.confirmed),'Pagamentos conferidos manualmente','wallet')+tpMetric('Total atribuído',tpFmt(p.due),tpNum(p.shares)+' cotas atribuídas','users-round')+tpMetric('Saldo a arrecadar',tpFmt(Math.max(0,p.due-p.confirmed)),tpFmt(p.submitted)+' em conferência','clock')+tpMetric('Custo estimado',p.estimated_cost===null?'Não configurado':tpFmt(p.estimated_cost),tpNum(p.combinations)+' combinações nominais','calculator')+tpMetric('Despesas declaradas',tpFmt(p.expenses),tpNum(p.expense_proof_count)+' com comprovante de '+tpNum(p.expense_count),'receipt')+tpMetric('Saldo de caixa registrado',tpFmt(p.confirmed-p.expenses),'Arrecadação confirmada menos despesas','chart-bar',p.confirmed<p.expenses)}
-function tpCostHTML(p,actual,print=false){
- const price=p.reference_price_cents;
+function tpCostHTML(p,actual,print=false,previewPrice=null){
+ const price=previewPrice??p.reference_price_cents,provisional=previewPrice!==null&&previewPrice!==p.reference_price_cents;
  if(!actual||!Lab5.safeGames(actual.games))return '<div class="empty">Jogos indisponíveis.</div>';
  const rows=actual.games.map((g,i)=>'<tr><td>'+String(i+1)+'</td><td>'+(print?esc(g.map(n=>String(n).padStart(2,'0')).join(' · ')):'<div class="balls">'+balls(g)+'</div>')+'</td><td>'+g.length+'</td><td>'+tpNum(Lab.comb(g.length,6))+'</td><td>'+(price==null?'—':tpFmt(Lab.comb(g.length,6)*price))+'</td></tr>').join('');
- return (price==null?'<div class="tp-no-price">Preço da aposta simples ainda não configurado. A gestão financeira deve informar o preço de referência.</div>':'<p class="hint">Referência: '+tpFmt(price)+' por combinação simples. A despesa real é registrada separadamente.</p>')+'<div class="tablewrap tp-table tp-cost-table"><table><thead><tr><th>Jogo</th><th>Dezenas</th><th>Qtd.</th><th>Combinações</th><th>Custo estimado</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="3">Total · '+actual.games.length+' jogos</td><td>'+tpNum(p.combinations)+'</td><td>'+(p.estimated_cost==null?'—':tpFmt(p.estimated_cost))+'</td></tr></tfoot></table></div>';
+ return (price==null?'<div class="tp-no-price">Preço da aposta simples ainda não configurado. A gestão financeira deve informar o preço de referência.</div>':(provisional?'<div class="tp-no-price">Estimativa provisória pela referência de '+tpFmt(price)+' por combinação simples. Confirme e salve para os demais integrantes.</div>':'<p class="hint">Referência: '+tpFmt(price)+' por combinação simples. A despesa real é registrada separadamente.</p>'))+'<div class="tablewrap tp-table tp-cost-table"><table><thead><tr><th>Jogo</th><th>Dezenas</th><th>Qtd.</th><th>Combinações</th><th>Custo estimado</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="3">Total · '+actual.games.length+' jogos</td><td>'+tpNum(p.combinations)+'</td><td>'+(price==null?'—':tpFmt(price*p.combinations))+'</td></tr></tfoot></table></div>';
 }
 function tpExpensesHTML(p){
  const a=tpData.expense_list||[];
@@ -100,7 +100,7 @@ function tpRender(){
  $('tpBudgetNotice').hidden=gap===null||gap<=0;
  if(gap!==null&&gap>0)$('tpBudgetNotice').textContent='A arrecadação confirmada é '+tpFmt(gap)+' menor que o custo estimado da carteira completa. Este cálculo não comprova despesa.';
 
- $('tpCostTable').innerHTML=tpCostHTML(p,actual);$('tpExpenseTable').innerHTML=tpExpensesHTML(p);
+ $('tpCostTable').innerHTML=tpCostHTML(p,actual,false,tpFinance()?tpPriceCandidate($('tpPrice').value):null);$('tpExpenseTable').innerHTML=tpExpensesHTML(p);
  const me=tpData.my;$('tpMine').innerHTML=me?'<div class="tp-mine-grid">'+tpMetric('Minhas cotas',tpNum(me.shares),'','ticket')+tpMetric('Valor atribuído',tpFmt(me.due),'','wallet')+tpMetric('Confirmado',tpFmt(me.confirmed),'','check-circle')+tpMetric('Saldo',tpFmt(Math.max(0,me.due-me.confirmed)),tpFmt(me.submitted)+' em conferência','clock')+'</div>':'<div class="empty">Nenhuma cota atribuída à sua conta neste bolão.</div>';
  if(tpFinance()){
   const a=tpData.participants||[];
@@ -123,7 +123,7 @@ async function tpLoad(s){
    const priv=await tpRPC(s,'expenses_private',{p_pool:pool});mgRequireSession(s);if(mgGroupId!==group||tpPoolId!==pool)return;
    if(!Array.isArray(priv))throw Error('Registros financeiros indisponíveis.');tpPrivate=priv;
   }
-  tpRender();
+  tpRender();if(window.awLedgerInitialized)void awLoad(s);
  }catch(e){if(cloudSession===s&&mgGroupId===group&&tpPoolId===pool){tpData=null;tpPrivate=[];$('tpContent').hidden=true;$('tpGroupMetrics').innerHTML='<div class="empty">Não foi possível consultar a prestação de contas.</div>';tpStatus(e.message)}}
 }
 function tpAction(fn){return mgAct(async s=>{try{await fn(s)}catch(e){if(cloudSession===s)tpStatus(e.message)}})}
@@ -167,7 +167,7 @@ $('tpExpenseAdmin').addEventListener('click',e=>{
  });
 });
 $('tpPriceSave').onclick=()=>tpAction(async s=>{const p=tpCheckFinance(),c=tpCents($('tpPrice').value,100000);await tpRPC(s,'set_price',{p_pool:p,p_cents:c});tpPriceDirty=false;await mgLoadGroup(s);tpStatus('Preço de referência salvo.')});
-$('tpPrice').oninput=()=>{tpPriceDirty=true;tpPriceOrigin='Preço informado manualmente';tpUpdateExpenseDraft()};
+$('tpPrice').oninput=()=>{tpPriceDirty=true;tpPriceOrigin='Preço informado manualmente';tpUpdateExpenseDraft();if(tpSelected()&&tpActual()&&tpFinance())$('tpCostTable').innerHTML=tpCostHTML(tpSelected(),tpActual(),false,tpPriceCandidate($('tpPrice').value))};
 $('tpCategory').onchange=()=>tpUpdateExpenseDraft();
 $('tpAmount').oninput=()=>{tpAmountDirty=true};
 $('tpDescription').oninput=()=>{tpDescDirty=true};
@@ -194,14 +194,14 @@ $('tpRefresh').onclick=()=>tpAction(async s=>{await mgLoadGroup(s)});
 document.addEventListener('mega-group-pane',e=>{if(e.detail==='transparency'&&cloudSession&&mgGroupId){tpPopulate();void tpAction(s=>tpLoad(s))}});
 function tpReportText(){
  const p=tpSelected();if(!p||!tpActual()||!mgGroup())throw Error('Selecione um bolão sincronizado.');
- return 'Portal da Transparência · '+mgGroup().name+'\n'+p.name+'\nJogos: '+tpNum(p.games)+' · combinações: '+tpNum(p.combinations)+'\nArrecadado confirmado: '+tpFmt(p.confirmed)+'\nTotal atribuído: '+tpFmt(p.due)+'\nEm conferência: '+tpFmt(p.submitted)+'\nCusto estimado: '+(p.estimated_cost===null?'Não configurado':tpFmt(p.estimated_cost))+'\nDespesas declaradas: '+tpFmt(p.expenses)+'\nSaldo de caixa registrado: '+tpFmt(p.confirmed-p.expenses)+'\nValores declarados, sem validação bancária.\nhttps://wloiolanet.github.io/Mega/#grupo='+mgId(mgGroupId)+'&bolao='+mgId(p.id);
+ return 'Portal da Transparência · '+mgGroup().name+'\n'+p.name+'\nJogos: '+tpNum(p.games)+' · combinações: '+tpNum(p.combinations)+'\nArrecadado confirmado: '+tpFmt(p.confirmed)+'\nTotal atribuído: '+tpFmt(p.due)+'\nEm conferência: '+tpFmt(p.submitted)+'\nCusto estimado: '+(p.estimated_cost===null?'Não configurado':tpFmt(p.estimated_cost))+'\nDespesas declaradas: '+tpFmt(p.expenses)+'\nSaldo de caixa registrado: '+tpFmt(p.confirmed-p.expenses)+(window.awLedgerInitialized?awPublicSummaryText():'')+'\nValores declarados, sem validação bancária.\nhttps://wloiolanet.github.io/Mega/#grupo='+mgId(mgGroupId)+'&bolao='+mgId(p.id);
 }
 $('tpCopy').onclick=async()=>{try{if(!confirm('Copiar resumo financeiro agregado? Compartilhe somente com integrantes autorizados.'))return;await navigator.clipboard.writeText(tpReportText());tpStatus('Resumo copiado.')}catch(e){tpStatus('Não foi possível copiar o resumo: '+e.message)}};
 $('tpWhatsApp').onclick=()=>{try{if(!confirm('Abrir o WhatsApp com o resumo agregado? Envie somente ao seu grupo autorizado.'))return;window.open('https://wa.me/?text='+encodeURIComponent(tpReportText()),'_blank','noopener,noreferrer')}catch(e){tpStatus(e.message)}};
 $('tpPrint').onclick=()=>{try{
  const p=tpSelected(),a=tpActual();if(!p||!a||!mgGroup())throw Error('Selecione um bolão sincronizado.');
  let el=$('tpPrintReport');if(!el){el=document.createElement('div');el.id='tpPrintReport';document.body.append(el)}
- el.innerHTML='<h1>Portal da Transparência</h1><p>'+esc(mgGroup().name)+' · '+esc(p.name)+' · '+esc(new Date().toLocaleString('pt-BR'))+'</p><h2>Resumo financeiro do bolão</h2><div class="tp-metrics">'+tpMetricPool(p)+'</div><h2>Custo estimado dos jogos</h2>'+tpCostHTML(p,a,true)+'<h2>Despesas registradas</h2>'+tpExpensesHTML(p)+'<p>Valores declarados ou conferidos manualmente. Não é comprovante bancário ou de aposta. Relatório agregado, sem dados financeiros individuais.</p>';
+ el.innerHTML='<h1>Portal da Transparência</h1><p>'+esc(mgGroup().name)+' · '+esc(p.name)+' · '+esc(new Date().toLocaleString('pt-BR'))+'</p><h2>Resumo financeiro do bolão</h2><div class="tp-metrics">'+tpMetricPool(p)+'</div><h2>Custo estimado dos jogos</h2>'+tpCostHTML(p,a,true)+'<h2>Despesas registradas</h2>'+tpExpensesHTML(p)+(window.awLedgerInitialized?awPublicSummaryHTML():'')+'<p>Valores declarados ou conferidos manualmente. Não é comprovante bancário ou de aposta. Relatório agregado, sem dados financeiros individuais.</p>';
  document.body.classList.add('tp-printing');window.print();
  }catch(e){tpStatus(e.message)}};
 window.addEventListener('afterprint',()=>{document.body.classList.remove('tp-printing');$('tpPrintReport')?.replaceChildren()});

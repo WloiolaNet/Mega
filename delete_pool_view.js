@@ -14,9 +14,9 @@ async function mgOpenDelete(s,p){
  mgDeleteContext={session:s,pool:p.id,group:p.group_id,preview};
  $('mgDeleteTitle').textContent=preview.deleting?'Retomar exclusão definitiva':'Excluir bolão definitivamente';
  $('mgDeletePoolName').textContent=p.name+' · '+(p.kind==='virada'?'Mega da Virada '+p.target:'Concurso '+p.target);
- $('mgDeleteCounts').innerHTML=[['Jogos',preview.games],['Cotas',preview.allocations],['Registros de pagamento',preview.payments],['Comprovantes no Storage',preview.files],['Despesas registradas',preview.expenses||0],['Pagamentos confirmados',preview.confirmed],['Registros de visualização',preview.views]].map(([k,v])=>'<div><span>'+esc(k)+'</span><strong>'+intFmt(v)+'</strong></div>').join('');
- $('mgDeleteBlock').hidden=!preview.uploading&&!preview.confirmed&&!preview.deleting;
- $('mgDeleteBlock').textContent=preview.uploading&&!preview.deleting?'Há '+preview.uploading+' envio(s) incompleto(s). Finalize ou cancele cada envio antes de excluir.':preview.deleting?'Uma exclusão anterior foi iniciada. Alguns arquivos já podem ter sido apagados.':'Há pagamento(s) confirmado(s). A exclusão do registro não devolve o dinheiro.';
+ $('mgDeleteCounts').innerHTML=[['Jogos',preview.games],['Cotas',preview.allocations],['Registros de pagamento',preview.payments],['Comprovantes no Storage',preview.files],['Despesas registradas',preview.expenses||0],['Registros de premiação',preview.award_entries||0],['Pagamentos confirmados',preview.confirmed],['Registros de visualização',preview.views]].map(([k,v])=>'<div><span>'+esc(k)+'</span><strong>'+intFmt(v)+'</strong></div>').join('');
+ $('mgDeleteBlock').hidden=!preview.uploading&&!preview.confirmed&&!preview.deleting&&!preview.award_entries;
+ $('mgDeleteBlock').textContent=preview.uploading&&!preview.deleting?'Há '+preview.uploading+' envio(s) incompleto(s). Finalize ou cancele cada envio antes de excluir.':preview.deleting?'Uma exclusão anterior foi iniciada. Alguns arquivos já podem ter sido apagados.':'Há pagamentos confirmados ou registros de premiação. A exclusão do registro não devolve o dinheiro.';
  $('mgDeleteText').value='';$('mgDeleteText').disabled=preview.uploading>0&&!preview.deleting;
  $('mgDeleteConfirm').disabled=true;$('mgDeleteConfirm').textContent=preview.deleting?'Retomar exclusão':'Excluir definitivamente';
  $('mgDeleteDialog').showModal();$('mgDeleteText').focus();
