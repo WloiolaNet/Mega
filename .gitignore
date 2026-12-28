@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.local
+megasena_lab_backup*.json
+palpites_megasena*.csv
+palpites_megasena*.txt
+public/

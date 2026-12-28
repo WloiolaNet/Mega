@@ -1,0 +1,345 @@
+'use strict';
+const $=id=>document.getElementById(id), N=Lab.NUMS;
+const original=Lab.parseCSV($('initialData').textContent);
+let viradaRows=original,fullRows=[],activeBase='virada',rows=original,games=[],gameContext=null;
+const baseLabel=()=>activeBase==='all'?'Mega-Sena · todos os concursos':'Mega da Virada';
+const itemLabel=x=>activeBase==='all'?'Concurso '+x.contest:'Edição '+x.year;
+const periodLabel=r=>activeBase==='all'?'Concursos '+r[0].contest+'–'+r.at(-1).contest:r[0].year+'–'+r.at(-1).year;
+const modes={random:'Aleatório uniforme',frequent:'Frequência histórica',rare:'Menor frequência histórica',balanced:'Distribuição equilibrada'};
+const help={random:'Seleciona dezenas distintas com pesos iguais, na quantidade escolhida.',frequent:'Usa peso 1 + ocorrências no período; todas as dezenas continuam disponíveis.',rare:'Usa peso 1 + (frequência máxima − frequência da dezena); não significa que esteja “atrasada”.',balanced:'Seleciona uniformemente e mantém aproximadamente 1/3 a 2/3 de dezenas pares e pelo menos quatro faixas de 10 dezenas.'};
+const dateFmt=s=>s.split('-').reverse().join('/');
+const fmt=Lab.fmt, pct=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
+const balls=(a,common=[])=>a.map(n=>'<span class="ball'+(common.includes(n)?' common':'')+'">'+fmt(n)+'</span>').join('');
+const chosen=()=> $('window').value==='all'?rows:rows.slice(-Number($('window').value));
+const metric=(label,value,hint)=>'<div class="card metric"><small>'+label+'</small><strong>'+value+'</strong><div class="hint">'+hint+'</div></div>';
+const msg=(el,m)=>{el.innerHTML='';const d=document.createElement('div');d.className='notice';d.textContent=m;el.append(d)};
+function bar(label,n,max){return '<div class="barrow"><strong>'+label+'</strong><div class="track"><div class="fill" style="width:'+((max?n/max:0)*100)+'%"></div></div><span class="value">'+n+'</span></div>'}
+let historyPage=0;
+function renderHistory(){
+ const r=chosen(),q=$('historySearch').value.trim(),filtered=r.filter(x=>!q||String(x.contest).includes(q)||String(x.year).includes(q)).slice().reverse(),per=100;
+ historyPage=Math.max(0,Math.min(historyPage,Math.max(0,Math.ceil(filtered.length/per)-1)));
+ $('historyLabel').textContent=rows.length+' registros na base · '+r.length+' no período · '+filtered.length+' encontrados';
+ $('historyRows').innerHTML=filtered.slice(historyPage*per,(historyPage+1)*per).map(x=>{
+  const prior=rows[rows.indexOf(x)-1],adj=prior&&(activeBase==='virada'?prior.year===x.year-1:prior.contest===x.contest-1),common=adj?x.nums.filter(n=>prior.nums.includes(n)):[],s=Lab.stats(x.nums);
+  return '<tr><td><strong>'+x.year+'</strong></td><td>'+x.contest+'</td><td>'+dateFmt(x.date)+'</td><td><div class="balls history-repeated">'+balls(x.nums,common)+'</div></td><td>'+s.even+' / '+(6-s.even)+'</td><td>'+s.sum+'</td><td>'+(adj?(common.length?'<strong>'+common.length+'</strong> · '+common.map(fmt).join(', '):'Nenhuma'):'— (anterior indisponível)')+'</td></tr>';
+ }).join('');
+ $('historyPage').textContent='Página '+(historyPage+1)+' de '+Math.max(1,Math.ceil(filtered.length/per));$('historyPrev').disabled=historyPage===0;$('historyNext').disabled=(historyPage+1)*per>=filtered.length;
+}
+function render(){
+  const r=chosen(),f=Lab.freq(r), latest=rows.at(-1), top=N.slice().sort((a,b)=>f[b]-f[a]||a-b), max=f[top[0]],never=N.filter(n=>!f[n]);
+  $('latestTitle').textContent=activeBase==='all'?'Mega-Sena · '+latest.contest:'Mega da Virada '+latest.year;
+  $('latestDate').textContent='Concurso '+latest.contest+' · '+dateFmt(latest.date);
+  $('latestBalls').innerHTML=balls(latest.nums);
+  $('metrics').innerHTML=metric(activeBase==='all'?'Concursos no período':'Edições no período',r.length,periodLabel(r))+metric('Dezenas registradas',r.length*6,'6 por edição')+metric('Mais frequente',fmt(top[0]),max+' ocorrência(s)'+(top.filter(n=>f[n]===max).length>1?' · há empate':''))+metric('Ainda não apareceram',never.length,'No período selecionado');
+  const palette=['#edf2ee','#c9e2cf','#9bd0ad','#6ab88e','#32936a','#086446'];
+  $('heatmap').innerHTML=N.map(n=>{const i=max?Math.round(f[n]/max*5):0;return '<div class="heat" style="background:'+palette[i]+';color:'+(i>=4?'white':'#174c34')+'" title="Dezena '+fmt(n)+': '+f[n]+' ocorrências">'+fmt(n)+'<small>'+f[n]+'x</small></div>'}).join('');
+  $('topFreq').innerHTML=top.slice(0,10).map(n=>bar(fmt(n),f[n],max)).join('');
+  $('never').textContent='Sem ocorrência: '+(never.length?never.map(fmt).join(', '):'nenhuma');
+  const ps=Lab.pairs(r).filter(x=>x[1]>1).slice(0,10);
+  $('pairs').innerHTML=ps.length?ps.map(([p,c])=>'<div class="pair"><strong>'+p+'</strong><span class="tag">'+c+'x</span></div>').join(''):'<div class="hint">Nenhum par recorrente neste período.</div>';
+  const parity=Array(7).fill(0);r.forEach(x=>parity[Lab.stats(x.nums).even]++);
+  $('parity').innerHTML=parity.map((c,i)=>'<div style="display:grid;grid-template-columns:100px 1fr 25px;gap:8px;align-items:center;margin:7px 0;font-size:12px"><span>'+i+'P / '+(6-i)+'Í</span><div class="track"><div class="fill" style="width:'+c/r.length*100+'%"></div></div><span>'+c+'</span></div>').join('');
+  const recent=r.slice(-5),previous=r.slice(0,-5), fr=Lab.freq(recent),fp=Lab.freq(previous);
+  $('recentCompare').innerHTML=previous.length?N.slice().sort((a,b)=>Math.abs(fr[b]/recent.length-fp[b]/previous.length)-Math.abs(fr[a]/recent.length-fp[a]/previous.length)||a-b).map(n=>{
+    const x=fr[n]/recent.length*100,y=fp[n]/previous.length*100, d=x-y;
+    return '<tr><td><strong>'+fmt(n)+'</strong></td><td>'+fr[n]+'/'+recent.length+' · '+pct(x)+'%</td><td>'+fp[n]+'/'+previous.length+' · '+pct(y)+'%</td><td><span class="tag '+(d<0?'gray':'')+'">'+(d>0?'+':'')+pct(d)+'</span></td></tr>'
+  }).join(''):'<tr><td colspan="4">Selecione mais de 5 edições para comparar com o período anterior.</td></tr>';
+  const a=$('yearA').value,b=$('yearB').value,options=[...r].reverse().map(x=>'<option value="'+x.contest+'">'+itemLabel(x)+' · '+dateFmt(x.date)+'</option>').join('');
+  $('yearA').innerHTML=options;$('yearB').innerHTML=options;
+  $('yearA').value=r.some(x=>String(x.contest)===a)?a:r.at(-1).contest;
+  $('yearB').value=r.some(x=>String(x.contest)===b)?b:r[Math.max(0,r.length-2)].contest;
+  renderComparison();renderPoolPreview();
+  $('historyTitle').textContent=activeBase==='all'?'Resultados da Mega-Sena':'Resultados da Mega da Virada';
+  historyPage=0;renderHistory();
+  renderIntel();
+}
+function renderComparison(){
+  const a=rows.find(x=>String(x.contest)===$('yearA').value),b=rows.find(x=>String(x.contest)===$('yearB').value);
+  if(!a||!b)return;
+  const common=a.nums.filter(n=>b.nums.includes(n));
+  $('compResult').innerHTML='<div class="compare-cards">'+[a,b].map(x=>'<div class="compare-card"><strong>'+itemLabel(x)+'</strong><div class="balls" style="margin-top:9px">'+balls(x.nums,common)+'</div><div class="hint" style="margin-top:7px">Soma '+Lab.stats(x.nums).sum+' · '+Lab.stats(x.nums).even+' pares</div></div>').join('')+'</div><div class="score-big">'+common.length+' de 6</div><div class="hint">'+(common.length?'Dezenas em comum: '+common.map(fmt).join(', '):'Nenhuma dezena em comum.')+'</div>';
+}
+let optimization=null,optToken=0;
+function clearGenerated(){
+  resetOptimization();games=[];gameContext=null;$('gameSummary').textContent='Aguardando geração.';$('games').innerHTML='<div class="empty">Escolha o método e clique em Gerar palpites.</div>';$('exportBtn').disabled=true;$('checkResult').innerHTML='';$('btResults').innerHTML='<div class="empty">Execute o teste para visualizar a comparação.</div>';resetSimulation();
+}
+const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const headers=size=>Array.from({length:size},(_,i)=>'d'+(i+1)).join(';');
+function chosenSize(){return Number($('gameSize').value)}
+function renderSizeSummary(){
+ const size=chosenSize(),price=Number($('unitPrice').value),count=Number($('count').value);
+ const validPrice=Number.isFinite(price)&&price>=.01&&price<=100000;
+ const validCount=Number.isInteger(count)&&count>=1&&count<=200;
+ if(!Number.isInteger(size)||size<6||size>20)return;
+ const c=Lab.comb(size,6);
+ $('evenLabel').textContent=Math.ceil(size/3)+' a '+Math.floor(2*size/3)+' dezenas pares';
+ $('sizeSummary').innerHTML='<div class="theory-tile"><span>Combinações simples / jogo</span><strong>'+intFmt(c)+'</strong></div><div class="theory-tile"><span>Chance de sena por jogo</span><strong>1 em '+intFmt(Math.round(Lab.T/c))+'</strong></div><div class="theory-tile"><span>Custo estimado ('+(validCount?count:'—')+' jogos)</span><strong>'+(validPrice&&validCount?money(c*count*price):'—')+'</strong><div class="hint">'+(validPrice?money(c*price)+' por jogo':'Preço inválido')+'</div></div>';
+}
+function renderPoolPreview(){
+ const history=chosen(),observed=Lab.universe(history,true),active=$('observedOnly').checked?observed:Lab.universe(history,false);
+ const excluded=observed.excluded;
+ $('poolPreview').innerHTML='<div class="pool-stats"><div><span>Disponíveis no gerador</span><strong>'+active.eligible.length+'/60</strong></div><div><span>Sem ocorrências</span><strong>'+excluded.length+'</strong></div><div><span>Sorteios totalmente dentro do universo ativo</span><strong>'+percent(active.poolDrawProbability,2)+'</strong></div></div><div class="hint">'+($('observedOnly').checked?'Excluídas neste período:':'Sem ocorrência neste período (filtro desligado):')+'</div><div class="pool-excluded">'+(excluded.length?balls(excluded):'<span class="hint">Nenhuma</span>')+'</div><div class="pool-warning">'+($('observedOnly').checked?'As seis dezenas sorteadas estariam dentro deste universo em '+percent(active.poolDrawProbability,2)+' dos sorteios uniformes. Se uma dezena excluída sair, nenhum jogo desta carteira acertará a sena.':'As 60 dezenas permanecem disponíveis. Ativar o filtro não aumenta a chance de um jogo individual com o mesmo número de dezenas.')+'</div>';
+ const sim=Lab.universe(history,$('simObservedOnly').checked);
+ $('simPoolHint').textContent='Universo das carteiras: '+sim.eligible.length+' dezenas. Os sorteios fictícios continuam sempre usando todas as 60 dezenas.';
+}
+function generatorSettings(){
+  const r=chosen(),mode=$('mode').value,size=chosenSize(),price=Number($('unitPrice').value),observedOnly=$('observedOnly').checked;
+  if(!Number.isFinite(price)||price<.01||price>100000)throw Error('Informe um preço de referência válido.');
+  const options={mode,size,observedOnly,count:Number($('count').value),even:$('evenFilter').checked,bands:$('bandFilter').checked,exclude:$('excludeFilter').checked,maxLast:Number($('maxLast').value||6)};
+  return {r,mode,size,price,observedOnly,options};
+}
+function displayGames(portfolio,settings,optimized=false){
+    const {r,mode,size,price,observedOnly}=settings;
+    games=portfolio;
+    const covered=Lab.coveredCombinations(games),simple=Lab.comb(size,6);
+    gameContext={mode,size,price,covered,simple,observedOnly,optimized,universe:Lab.universe(r,observedOnly),rows:r,first:r[0].year,last:r.at(-1).year,scope:baseLabel(),firstContest:r[0].contest,lastContest:r.at(-1).contest};
+    $('gameSummary').textContent=games.length+' jogos de '+size+' dezenas · '+modes[mode]+(optimized?' · carteira selecionada por cobertura':'')+' · universo de '+gameContext.universe.eligible.length+' dezenas · '+(observedOnly?'filtro ligado':'filtro desligado')+' · '+gameContext.scope+' · concursos '+gameContext.firstContest+'–'+gameContext.lastContest+' · '+intFmt(covered)+' combinações simples distintas cobertas ('+intFmt(games.length*simple-covered)+' repetidas entre jogos) · chance exata de sena da carteira: '+percent(covered/Lab.T,8)+' · custo estimado: '+money(games.length*simple*price);
+    $('games').innerHTML=games.map((g,i)=>{
+      const s=Lab.stats(g),maxHist=r.reduce((v,x)=>Math.max(v,Lab.hits(g,x.nums)),0),common=g.filter(n=>r.at(-1).nums.includes(n));
+      return '<div class="game'+(g.length>8?' wide':'')+'"><span class="game-index">'+String(i+1).padStart(2,'0')+'</span><div class="balls">'+balls(g,common)+'</div><div class="details"><span>'+s.even+'P / '+(g.length-s.even)+'Í</span><span>Soma '+s.sum+'</span><span>'+s.bands+' faixas</span><span class="tag">Máx. histórico '+maxHist+'/6</span><span>Último: '+common.length+'/6</span></div></div>';
+    }).join('');
+    $('checkNumbers').value=games[0].map(fmt).join(' ');$('exportBtn').disabled=false;check();
+}
+function gen(){
+  resetOptimization();
+  try{const cfg=generatorSettings();displayGames(Lab.generate(cfg.r,cfg.options),cfg)}
+  catch(e){clearGenerated();msg($('games'),e.message)}
+}
+function resetOptimization(){
+  optToken++;optimization=null;
+  $('optimizeBtn').disabled=false;$('generateBtn').disabled=false;$('optCancel').disabled=true;$('optProgressWrap').hidden=true;
+  $('optResultCard').hidden=true;$('optExportBaseline').disabled=true;$('optExportSummary').disabled=true;$('optResults').innerHTML='';
+}
+function optimizePortfolio(){
+  resetOptimization();
+  const token=optToken;
+  $('optimizeBtn').disabled=true;$('generateBtn').disabled=true;$('optCancel').disabled=false;$('optProgressWrap').hidden=false;
+  $('optProgress').value=0;$('optPercent').textContent='0%';$('optStatus').textContent='Preparando carteira de referência...';
+  games=[];gameContext=null;$('exportBtn').disabled=true;$('checkResult').innerHTML='';
+  $('gameSummary').textContent='Otimização em andamento.';$('games').innerHTML='<div class="empty">Calculando cobertura matemática...</div>';
+  function failed(e){resetOptimization();$('gameSummary').textContent='Não concluída.';msg($('games'),e.message)}
+  try{
+    const cfg=generatorSettings(),seed=$('optAutoSeed').checked?freshSeed('optSeed'):Number($('optSeed').value),effort=Number($('optEffort').value);
+    if(!$('optSeed').value.trim())throw Error('Informe uma semente.');
+    const objective=$('optObjective').value||'sena';
+    const job=typeof Lab5==='undefined'?Lab.createOptimizer(cfg.r,{...cfg.options,seed,effort}):Lab5.createOptimizer(cfg.r,{...cfg.options,seed,effort,objective});
+    function tick(){
+      if(token!==optToken)return;
+      try{
+        const p=job.step(3),n=Math.floor(p.done/p.total*100);
+        $('optProgress').value=n;$('optPercent').textContent=n+'%';$('optStatus').textContent=p.done+' / '+p.total+' jogos · '+intFmt(p.examined)+' candidatos avaliados';
+        if(!p.complete){setTimeout(tick,0);return}
+        optimization={...job.result(),settings:cfg};
+        $('optimizeBtn').disabled=false;$('generateBtn').disabled=false;$('optCancel').disabled=true;
+        $('optStatus').textContent='Comparação concluída · '+intFmt(optimization.examined)+' candidatos avaliados';
+        displayGames(optimization.games,cfg,true);renderOptimization(optimization);
+      }catch(e){failed(e)}
+    }
+    setTimeout(tick,0);
+  }catch(e){failed(e)}
+}
+function renderOptimization(o){
+  const b=o.before,a=o.after,delta=a.covered-b.covered,reduction=b.repeated-a.repeated;
+  const opts=o.settings.options,objective=o.objective||'sena';
+  $('optMeta').textContent=o.count+' jogos · '+o.size+' dezenas · '+intFmt(o.nominal)+' combinações nominais · '+modes[opts.mode]+' · semente '+o.seed+' · '+intFmt(o.examined)+' candidatos avaliados · objetivo '+(typeof Lab5==='undefined'?objective:Lab5.objectives[objective]);
+  const kpi=(heading,value,detail)=>'<div class="opt-kpi"><span>'+heading+'</span><strong>'+value+'</strong><p>'+detail+'</p></div>';
+  const bar=(label,m)=>'<div class="opt-coverage-row"><span>'+label+'</span><div class="track"><div class="fill" style="width:'+100*m.efficiency+'%"></div></div><strong>'+percent(m.efficiency,2)+'</strong></div>';
+  const row=(label,x,y)=>'<tr><td>'+label+'</td><td>'+x+'</td><td><strong>'+y+'</strong></td></tr>';
+  $('optResults').innerHTML='<div class="opt-kpis">'+kpi('Combinações únicas adicionais',(delta>=0?'+':'')+intFmt(delta),'Mesma quantidade de jogos')+kpi('Repetições eliminadas (saldo)',intFmt(reduction),b.repeated?percent(reduction/b.repeated,2)+' das repetições iniciais':'Nenhuma repetição na referência')+kpi('Custo total estimado',money(o.nominal*o.settings.price),'Igual nas duas carteiras')+'</div>'+
+    '<h3>Eficiência de cobertura</h3><div class="opt-legend"><span><i></i>Combinações únicas</span><span><i></i>Repetições</span></div><div class="opt-coverage">'+bar('Referência',b)+bar('Selecionada',a)+'</div><div class="tablewrap"><table><thead><tr><th>Indicador</th><th>Referência</th><th>Carteira selecionada</th></tr></thead><tbody>'+
+    row('Combinações simples nominais',intFmt(b.total),intFmt(a.total))+row('Combinações simples distintas',intFmt(b.covered),intFmt(a.covered))+row('Repetições exatas',intFmt(b.repeated),intFmt(a.repeated))+row('Dezenas diferentes usadas',b.coverage+'/60',a.coverage+'/60')+row('Sobreposição média entre jogos',o.count>1?pct(b.meanOverlap):'—',o.count>1?pct(a.meanOverlap):'—')+row('Sobreposição máxima',o.count>1?b.maxOverlap:'—',o.count>1?a.maxOverlap:'—')+row('Chance matemática da sena na carteira',percent(b.exactSena,8),percent(a.exactSena,8))+(b.c4!==undefined?row('Grupos únicos de 4',intFmt(b.c4),intFmt(a.c4))+row('Grupos únicos de 5',intFmt(b.c5),intFmt(a.c5)):'')+'</tbody></table></div>'+
+    '<div class="notice">'+(o.keptBaseline?'A referência foi mantida pelo objetivo escolhido.':objective==='sena'?(delta?'A carteira selecionada cobriu mais combinações simples sem mudar o custo.':'As duas carteiras possuem a mesma cobertura; a selecionada não tem maior sobreposição média.'):'Comparação segundo o objetivo escolhido. Grupos de 4 e 5 são medidas auxiliares; não representam diretamente a chance de prêmio.')+' O limite superior teórico é '+intFmt(o.upperBound)+' combinações distintas, mas pode ser inatingível com os filtros. A busca não prevê o sorteio nem garante o ótimo global.</div>';
+  $('optResultCard').hidden=false;$('optExportBaseline').disabled=false;$('optExportSummary').disabled=false;
+}
+function exportPortfolio(portfolio,filename,ctx,role,seed=''){
+  download(filename,'jogo;'+headers(ctx.size)+';metodo;edicao_inicial;edicao_final;max_acertos_historico;equivalentes_simples;custo_estimado;excluir_nunca_sorteadas;universo_dezenas;tipo_carteira;semente_otimizacao;base;concurso_inicial;concurso_final'+String.fromCharCode(10)+portfolio.map((g,i)=>[i+1,...g.map(fmt),modes[ctx.mode],ctx.first,ctx.last,Lab.compare(g,ctx.rows)[0].hits,ctx.simple,(ctx.simple*ctx.price).toFixed(2).replace('.',','),ctx.observedOnly?'sim':'nao',ctx.universe.eligible.length,role,seed,ctx.scope,ctx.firstContest,ctx.lastContest].join(';')).join(String.fromCharCode(10))+String.fromCharCode(10));
+}
+function exportOptSummary(){
+  if(!optimization)return;
+  const o=optimization,head='carteira;semente;jogos;dezenas_por_jogo;metodo;filtro_historico;combinacoes_nominais;combinacoes_unicas;repeticoes;eficiencia;dezenas_usadas;sobreposicao_media;sobreposicao_maxima;chance_sena;custo_estimado;objetivo;grupos_4;grupos_5';
+  const line=(name,m)=>[name,o.seed,o.count,o.size,modes[o.settings.mode],o.settings.observedOnly?'sim':'nao',m.total,m.covered,m.repeated,String(m.efficiency).replace('.',','),m.coverage,String(m.meanOverlap).replace('.',','),m.maxOverlap,String(m.exactSena).replace('.',','),(o.nominal*o.settings.price).toFixed(2).replace('.',','),o.objective||'sena',m.c4??'',m.c5??''].join(';');
+  download('comparativo_cobertura.csv',[head,line('referencia',o.before),line('selecionada',o.after),''].join(String.fromCharCode(10)));
+}
+function check(){
+  const parts=$('checkNumbers').value.trim().split(/[\s,;\-]+/).filter(Boolean);
+  const a=parts.map(Number).sort((a,b)=>a-b);
+  if(parts.some(p=>!/^\d{1,2}$/.test(p))||!Lab.validGame(a)){msg($('checkResult'),'Digite de 6 a 20 dezenas distintas, de 01 a 60.');return;}
+  const result=Lab.compare(a,chosen());
+  const per=100; let page=0;
+  function draw(){const out=result.slice(page*per,(page+1)*per);$('checkResult').innerHTML='<p class="hint">'+result.length+' concursos comparados · página '+(page+1)+' de '+Math.max(1,Math.ceil(result.length/per))+'</p><div class="tablewrap"><table><thead><tr><th>Concurso</th><th>Acertos</th><th>Dezenas coincidentes</th></tr></thead><tbody>'+out.map(r=>'<tr><td>'+r.contest+'</td><td><span class="tag '+(r.hits>=4?'amber':'')+'">'+r.hits+'/6</span></td><td>'+(r.common.length?balls(r.common,r.common):'—')+'</td></tr>').join('')+'</tbody></table></div><div class="mini-nav"><button id="singlePrev" class="btn secondary">Anterior</button><button id="singleNext" class="btn secondary">Próxima</button></div>';
+    const prev=$('singlePrev'),next=$('singleNext');if(prev&&next){prev.disabled=page===0;next.disabled=(page+1)*per>=result.length;prev.onclick=()=>{page--;draw()};next.onclick=()=>{page++;draw()}}
+  }draw();
+}
+function backtest(){
+  try{
+    const count=Number($('btCount').value),mode=$('btMode').value,size=Number($('btSize').value);
+    // O período global limita as edições disponíveis para treino e teste.
+    const data=Lab.backtest(chosen(),{mode,count,size,observedOnly:$('btObservedOnly').checked,window:Number($('btWindow').value),maxTests:100});
+    const omit=(data.limited?'<div class="notice">Para manter a interface responsiva, foram escolhidos até os 100 concursos mais recentes como alvos de teste, com treino anterior a cada alvo.</div>':'')+(data.skipped.length?'<div class="notice"><strong>'+data.skipped.length+' edição(ões) omitida(s)</strong> porque a janela de treino não permitiu a configuração: '+data.skipped.map(x=>x.contest+' ('+x.eligible+' dezenas)').join(', ')+'. As duas estratégias foram comparadas somente nas edições restantes.</div>':'');
+    const max=Math.max(...data.method,...data.random,1), avg=a=>a.reduce((s,n,i)=>s+n*i,0)/data.total, atLeast4=a=>a.slice(4).reduce((s,n)=>s+n,0);
+    $('btResults').innerHTML=omit+'<div class="grid4">'+metric('Edições testadas',data.results.length,'Após 2 edições de treino')+metric('Jogos por estratégia',data.total,size+' dezenas por jogo')+metric('Acertos médios · método',pct(avg(data.method)),'Por jogo')+metric('Acertos médios · aleatório',pct(avg(data.random)),'Por jogo')+'</div><div class="grid2"><div class="card"><h2>Distribuição de acertos</h2><div class="chart-legend"><span><i></i>'+modes[mode]+'</span><span><i></i>Aleatório</span></div>'+data.method.map((n,i)=>'<div class="doublebar"><strong>'+i+' acerto'+(i===1?'':'s')+'</strong><div><div class="track"><div class="fill" style="width:'+100*n/max+'%"></div></div><div class="track"><div class="fill random" style="width:'+100*data.random[i]/max+'%"></div></div><div class="values">'+n+' método · '+data.random[i]+' aleatório</div></div></div>').join('')+'</div><div class="card"><h2>Jogos contendo 4, 5 ou 6 dezenas sorteadas</h2><p class="hint">Contagem de jogos ampliados, não de prêmios individuais.</p><div class="tablewrap"><table><thead><tr><th>Acertos</th><th>Método</th><th>Aleatório</th></tr></thead><tbody>'+[4,5,6].map(i=>'<tr><td>'+i+'</td><td>'+data.method[i]+'</td><td>'+data.random[i]+'</td></tr>').join('')+'<tr><td><strong>4 ou mais</strong></td><td>'+atLeast4(data.method)+'</td><td>'+atLeast4(data.random)+'</td></tr></tbody></table></div><p class="hint">Mesmo quando um método supera o outro nesta amostra, isso não comprova vantagem futura.</p></div></div><div class="card"><h2>Resultado por edição de teste</h2><div class="tablewrap"><table><thead><tr><th>Concurso testado</th><th>Edições de treino</th><th>Dezenas disponíveis</th><th>Média método</th><th>Média aleatório</th><th>4+ método</th><th>4+ aleatório</th></tr></thead><tbody>'+data.results.map(r=>'<tr><td>'+r.contest+'</td><td>'+r.training+'</td><td>'+r.eligible+'</td><td>'+pct(r.method.reduce((s,n,i)=>s+n*i,0)/count)+'</td><td>'+pct(r.random.reduce((s,n,i)=>s+n*i,0)/count)+'</td><td>'+atLeast4(r.method)+'</td><td>'+atLeast4(r.random)+'</td></tr>').join('')+'</tbody></table></div></div>';
+  }catch(e){msg($('btResults'),e.message)}
+}
+function download(filename,content){const blob=new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}), url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+const pages={overview:'Visão geral',intelligence:'Inteligência estatística',generator:'Gerar palpites',backtest:'Teste retrospectivo',simulation:'Monte Carlo',history:'Base histórica',conference:'Conferência de palpites',mygames:'Meus palpites',budget:'Cobertura e orçamento',settings:'Configurações',dashboard:'Painel de desempenho',expert:'Laboratório de cobertura',models:'Laboratório de modelos',groups:'Gestão de bolões'};
+function setPage(page){document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===page));$('pageTitle').textContent=pages[page];$('mobilePage').value=page;if(typeof onExpertPage==='function')onExpertPage(page);window.scrollTo(0,0)}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+$('mobilePage').onchange=()=>setPage($('mobilePage').value);
+function activateBase(name){
+ if(name==='all'&&!fullRows.length){$('baseType').value='virada';setPage('history');$('allStatus').textContent='Importe o histórico completo da CAIXA para ativar esta base.';return}
+ activeBase=name;rows=name==='all'?fullRows:viradaRows;$('baseType').value=name;render();clearGenerated();
+}
+$('baseType').onchange=()=>activateBase($('baseType').value);
+$('historyPrev').onclick=()=>{historyPage--;renderHistory()};$('historyNext').onclick=()=>{historyPage++;renderHistory()};$('historySearch').oninput=()=>{historyPage=0;renderHistory()};
+$('window').onchange=()=>{render();clearGenerated()};
+$('yearA').onchange=$('yearB').onchange=renderComparison;
+$('mode').onchange=()=>{$('modeHelp').textContent=help[$('mode').value]};
+$('generateBtn').onclick=gen;$('checkBtn').onclick=check;$('btBtn').onclick=backtest;
+$('exportBtn').onclick=()=>{if(gameContext)exportPortfolio(games,'palpites_megasena.csv',gameContext,gameContext.optimized?'selecionada':'convencional',optimization?optimization.seed:'')};
+$('optimizeBtn').onclick=optimizePortfolio;
+$('optCancel').onclick=()=>{resetOptimization();$('gameSummary').textContent='Otimização cancelada.';$('games').innerHTML='<div class="empty">Otimização cancelada. Nenhuma carteira parcial foi exibida.</div>'};
+$('optExportBaseline').onclick=()=>{if(optimization&&gameContext)exportPortfolio(optimization.baseline,'carteira_referencia.csv',gameContext,'referencia',optimization.seed)};
+$('optExportSummary').onclick=exportOptSummary;
+$('exportHistory').onclick=()=>download(activeBase==='all'?'megasena_completa.csv':'mega_da_virada.csv',activeBase==='all'?Lab4.generalCSV(rows):Lab.toCSV(rows));
+$('importFile').onchange=async()=>{const file=$('importFile').files[0];if(!file)return;try{const loaded=Lab.parseCSV(await file.text());if(fullRows.length&&Lab4.integrity(fullRows,loaded).mismatches.length)throw Error('A edição diverge do histórico geral. Confira o resultado oficial antes de importar.');viradaRows=loaded;activateBase('virada');$('dataStatus').textContent=loaded.length+' edições importadas. Exporte uma cópia para backup.';if(typeof proSaveBase==='function')proSaveBase()}catch(e){$('dataStatus').textContent='Importação recusada: '+e.message}finally{$('importFile').value=''}};
+$('resetBase').onclick=()=>{viradaRows=original;activateBase('virada');$('dataStatus').textContent='Base original restaurada.';if(typeof proSaveBase==='function')proSaveBase()};
+
+const intFmt=n=>n.toLocaleString('pt-BR');
+function freshSeed(id){const n=typeof crypto!=='undefined'&&crypto.getRandomValues?crypto.getRandomValues(new Uint32Array(1))[0]:Math.floor(Math.random()*4294967296);$(id).value=String(n);return n}
+const percent=(p,d=4)=>(p*100).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:d})+'%';
+const methodNames=['Aleatório','Frequentes','Menos frequentes','Equilibrado'];
+let simToken=0,simData=null;
+function renderTheory(){
+  const size=Number($('simSize').value);$('theorySize').textContent=size;const p=Lab.exactDistribution(size);
+  $('theorySummary').innerHTML=[4,5,6].map(k=>'<div class="theory-tile"><span>'+['','','','','4 dezenas sorteadas','5 dezenas sorteadas','Sena · 6 acertos'][k]+'</span><strong>1 em '+intFmt(Math.round(1/p[k]))+'</strong><div class="hint">'+percent(p[k],8)+'</div></div>').join('');
+  $('theoryRows').innerHTML=p.map((v,k)=>'<tr><td>'+k+'</td><td>'+percent(v,9)+'</td><td>'+pct(1/v)+'</td></tr>').join('');
+}
+function resetSimulation(){
+  simToken++;simData=null;
+  $('simStart').disabled=false;$('simCancel').disabled=true;$('simProgressWrap').hidden=true;
+  $('simResults').innerHTML='<div class="empty">Configure a experiência e execute a simulação.</div>';
+}
+function runSimulation(){
+  const token=++simToken;simData=null;
+  $('simStart').disabled=true;$('simCancel').disabled=false;$('simProgressWrap').hidden=false;$('simProgress').value=0;$('simPercent').textContent='0%';$('simStatus').textContent='Preparando carteiras...';
+  $('simResults').innerHTML='<div class="empty">Aguarde enquanto os sorteios fictícios são processados.</div>';
+  try{
+    const cfg={draws:Number($('simDraws').value),count:Number($('simCount').value),size:Number($('simSize').value),observedOnly:$('simObservedOnly').checked,seed:$('simAutoSeed').checked?freshSeed('simSeed'):Number($('simSeed').value)};
+    if($('simSeed').value.trim()==='')throw Error('Informe uma semente.');
+    const experiment=Lab.createSimulation(chosen(),cfg);
+    const tick=()=>{
+      if(token!==simToken)return;
+      try{
+        const p=experiment.step(2000),n=Math.floor(p.done/p.total*100);
+        $('simProgress').value=n;$('simPercent').textContent=n+'%';
+        $('simStatus').textContent=intFmt(p.done)+' de '+intFmt(p.total)+' sorteios processados';
+        if(!p.complete){setTimeout(tick,0);return;}
+        simData=experiment.result();$('simStart').disabled=false;$('simCancel').disabled=true;
+        $('simStatus').textContent='Simulação concluída · '+intFmt(p.total)+' sorteios';
+        renderSimulation(simData);
+      }catch(e){$('simStart').disabled=false;$('simCancel').disabled=true;$('simProgressWrap').hidden=true;msg($('simResults'),e.message)}
+    };
+    setTimeout(tick,0);
+  }catch(e){$('simStart').disabled=false;$('simCancel').disabled=true;$('simProgressWrap').hidden=true;msg($('simResults'),e.message)}
+}
+function renderSimulation(data){
+  const n=data.draws, tickets=data.draws*data.count, expected=data.theoretical;
+  const rateScale=Math.min(1,Math.max(0.001,...data.strategies.map(s=>s.interval4[1]))*1.08);
+  const label=i=>'<span class="method-label"><i class="sim-dot m'+i+'"></i>'+methodNames[i]+'</span>';
+  const chart=data.strategies.map((s,i)=>{
+    const rate=s.atLeast4/n,lo=s.interval4[0],hi=s.interval4[1];
+    return '<div class="sim-rate-row"><span class="label"><i class="sim-dot m'+i+'"></i>'+methodNames[i]+'</span><div class="sim-axis"><i class="ci" style="left:'+lo/rateScale*100+'%;width:'+(hi-lo)/rateScale*100+'%"></i><i class="point m'+i+'" style="left:'+rate/rateScale*100+'%"></i></div><strong>'+percent(rate,3)+'<small>'+percent(lo,3)+' – '+percent(hi,3)+'</small></strong></div>'
+  }).join('');
+  $('simResults').innerHTML=
+    '<div class="grid4">'+metric('Sorteios fictícios',intFmt(n),'Mesmos sorteios por método')+metric('Jogos / método',intFmt(data.count),data.size+' dezenas por jogo')+metric('Conferências por método',intFmt(tickets),'Sorteios × jogos')+metric('Conferências totais',intFmt(tickets*4),'4 métodos simultâneos')+'</div>'+
+    '<div class="card" style="margin-bottom:18px"><div class="card-head"><div><h2>Comparação dos métodos</h2><p class="sim-result-meta">Período '+data.period.join('–')+' · concursos '+data.contestPeriod.join('–')+' · semente '+data.seed+' · quatro carteiras fixas · universo de '+data.universe.eligible.length+' dezenas</p></div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn secondary" id="simExport">Exportar resultados</button><button class="btn secondary" id="simExportGames">Exportar carteiras</button></div></div><h3>Sorteios com pelo menos um jogo de 4 ou mais acertos</h3><p class="hint">O ponto mostra a taxa observada por sorteio; a linha, o intervalo de confiança de Wilson de 95% para essa carteira fixa. Os intervalos não são um teste de diferença entre métodos.</p><div class="sim-rates">'+chart+'</div><div class="axis-caption"><span>0%</span><span>'+percent(rateScale,2)+'</span></div><div class="notice">Diferenças observadas podem refletir variabilidade aleatória e sobreposição entre jogos. Nenhum método torna uma combinação individual mais provável.</div></div>'+
+    '<div class="grid2"><div class="card"><h2>Acertos por jogo</h2><p class="hint">Número de ocorrências de k acertos em todas as conferências. Esperado = probabilidade exata × conferências por método.</p><div class="tablewrap"><table><thead><tr><th>Acertos</th>'+methodNames.map(m=>'<th>'+m+'</th>').join('')+'<th>Esperado</th></tr></thead><tbody>'+expected.map((v,k)=>'<tr><td><strong>'+k+'</strong></td>'+data.strategies.map(s=>'<td>'+intFmt(s.ticketHits[k])+'</td>').join('')+'<td>'+pct(v*tickets)+'</td></tr>').join('')+'</tbody></table></div></div>'+
+    '<div class="card"><h2>Melhor resultado por sorteio</h2><p class="hint">Cada sorteio é contado uma única vez: considera o maior número de acertos entre os jogos daquele método.</p><div class="tablewrap"><table><thead><tr><th>Melhor jogo</th>'+methodNames.map(m=>'<th>'+m+'</th>').join('')+'</tr></thead><tbody>'+expected.map((_,k)=>'<tr><td><strong>'+k+'</strong></td>'+data.strategies.map(s=>'<td>'+intFmt(s.bestHits[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div></div>'+
+    '<div class="card"><h2>Cobertura das carteiras</h2><p class="hint">Cobertura é o total de dezenas usadas ao menos uma vez; sobreposição mede quantas dezenas dois jogos da mesma carteira compartilham, em média. Esses indicadores descrevem a carteira, não predizem o sorteio.</p><div class="tablewrap"><table><thead><tr><th>Método</th><th>Dezenas usadas</th><th>Jogos distintos</th><th>Sobreposição média</th><th>Combinações simples únicas</th><th>Chance exata de sena / carteira</th></tr></thead><tbody>'+data.strategies.map((s,i)=>'<tr><td>'+label(i)+'</td><td>'+s.info.coverage+'/60</td><td>'+s.info.unique+'</td><td>'+(data.count>1?pct(s.info.meanOverlap):'—')+'</td><td>'+intFmt(s.covered)+'</td><td>'+percent(s.exactSena,8)+'</td></tr>').join('')+'</tbody></table></div><p class="hint">A chance de sena da carteira é a quantidade de combinações simples distintas cobertas ÷ 50.063.860. Jogos ampliados podem compartilhar combinações e ter cobertura diferente, mesmo com o mesmo número de jogos. A ausência de senas em uma simulação não implica probabilidade zero; é um evento muito raro.</p></div>';
+  $('simExport').onclick=exportSimulation;
+  $('simExportGames').onclick=exportSimulationGames;
+}
+function exportSimulationGames(){
+  if(!simData)return;
+  const d=simData;
+  const lines=d.strategies.flatMap(s=>s.games.map((g,i)=>[modes[s.mode],d.seed,...d.period,i+1,...g.map(fmt),d.observedOnly?'sim':'nao',d.universe.eligible.length].join(';')));
+  download('carteiras_monte_carlo.csv','metodo;semente;edicao_inicial;edicao_final;jogo;'+headers(d.size)+';excluir_nunca_sorteadas;universo_dezenas\n'+lines.join('\n')+'\n');
+}
+function exportSimulation(){
+  if(!simData)return;
+  const d=simData,head='metodo;semente;edicao_inicial;edicao_final;sorteios;jogos_por_metodo;dezenas_por_jogo;excluir_nunca_sorteadas;universo_dezenas;acertos_exatos;ocorrencias_por_jogo;melhor_resultado_por_sorteio;esperado_por_jogo;probabilidade_exata_por_jogo;taxa_sorteios_4_mais;ic95_4_mais_inferior;ic95_4_mais_superior;cobertura;media_sobreposicao;combinacoes_simples_distintas;probabilidade_sena_carteira';
+  const lines=d.strategies.flatMap(s=>s.ticketHits.map((v,k)=>[modes[s.mode],d.seed,...d.period,d.draws,d.count,d.size,d.observedOnly?'sim':'nao',d.universe.eligible.length,k,v,s.bestHits[k],(d.theoretical[k]*d.count*d.draws).toFixed(5).replace('.',','),String(d.theoretical[k]).replace('.',','),String(s.atLeast4/d.draws).replace('.',','),...s.interval4.map(x=>String(x).replace('.',',')),s.info.coverage,d.count>1?String(s.info.meanOverlap).replace('.',','):'',s.covered,String(s.exactSena).replace('.',',')].join(';')));
+  download('simulacao_monte_carlo.csv',head+'\n'+lines.join('\n')+'\n');
+}
+let profileData=[],profileRows=[];
+const estimateNames={uniform:'Uniforme teórico',frequency:'Frequência suavizada',recent:'Frequência recente (20)',contest:'Final do concurso'};
+function renderIntelTable(){
+ const r=profileRows;if(!r.length)return;
+ const raw=$('nextContest').value.trim(),next=raw?Number(raw):null,model=$('estimateModel').value;
+ const valid=next===null||(Number.isInteger(next)&&next>r.at(-1).contest&&next<=100000);
+ const est=Lab4.estimates(r,valid?next:null,20),p=est[model]||est.frequency;
+ $('estimateInfo').textContent=!valid?'Informe um número inteiro de concurso posterior ao último registro do período. A condição pelo final não foi usada.':model==='contest'?(next===null?'Informe o número do próximo concurso para a análise condicional. Sem ele, a estimativa é uniforme.':est.groupCount+' concursos de treino com o mesmo algarismo final. Referência suavizada por 20 concursos uniformes.'):model==='uniform'?'A probabilidade matemática de cada dezena é 10% em um sorteio justo.':'Estimativa suavizada com prior equivalente a 20 concursos uniformes. Não representa uma previsão comprovada.';
+ const copy=[...profileData],order=$('intelSort').value;
+ if(order==='freq')copy.sort((a,b)=>b.count-a.count||a.number-b.number);
+ else if(order==='rare')copy.sort((a,b)=>a.count-b.count||a.number-b.number);
+ else if(order==='delay')copy.sort((a,b)=>b.delay-a.delay||a.number-b.number);
+ $('intelRows').innerHTML=copy.map(x=>'<tr><td><strong>'+fmt(x.number)+'</strong></td><td>'+x.count+'</td><td><div class="intel-freq"><div class="track"><div class="fill" style="width:'+Math.min(100,x.frequency*200)+'%"></div></div>'+percent(x.frequency,2)+'</div></td><td>'+percent(x.ci[0],1)+' – '+percent(x.ci[1],1)+'</td><td>10%</td><td>'+percent(p[x.number-1],2)+'</td><td>'+(x.lastContest??'—')+'</td><td>'+(x.lastContest===null?'≥ '+x.delay:x.delay)+'</td><td class="intel-p">'+(x.adjusted<.05?'<span class="tag amber">'+pct(x.adjusted)+'</span>':x.adjusted.toFixed(3).replace('.',','))+'</td></tr>').join('');
+}
+function coTable(list){
+ return '<div class="tablewrap"><table><thead><tr><th>Dezenas</th><th>Ocorrências</th><th>Esperado</th></tr></thead><tbody>'+list.map(x=>'<tr><td><strong>'+x.nums.map(fmt).join(' · ')+'</strong></td><td>'+x.count+'</td><td>'+pct(x.expected)+'</td></tr>').join('')+'</tbody></table></div>';
+}
+function renderIntel(){
+ const r=chosen();profileRows=r;profileData=Lab4.profile(r);
+ const never=profileData.filter(x=>!x.count).length,maxDelay=Math.max(...profileData.map(x=>x.delay));
+ $('intelMetrics').innerHTML=metric('Probabilidade teórica','10%','Cada dezena · sorteio justo')+metric('Concursos analisados',intFmt(r.length),periodLabel(r))+metric('Sem ocorrência',never,'Esperado: '+pct(60*.9**r.length))+metric('Maior atraso',maxDelay,'Registros consecutivos da amostra');
+ $('intelPeriod').textContent=baseLabel()+' · '+periodLabel(r)+' · '+r.length+' registros. Atraso é o total de registros selecionados desde a última ocorrência, não necessariamente concursos corridos.';
+ renderIntelTable();
+ $('pairAnalysis').innerHTML=coTable(Lab4.cooccurrence(r,2));$('tripleAnalysis').innerHTML=coTable(Lab4.cooccurrence(r,3));
+ const rep=Lab4.repetitions(r),actual=rep.comparisons;
+ $('repeatAnalysis').innerHTML=actual?'<div class="stacked-legend"><span>Observado</span><span>Teórico</span></div>'+rep.counts.map((c,i)=>'<div class="intel-compare"><strong>'+i+'/6</strong><div><div class="track"><div class="fill" style="width:'+100*c/actual+'%"></div></div><div class="track theory"><div class="fill" style="width:'+100*rep.expected[i]+'%"></div></div></div><span>'+percent(c/actual,1)+' · '+percent(rep.expected[i],1)+'</span></div>').join('')+'<p class="hint">Média observada: '+pct(rep.mean)+' · média teórica: 0,60 · '+actual+' pares de registros.</p>':'<div class="empty">São necessários dois registros.</div>';
+ const sums=r.map(x=>Lab.stats(x.nums).sum),avg=sums.reduce((a,b)=>a+b,0)/sums.length;
+ $('sumAnalysis').innerHTML='<div class="grid3"><div class="theory-tile"><span>Mínima</span><strong>'+Math.min(...sums)+'</strong></div><div class="theory-tile"><span>Média</span><strong>'+pct(avg)+'</strong></div><div class="theory-tile"><span>Máxima</span><strong>'+Math.max(...sums)+'</strong></div></div><p class="hint">Desvio da média teórica: '+pct(avg-183)+'. Não constitui critério preditivo.</p>';
+ $('hypResults').innerHTML='<div class="empty">Execute o teste para ver os grupos e o valor-p.</div>';
+ $('forecastResults').innerHTML='<div class="empty">Aguardando validação cronológica.</div>';
+}
+function runHypothesis(){
+ try{const data=Lab4.contestAnalysis(chosen(),$('contestFeature').value,{reps:Number($('hypReps').value)}),text=data.p===null?'A amostra não permite testar esta hipótese (grupos insuficientes).':'Valor-p exploratório = '+data.p.toFixed(4).replace('.',',')+' · ajustado = '+data.adjusted.toFixed(4).replace('.',',')+'. '+(data.adjusted<.05?'Contraste raro sob a hipótese de permutabilidade nesta amostra; não é prova de previsão.':'Não há evidência suficiente para rejeitar a hipótese de permutabilidade ao nível de 5%.');
+ $('hypResults').innerHTML='<div class="notice">'+text+'</div><div class="tablewrap"><table><thead><tr><th>Grupo</th><th>Registros</th><th>Soma média</th><th>Pares médios</th><th>3 dezenas frequentes</th></tr></thead><tbody>'+data.groups.map(g=>'<tr><td>'+g.label+'</td><td>'+g.count+'</td><td>'+pct(g.meanSum)+'</td><td>'+pct(g.meanEven)+'</td><td>'+g.top.map(x=>fmt(x.number)+' ('+x.count+'x)').join(' · ')+'</td></tr>').join('')+'</tbody></table></div><p class="hint">Grupos pequenos são instáveis; comparação descritiva e exploratória.</p>';
+ }catch(e){msg($('hypResults'),e.message)}
+}
+function runForecast(){
+ try{const v=Lab4.validateForecast(chosen()),uniform=v.models[0].brier;
+ $('forecastResults').innerHTML='<div class="notice">'+v.n+' concursos testados cronologicamente ('+v.first+'–'+v.last+'). O modelo teórico uniforme é a referência. Os modelos históricos são avaliados sem acesso ao resultado alvo.</div><div class="tablewrap"><table><thead><tr><th>Modelo</th><th>Brier</th><th>Diferença vs. uniforme</th><th>Log loss</th></tr></thead><tbody>'+v.models.map(m=>'<tr><td>'+estimateNames[m.mode]+'</td><td>'+m.brier.toFixed(6).replace('.',',')+'</td><td>'+((m.brier-uniform)>0?'+':'')+(m.brier-uniform).toFixed(6).replace('.',',')+'</td><td>'+m.logloss.toFixed(6).replace('.',',')+'</td></tr>').join('')+'</tbody></table></div>';
+ }catch(e){msg($('forecastResults'),e.message)}
+}
+function exportIntel(){
+ const r=profileRows,raw=$('nextContest').value.trim(),next=raw?Number(raw):null,est=Lab4.estimates(r,Number.isInteger(next)&&next>r.at(-1).contest&&next<=100000?next:null),mode=$('estimateModel').value;
+ const head='dezena;ocorrencias;frequencia;probabilidade_teorica;estimativa_modelo;modelo;ic95_inferior;ic95_superior;ultimo_concurso;atraso_registros;p_ajustado';
+ const lines=profileData.map(x=>[fmt(x.number),x.count,x.frequency,x.theoretical,est[mode][x.number-1],estimateNames[mode],...x.ci,x.lastContest??'',x.delay,x.adjusted].map(v=>String(v).replace('.',',')).join(';'));
+ download('indicadores_estatisticos.csv',[head,...lines,''].join(String.fromCharCode(10)));
+}
+$('intelSort').onchange=renderIntelTable;$('estimateModel').onchange=renderIntelTable;$('nextContest').onchange=renderIntelTable;
+$('intelExport').onclick=exportIntel;$('runHyp').onclick=runHypothesis;$('runForecast').onclick=runForecast;
+$('allImport').onchange=async()=>{
+ const file=$('allImport').files[0];if(!file)return;
+ $('allStatus').textContent='Lendo e validando a planilha...';
+ try{
+  if(file.size>35*1024*1024)throw Error('O arquivo excede 35 MB.');
+  const imported=/\.xlsx$/i.test(file.name)?await Lab4.parseXLSX(await file.arrayBuffer()):Lab4.parseGeneralCSV(await file.text());
+  const status=Lab4.integrity(imported,viradaRows);
+  if(status.mismatches.length)throw Error('Divergência em concurso(s) da Virada: '+status.mismatches.join(', ')+'. Confira a fonte antes de importar.');
+  fullRows=imported;$('exportAll').disabled=false;
+  $('allStatus').textContent=status.count+' concursos importados · nº '+status.first.contest+' a '+status.last.contest+' · último resultado em '+dateFmt(status.last.date)+' · '+status.matched+' edições especiais conferidas · '+(status.complete?'sem lacunas desde concurso 1 até o último importado.':'Base parcial: '+status.missing+' lacunas internas; início no concurso '+status.first.contest+'.')+' O último resultado importado pode não ser o último oficial.';
+  activateBase('all');if(typeof proSaveBase==='function')proSaveBase();
+ }catch(e){$('allStatus').textContent='Importação não realizada: '+e.message}
+ finally{$('allImport').value=''}
+};
+$('exportAll').onclick=()=>{if(fullRows.length)download('megasena_completa.csv',Lab4.generalCSV(fullRows))};
+$('simStart').onclick=runSimulation;
+$('simCancel').onclick=()=>{resetSimulation();$('simResults').innerHTML='<div class="empty">Simulação cancelada. Nenhum resultado parcial foi exibido.</div>'};
+$('simSize').onchange=()=>{resetSimulation();renderTheory()};
+$('observedOnly').onchange=renderPoolPreview;$('simObservedOnly').onchange=()=>{resetSimulation();renderPoolPreview()};
+$('gameSize').onchange=renderSizeSummary;$('count').oninput=renderSizeSummary;$('unitPrice').oninput=renderSizeSummary;
+renderTheory();renderSizeSummary();
+$('mode').onchange();render();
+
