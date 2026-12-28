@@ -16,7 +16,7 @@
     const buttons = Array.from(nav.querySelectorAll('button[data-page]'));
     const norm = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
     const categories = [
-        { label: 'Análises', pages: ['overview', 'dashboard', 'intelligence'] },
+        { label: 'Análises', pages: ['overview', 'dashboard', 'officialresults', 'intelligence'] },
         { label: 'Palpites e cobertura', pages: ['generator', 'conference', 'mygames', 'budget', 'expert', 'models'] },
         { label: 'Gestão de grupos', pages: ['multigroup', 'access', 'groups'] },
         { label: 'Ferramentas', pages: ['backtest', 'simulation', 'history', 'settings'] }
@@ -167,6 +167,7 @@ function mgUiReset() { mgUiActive = 'pools'; mgUiPending = null; mgUiRefresh(); 
         expert: { icon: 'layers', shortcuts: [{ label: 'Auditoria exata', icon: 'clipboard-check', target: '#exactRun' }, { label: 'Otimização genética', icon: 'layers', target: '#evoRun' }] },
         models: { icon: 'flask-conical', shortcuts: [{ label: 'Experimento', icon: 'flask-conical', target: '#mlRun' }, { label: 'Estimativas', icon: 'chart-bar', target: '#mlNumbers' }] },
         access: { icon: 'shield-check' },
+        officialresults: { icon: 'clipboard-check' },
         groups: { icon: 'folder-clock', shortcuts: [{ label: 'Cotas locais', icon: 'users-round', target: '#groupSummary' }, { label: 'Compartilhados', icon: 'users-round', target: '#groupsUser' }] },
         backtest: { icon: 'history', header: { title: 'Validação de métodos no histórico', description: 'Compare os métodos em concursos posteriores ao treinamento.' } },
         simulation: { icon: 'dice-5', shortcuts: [{ label: 'Experimento', icon: 'settings-2', target: '#simStart' }, { label: 'Resultados', icon: 'chart-line', target: '#simResults', exact: true }, { label: 'Probabilidades', icon: 'target', target: '#theorySummary' }] },
@@ -358,7 +359,7 @@ const uiIconMarkup = {
     "file": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" />\n  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />"
 };
 (() => {
-    const pageIcons = { overview: 'layout-dashboard', dashboard: 'chart-no-axes-combined', intelligence: 'chart-bar', generator: 'sparkles', conference: 'list-checks', mygames: 'bookmark', budget: 'wallet', expert: 'layers', models: 'flask-conical', multigroup: 'users-round', access: 'shield-check', groups: 'folder-clock', backtest: 'history', simulation: 'dice-5', history: 'database', settings: 'settings' };
+    const pageIcons = { overview: 'layout-dashboard', dashboard: 'chart-no-axes-combined', intelligence: 'chart-bar', generator: 'sparkles', conference: 'list-checks', mygames: 'bookmark', budget: 'wallet', expert: 'layers', models: 'flask-conical', multigroup: 'users-round', access: 'shield-check', officialresults: 'clipboard-check', groups: 'folder-clock', backtest: 'history', simulation: 'dice-5', history: 'database', settings: 'settings' };
     const idIcons = { cloudLogin: 'log-in', cloudLogout: 'log-out', cloudSignup: 'user-plus', cloudRecover: 'key-round', cloudConfig: 'save', localLogin: 'log-in', recoverySave: 'save', recoveryCancel: 'x', pgRefresh: 'refresh-cw', pgManage: 'users-round', pgTabRoles: 'shield-check', pgTabUsers: 'users-round', pgNew: 'plus', pgDuplicate: 'copy', pgSave: 'save', pgReset: 'x', pgDelete: 'trash-2', pgAssign: 'shield-check', pgRevoke: 'user-round-x', mgSharePool: 'message-circle', mgAllocSave: 'save', mgPaySubmit: 'upload', mgAdminPaySubmit: 'upload', mgAck: 'check-circle', generateBtn: 'sparkles', optimizeBtn: 'layers', gotoConference: 'list-checks', gotoSave: 'save', checkBtn: 'check-circle', runHyp: 'flask-conical', runForecast: 'chart-line', btBtn: 'play', simStart: 'play', confRun: 'list-checks', confCurrent: 'folder-open', confSaved: 'bookmark', confPrint: 'printer', savedPrint: 'printer', dashPrint: 'printer', groupPrint: 'printer', backupBtn: 'download', budgetRun: 'chart-bar', coverMeasure: 'layers', coverSim: 'play', closureRun: 'clipboard-check', exactRun: 'target', exactCompare: 'layers', evoRun: 'play', evoApply: 'check-circle', mlRun: 'flask-conical', dashUpdate: 'refresh-cw', dashHistory: 'database', gotoHistory: 'database', settingsRestore: 'folder-open', settingsLogin: 'log-in', historyPrev: 'chevron-left', historyNext: 'chevron-right' };
     const attrIcons = { 'data-mg-copy': 'copy', 'data-mg-share': 'message-circle', 'data-mg-invrevoke': 'x', 'data-mg-revoke': 'user-round-x', 'data-mg-preview': 'eye', 'data-mg-download': 'download', 'data-mg-confirm': 'check-circle', 'data-mg-reject': 'x', 'data-mg-retry': 'upload', 'data-mg-finalize': 'check', 'data-mg-cancel': 'x', 'data-pg-user': 'settings-2' };
     const nameOf = (el) => {

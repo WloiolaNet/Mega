@@ -1,4 +1,6 @@
-# MegaSena Lab 7.4.0 MultiGroup
+# MegaSena Lab 7.5.0 MultiGroup
+
+**Novidades 7.5.0:** [publicação central de resultados](README_7_5.md). Requer executar migration_7_5.sql antes de usar.
 
 **Novidades 7.4.0:** [sistema visual unificado](README_7_4.md). Sem nova migração SQL.
 

@@ -1,0 +1,20 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+const db=new PGlite();await db.waitReady;
+const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',C='33333333-3333-4333-8333-333333333333';
+await db.exec(`create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);insert into auth.users values('${A}','admin@example.test',now()),('${B}','member@example.test',now()),('${C}','other@example.test',null);grant usage on schema auth to anon,authenticated;create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;`);
+const migration=fs.readFileSync(new URL('./migration_7_5.sql',import.meta.url),'utf8');
+await db.exec(migration);await db.query('insert into public.lab75_result_editors(user_id) values ($1)',[A]);await db.exec(migration);
+async function as(u,role='authenticated'){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[u||'']);await db.exec('set role '+role)}
+const can=async()=> (await db.query('select public.lab75_can_edit_results() as v')).rows[0].v;
+const save=async({n=9999,date='2025-12-31',nums='{6,1,4,2,3,5}',year=2025,rates='{0,NULL,100000}',source='manual',rev=0,reason=''}={})=>(await db.query('select * from public.lab75_save_result($1,$2,$3::smallint[],$4,$5::bigint[],$6,$7,$8)',[n,date,nums,year,rates,source,rev,reason])).rows[0];
+await as(B);assert.equal(await can(),false);await assert.rejects(()=>save());await assert.rejects(()=>db.exec("insert into lab75_result_editors values ('"+B+"')"));await assert.rejects(()=>db.exec("insert into lab75_results(contest) values(1)"));
+await as(A);assert.equal(await can(),true);
+for(const bad of [{nums:'{1,1,2,3,4,5}'},{nums:'{0,1,2,3,4,5}'},{nums:'{NULL,1,2,3,4,5}'},{date:'2099-12-31',year:2099},{date:'2025-06-30'},{rates:'{-1,0,1}'},{rates:'{1,2}'},{source:'other'},{rev:1}])await assert.rejects(()=>save(bad));
+const r=await save();assert.deepEqual(r.nums,[1,2,3,4,5,6]);assert.equal(r.revision,1);
+await assert.rejects(()=>save({rev:0,reason:'Testar revisão'}));await assert.rejects(()=>save({rev:1,reason:'x'}));await assert.rejects(()=>save({n:9998}));
+const next=await save({rev:1,reason:'Correção de teste',nums:'{1,2,3,4,5,7}'});assert.equal(next.revision,2);const logs=await db.query('select * from lab75_result_audit order by revision');assert.equal(logs.rows.length,2);assert.equal(logs.rows[1].previous.nums[5],6);assert.equal(logs.rows[1].current_data.nums[5],7);assert.equal(logs.rows[1].actor,A);
+await assert.rejects(()=>db.exec('update lab75_results set revision=99'));
+await as(B);assert.deepEqual((await db.query('select nums from lab75_results')).rows[0].nums,[1,2,3,4,5,7]);assert.equal((await db.query('select * from lab75_result_audit')).rows.length,0);await assert.rejects(()=>save({rev:2,reason:'Não autorizado'}));
+await as(null,'anon');await assert.rejects(()=>db.query('select * from lab75_results'));await assert.rejects(()=>can());
+await db.close();console.log('OK: resultados centrais, edição restrita, RLS, auditoria, validações e conflitos de revisão.');

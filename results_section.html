@@ -1,0 +1,41 @@
+<section class="section" id="officialresults">
+ <div class="res-heading card"><div><span class="res-eyebrow"><span data-icon="lock"></span> Publicação central · acesso restrito</span><h2>Gestão de resultados</h2><p class="hint">Cadastre um concurso e disponibilize a conferência para todos os grupos.</p></div><div class="res-count"><span data-icon="database"></span><div><span>Resultados publicados</span><strong id="resCount">—</strong></div></div></div>
+ <div class="card res-card" id="resFormCard">
+  <div class="res-card-title"><span class="res-icon" data-icon="clipboard-check"></span><div><h2 id="resTitle">Cadastrar resultado</h2><p class="hint">Preencha as informações do sorteio ou consulte a CAIXA.</p></div></div>
+  <form id="resForm" autocomplete="off">
+   <div class="res-grid">
+    <div class="res-box"><h3>Identificação do concurso</h3>
+      <div class="field"><label for="resType">Modalidade</label><select id="resType"><option value="regular">Mega-Sena</option><option value="virada">Mega da Virada</option></select></div>
+      <div class="field"><label for="resContest">Número do concurso</label><input id="resContest" type="number" min="1" max="2147483647" placeholder="Informe o número" required></div>
+      <div class="field" id="resEditionField" hidden><label for="resEdition">Ano da edição</label><input id="resEdition" type="number" min="2009" max="2200" placeholder="Ex.: 2026"></div>
+      <div class="field"><label for="resDate">Data do sorteio</label><input id="resDate" type="date" min="1996-03-11" required></div>
+      <button type="button" class="btn secondary res-lookup" id="resLookup" data-icon="refresh-cw">Consultar CAIXA</button><p class="hint">Deixe o número vazio para consultar o último concurso. Confira a modalidade antes de publicar.</p>
+    </div>
+    <div class="res-box res-draw"><h3>Dezenas sorteadas</h3><p class="hint">Informe as 6 dezenas distintas de 01 a 60.</p>
+     <div class="res-balls" id="resBalls">
+      <input id="resN1" aria-label="Primeira dezena" type="number" inputmode="numeric" min="1" max="60" placeholder="–" required>
+      <input id="resN2" aria-label="Segunda dezena" type="number" inputmode="numeric" min="1" max="60" placeholder="–" required>
+      <input id="resN3" aria-label="Terceira dezena" type="number" inputmode="numeric" min="1" max="60" placeholder="–" required>
+      <input id="resN4" aria-label="Quarta dezena" type="number" inputmode="numeric" min="1" max="60" placeholder="–" required>
+      <input id="resN5" aria-label="Quinta dezena" type="number" inputmode="numeric" min="1" max="60" placeholder="–" required>
+      <input id="resN6" aria-label="Sexta dezena" type="number" inputmode="numeric" min="1" max="60" placeholder="–" required>
+     </div>
+     <div class="res-preview" id="resPreview" aria-live="polite">Aguardando as seis dezenas.</div>
+     <div class="res-rate-title"><h3>Valores oficiais do rateio</h3><span class="hint">Opcional · por combinação simples premiada</span></div>
+     <div class="res-rates">
+       <div class="field"><label for="resQuadra">Quadra (R$)</label><input id="resQuadra" inputmode="decimal" placeholder="0,00"></div>
+       <div class="field"><label for="resQuina">Quina (R$)</label><input id="resQuina" inputmode="decimal" placeholder="0,00"></div>
+       <div class="field"><label for="resSena">Sena (R$)</label><input id="resSena" inputmode="decimal" placeholder="0,00"></div>
+     </div>
+     <p class="hint">Deixe em branco se o rateio ainda não foi divulgado. Zero significa rateio informado como zero.</p>
+    </div>
+   </div>
+   <div class="res-publication"><div><span data-icon="shield-check"></span><strong id="resSource">Cadastro manual</strong><p class="hint">Confirme os dados no resultado oficial antes de publicar.</p></div><div id="resRevision" class="res-revision" hidden></div></div>
+   <div class="field" id="resReasonField" hidden><label for="resReason">Motivo da alteração</label><textarea id="resReason" maxlength="500" rows="2" placeholder="Informe por que o resultado precisa ser corrigido"></textarea></div>
+   <div class="res-actions"><button id="resReset" type="button" class="btn secondary" data-icon="x">Limpar formulário</button><button id="resPublish" type="submit" class="btn" data-icon="check-circle">Publicar resultado</button></div>
+  </form>
+  <div id="resStatus" class="notice" role="status" aria-live="polite">Carregando base central...</div>
+ </div>
+ <div class="card" id="resHistoryCard"><div class="res-card-title res-history-title"><span class="res-icon" data-icon="history"></span><div><h2>Resultados publicados</h2><p class="hint">Base central compartilhada com todos os grupos.</p></div><button class="btn secondary" id="resRefresh" data-icon="refresh-cw">Atualizar</button></div><div id="resHistory"><p class="empty">Carregando...</p></div></div>
+ <div class="card" id="resAuditCard"><div class="res-card-title"><span class="res-icon" data-icon="shield-check"></span><div><h2>Histórico de alterações</h2><p class="hint">Últimas 50 publicações e correções.</p></div></div><div id="resAudit"><p class="empty">Nenhum registro carregado.</p></div></div>
+</section>

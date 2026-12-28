@@ -14,6 +14,7 @@
     expert: {icon:'layers',shortcuts:[{label:'Auditoria exata',icon:'clipboard-check',target:'#exactRun'},{label:'Otimização genética',icon:'layers',target:'#evoRun'}]},
     models: {icon:'flask-conical',shortcuts:[{label:'Experimento',icon:'flask-conical',target:'#mlRun'},{label:'Estimativas',icon:'chart-bar',target:'#mlNumbers'}]},
     access: {icon:'shield-check'},
+    officialresults: {icon:'clipboard-check'},
     groups: {icon:'folder-clock',shortcuts:[{label:'Cotas locais',icon:'users-round',target:'#groupSummary'},{label:'Compartilhados',icon:'users-round',target:'#groupsUser'}]},
     backtest: {icon:'history',header:{title:'Validação de métodos no histórico',description:'Compare os métodos em concursos posteriores ao treinamento.'}},
     simulation: {icon:'dice-5',shortcuts:[{label:'Experimento',icon:'settings-2',target:'#simStart'},{label:'Resultados',icon:'chart-line',target:'#simResults',exact:true},{label:'Probabilidades',icon:'target',target:'#theorySummary'}]},
