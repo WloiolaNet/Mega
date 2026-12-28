@@ -1,0 +1,45 @@
+<div id="tpPane" data-mg-pane="transparency" role="tabpanel" aria-labelledby="mgTabTransparency" class="tp-pane">
+ <div class="tp-hero"><div class="tp-hero-symbol" data-icon="shield-check"></div><div><h2>Portal da Transparência</h2><p>Arrecadação, custos e prestação de contas dos bolões deste grupo.</p></div><span class="tp-private" data-icon="lock">Acesso privado</span></div>
+ <div class="card tp-card">
+  <div class="tp-heading"><div class="mg-section-icon" data-icon="chart-bar"></div><div><h3>Resumo financeiro do grupo</h3><p class="hint">Consolidação dos bolões disponíveis. Valores declarados e conferidos manualmente.</p></div></div>
+  <div id="tpGroupMetrics" class="tp-metrics"><div class="empty">Selecione o portal para consultar a prestação de contas.</div></div>
+ </div>
+ <div class="card tp-card">
+  <div class="mg-toolbar"><div class="field"><label for="tpPool">Bolão para detalhar</label><select id="tpPool"><option value="">Selecione</option></select></div><button id="tpRefresh" class="btn secondary" data-icon="refresh-cw">Atualizar portal</button></div>
+  <div id="tpStatus" class="notice" role="status" aria-live="polite">Aguardando sincronização.</div>
+ </div>
+ <div id="tpContent" hidden>
+  <div class="card tp-card">
+   <div class="tp-heading"><div class="mg-section-icon" data-icon="wallet"></div><div><h3 id="tpPoolTitle">Prestação de contas do bolão</h3><p class="hint" id="tpPoolSub"></p></div></div>
+   <div id="tpPoolMetrics" class="tp-metrics"></div>
+   <div id="tpProgress"></div>
+   <div class="tp-actions"><button id="tpPrint" class="btn secondary" data-icon="printer">Imprimir / salvar PDF</button><button id="tpCopy" class="btn secondary" data-icon="copy">Copiar resumo</button><button id="tpWhatsApp" class="btn secondary" data-icon="share-2">Compartilhar no WhatsApp</button></div>
+  </div>
+  <div class="card tp-card">
+   <div class="tp-heading"><div class="mg-section-icon" data-icon="receipt"></div><div><h3>Detalhamento do custo dos jogos</h3><p class="hint">Cálculo combinatório pelo preço de referência. Não comprova gasto nem aposta registrada.</p></div></div>
+   <div id="tpPriceArea" class="tp-price" hidden><div class="field"><label for="tpPrice">Preço de referência da aposta simples (R$)</label><input id="tpPrice" placeholder="Ex.: 6,00" inputmode="decimal"></div><button id="tpPriceSave" class="btn" data-icon="save">Salvar referência</button></div>
+   <div id="tpCostTable"></div>
+  </div>
+  <div class="card tp-card">
+   <div class="tp-heading"><div class="mg-section-icon" data-icon="file-check"></div><div><h3>Despesas e comprovantes</h3><p class="hint">Despesas registradas pela gestão. Os arquivos originais permanecem privados.</p></div></div>
+   <div id="tpExpenseTable"></div>
+   <details id="tpManageExpenses" class="mg-details" hidden open><summary data-icon="plus-circle">Registrar despesa efetiva</summary>
+    <p class="hint">A descrição será visível aos integrantes. Não inclua dados pessoais, bancários ou códigos de resgate.</p>
+    <div class="tp-expense-fields">
+     <div class="field"><label for="tpCategory">Categoria</label><select id="tpCategory"><option value="aposta">Aposta registrada</option><option value="taxa">Taxa</option><option value="outro">Outras despesas</option></select></div>
+     <div class="field"><label for="tpExpenseDate">Data da despesa</label><input id="tpExpenseDate" type="date"></div>
+     <div class="field"><label for="tpAmount">Valor efetivamente pago (R$)</label><input id="tpAmount" inputmode="decimal" placeholder="0,00"></div>
+    </div>
+    <div class="field"><label for="tpDescription">Descrição pública ao grupo</label><input id="tpDescription" maxlength="160" placeholder="Ex.: apostas registradas no concurso"></div>
+    <div class="tp-file-block"><span data-icon="file-up" class="tp-file-icon"></span><div><strong>Comprovante da despesa (opcional)</strong><span id="tpFileName" class="hint">PDF, JPG ou PNG · até 5 MB · acesso financeiro privado</span></div><label class="btn secondary tp-file-label" for="tpFile">Selecionar arquivo</label><input id="tpFile" class="tp-file-input" type="file" accept="application/pdf,image/jpeg,image/png"></div>
+    <div class="tp-actions"><button id="tpClearFile" class="btn secondary" type="button" hidden data-icon="x">Remover arquivo</button><button id="tpExpenseSave" class="btn" data-icon="save">Registrar despesa</button></div>
+    <div id="tpExpenseAdmin"></div>
+   </details>
+  </div>
+  <div class="tp-lower">
+   <div class="card tp-card"><div class="tp-heading"><div class="mg-section-icon" data-icon="user-round"></div><div><h3>Minhas cotas e pagamentos</h3><p class="hint">Registros individuais da sua conta neste bolão.</p></div></div><div id="tpMine"></div></div>
+   <div class="card tp-card"><div class="tp-heading"><div class="mg-section-icon" data-icon="calculator"></div><div><h3>Simulação de rateio</h3><p class="hint">Apenas divisão aritmética por cotas atribuídas. Não é previsão ou garantia de prêmio.</p></div></div><div class="field"><label for="tpPrize">Valor hipotético a dividir (R$)</label><input id="tpPrize" inputmode="decimal" placeholder="Informe um valor"></div><div id="tpSplit" class="tp-split" aria-live="polite">Informe um valor para calcular.</div></div>
+  </div>
+  <div class="card tp-card" id="tpFinancePanel" hidden><div class="tp-heading"><div class="mg-section-icon" data-icon="users-round"></div><div><h3>Arrecadação por integrante</h3><p class="hint">Visível exclusivamente à gestão financeira autorizada.</p></div></div><div id="tpParticipants"></div></div>
+ </div>
+</div>

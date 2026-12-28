@@ -1,10 +1,10 @@
 // Abas exclusivamente de apresentação: autorização continua em multi_view.js e nas políticas RLS.
-type GroupPane = 'pools' | 'members' | 'publish' | 'audit';
+type GroupPane = 'pools' | 'members' | 'publish' | 'audit' | 'transparency';
 let mgUiActive: GroupPane = 'pools';
 let mgUiPending: GroupPane | null = null;
 const mgUiEl = (id: string): HTMLElement | null => document.getElementById(id);
 function mgUiAllowed(pane: GroupPane): boolean {
-  if (pane === 'pools') return true;
+  if (pane === 'pools' || pane === 'transparency') return true;
   if (pane === 'audit') return mgUiEl('mgAuditPanel')?.hidden === false;
   if (mgUiEl('mgOwnerPanel')?.hidden !== false) return false;
   if (pane === 'members') return mgUiEl('mgManageMembers')?.hidden === false || mgUiEl('mgAccessPanel')?.hidden === false;
@@ -28,7 +28,7 @@ function mgUiRefresh(): void {
   }
 }
 function mgUiRequest(pane: GroupPane): void { mgUiPending = pane; }
-function mgUiSelect(pane: GroupPane): void { mgUiActive = mgUiAllowed(pane) ? pane : 'pools'; mgUiRefresh(); }
+function mgUiSelect(pane: GroupPane): void { mgUiActive = mgUiAllowed(pane) ? pane : 'pools'; mgUiRefresh(); document.dispatchEvent(new CustomEvent('mega-group-pane',{detail:mgUiActive})); }
 function mgUiReset(): void { mgUiActive='pools'; mgUiPending=null; mgUiRefresh(); }
 (() => {
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mg-tab]'));

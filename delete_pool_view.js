@@ -14,7 +14,7 @@ async function mgOpenDelete(s,p){
  mgDeleteContext={session:s,pool:p.id,group:p.group_id,preview};
  $('mgDeleteTitle').textContent=preview.deleting?'Retomar exclusão definitiva':'Excluir bolão definitivamente';
  $('mgDeletePoolName').textContent=p.name+' · '+(p.kind==='virada'?'Mega da Virada '+p.target:'Concurso '+p.target);
- $('mgDeleteCounts').innerHTML=[['Jogos',preview.games],['Cotas',preview.allocations],['Registros de pagamento',preview.payments],['Comprovantes no Storage',preview.files],['Pagamentos confirmados',preview.confirmed],['Registros de visualização',preview.views]].map(([k,v])=>'<div><span>'+esc(k)+'</span><strong>'+intFmt(v)+'</strong></div>').join('');
+ $('mgDeleteCounts').innerHTML=[['Jogos',preview.games],['Cotas',preview.allocations],['Registros de pagamento',preview.payments],['Comprovantes no Storage',preview.files],['Despesas registradas',preview.expenses||0],['Pagamentos confirmados',preview.confirmed],['Registros de visualização',preview.views]].map(([k,v])=>'<div><span>'+esc(k)+'</span><strong>'+intFmt(v)+'</strong></div>').join('');
  $('mgDeleteBlock').hidden=!preview.uploading&&!preview.confirmed&&!preview.deleting;
  $('mgDeleteBlock').textContent=preview.uploading&&!preview.deleting?'Há '+preview.uploading+' envio(s) incompleto(s). Finalize ou cancele cada envio antes de excluir.':preview.deleting?'Uma exclusão anterior foi iniciada. Alguns arquivos já podem ter sido apagados.':'Há pagamento(s) confirmado(s). A exclusão do registro não devolve o dinheiro.';
  $('mgDeleteText').value='';$('mgDeleteText').disabled=preview.uploading>0&&!preview.deleting;
@@ -41,7 +41,7 @@ $('mgDeleteConfirm').onclick=()=>{
     if(!Array.isArray(paths)||paths.length>100||paths.some(x=>typeof x!=='string'||!x.startsWith(prefix)||x.length<=prefix.length))throw Error('Lista de comprovantes inválida.');
     if(!paths.length){
      await mgRpc(s,'pool_delete_finish',{p_pool:context.pool});mgRequireSession(s);
-     mgPoolId='';await mgLoadGroup(s);mgStatus('Bolão excluído definitivamente. Cotas, pagamentos e comprovantes vinculados removidos.');return;
+     mgPoolId='';await mgLoadGroup(s);mgStatus('Bolão excluído definitivamente. Cotas, pagamentos, despesas e comprovantes vinculados removidos.');return;
     }
     const signature=JSON.stringify(paths);
     if(signature===previous)throw Error('O Storage ainda retorna os mesmos arquivos. Retome a exclusão.');

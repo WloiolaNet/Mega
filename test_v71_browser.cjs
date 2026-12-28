@@ -46,8 +46,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert.equal(await a.locator('#mgPoolCount').textContent(),'1');
  assert.equal(await a.locator('#mgGameCount').textContent(),'1');
  assert.equal(await a.locator('#mgCreateCard').evaluate(e=>e.open),false);
- assert.equal(await a.locator('[data-mg-tab]:not([hidden])').count(),4);
- assert.equal(await b.locator('[data-mg-tab]:not([hidden])').count(),1);
+ assert.equal(await a.locator('[data-mg-tab]:not([hidden])').count(),5);
+ assert.equal(await b.locator('[data-mg-tab]:not([hidden])').count(),2);
  await b.evaluate(()=>mgUiSelect('members'));assert.equal(await b.locator('#mgTabPools').getAttribute('aria-selected'),'true');
  assert.ok(await b.locator('#mgManageMembers').isHidden());
  await a.locator('#mgTabMembers').click();

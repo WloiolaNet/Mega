@@ -50,7 +50,7 @@ const mgState=s=>({uploading:'Envio incompleto',submitted:'Aguardando conferênc
 const mgDate=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
 function mgRequireSession(session){if(!session||cloudSession!==session)throw Error('Sessão alterada. Entre novamente.')}
 function mgClear(){
- mgCloseReceipt();if(typeof mgCloseDelete==='function')mgCloseDelete();if(typeof pgClear==='function')pgClear();
+ mgCloseReceipt();if(typeof tpReset==='function')tpReset();if(typeof mgCloseDelete==='function')mgCloseDelete();if(typeof pgClear==='function')pgClear();
  mgCanCreate=false;mgViewRows=[];mgSourceRecord=null;mgPendingRecord=null;mgGroups=[];mgMembers=[];mgPools=[];mgAlloc=[];mgPayments=[];mgInvites=[];mgGroupId='';mgPoolId='';
  for(const id of ['mgInviteList','mgMembers','mgPoolDetail','mgAuditList'])$(id).replaceChildren();
  $('mgGroup').innerHTML='<option value="">Selecione um grupo</option>';$('mgPool').innerHTML='<option value="">Selecione um bolão</option>';
@@ -138,6 +138,7 @@ async function mgLoadGroup(s){
  if(!pools.some(p=>p.id===mgPoolId))mgPoolId=pools.find(p=>!p.deleting_at)?.id||pools[0]?.id||'';
  $('mgPool').innerHTML=mgOptions(pools,'Selecione um bolão',mgPoolId,p=>p.name+' · '+(Array.isArray(p.games)?p.games.length:0)+' jogo(s)'+(p.deleting_at?' · EXCLUSÃO PENDENTE':p.created_at?' · '+mgDate(p.created_at):''));
  await mgLoadPool(s);
+ if(typeof tpGroupLoaded==='function')await tpGroupLoaded(s);
 }
 function mgInviteURL(code){return 'https://wloiolanet.github.io/Mega/#convite='+encodeURIComponent(mgId(code))}
 function mgRenderOwner(){
@@ -249,7 +250,7 @@ function mgRenderPool(p){
  for(const accept of [true,false])$('mgPoolDetail').querySelectorAll(accept?'[data-mg-confirm]':'[data-mg-reject]').forEach(b=>b.onclick=()=>mgAct(async s=>{const id=mgId(accept?b.dataset.mgConfirm:b.dataset.mgReject);if(!confirm(accept?'Você conferiu o comprovante e o crédito na conta recebedora? Registrar confirmação manual?':'Registrar recusa manual deste comprovante?'))return;await mgRpc(s,'review_payment',{p_payment:id,p_accept:accept,p_note:$('note-'+id).value.trim().slice(0,300)});await mgLoadPool(s);mgStatus(accept?'Pagamento confirmado manualmente.':'Pagamento recusado manualmente.')}));
 }
 function mgRenderAudit(events){
- const labels={bolao_exclusao_iniciada:'Exclusão do bolão iniciada',bolao_excluido:'Bolão excluído definitivamente',integrante_adicionado:'Integrante adicionado',acesso_revogado:'Acesso revogado',acesso_reativado:'Acesso reativado',perfil_alterado:'Perfil alterado',grupo_permissao_criado:'Grupo de permissões criado',grupo_permissao_alterado:'Grupo de permissões alterado',grupo_permissao_atribuido:'Grupo de permissões atribuído',grupo_permissao_excluido:'Grupo de permissões excluído',convite_criado:'Convite criado',convite_revogado:'Convite revogado',convite_aceito:'Convite aceito',bolao_publicado:'Bolão publicado',cotas_atualizadas:'Cotas atualizadas',registro_pix_criado:'Registro Pix criado',pix_submitted:'Comprovante enviado',pix_confirmed:'Pagamento conferido',pix_rejected:'Comprovante recusado',pix_cancelled:'Envio cancelado',bolao_visualizado:'Bolão visualizado',ciencia_confirmada:'Ciência confirmada'};
+ const labels={preco_referencia_alterado:'Preço de referência alterado',despesa_registrada:'Despesa registrada',comprovante_despesa_anexado:'Comprovante de despesa anexado',envio_despesa_cancelado:'Envio de despesa cancelado',despesa_anulada:'Despesa anulada',bolao_exclusao_iniciada:'Exclusão do bolão iniciada',bolao_excluido:'Bolão excluído definitivamente',integrante_adicionado:'Integrante adicionado',acesso_revogado:'Acesso revogado',acesso_reativado:'Acesso reativado',perfil_alterado:'Perfil alterado',grupo_permissao_criado:'Grupo de permissões criado',grupo_permissao_alterado:'Grupo de permissões alterado',grupo_permissao_atribuido:'Grupo de permissões atribuído',grupo_permissao_excluido:'Grupo de permissões excluído',convite_criado:'Convite criado',convite_revogado:'Convite revogado',convite_aceito:'Convite aceito',bolao_publicado:'Bolão publicado',cotas_atualizadas:'Cotas atualizadas',registro_pix_criado:'Registro Pix criado',pix_submitted:'Comprovante enviado',pix_confirmed:'Pagamento conferido',pix_rejected:'Comprovante recusado',pix_cancelled:'Envio cancelado',bolao_visualizado:'Bolão visualizado',ciencia_confirmada:'Ciência confirmada'};
  $('mgAuditList').innerHTML=events.length?'<div class="tablewrap"><table><thead><tr><th>Data e hora</th><th>Ação</th><th>Conta</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+esc(mgDate(e.created_at))+'</td><td>'+esc(labels[e.action]||e.action)+'</td><td>'+esc(e.actor_id?mgName(e.actor_id):'Sistema')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="hint">Nenhuma operação registrada desde o início da auditoria.</p>';
 }
 function mgRenderTracking(p){
@@ -306,7 +307,7 @@ async function mgDownload(s,p){
  const blob=await mgGetReceipt(s,p);mgRequireSession(s);const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=mgReceiptFilename(p);a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 mgBind('mgRefresh',mgLoadGroups);
-$('mgGroup').onchange=()=>{mgCloseReceipt();mgGroupId=$('mgGroup').value;mgPoolId='';mgMembers=[];if(typeof mgUiReset==='function')mgUiReset();$('mgGroupPanel').hidden=true;mgApplyMenus();mgAct(mgLoadGroup)};
+$('mgGroup').onchange=()=>{mgCloseReceipt();mgGroupId=$('mgGroup').value;mgPoolId='';if(typeof tpReset==='function')tpReset();mgMembers=[];if(typeof mgUiReset==='function')mgUiReset();$('mgGroupPanel').hidden=true;mgApplyMenus();mgAct(mgLoadGroup)};
 $('mgPool').onchange=()=>{mgCloseReceipt();mgPoolId=$('mgPool').value;$('mgPoolDetail').replaceChildren();mgAct(mgLoadPool)};
 mgBind('mgRefreshPool',mgLoadGroup);
  $('mgOpenAccess').onclick=()=>{if(mgOwner()){if(typeof pgGroupId!=='undefined')pgGroupId=mgGroupId;setPage('access')}};

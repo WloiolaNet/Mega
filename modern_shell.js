@@ -101,7 +101,7 @@ let mgUiActive = 'pools';
 let mgUiPending = null;
 const mgUiEl = (id) => document.getElementById(id);
 function mgUiAllowed(pane) {
-    if (pane === 'pools')
+    if (pane === 'pools' || pane === 'transparency')
         return true;
     if (pane === 'audit')
         return mgUiEl('mgAuditPanel')?.hidden === false;
@@ -130,7 +130,7 @@ function mgUiRefresh() {
     }
 }
 function mgUiRequest(pane) { mgUiPending = pane; }
-function mgUiSelect(pane) { mgUiActive = mgUiAllowed(pane) ? pane : 'pools'; mgUiRefresh(); }
+function mgUiSelect(pane) { mgUiActive = mgUiAllowed(pane) ? pane : 'pools'; mgUiRefresh(); document.dispatchEvent(new CustomEvent('mega-group-pane', { detail: mgUiActive })); }
 function mgUiReset() { mgUiActive = 'pools'; mgUiPending = null; mgUiRefresh(); }
 (() => {
     const tabs = Array.from(document.querySelectorAll('[data-mg-tab]'));

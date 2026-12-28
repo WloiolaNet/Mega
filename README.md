@@ -1,4 +1,6 @@
-# MegaSena Lab 7.5.1 MultiGroup
+# MegaSena Lab 7.6.0 MultiGroup
+
+**Novidades 7.6.0:** [Portal da transparência por grupo e bolão](README_7_6.md). Requer migration_7_6.sql após 7.5.1.
 
 **Novidades 7.5.1:** [exclusão definitiva de bolões e comprovantes](README_7_5_1.md). Requer migration_7_5_1.sql.
 
