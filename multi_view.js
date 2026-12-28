@@ -11,6 +11,7 @@ const mgPerson=()=>mgMembers.find(m=>m.user_id===mgMe()&&m.group_id===mgGroupId&
 const mgProfile=()=>mgOwner()?'owner':mgPerson()?.access_role||'viewer';
 const mgCan=a=>mgOwner()||mgProfile()==='administrator'&&mgPerson()?.permissions?.includes(a)||mgProfile()==='participant'&&['receipt','ack'].includes(a);
 function multiCanPage(page){
+ if(page==='access')return !!cloudSession&&mgGroups.some(g=>g.owner_id===mgMe());
  if(!cloudSession)return true;
  if(page==='multigroup')return true;
  if(mgOwner()||mgCanCreate&&!mgGroupId)return true;
@@ -41,18 +42,6 @@ function mgSavedOptions(){
  if(mgSourceRecord)$('mgSavedPortfolio').value=mgSourceRecord;
 }
 function mgRoleLabel(m){return m.user_id===mgGroup()?.owner_id?'Proprietário':!m.active?'Revogado':({viewer:'Visualizador',participant:'Participante',administrator:'Administrador delegado'})[m.access_role]||'Visualizador'}
-function mgRenderAccess(){
- const list=mgMembers.filter(m=>m.active&&m.user_id!==mgGroup()?.owner_id),prev=$('mgAccessUser').value;
- $('mgAccessUser').innerHTML='<option value="">Selecione um integrante</option>'+list.map(m=>'<option value="'+mgId(m.user_id)+'">'+esc(m.nickname)+' · '+mgRoleLabel(m)+'</option>').join('');
- $('mgAccessUser').value=list.some(m=>m.user_id===prev)?prev:(list[0]?.user_id||'');mgAccessSelection();
-}
-function mgAccessSelection(){
- const m=mgMembers.find(x=>x.user_id===$('mgAccessUser').value);
- $('mgSaveAccess').disabled=!m;$('mgAccessRole').value=m?.access_role||'viewer';
- const checks=(labels,values,attr)=>Object.entries(labels).map(([k,v])=>'<label><input type="checkbox" '+attr+'="'+esc(k)+'" '+(values?.includes(k)?'checked':'')+'> '+esc(v)+'</label>').join('');
- $('mgAccessFunctions').innerHTML=checks(mgActionLabels,m?.permissions,'data-mg-function');$('mgAccessMenus').innerHTML=checks(mgMenuLabels,m?.menus,'data-mg-menu');
- $('mgAccessOptions').hidden=$('mgAccessRole').value!=='administrator';
-}
 const mgMe=()=>cloudSession?.user.id;
 const mgId=x=>{if(!isUUID(x))throw Error('Identificador inválido.');return x};
 const mgName=(id)=>mgMembers.find(m=>m.user_id===id)?.nickname||(id===mgMe()?'Você':'Integrante');
@@ -60,9 +49,9 @@ const mgState=s=>({uploading:'Envio incompleto',submitted:'Aguardando conferênc
 const mgDate=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
 function mgRequireSession(session){if(!session||cloudSession!==session)throw Error('Sessão alterada. Entre novamente.')}
 function mgClear(){
- mgCloseReceipt();
+ mgCloseReceipt();if(typeof pgClear==='function')pgClear();
  mgCanCreate=false;mgViewRows=[];mgSourceRecord=null;mgPendingRecord=null;mgGroups=[];mgMembers=[];mgPools=[];mgAlloc=[];mgPayments=[];mgInvites=[];mgGroupId='';mgPoolId='';
- for(const id of ['mgInviteList','mgMembers','mgPoolDetail','mgAuditList','mgAccessFunctions','mgAccessMenus'])$(id).replaceChildren();
+ for(const id of ['mgInviteList','mgMembers','mgPoolDetail','mgAuditList'])$(id).replaceChildren();
  $('mgGroup').innerHTML='<option value="">Selecione um grupo</option>';$('mgPool').innerHTML='<option value="">Selecione um bolão</option>';
  $('mgGroupPanel').hidden=true;$('mgOwnerPanel').hidden=true;$('mgCreateCard').hidden=true;$('mgJoinCard').hidden=true;$('mgAccessPanel').hidden=true;$('mgManageMembers').hidden=true;$('mgPublishPanel').hidden=true;$('mgAuditPanel').hidden=true;$('mgGroupName').textContent='Grupo';$('mgRole').textContent='';$('mgMemberCount').textContent='';
  for(const id of ['mgNewName','mgNewNick','mgJoinNick','mgInviteEmail','mgInviteName','mgPoolName','mgPoolTarget','mgPoolGames'])$(id).value='';
@@ -73,7 +62,7 @@ function refreshMultiAuth(){
  $('mgAuth').hidden=!!cloudSession;$('mgArea').hidden=!cloudSession;
  if(changed){mgApplyMenus();if(cloudSession)setPage('multigroup')}
 }
-function onMultiPage(page){if(page!=='multigroup')mgCloseReceipt();if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups)}}
+function onMultiPage(page){if(page!=='multigroup')mgCloseReceipt();if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups)}else if(page==='access'&&typeof pgOpen==='function')pgOpen()}
 $('mgLogin').onclick=goCloudLogin;
 $('mgLogout').onclick=()=>{$('cloudLogout').click()};
 async function mgFetch(session,path,method='GET',body,contentType='application/json',binary=false){
@@ -141,7 +130,7 @@ async function mgLoadGroup(s){
  $('mgOwnerPanel').hidden=!(mgOwner()||mgCan('members')||mgCan('publish'));
  $('mgManageMembers').hidden=!mgCan('members');$('mgAccessPanel').hidden=!mgOwner();$('mgPublishPanel').hidden=!mgCan('publish');$('mgAuditPanel').hidden=!mgCan('audit');
  if(mgCan('members'))mgRenderOwner();else{$('mgInviteList').replaceChildren();$('mgMembers').replaceChildren()}
- if(mgOwner())mgRenderAccess();
+ 
  if(mgCan('publish')){mgSavedOptions();if(mgPendingRecord){const rec=mgPendingRecord;mgPendingRecord=null;mgFillSaved(rec)}}else{mgSourceRecord=null;mgPendingRecord=null;for(const id of ['mgPoolName','mgPoolTarget','mgPoolGames'])$(id).value=''}
  if(mgCan('audit')){const events=await mgList(s,'events',q+'&order=created_at.desc&limit=100');mgRequireSession(s);mgRenderAudit(events)}else $('mgAuditList').replaceChildren();
  if(mgPendingPool){if(pools.some(p=>p.id===mgPendingPool))mgPoolId=mgPendingPool;mgPendingPool=null}
@@ -236,7 +225,7 @@ function mgRenderPool(p){
  for(const accept of [true,false])$('mgPoolDetail').querySelectorAll(accept?'[data-mg-confirm]':'[data-mg-reject]').forEach(b=>b.onclick=()=>mgAct(async s=>{const id=mgId(accept?b.dataset.mgConfirm:b.dataset.mgReject);if(!confirm(accept?'Você conferiu o comprovante e o crédito na conta recebedora? Registrar confirmação manual?':'Registrar recusa manual deste comprovante?'))return;await mgRpc(s,'review_payment',{p_payment:id,p_accept:accept,p_note:$('note-'+id).value.trim().slice(0,300)});await mgLoadPool(s);mgStatus(accept?'Pagamento confirmado manualmente.':'Pagamento recusado manualmente.')}));
 }
 function mgRenderAudit(events){
- const labels={integrante_adicionado:'Integrante adicionado',acesso_revogado:'Acesso revogado',acesso_reativado:'Acesso reativado',perfil_alterado:'Perfil alterado',convite_criado:'Convite criado',convite_revogado:'Convite revogado',convite_aceito:'Convite aceito',bolao_publicado:'Bolão publicado',cotas_atualizadas:'Cotas atualizadas',registro_pix_criado:'Registro Pix criado',pix_submitted:'Comprovante enviado',pix_confirmed:'Pagamento conferido',pix_rejected:'Comprovante recusado',pix_cancelled:'Envio cancelado',bolao_visualizado:'Bolão visualizado',ciencia_confirmada:'Ciência confirmada'};
+ const labels={integrante_adicionado:'Integrante adicionado',acesso_revogado:'Acesso revogado',acesso_reativado:'Acesso reativado',perfil_alterado:'Perfil alterado',grupo_permissao_criado:'Grupo de permissões criado',grupo_permissao_alterado:'Grupo de permissões alterado',grupo_permissao_atribuido:'Grupo de permissões atribuído',grupo_permissao_excluido:'Grupo de permissões excluído',convite_criado:'Convite criado',convite_revogado:'Convite revogado',convite_aceito:'Convite aceito',bolao_publicado:'Bolão publicado',cotas_atualizadas:'Cotas atualizadas',registro_pix_criado:'Registro Pix criado',pix_submitted:'Comprovante enviado',pix_confirmed:'Pagamento conferido',pix_rejected:'Comprovante recusado',pix_cancelled:'Envio cancelado',bolao_visualizado:'Bolão visualizado',ciencia_confirmada:'Ciência confirmada'};
  $('mgAuditList').innerHTML=events.length?'<div class="tablewrap"><table><thead><tr><th>Data e hora</th><th>Ação</th><th>Conta</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+esc(mgDate(e.created_at))+'</td><td>'+esc(labels[e.action]||e.action)+'</td><td>'+esc(e.actor_id?mgName(e.actor_id):'Sistema')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="hint">Nenhuma operação registrada desde o início da auditoria.</p>';
 }
 function mgRenderTracking(p){
@@ -296,9 +285,7 @@ mgBind('mgRefresh',mgLoadGroups);
 $('mgGroup').onchange=()=>{mgCloseReceipt();mgGroupId=$('mgGroup').value;mgPoolId='';mgMembers=[];$('mgGroupPanel').hidden=true;mgApplyMenus();mgAct(mgLoadGroup)};
 $('mgPool').onchange=()=>{mgCloseReceipt();mgPoolId=$('mgPool').value;$('mgPoolDetail').replaceChildren();mgAct(mgLoadPool)};
 mgBind('mgRefreshPool',mgLoadGroup);
- $('mgAccessUser').onchange=mgAccessSelection;
- $('mgAccessRole').onchange=()=>$('mgAccessOptions').hidden=$('mgAccessRole').value!=='administrator';
- mgBind('mgSaveAccess',async s=>{if(!mgOwner())throw Error('Somente o proprietário.');const user=mgId($('mgAccessUser').value),role=$('mgAccessRole').value,read=sel=>[...document.querySelectorAll(sel+':checked')].map(e=>e.getAttribute(sel.slice(1,-1)));const permissions=role==='administrator'?read('[data-mg-function]'):[],menus=role==='administrator'?read('[data-mg-menu]'):[];if(!confirm('Salvar perfil '+role+' para '+mgName(user)+' neste grupo? '+(permissions.includes('finance')?'Inclui acesso aos comprovantes privados do grupo.':'Não concede acesso financeiro administrativo.')))return;await mgRpc(s,'set_access',{p_group:mgId(mgGroupId),p_user:user,p_role:role,p_permissions:permissions,p_menus:menus});await mgLoadGroup(s);mgStatus('Perfil e permissões gravados no banco.')});
+ $('mgOpenAccess').onclick=()=>{if(mgOwner()){if(typeof pgGroupId!=='undefined')pgGroupId=mgGroupId;setPage('access')}};
  $('mgImportSaved').onclick=()=>{try{if(!mgCan('publish'))throw Error('Publicação não autorizada.');mgFillSaved($('mgSavedPortfolio').value);mgStatus('Carteira salva carregada. Confirme o grupo de destino e publique.')}catch(e){mgStatus(e.message)}};
  for(const id of ['mgPoolName','mgPoolKind','mgPoolTarget','mgPoolGames'])$(id).addEventListener('input',()=>{mgSourceRecord=null});
 

@@ -1,0 +1,28 @@
+<section class="section" id="access">
+ <div class="expert-hero"><div><div class="kicker">Controle de acessos</div><h2>Administração de acessos</h2><p>Gerencie grupos de permissões reutilizáveis e associe seus integrantes.</p></div><span class="expert-hero-code" aria-hidden="true">⚿</span></div>
+ <div class="card access-context"><div class="controls"><div class="field"><label for="pgGroup">Grupo privado administrado</label><select id="pgGroup"><option value="">Selecione um grupo</option></select></div><button type="button" id="pgRefresh" class="btn secondary">Atualizar</button><button type="button" id="pgManage" class="btn secondary">Integrantes e convites</button></div>
+ <div id="pgScope" class="hint">Selecione um de seus grupos privados.</div></div>
+ <div class="access-workspace" id="pgWorkspace" hidden>
+  <div class="access-tabs" role="tablist" aria-label="Administração de acessos"><button type="button" role="tab" id="pgTabRoles" aria-selected="true" aria-controls="pgRolesPanel">Grupos de permissões</button><button type="button" role="tab" id="pgTabUsers" aria-selected="false" aria-controls="pgUsersPanel">Usuários</button></div>
+  <div id="pgRolesPanel" role="tabpanel" aria-labelledby="pgTabRoles">
+   <div class="access-grid">
+    <div class="card access-list"><div class="card-head"><h2>Grupos de permissões</h2><button type="button" id="pgNew" class="btn">+ Novo</button></div><div id="pgRoleList" class="access-list-items"></div></div>
+    <div class="card access-editor">
+     <div class="card-head"><div><h2 id="pgEditorTitle">Novo grupo de permissões</h2><p class="hint" id="pgEditorMeta">Defina o nome e as permissões.</p></div><button type="button" id="pgDuplicate" class="btn secondary" disabled>Duplicar</button></div>
+     <div class="field"><label for="pgName">Nome do grupo de permissões</label><input type="text" id="pgName" maxlength="60" placeholder="Ex.: Financeiro"></div>
+     <div class="access-required"><strong>Meus grupos</strong><span class="pro-tag">Consulta básica incluída</span><p class="hint">Todos os integrantes ativos visualizam os bolões autorizados e suas próprias cotas.</p></div>
+     <div class="access-checkhead"><h3>Ações operacionais</h3><button type="button" class="access-link" id="pgSelectActions">Marcar todas</button></div><div id="pgActions" class="access-checks"></div>
+     <div class="access-checkhead"><h3>Menus disponíveis</h3><button type="button" class="access-link" id="pgSelectMenus">Marcar todos</button></div><div id="pgMenus" class="access-checks"></div>
+     <div class="access-protected"><strong>Acesso reservado ao proprietário</strong><p class="hint">A administração de permissões e a criação de grupos privados não são delegadas por estes perfis.</p></div>
+     <div id="pgEditorWarning" class="notice" hidden></div>
+     <div class="controls access-actions"><button type="button" id="pgSave" class="btn">Salvar grupo de permissões</button><button type="button" id="pgReset" class="btn secondary">Cancelar alterações</button><button type="button" id="pgDelete" class="btn secondary access-danger" disabled>Excluir</button></div>
+    </div>
+   </div>
+  </div>
+  <div id="pgUsersPanel" role="tabpanel" aria-labelledby="pgTabUsers" hidden>
+   <div class="card"><div class="card-head"><div><h2>Usuários do grupo</h2><p class="hint">Atribua um grupo de permissões a cada integrante ativo. O acesso do proprietário é protegido.</p></div></div><div class="tablewrap"><table><thead><tr><th>Usuário</th><th>Grupo de permissões</th><th>Situação</th><th>Ação</th></tr></thead><tbody id="pgUserRows"></tbody></table></div></div>
+   <div class="card access-assignment"><h2>Configurar usuário</h2><div class="controls"><div class="field"><label for="pgUser">Integrante</label><select id="pgUser"></select></div><div class="field"><label for="pgAssignRole">Grupo de permissões</label><select id="pgAssignRole"></select></div></div><div id="pgCurrentAccess" class="hint"></div><div id="pgAssignmentPreview"></div><div class="controls"><button type="button" id="pgAssign" class="btn" disabled>Aplicar permissões</button><button type="button" id="pgRevoke" class="btn secondary access-danger" disabled>Revogar acesso</button></div></div>
+  </div>
+ </div>
+ <div id="pgStatus" role="status" class="notice">A administração é exclusiva do proprietário.</div>
+</section>

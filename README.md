@@ -1,4 +1,6 @@
-# MegaSena Lab 7.0.5 MultiGroup
+# MegaSena Lab 7.1.0 MultiGroup
+
+**Novidades 7.1.0:** [Administração de acessos e grupos de permissões](README_7_1.md). Aplicar migration_7_1.sql depois da migração 7.0.4 e antes de publicar o novo HTML.
 
 **Novidades 7.0.5:** [login inicial e identificação da conta conectada](README_7_0_5.md). Sem nova migração SQL. Mantém a migração 7.0.4 para [anexo administrativo de comprovantes, autoria e visualização privada](README_7_0_4.md).
 

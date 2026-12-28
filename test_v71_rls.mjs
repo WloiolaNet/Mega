@@ -1,0 +1,51 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+const db=new PGlite();await db.waitReady;
+const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',C='33333333-3333-4333-8333-333333333333',D='44444444-4444-4444-8444-444444444444';
+await db.exec(`create role anon nologin; create role authenticated nologin; create schema auth; create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz); insert into auth.users values ('${A}','a@example.com',now()),('${B}','b@example.com',now()),('${C}','c@example.com',now()),('${D}','d@example.com',null); grant usage on schema auth to anon,authenticated; create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$; grant execute on function auth.uid() to anon,authenticated;
+create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text,metadata jsonb,unique(bucket_id,name));alter table storage.objects enable row level security;grant usage on schema storage to authenticated,anon;grant select,insert,update,delete on storage.objects to authenticated,anon;
+-- Deliberately broad existing permissive policy: the new restrictive guards must still protect receipts.
+create policy unsafe_other_bucket on storage.objects for all to public using(true) with check(true);
+`);
+await db.exec(fs.readFileSync(new URL('./migration_7.sql',import.meta.url),'utf8'));
+async function as(u,role='authenticated'){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[u||'']);await db.exec('set role '+role)}
+const rpc=async(name,args=[])=>{const r=await db.query('select public.lab7_'+name+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') as v',args);return r.rows[0].v};
+const count=async(t)=>Number((await db.query('select count(*) as n from '+t)).rows[0].n);
+await db.exec(fs.readFileSync(new URL('./migration_7_0_2.sql',import.meta.url),'utf8'));
+await db.exec('alter table storage.objects add column owner_id text'); 
+await as(A);const g=await rpc('create_group',['Grupo A','Dono A']);const inv=await rpc('make_invite',[g]);const invC=await rpc('make_invite',[g]);
+await as(B);await rpc('join',[inv,'B']);
+await as(C);const g2=await rpc('create_group',['Grupo C','Dono C']);await rpc('join',[invC,'C']);
+await db.exec('reset role');await db.exec(fs.readFileSync(new URL('./migration_7_0_3.sql',import.meta.url),'utf8'));
+const games=JSON.stringify([[1,2,3,4,5,6]]);
+await as(A);const p=await rpc('create_pool',[g,'Bolão A','virada',2026,games]);await rpc('set_allocation',[p,B,2,3000]);await rpc('set_access',[g,B,'participant',[],[]]);
+await as(B);const original=await rpc('begin_payment',[p,500,'image/png']);const origPath=(await db.query('select receipt_path from lab7_payments where id=$1',[original])).rows[0].receipt_path;
+await db.query("insert into storage.objects(bucket_id,name,metadata,owner_id) values('lab7-pix-private',$1,$2,$3)",[origPath,{size:128,mimetype:'image/png'},B]);await rpc('submit_payment',[original]);
+await as(A);await rpc('review_payment',[original,true,'Conferido']);await rpc('set_access',[g,B,'viewer',[],[]]);
+await db.exec('reset role');await db.exec(fs.readFileSync(new URL('./migration_7_0_4.sql',import.meta.url),'utf8'));
+await as(A);await rpc('set_access',[g,C,'administrator',['publish'],['generator']]);
+await db.exec('reset role');await db.exec(fs.readFileSync(new URL('./migration_7_1.sql',import.meta.url),'utf8'));
+await as(A);const old=(await db.query('select * from lab7_payments where id=$1',[original])).rows[0];assert.equal(old.status,'confirmed');assert.equal(old.created_by,B);assert.equal(old.submitted_by,B);assert.equal(old.uploaded_by,B);assert.equal(old.reviewed_by,A);
+
+const roleFor=async(g,key)=>(await db.query('select * from lab7_permission_groups where group_id=$1 and builtin_key=$2',[g,key])).rows[0];
+const member=async(g,u)=>(await db.query('select * from lab7_members where group_id=$1 and user_id=$2',[g,u])).rows[0];
+const user=await roleFor(g,'user'),power=await roleFor(g,'power'),admin=await roleFor(g,'admin');
+assert.equal(await count('lab7_permission_groups'),3);assert.equal((await member(g,B)).permission_group_id,user.id);assert.equal((await member(g,C)).permission_group_id,null);assert.equal((await member(g,C)).access_role,'administrator');
+assert.equal((await member(g,A)).permission_group_id,null);
+await as(C);assert.equal(await count('lab7_permission_groups'),3);const cAdmin=await roleFor(g2,'admin');assert.ok(cAdmin);assert.equal(await rpc('can',[g,'publish']),true);assert.equal(await rpc('can',[g,'finance']),false);
+await as(B);assert.equal(await count('lab7_permission_groups'),0);await assert.rejects(()=>rpc('save_permission_group',[g,null,'Invasão',['finance'],[],null,0]));await assert.rejects(()=>rpc('assign_permission_group',[g,B,admin.id,1,user.id]));
+await as(A);await assert.rejects(()=>rpc('assign_permission_group',[g,A,admin.id,1,null]));await assert.rejects(()=>rpc('assign_permission_group',[g,B,cAdmin.id,1,user.id]));await assert.rejects(()=>rpc('save_permission_group',[g,null,'Admin',['finance'],[],null,0]));await assert.rejects(()=>rpc('save_permission_group',[g,null,'Invasão',['manage_permissions'],[],null,0]));await assert.rejects(()=>rpc('save_permission_group',[g,null,'Invasão',[],['access'],null,0]));await assert.rejects(()=>db.query("update lab7_permission_groups set permissions=array['finance']"));
+const custom=await rpc('save_permission_group',[g,null,'Operações',['publish','ack'],['generator','conference'],null,0]);assert.ok(custom);
+await rpc('assign_permission_group',[g,B,custom,1,user.id]);await rpc('assign_permission_group',[g,C,custom,1,null]);
+await assert.rejects(()=>rpc('delete_permission_group',[g,custom,1]));await assert.rejects(()=>rpc('delete_permission_group',[g,user.id,1]));await assert.rejects(()=>rpc('save_permission_group',[g,custom,'Operações',['finance'],[],1,1]));
+await as(B);assert.equal(await rpc('can',[g,'publish']),true);assert.equal(await rpc('can',[g,'ack']),true);assert.equal(await rpc('can',[g,'finance']),false);assert.deepEqual((await member(g,B)).menus,['conference','generator']);assert.equal(await rpc('can_create_group'),false);await assert.rejects(()=>rpc('assign_permission_group',[g,C,admin.id,1,custom]));
+await as(A);await rpc('save_permission_group',[g,custom,'Operações revisado',['receipt'],['history'],1,2]);await assert.rejects(()=>rpc('save_permission_group',[g,custom,'Versão antiga',[],[],1,2]));
+for(const u of [B,C]){await as(u);assert.equal(await rpc('can',[g,'publish']),false);assert.equal(await rpc('can',[g,'receipt']),true);assert.equal(await rpc('can',[g,'ack']),false);assert.deepEqual((await member(g,u)).menus,['history']);}
+await as(A);await assert.rejects(()=>rpc('assign_permission_group',[g,B,custom,1,custom]));await rpc('assign_permission_group',[g,B,power.id,1,custom]);await as(B);assert.equal(await rpc('can',[g,'receipt']),true);assert.equal(await rpc('can',[g,'ack']),true);assert.equal(await rpc('can',[g,'publish']),false);
+await as(A);await rpc('assign_permission_group',[g,B,admin.id,1,power.id]);await as(B);assert.equal(await rpc('can',[g,'finance']),true);assert.equal(await rpc('can_create_group'),false);assert.equal(await count('lab7_permission_groups'),0);await assert.rejects(()=>rpc('save_permission_group',[g,admin.id,'Novo admin',[],[],1,1]));await assert.rejects(()=>rpc('assign_permission_group',[g,C,admin.id,1,custom]));
+await as(A);await rpc('revoke_member',[g,B]);assert.equal((await member(g,B)).permission_group_id,null);const newInvite=await rpc('make_invite',[g]);await as(B);await rpc('join',[newInvite,'B novamente']);assert.equal(await rpc('can',[g,'finance']),false);assert.equal((await member(g,B)).permission_group_id,null);
+await as(A);await rpc('set_access',[g,C,'viewer',[],[]]);assert.equal((await member(g,C)).permission_group_id,null);await rpc('delete_permission_group',[g,custom,2]);assert.equal(await count('lab7_permission_groups'),3);assert.ok((await db.query("select count(*) n from lab7_events where action like 'grupo_permissao_%'")).rows[0].n>=7);
+const g3=await rpc('create_group',['Novo grupo','A']);assert.equal(await count('lab7_permission_groups'),6);assert.ok(await roleFor(g3,'user'));
+await db.exec('reset role');await db.exec(fs.readFileSync(new URL('./migration_7_1.sql',import.meta.url),'utf8'));await as(A);assert.equal(await count('lab7_permission_groups'),6);
+await as('', 'anon');await assert.rejects(()=>count('lab7_permission_groups'));await assert.rejects(()=>rpc('save_permission_group',[g,null,'anon',[],[],null,0]));
+await db.close();console.log('OK 7.1: perfis iniciais equivalentes, legado e pagamentos preservados, isolamento, criação/edição/atribuição, propagação, revisão, bloqueio de escalada, revogação e auditoria.');
