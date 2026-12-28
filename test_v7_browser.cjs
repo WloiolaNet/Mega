@@ -15,6 +15,7 @@ async function ctxLogin(user,width=1440){
   assert.equal(req.headers().authorization,'Bearer '+user);
   if(u.pathname.startsWith('/rest/v1/rpc/lab7_')){
    const action=u.pathname.split('lab7_')[1],b=req.postDataJSON();
+   if(action==='claim_email_invites')return ok([]);
    if(action==='create_group'){groups.push({id:G,name:b.p_name,owner_id:A});members.push({group_id:G,user_id:A,nickname:b.p_nickname,active:true});return ok(G)}
    if(action==='make_invite'){invites.push({code:I,group_id:G,expires_at:'2099-01-01T00:00:00Z'});return ok(I)}
    if(action==='join'){members.push({group_id:G,user_id:B,nickname:b.p_nickname,active:true});invites[0].used_at='2026-12-28T00:00:00Z';return ok(G)}
@@ -44,10 +45,10 @@ async function ctxLogin(user,width=1440){
 }
 const wait=(p,txt)=>p.waitForFunction(t=>document.querySelector('#mgStatus').textContent.includes(t),txt);
 const a=await ctxLogin(A);
-await wait(a,'Nenhum grupo');await a.fill('#mgNewName','Grupo A');await a.fill('#mgNewNick','Admin');await a.click('#mgCreate');await wait(a,'Grupo privado criado');await a.click('#mgMakeInvite');await wait(a,'Convite individual criado');
+await wait(a,'Nenhum grupo');await a.fill('#mgNewName','Grupo A');await a.fill('#mgNewNick','Admin');await a.click('#mgCreate');await wait(a,'Grupo privado criado');await a.locator('#mgOwnerPanel details summary').first().click();await a.click('#mgMakeInvite');await wait(a,'Convite individual criado');
 const b=await ctxLogin(B,390);await wait(b,'Nenhum grupo');await b.fill('#mgInviteCode',I);await b.fill('#mgJoinNick','Membro');await b.click('#mgJoin');await wait(b,'Convite aceito');assert.ok(await b.locator('#mgOwnerPanel').isHidden());
 assert.ok(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
-await a.click('#mgRefresh');await wait(a,'Grupo carregado');await a.locator('#mgOwnerPanel details summary').click();await a.fill('#mgPoolName','Bolão teste');await a.fill('#mgPoolTarget','2026');await a.fill('#mgPoolGames','01 02 03 04 05 06');await a.click('#mgCreatePool');await wait(a,'Bolão privado publicado');await a.selectOption('#mgAllocUser',B);await a.fill('#mgAllocShares','2');await a.fill('#mgAllocDue','50,00');await a.click('#mgAllocSave');await wait(a,'Cotas gravadas');
+await a.click('#mgRefresh');await wait(a,'Grupo carregado');await a.locator('#mgOwnerPanel details summary').last().click();await a.fill('#mgPoolName','Bolão teste');await a.fill('#mgPoolTarget','2026');await a.fill('#mgPoolGames','01 02 03 04 05 06');await a.click('#mgCreatePool');await wait(a,'Bolão privado publicado');await a.selectOption('#mgAllocUser',B);await a.fill('#mgAllocShares','2');await a.fill('#mgAllocDue','50,00');await a.click('#mgAllocSave');await wait(a,'Cotas gravadas');
 await b.click('#mgRefresh');await wait(b,'Bolão e registros');assert.match(await b.locator('#mgPoolDetail').textContent(),/Minhas cotas/);assert.ok(await b.locator('#mgAllocSave').count()===0);
 const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH6sAAAAASUVORK5CYII=','base64');await b.locator('#mgPayFile').setInputFiles({name:'ficticio.png',mimeType:'image/png',buffer:png});await b.click('#mgPaySubmit');await wait(b,'Aguardando conferência');assert.equal(uploads.length,1);assert.equal(payments[0].amount_cents,5000);assert.ok(await b.locator('[data-mg-confirm]').count()===0);
 await a.click('#mgRefreshPool');await wait(a,'Bolão e registros');const dlPromise=a.waitForEvent('download');await a.locator('[data-mg-download]').click();const dl=await dlPromise;assert.match(dl.suggestedFilename(),/comprovante-pix/);await a.locator('[data-mg-confirm]').click();await wait(a,'Pagamento confirmado manualmente');await b.click('#mgRefreshPool');await wait(b,'Bolão e registros');assert.match(await b.locator('#mgPoolDetail').textContent(),/Saldo zerado/);

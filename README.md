@@ -1,4 +1,6 @@
-# MegaSena Lab 7.0.1 MultiGroup
+# MegaSena Lab 7.0.2 MultiGroup
+
+Veja [README_7_0_2.md](README_7_0_2.md): convites por e-mail confirmado e entrada automática.
 
 Hotfix: mensagens de autenticação específicas e recuperação de senha por e-mail com formulário de confirmação. A entrega de e-mail depende da configuração do Supabase; nenhuma credencial de recuperação é persistida.
 
