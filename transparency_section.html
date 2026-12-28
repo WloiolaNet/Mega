@@ -1,5 +1,5 @@
 <div id="tpPane" data-mg-pane="transparency" role="tabpanel" aria-labelledby="mgTabTransparency" class="tp-pane">
- <div class="tp-hero"><div class="tp-hero-symbol" data-icon="shield-check"></div><div><h2>Portal da Transparência</h2><p>Arrecadação, custos e prestação de contas dos bolões deste grupo.</p></div><span class="tp-private" data-icon="lock">Acesso privado</span></div>
+ <div class="tp-hero"><div class="tp-hero-symbol" data-icon="shield-check"></div><div><h2>Portal da Transparência</h2><p>Arrecadação, custos e prestação de contas dos bolões deste grupo.</p></div><span class="tp-private" id="tpRole" data-icon="lock">Grupo privado</span></div>
  <div class="card tp-card">
   <div class="tp-heading"><div class="mg-section-icon" data-icon="chart-bar"></div><div><h3>Resumo financeiro do grupo</h3><p class="hint">Consolidação dos bolões disponíveis. Valores declarados e conferidos manualmente.</p></div></div>
   <div id="tpGroupMetrics" class="tp-metrics"><div class="empty">Selecione o portal para consultar a prestação de contas.</div></div>
@@ -12,19 +12,20 @@
   <div class="card tp-card">
    <div class="tp-heading"><div class="mg-section-icon" data-icon="wallet"></div><div><h3 id="tpPoolTitle">Prestação de contas do bolão</h3><p class="hint" id="tpPoolSub"></p></div></div>
    <div id="tpPoolMetrics" class="tp-metrics"></div>
-   <div id="tpProgress"></div>
+   <div id="tpProgress"></div><div id="tpBudgetNotice" class="notice" hidden></div>
    <div class="tp-actions"><button id="tpPrint" class="btn secondary" data-icon="printer">Imprimir / salvar PDF</button><button id="tpCopy" class="btn secondary" data-icon="copy">Copiar resumo</button><button id="tpWhatsApp" class="btn secondary" data-icon="share-2">Compartilhar no WhatsApp</button></div>
   </div>
   <div class="card tp-card">
    <div class="tp-heading"><div class="mg-section-icon" data-icon="receipt"></div><div><h3>Detalhamento do custo dos jogos</h3><p class="hint">Cálculo combinatório pelo preço de referência. Não comprova gasto nem aposta registrada.</p></div></div>
    <div id="tpPriceArea" class="tp-price" hidden><div class="field"><label for="tpPrice">Preço de referência da aposta simples (R$)</label><input id="tpPrice" placeholder="Ex.: 6,00" inputmode="decimal"></div><button id="tpPriceSave" class="btn" data-icon="save">Salvar referência</button></div>
-   <div id="tpCostTable"></div>
+   <p id="tpPriceSource" class="hint" hidden></p><div id="tpCostTable"></div>
   </div>
   <div class="card tp-card">
    <div class="tp-heading"><div class="mg-section-icon" data-icon="file-check"></div><div><h3>Despesas e comprovantes</h3><p class="hint">Despesas registradas pela gestão. Os arquivos originais permanecem privados.</p></div></div>
    <div id="tpExpenseTable"></div>
    <details id="tpManageExpenses" class="mg-details" hidden open><summary data-icon="plus-circle">Registrar despesa efetiva</summary>
     <p class="hint">A descrição será visível aos integrantes. Não inclua dados pessoais, bancários ou códigos de resgate.</p>
+    <div id="tpExpenseSuggestion" class="tp-expense-suggestion" hidden><div><strong id="tpSuggestionTitle">Valor sugerido da carteira</strong><p id="tpSuggestionText" class="hint"></p></div><button id="tpUseEstimate" class="btn secondary" type="button" data-icon="calculator">Usar valor sugerido</button></div>
     <div class="tp-expense-fields">
      <div class="field"><label for="tpCategory">Categoria</label><select id="tpCategory"><option value="aposta">Aposta registrada</option><option value="taxa">Taxa</option><option value="outro">Outras despesas</option></select></div>
      <div class="field"><label for="tpExpenseDate">Data da despesa</label><input id="tpExpenseDate" type="date"></div>

@@ -1,4 +1,6 @@
-# MegaSena Lab 7.6.1 MultiGroup
+# MegaSena Lab 7.6.2 MultiGroup
+
+**Novidades 7.6.2:** Preço da carteira reaproveitado na publicação e preenchimento sugerido da despesa; confirmação explícita do pagamento real, alertas de custo e prevenção de sugestão duplicada. Nenhuma migração SQL adicional.
 
 **Novidades 7.6.1:** Conferência histórica de todos os jogos gerados, com resumo por palpite, melhor concurso e dezenas coincidentes, distribuição de 4/5/6 acertos e detalhamento individual. Sem nova migração SQL.
 

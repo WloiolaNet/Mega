@@ -35,8 +35,17 @@ function mgBindSaved(){
 function mgFillSaved(id){
  const r=records.find(x=>x.id===id);
  if(!r||!Lab5.safeGames(r.games)||!isUUID(r.id))throw Error('Carteira salva indisponível.');
- $('mgSavedPortfolio').value=r.id;$('mgPoolName').value=r.name;$('mgPoolKind').value=r.kind;$('mgPoolTarget').value=r.target;$('mgPoolGames').value=gameText(r.games);mgSourceRecord=r.id;
+ $('mgSavedPortfolio').value=r.id;$('mgPoolName').value=r.name;$('mgPoolKind').value=r.kind;$('mgPoolTarget').value=r.target;$('mgPoolGames').value=gameText(r.games);mgSourceRecord=r.id;mgFillPoolPrice(r.price);
  $('mgPublishPanel').open=true;if(typeof mgUiSelect==='function')mgUiSelect('publish');
+}
+function mgFillPoolPrice(price){
+ const cents=tpPriceCandidate(String(price??''));
+ $('mgPoolPrice').value=cents===null?'':tpInputMoney(cents);mgPoolPricePreview();
+}
+function mgPoolPricePreview(){
+ const c=tpPriceCandidate($('mgPoolPrice').value);let message='Informe o preço para calcular o custo estimado.';
+ if(c!==null)try{const games=parseGamesText($('mgPoolGames').value);const n=games.reduce((a,g)=>a+Lab.comb(g.length,6),0);message=games.length+' jogos · '+intFmt(n)+' combinações · custo estimado: '+mgMoney(n*c)+'. Não é despesa registrada.'}catch(_){message='Preencha os jogos para calcular o custo estimado.'}
+ $('mgPoolPriceHint').textContent=message;
 }
 function mgSavedOptions(){
  $('mgSavedPortfolio').innerHTML='<option value="">Selecione uma carteira</option>'+records.filter(r=>isUUID(r.id)&&Lab5.safeGames(r.games)).map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name)+' · '+r.games.length+' jogo(s)</option>').join('');
@@ -55,7 +64,7 @@ function mgClear(){
  for(const id of ['mgInviteList','mgMembers','mgPoolDetail','mgAuditList'])$(id).replaceChildren();
  $('mgGroup').innerHTML='<option value="">Selecione um grupo</option>';$('mgPool').innerHTML='<option value="">Selecione um bolão</option>';
  $('mgGroupPanel').hidden=true;$('mgOwnerPanel').hidden=true;$('mgCreateCard').hidden=true;$('mgJoinCard').hidden=true;$('mgAccessPanel').hidden=true;$('mgManageMembers').hidden=true;$('mgPublishPanel').hidden=true;$('mgAuditPanel').hidden=true;$('mgGroupName').textContent='Grupo';$('mgRole').textContent='';$('mgMemberCount').textContent='';$('mgPoolCount').textContent='0';$('mgGameCount').textContent='0';if(typeof mgUiReset==='function')mgUiReset();
- for(const id of ['mgNewName','mgNewNick','mgJoinNick','mgInviteEmail','mgInviteName','mgPoolName','mgPoolTarget','mgPoolGames'])$(id).value='';
+ for(const id of ['mgNewName','mgNewNick','mgJoinNick','mgInviteEmail','mgInviteName','mgPoolName','mgPoolTarget','mgPoolGames','mgPoolPrice'])$(id).value='';
 }
 function refreshMultiAuth(){
  const changed=cloudSession!==mgSession;
@@ -129,10 +138,10 @@ async function mgLoadGroup(s){
  $('mgGroupPanel').hidden=false;$('mgGroupName').textContent=g.name;$('mgRole').textContent=mgOwner()?'Proprietário · controle completo deste grupo':mgProfile()==='administrator'?'Administrador delegado · funções autorizadas':mgProfile()==='participant'?'Participante · consulta, ciência e próprio comprovante':'Visualizador · somente consulta';
  $('mgMemberCount').textContent=mgCan('members')||mgCan('audit')||mgCan('finance')?members.filter(m=>m.active).length+' integrantes ativos':'Acesso autorizado';
  $('mgOwnerPanel').hidden=!(mgOwner()||mgCan('members')||mgCan('publish'));
- $('mgManageMembers').hidden=!mgCan('members');$('mgAccessPanel').hidden=!mgOwner();$('mgPublishPanel').hidden=!mgCan('publish');$('mgAuditPanel').hidden=!mgCan('audit');$('mgPoolCount').textContent=String(pools.filter(p=>!p.deleting_at).length);$('mgGameCount').textContent=String(pools.filter(p=>!p.deleting_at).reduce((n,p)=>n+(Array.isArray(p.games)?p.games.length:0),0));if(typeof mgUiRefresh==='function')mgUiRefresh();
+ $('mgManageMembers').hidden=!mgCan('members');$('mgAccessPanel').hidden=!mgOwner();$('mgPublishPanel').hidden=!mgCan('publish');$('mgPoolPriceArea').hidden=!(mgCan('publish')&&mgCan('finance'));$('mgAuditPanel').hidden=!mgCan('audit');$('mgPoolCount').textContent=String(pools.filter(p=>!p.deleting_at).length);$('mgGameCount').textContent=String(pools.filter(p=>!p.deleting_at).reduce((n,p)=>n+(Array.isArray(p.games)?p.games.length:0),0));if(typeof mgUiRefresh==='function')mgUiRefresh();
  if(mgCan('members'))mgRenderOwner();else{$('mgInviteList').replaceChildren();$('mgMembers').replaceChildren()}
  
- if(mgCan('publish')){mgSavedOptions();if(mgPendingRecord){const rec=mgPendingRecord;mgPendingRecord=null;mgFillSaved(rec)}}else{mgSourceRecord=null;mgPendingRecord=null;for(const id of ['mgPoolName','mgPoolTarget','mgPoolGames'])$(id).value=''}
+ if(mgCan('publish')){mgSavedOptions();if(mgPendingRecord){const rec=mgPendingRecord;mgPendingRecord=null;mgFillSaved(rec)}}else{mgSourceRecord=null;mgPendingRecord=null;for(const id of ['mgPoolName','mgPoolTarget','mgPoolGames','mgPoolPrice'])$(id).value=''}
  if(mgCan('audit')){const events=await mgList(s,'events',q+'&order=created_at.desc&limit=100');mgRequireSession(s);mgRenderAudit(events)}else $('mgAuditList').replaceChildren();
  if(mgPendingPool){if(typeof mgUiSelect==='function')mgUiSelect('pools');if(pools.some(p=>p.id===mgPendingPool))mgPoolId=mgPendingPool;mgPendingPool=null}
  if(!pools.some(p=>p.id===mgPoolId))mgPoolId=pools.find(p=>!p.deleting_at)?.id||pools[0]?.id||'';
@@ -312,7 +321,8 @@ $('mgPool').onchange=()=>{mgCloseReceipt();mgPoolId=$('mgPool').value;$('mgPoolD
 mgBind('mgRefreshPool',mgLoadGroup);
  $('mgOpenAccess').onclick=()=>{if(mgOwner()){if(typeof pgGroupId!=='undefined')pgGroupId=mgGroupId;setPage('access')}};
  $('mgImportSaved').onclick=()=>{try{if(!mgCan('publish'))throw Error('Publicação não autorizada.');mgFillSaved($('mgSavedPortfolio').value);mgStatus('Carteira salva carregada. Confirme o grupo de destino e publique.')}catch(e){mgStatus(e.message)}};
- for(const id of ['mgPoolName','mgPoolKind','mgPoolTarget','mgPoolGames'])$(id).addEventListener('input',()=>{mgSourceRecord=null});
+ for(const id of ['mgPoolName','mgPoolKind','mgPoolTarget','mgPoolGames'])$(id).addEventListener('input',()=>{mgSourceRecord=null;mgPoolPricePreview()});
+ $('mgPoolPrice').oninput=mgPoolPricePreview;
 
 mgBind('mgCreate',async s=>{const name=mgReadText('mgNewName',100),nick=mgReadText('mgNewNick',80);mgGroupId=mgId(await mgRpc(s,'create_group',{p_name:name,p_nickname:nick}));$('mgNewName').value='';$('mgNewNick').value='';await mgLoadGroups(s);$('mgCreateCard').open=false;if(typeof mgUiSelect==='function')mgUiSelect('members');mgStatus('Grupo privado criado. Você é o administrador.')});
 mgBind('mgJoin',async s=>{const code=mgId($('mgInviteCode').value.trim()),nick=mgReadText('mgJoinNick',80);mgGroupId=mgId(await mgRpc(s,'join',{p_code:code,p_nickname:nick}));mgPendingCode=null;$('mgInviteCode').value='';$('mgJoinNick').value='';await mgLoadGroups(s);mgStatus('Convite aceito. Grupo autorizado.')});
@@ -324,8 +334,28 @@ mgBind('mgMakeEmailInvite',async s=>{
  $('mgInviteEmail').value='';$('mgInviteName').value='';await mgLoadGroup(s);mgStatus('Convite direcionado registrado. A conta confirmada deste e-mail entrará automaticamente; compartilhe o link se desejar.');
 });
 mgBind('mgMakeInvite',async s=>{await mgRpc(s,'make_invite',{p_group:mgId(mgGroupId)});await mgLoadGroup(s);mgStatus('Convite individual criado.')});
-$('mgUseGames').onclick=()=>{mgSourceRecord=null;if(!games.length){mgStatus('Gere uma carteira primeiro.');return}$('mgPoolGames').value=gameText(games);$('mgPoolKind').value=activeBase;$('mgPoolTarget').value=activeBase==='virada'?Math.max(...viradaRows.map(r=>r.year))+1:(fullRows.at(-1)?.contest||0)+1;mgStatus('Palpites copiados. Confirme o concurso e publique.')};
-mgBind('mgCreatePool',async s=>{const name=mgReadText('mgPoolName',100),kind=$('mgPoolKind').value,target=mgPositive($('mgPoolTarget').value,100000),games=parseGamesText($('mgPoolGames').value);const payload={p_group:mgId(mgGroupId),p_name:name,p_kind:kind,p_target:target,p_games:games};if(!mgCan('publish'))throw Error('Publicação não autorizada.');if(!confirm('Grupo de destino: '+mgGroup().name+' · '+games.length+' jogo(s). Confirmar publicação?'))return;mgPoolId=mgId(await mgRpc(s,mgSourceRecord?'publish_saved':'create_pool',mgSourceRecord?{...payload,p_record:mgId(mgSourceRecord)}:payload));mgSourceRecord=null;$('mgPoolName').value='';$('mgPoolGames').value='';await mgLoadGroup(s);if(typeof mgUiSelect==='function')mgUiSelect('pools');mgStatus('Bolão privado publicado e selecionado. Cotas e pagamentos são vinculados ao bolão selecionado.')});
+$('mgUseGames').onclick=()=>{mgSourceRecord=null;if(!games.length){mgStatus('Gere uma carteira primeiro.');return}$('mgPoolGames').value=gameText(games);$('mgPoolKind').value=activeBase;$('mgPoolTarget').value=activeBase==='virada'?Math.max(...viradaRows.map(r=>r.year))+1:(fullRows.at(-1)?.contest||0)+1;mgFillPoolPrice(gameContext?.price??$('unitPrice').value);mgStatus('Palpites copiados. Confirme o concurso e publique.')};
+mgBind('mgCreatePool',async s=>{
+ const name=mgReadText('mgPoolName',100),kind=$('mgPoolKind').value,target=mgPositive($('mgPoolTarget').value,100000),games=parseGamesText($('mgPoolGames').value);
+ const payload={p_group:mgId(mgGroupId),p_name:name,p_kind:kind,p_target:target,p_games:games};
+ if(!mgCan('publish'))throw Error('Publicação não autorizada.');
+ const raw=$('mgPoolPrice').value.trim(),price=mgCan('finance')&&raw?tpCents(raw,100000):null;
+ if(!confirm('Grupo de destino: '+mgGroup().name+' · '+games.length+' jogo(s).'+(price!==null?' Referência: '+mgMoney(price)+' por combinação simples.':'')+' Confirmar publicação?'))return;
+ mgPoolId=mgId(await mgRpc(s,mgSourceRecord?'publish_saved':'create_pool',mgSourceRecord?{...payload,p_record:mgId(mgSourceRecord)}:payload));mgRequireSession(s);
+ let priceNote='';
+ if(price!==null){
+  try{
+   const found=await mgList(s,'pools','&group_id=eq.'+payload.p_group+'&id=eq.'+mgPoolId+'&limit=1');mgRequireSession(s);
+   const pool=found.find(x=>x.id===mgPoolId&&x.group_id===payload.p_group);
+   if(!pool)throw Error('Bolão não localizado para salvar a referência.');
+   if(pool.reference_price_cents==null){await tpRPC(s,'set_price',{p_pool:mgPoolId,p_cents:price});mgRequireSession(s);priceNote=' Preço de referência salvo.'}
+   else priceNote=' O preço de referência já cadastrado foi preservado.';
+  }catch(e){mgRequireSession(s);priceNote=' O bolão foi publicado, mas a referência não foi salva. Confira em Transparência.'}
+ }
+ mgSourceRecord=null;$('mgPoolName').value='';$('mgPoolGames').value='';$('mgPoolPrice').value='';mgPoolPricePreview();
+ await mgLoadGroup(s);if(typeof mgUiSelect==='function')mgUiSelect('pools');
+ mgStatus('Bolão privado publicado e selecionado. Cotas e pagamentos são vinculados ao bolão selecionado.'+priceNote)
+});
 $('cloudSignup').onclick=async()=>{
  if(!cloudConfig||cloudSession||authBusy||recoveryActive)return;
  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;

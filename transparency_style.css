@@ -17,3 +17,11 @@
 @media print{body.tp-printing>*:not(#tpPrintReport){display:none!important}body.tp-printing #tpPrintReport{display:block!important;color:#123b2e;font-size:11pt;padding:0}#tpPrintReport table{width:100%;border-collapse:collapse;font-size:10pt}#tpPrintReport td,#tpPrintReport th{border:1px solid #b9c8c0;padding:6px;text-align:left}#tpPrintReport h1{font-size:20pt}#tpPrintReport h2{font-size:14pt;margin-top:18px}#tpPrintReport tr{break-inside:avoid}#tpPrintReport .tp-metrics{display:grid;grid-template-columns:repeat(3,1fr)}#tpPrintReport .tp-metric strong{font-size:15pt}#tpPrintReport .tp-metric{background:#fff!important;box-shadow:none}}
 
 @media(max-width:600px){.tp-cost-table table{min-width:620px}.tp-cost-table td:nth-child(2){min-width:265px}.tp-cost-table .balls{flex-wrap:wrap}.tp-private{flex-basis:auto}.tp-hero>div:nth-child(2){flex-basis:calc(100% - 60px)}}
+/* 7.6.2 — referência de custo sugerida e despesa real separadas */
+.tp-expense-suggestion{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 17px;margin:14px 0;border:1px solid #b7dcca;border-radius:12px;background:#f1f8f4}
+.tp-expense-suggestion strong{color:#0c604b;font-size:17px}
+.tp-expense-suggestion p{margin:5px 0 0}
+.tp-expense-suggestion button{flex:none}
+#tpPriceSource{margin:0 0 14px}
+#tpBudgetNotice{margin-top:14px}
+@media(max-width:600px){.tp-expense-suggestion{flex-direction:column;align-items:stretch}.tp-expense-suggestion button{width:100%}.tp-private{white-space:normal}}

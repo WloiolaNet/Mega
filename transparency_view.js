@@ -1,6 +1,7 @@
 'use strict';
 // Portal data is ephemeral and scoped to the current authenticated group.
 let tpGroupId='',tpPoolId='',tpData=null,tpPrivate=[],tpSession=null;
+let tpDraftPool='',tpAmountDirty=false,tpDescDirty=false,tpPriceDirty=false,tpPriceOrigin='';
 const tpRPC=(s,name,body)=>mgFetch(s,'/rest/v1/rpc/lab76_'+name,'POST',body);
 const tpStatus=t=>status5('tpStatus',t);
 const tpFmt=c=>mgMoney(Number(c||0));
@@ -10,15 +11,50 @@ const tpActual=()=>mgPools.find(x=>x.id===tpPoolId&&!x.deleting_at);
 const tpFinance=()=>!!tpData?.can_finance&&!!cloudSession&&mgCan('finance');
 const tpCategoryLabel=x=>({aposta:'Aposta registrada',taxa:'Taxa',outro:'Outra despesa'})[x]||'Despesa';
 const tpProofLabel=x=>({stored:'Comprovante anexado (privado)',uploading:'Envio pendente',cancelled:'Envio cancelado',none:'Sem comprovante'})[x]||'Sem comprovante';
+const tpInputMoney=c=>(Number(c)/100).toFixed(2).replace('.',',');
+function tpPriceCandidate(value){try{return tpCents(value,100000)}catch(_){return null}}
+function tpFindReference(actual){
+ const record=records.find(r=>r.id===actual?.source_record_id&&r.kind===actual.kind&&Number(r.target)===Number(actual.target)&&gameText(r.games)===gameText(actual.games));
+ const saved=record?tpPriceCandidate(String(record.price)):null;
+ if(saved!==null)return {cents:saved,origin:'Preço da carteira original salva neste dispositivo'};
+ const current=tpPriceCandidate($('unitPrice').value);
+ return {cents:current,origin:current===null?'Informe um preço de referência':'Preço de referência atual do gerador (sugestão)'};
+}
+function tpClearExpenseDraft(){
+ tpAmountDirty=false;tpDescDirty=false;
+ $('tpCategory').value='aposta';$('tpAmount').value='';$('tpDescription').value='';$('tpFile').value='';$('tpExpenseDate').value=resDateLimit();tpFileChanged();
+}
+function tpDescribeEstimate(p){return p.games+' jogo(s) · '+tpNum(p.combinations)+' combinações simples da carteira';}
+function tpUpdateExpenseDraft(force=false){
+ const p=tpSelected(),can=tpFinance()&&!!p;const wrap=$('tpExpenseSuggestion');
+ wrap.hidden=!can;if(!can)return;
+ const aposta=$('tpCategory').value==='aposta',price=tpPriceCandidate($('tpPrice').value),estimate=price===null?null:price*p.combinations;
+ const current=price!==null&&Number(p.reference_price_cents)===price;
+ $('tpPriceSource').hidden=false;
+ $('tpPriceSource').textContent=current?'Preço de referência salvo neste bolão.':(price===null?'Informe um preço de referência válido.':tpPriceOrigin+' · '+tpFmt(estimate)+' para a carteira inteira. Confirme e salve a referência.');
+ const eligible=aposta&&estimate!==null&&Number.isSafeInteger(estimate)&&estimate>0&&estimate<=1000000000000&&p.expense_count===0;
+ $('tpUseEstimate').hidden=!eligible;
+ if(eligible){
+  $('tpSuggestionTitle').textContent='Valor sugerido: '+tpFmt(estimate);
+  $('tpSuggestionText').textContent=tpDescribeEstimate(p)+'. '+(current?'Referência salva.':'Referência ainda não salva; confira o preço.')+' Confirme o valor realmente pago antes de registrar.';
+  if(force||!tpAmountDirty){$('tpAmount').value=tpInputMoney(estimate);tpAmountDirty=false}
+  if(!tpDescDirty){$('tpDescription').value=tpDescribeEstimate(p);tpDescDirty=false}
+ }else{
+  $('tpSuggestionTitle').textContent='Valor efetivamente pago';
+  $('tpSuggestionText').textContent=!aposta?'Informe o valor real desta categoria.':p.expense_count>0?'Já existem despesas registradas neste bolão. Informe apenas o valor da nova despesa para evitar duplicidade.':'Configure um preço de referência válido para obter a sugestão automática.';
+  if(!tpAmountDirty)$('tpAmount').value='';
+  if(!tpDescDirty)$('tpDescription').value='';
+ }
+}
 function tpReset(){
- tpGroupId='';tpPoolId='';tpSession=null;tpData=null;tpPrivate=[];
+ tpGroupId='';tpPoolId='';tpSession=null;tpData=null;tpPrivate=[];tpDraftPool='';tpPriceDirty=false;tpPriceOrigin='';
  if(!$('tpPane'))return;
  $('tpPool').innerHTML='<option value="">Selecione um bolão</option>';
  $('tpGroupMetrics').innerHTML='<div class="empty">Selecione o portal para consultar a prestação de contas.</div>';
  $('tpContent').hidden=true;$('tpFinancePanel').hidden=true;
  $('tpParticipants').replaceChildren();$('tpExpenseAdmin').replaceChildren();$('tpPrintReport')?.replaceChildren();document.body.classList.remove('tp-printing');
  for(const id of ['tpDescription','tpAmount','tpPrice','tpPrize','tpFile'])$(id).value='';
- $('tpExpenseDate').value=resDateLimit();$('tpExpenseDate').max=resDateLimit();tpFileChanged();tpStatus('Aguardando sincronização.');
+ tpClearExpenseDraft();$('tpExpenseDate').max=resDateLimit();$('tpExpenseSuggestion').hidden=true;$('tpPriceSource').hidden=true;tpStatus('Aguardando sincronização.');
 }
 function tpPopulate(){
  const active=mgPools.filter(p=>!p.deleting_at);
@@ -45,6 +81,7 @@ function tpExpensesHTML(p){
 }
 function tpRender(){
  const g=tpData.group,p=tpSelected(),actual=tpActual();
+ $('tpRole').textContent=mgOwner()?'Proprietário · acesso completo':tpFinance()?'Administrador financeiro':mgProfile()==='administrator'?'Administrador · funções autorizadas':mgProfile()==='participant'?'Participante · acesso privado':'Visualizador · somente consulta';
  $('tpGroupMetrics').innerHTML=tpMetricGroup(g);$('tpContent').hidden=!p||!actual;
  $('tpFinancePanel').hidden=!tpFinance();$('tpPriceArea').hidden=!tpFinance();$('tpManageExpenses').hidden=!tpFinance();
  $('tpParticipants').replaceChildren();$('tpExpenseAdmin').replaceChildren();$('tpPrintReport')?.replaceChildren();document.body.classList.remove('tp-printing');
@@ -53,7 +90,16 @@ function tpRender(){
  $('tpPoolMetrics').innerHTML=tpMetricPool(p);
  const progress=p.due>0?Math.max(0,Math.min(100,100*p.confirmed/p.due)):0;
  $('tpProgress').innerHTML='<div class="tp-progress"><div class="tp-progress-head"><span>Progresso da arrecadação</span><strong>'+(p.due>0?progress.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'Sem cotas atribuídas')+'</strong></div><div class="tp-progress-track"><span style="width:'+progress+'%"></span></div><p class="hint">'+p.paid_members+' de '+p.allocated_members+' integrantes com o valor atribuído integralmente confirmado.</p></div>';
- $('tpPrice').value=p.reference_price_cents==null?'':(p.reference_price_cents/100).toFixed(2).replace('.',',');
+ const different=tpDraftPool!==p.id;
+ if(different){tpDraftPool=p.id;tpClearExpenseDraft();tpPriceDirty=false;$('tpPriceSource').hidden=true;}
+ if(tpFinance()){
+  if(!tpPriceDirty){const draft=p.reference_price_cents!=null?{cents:p.reference_price_cents,origin:'Referência salva'}:tpFindReference(actual);$('tpPrice').value=draft.cents===null?'':tpInputMoney(draft.cents);tpPriceOrigin=draft.origin}
+  tpUpdateExpenseDraft();
+ }else{$('tpPriceSource').hidden=true;$('tpExpenseSuggestion').hidden=true}
+ const gap=p.estimated_cost===null?null:p.estimated_cost-p.confirmed;
+ $('tpBudgetNotice').hidden=gap===null||gap<=0;
+ if(gap!==null&&gap>0)$('tpBudgetNotice').textContent='A arrecadação confirmada é '+tpFmt(gap)+' menor que o custo estimado da carteira completa. Este cálculo não comprova despesa.';
+
  $('tpCostTable').innerHTML=tpCostHTML(p,actual);$('tpExpenseTable').innerHTML=tpExpensesHTML(p);
  const me=tpData.my;$('tpMine').innerHTML=me?'<div class="tp-mine-grid">'+tpMetric('Minhas cotas',tpNum(me.shares),'','ticket')+tpMetric('Valor atribuído',tpFmt(me.due),'','wallet')+tpMetric('Confirmado',tpFmt(me.confirmed),'','check-circle')+tpMetric('Saldo',tpFmt(Math.max(0,me.due-me.confirmed)),tpFmt(me.submitted)+' em conferência','clock')+'</div>':'<div class="empty">Nenhuma cota atribuída à sua conta neste bolão.</div>';
  if(tpFinance()){
@@ -120,15 +166,20 @@ $('tpExpenseAdmin').addEventListener('click',e=>{
   await tpLoad(s);
  });
 });
-$('tpPriceSave').onclick=()=>tpAction(async s=>{const p=tpCheckFinance(),c=tpCents($('tpPrice').value,100000);await tpRPC(s,'set_price',{p_pool:p,p_cents:c});await mgLoadGroup(s);tpStatus('Preço de referência salvo.')});
+$('tpPriceSave').onclick=()=>tpAction(async s=>{const p=tpCheckFinance(),c=tpCents($('tpPrice').value,100000);await tpRPC(s,'set_price',{p_pool:p,p_cents:c});tpPriceDirty=false;await mgLoadGroup(s);tpStatus('Preço de referência salvo.')});
+$('tpPrice').oninput=()=>{tpPriceDirty=true;tpPriceOrigin='Preço informado manualmente';tpUpdateExpenseDraft()};
+$('tpCategory').onchange=()=>tpUpdateExpenseDraft();
+$('tpAmount').oninput=()=>{tpAmountDirty=true};
+$('tpDescription').oninput=()=>{tpDescDirty=true};
+$('tpUseEstimate').onclick=()=>tpUpdateExpenseDraft(true);
 $('tpFile').onchange=tpFileChanged;$('tpClearFile').onclick=()=>{$('tpFile').value='';tpFileChanged()};
 $('tpExpenseSave').onclick=()=>tpAction(async s=>{
  const p=tpCheckFinance(),amount=tpCents($('tpAmount').value),description=$('tpDescription').value.trim(),date=$('tpExpenseDate').value,category=$('tpCategory').value,f=$('tpFile').files[0];
  if(!description||description.length>160||!date||date>resDateLimit())throw Error('Preencha a descrição e a data real da despesa.');
  if(f)await mgValidateFile(f);
- if(!confirm('Registrar despesa declarada de '+tpFmt(amount)+' em '+tpActual().name+'? A descrição e o valor serão visíveis aos integrantes; o arquivo fica privado.'))return;
+ if(!confirm('Confirma que '+tpFmt(amount)+' foi efetivamente pago em '+tpActual().name+'? A estimativa da carteira não é comprovação de gasto. A descrição e o valor serão visíveis aos integrantes; o arquivo fica privado.'))return;
  const r=await tpRPC(s,'create_expense',{p_pool:p,p_category:category,p_description:description,p_date:date,p_amount:amount,p_mime:f?.type||null});
- mgRequireSession(s);const id=mgId(r.id);$('tpAmount').value='';$('tpDescription').value='';$('tpFile').value='';tpFileChanged();
+ mgRequireSession(s);const id=mgId(r.id);tpClearExpenseDraft();
  if(f){try{await tpUpload(s,id,r.path,f)}catch(e){await tpLoad(s);throw Error('Despesa registrada, mas o envio do comprovante ficou pendente. Retome o envio em Gerenciar despesas. '+e.message)}}
  await tpLoad(s);tpStatus('Despesa registrada no banco.');
 });
@@ -138,7 +189,7 @@ function tpSplit(){
  $('tpSplit').innerHTML=text;
 }
 $('tpPrize').oninput=tpSplit;
-$('tpPool').onchange=()=>{tpPoolId=$('tpPool').value;$('tpPrize').value='';$('tpAmount').value='';$('tpDescription').value='';$('tpFile').value='';tpFileChanged();void tpAction(s=>tpLoad(s))};
+$('tpPool').onchange=()=>{tpPoolId=$('tpPool').value;$('tpPrize').value='';tpDraftPool='';tpPriceDirty=false;tpClearExpenseDraft();void tpAction(s=>tpLoad(s))};
 $('tpRefresh').onclick=()=>tpAction(async s=>{await mgLoadGroup(s)});
 document.addEventListener('mega-group-pane',e=>{if(e.detail==='transparency'&&cloudSession&&mgGroupId){tpPopulate();void tpAction(s=>tpLoad(s))}});
 function tpReportText(){
