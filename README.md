@@ -1,4 +1,6 @@
-# MegaSena Lab 7.6.0 MultiGroup
+# MegaSena Lab 7.6.1 MultiGroup
+
+**Novidades 7.6.1:** Conferência histórica de todos os jogos gerados, com resumo por palpite, melhor concurso e dezenas coincidentes, distribuição de 4/5/6 acertos e detalhamento individual. Sem nova migração SQL.
 
 **Novidades 7.6.0:** [Portal da transparência por grupo e bolão](README_7_6.md). Requer migration_7_6.sql após 7.5.1.
 

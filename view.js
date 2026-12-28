@@ -61,7 +61,7 @@ function renderComparison(){
 }
 let optimization=null,optToken=0;
 function clearGenerated(){
-  resetOptimization();games=[];gameContext=null;$('gameSummary').textContent='Aguardando geração.';$('games').innerHTML='<div class="empty">Escolha o método e clique em Gerar palpites.</div>';$('exportBtn').disabled=true;$('checkResult').innerHTML='';$('btResults').innerHTML='<div class="empty">Execute o teste para visualizar a comparação.</div>';resetSimulation();
+  resetOptimization();games=[];gameContext=null;$('gameSummary').textContent='Aguardando geração.';$('games').innerHTML='<div class="empty">Escolha o método e clique em Gerar palpites.</div>';$('exportBtn').disabled=true;resetHistoricalCheck();$('btResults').innerHTML='<div class="empty">Execute o teste para visualizar a comparação.</div>';resetSimulation();
 }
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const headers=size=>Array.from({length:size},(_,i)=>'d'+(i+1)).join(';');
@@ -98,7 +98,7 @@ function displayGames(portfolio,settings,optimized=false){
       const s=Lab.stats(g),maxHist=r.reduce((v,x)=>Math.max(v,Lab.hits(g,x.nums)),0),common=g.filter(n=>r.at(-1).nums.includes(n));
       return '<div class="game'+(g.length>8?' wide':'')+'"><span class="game-index">'+String(i+1).padStart(2,'0')+'</span><div class="balls">'+balls(g,common)+'</div><div class="details"><span>'+s.even+'P / '+(g.length-s.even)+'Í</span><span>Soma '+s.sum+'</span><span>'+s.bands+' faixas</span><span class="tag">Máx. histórico '+maxHist+'/6</span><span>Último: '+common.length+'/6</span></div></div>';
     }).join('');
-    $('checkNumbers').value=games[0].map(fmt).join(' ');$('exportBtn').disabled=false;check();
+    $('exportBtn').disabled=false;showHistoricalPortfolio();
 }
 function gen(){
   resetOptimization();
@@ -115,7 +115,7 @@ function optimizePortfolio(){
   const token=optToken;
   $('optimizeBtn').disabled=true;$('generateBtn').disabled=true;$('optCancel').disabled=false;$('optProgressWrap').hidden=false;
   $('optProgress').value=0;$('optPercent').textContent='0%';$('optStatus').textContent='Preparando carteira de referência...';
-  games=[];gameContext=null;$('exportBtn').disabled=true;$('checkResult').innerHTML='';
+  games=[];gameContext=null;$('exportBtn').disabled=true;resetHistoricalCheck();
   $('gameSummary').textContent='Otimização em andamento.';$('games').innerHTML='<div class="empty">Calculando cobertura matemática...</div>';
   function failed(e){resetOptimization();$('gameSummary').textContent='Não concluída.';msg($('games'),e.message)}
   try{
@@ -160,13 +160,53 @@ function exportOptSummary(){
   const line=(name,m)=>[name,o.seed,o.count,o.size,modes[o.settings.mode],o.settings.observedOnly?'sim':'nao',m.total,m.covered,m.repeated,String(m.efficiency).replace('.',','),m.coverage,String(m.meanOverlap).replace('.',','),m.maxOverlap,String(m.exactSena).replace('.',','),(o.nominal*o.settings.price).toFixed(2).replace('.',','),o.objective||'sena',m.c4??'',m.c5??''].join(';');
   download('comparativo_cobertura.csv',[head,line('referencia',o.before),line('selecionada',o.after),''].join(String.fromCharCode(10)));
 }
+// One summary row per generated game, independent of the individual comparison.
+let hcSummary=[],hcPage=0;
+function resetHistoricalCheck(){
+ hcSummary=[];hcPage=0;
+ $('hcPortfolio').innerHTML='<div class="empty">Gere uma carteira para visualizar a conferência de todos os palpites.</div>';
+ $('checkGameSelect').innerHTML='<option value="manual">Digitar manualmente</option>';
+ $('checkGameSelect').value='manual';$('checkNumbers').value='';$('checkResult').innerHTML='';
+}
+function showHistoricalPortfolio(){
+ const history=chosen(),latest=history.at(-1);hcPage=0;
+ hcSummary=games.map((g,i)=>{
+  const counts=Array(7).fill(0);let max=-1,best=null,common=[];
+  for(const r of history){
+   const matched=r.nums.filter(n=>g.includes(n)),n=matched.length;counts[n]++;
+   if(n>max||(n===max&&r.contest>best.contest)){max=n;best=r;common=matched}
+  }
+  return {i,g,max:Math.max(0,max),best,common,counts,last:latest?Lab.hits(g,latest.nums):0};
+ });
+ $('checkGameSelect').innerHTML='<option value="manual">Digitar manualmente</option>'+games.map((g,i)=>'<option value="'+i+'">Jogo '+String(i+1).padStart(2,'0')+' · '+g.length+' dezenas</option>').join('');
+ drawHistoricalPortfolio();selectHistoricalGame('0');
+}
+function drawHistoricalPortfolio(){
+ const total=hcSummary.length,per=20,pages=Math.max(1,Math.ceil(total/per));
+ hcPage=Math.max(0,Math.min(hcPage,pages-1));
+ const r=chosen(),max=hcSummary.reduce((v,x)=>Math.max(v,x.max),0),matched=hcSummary.filter(x=>x.max>=4).length;
+ const out=hcSummary.slice(hcPage*per,(hcPage+1)*per);
+ $('hcPortfolio').innerHTML='<div class="hc-metrics"><div class="hc-metric"><span>Jogos conferidos</span><strong>'+total+'</strong></div><div class="hc-metric"><span>Concursos analisados por jogo</span><strong>'+intFmt(r.length)+'</strong></div><div class="hc-metric"><span>Maior coincidência histórica</span><strong>'+max+'/6</strong></div><div class="hc-metric"><span>Jogos com 4 ou mais acertos históricos</span><strong>'+matched+'</strong></div></div>'+
+ '<div class="hc-table-header"><h3>Todos os palpites</h3><span class="hint">Exibindo '+(hcPage*per+1)+'–'+(hcPage*per+out.length)+' de '+total+' jogos'+(pages>1?' · página '+(hcPage+1)+' de '+pages:'')+'</span></div>'+
+ '<div class="tablewrap hc-table"><table><thead><tr><th>Jogo</th><th>Dezenas do palpite</th><th>Máx. acertos</th><th>Concurso (melhor)</th><th>Dezenas coincidentes</th><th>Último</th><th>4 / 5 / 6 acertos¹</th><th>Detalhes</th></tr></thead><tbody>'+
+ out.map(x=>'<tr data-hc-game="'+x.i+'"><td><strong>'+String(x.i+1).padStart(2,'0')+'</strong></td><td><div class="balls">'+balls(x.g)+'</div></td><td><span class="tag '+(x.max>=4?'amber':'')+'">'+x.max+'/6</span></td><td>'+(x.best?x.best.contest+'<div class="hint">'+dateFmt(x.best.date)+'</div>':'—')+'</td><td><div class="balls">'+(x.common.length?balls(x.common,x.common):'—')+'</div></td><td>'+x.last+'/6</td><td>'+x.counts.slice(4).map(intFmt).join(' / ')+'</td><td><button type="button" class="btn secondary hc-open" data-hc-select="'+x.i+'" aria-label="Detalhar jogo '+String(x.i+1).padStart(2,'0')+'">Ver</button></td></tr>').join('')+
+ '</tbody></table></div><p class="hint">¹ Número de concursos com exatamente 4, 5 ou 6 dezenas coincidentes. Em caso de empate no melhor resultado, é exibido o concurso mais recente.</p>'+
+ (pages>1?'<div class="mini-nav"><button type="button" id="hcPrev" class="btn secondary">Anterior</button><button type="button" id="hcNext" class="btn secondary">Próxima</button></div>':'');
+ const prev=$('hcPrev'),next=$('hcNext');if(pages>1&&prev&&next){prev.disabled=hcPage===0;next.disabled=hcPage===pages-1;prev.onclick=()=>{hcPage--;drawHistoricalPortfolio()};next.onclick=()=>{hcPage++;drawHistoricalPortfolio()}}
+}
+function selectHistoricalGame(value){
+ const i=Number(value);
+ if(value==='manual'||!Number.isInteger(i)||i<0||i>=games.length){$('checkGameSelect').value='manual';$('checkNumbers').value='';$('checkResult').innerHTML='';return}
+ $('checkGameSelect').value=String(i);$('checkNumbers').value=games[i].map(fmt).join(' ');check();
+}
 function check(){
   const parts=$('checkNumbers').value.trim().split(/[\s,;\-]+/).filter(Boolean);
   const a=parts.map(Number).sort((a,b)=>a-b);
   if(parts.some(p=>!/^\d{1,2}$/.test(p))||!Lab.validGame(a)){msg($('checkResult'),'Digite de 6 a 20 dezenas distintas, de 01 a 60.');return;}
   const result=Lab.compare(a,chosen());
   const per=100; let page=0;
-  function draw(){const out=result.slice(page*per,(page+1)*per);$('checkResult').innerHTML='<p class="hint">'+result.length+' concursos comparados · página '+(page+1)+' de '+Math.max(1,Math.ceil(result.length/per))+'</p><div class="tablewrap"><table><thead><tr><th>Concurso</th><th>Acertos</th><th>Dezenas coincidentes</th></tr></thead><tbody>'+out.map(r=>'<tr><td>'+r.contest+'</td><td><span class="tag '+(r.hits>=4?'amber':'')+'">'+r.hits+'/6</span></td><td>'+(r.common.length?balls(r.common,r.common):'—')+'</td></tr>').join('')+'</tbody></table></div><div class="mini-nav"><button id="singlePrev" class="btn secondary">Anterior</button><button id="singleNext" class="btn secondary">Próxima</button></div>';
+  const selected=$('checkGameSelect').value,idx=Number(selected),label=selected!=='manual'&&games[idx]&&games[idx].join(',')===a.join(',')?'Jogo '+String(idx+1).padStart(2,'0'):'Palpite manual';
+  function draw(){const out=result.slice(page*per,(page+1)*per);$('checkResult').innerHTML='<p class="hint">'+label+' · '+result.length+' concursos comparados · página '+(page+1)+' de '+Math.max(1,Math.ceil(result.length/per))+'</p><div class="tablewrap"><table><thead><tr><th>Concurso</th><th>Acertos</th><th>Dezenas coincidentes</th></tr></thead><tbody>'+out.map(r=>'<tr><td>'+r.contest+'</td><td><span class="tag '+(r.hits>=4?'amber':'')+'">'+r.hits+'/6</span></td><td>'+(r.common.length?balls(r.common,r.common):'—')+'</td></tr>').join('')+'</tbody></table></div><div class="mini-nav"><button id="singlePrev" class="btn secondary">Anterior</button><button id="singleNext" class="btn secondary">Próxima</button></div>';
     const prev=$('singlePrev'),next=$('singleNext');if(prev&&next){prev.disabled=page===0;next.disabled=(page+1)*per>=result.length;prev.onclick=()=>{page--;draw()};next.onclick=()=>{page++;draw()}}
   }draw();
 }
@@ -195,6 +235,9 @@ $('window').onchange=()=>{render();clearGenerated()};
 $('yearA').onchange=$('yearB').onchange=renderComparison;
 $('mode').onchange=()=>{$('modeHelp').textContent=help[$('mode').value]};
 $('generateBtn').onclick=gen;$('checkBtn').onclick=check;$('btBtn').onclick=backtest;
+$('checkGameSelect').onchange=()=>selectHistoricalGame($('checkGameSelect').value);
+$('checkNumbers').oninput=()=>{$('checkGameSelect').value='manual';$('checkResult').innerHTML=''};
+$('hcPortfolio').onclick=e=>{const button=e.target.closest('[data-hc-select]');if(!button)return;selectHistoricalGame(button.dataset.hcSelect);$('checkGameSelect').scrollIntoView({block:'center',behavior:'smooth'});$('checkGameSelect').focus({preventScroll:true})};
 $('exportBtn').onclick=()=>{if(gameContext)exportPortfolio(games,'palpites_megasena.csv',gameContext,gameContext.optimized?'selecionada':'convencional',optimization?optimization.seed:'')};
 $('optimizeBtn').onclick=optimizePortfolio;
 $('optCancel').onclick=()=>{resetOptimization();$('gameSummary').textContent='Otimização cancelada.';$('games').innerHTML='<div class="empty">Otimização cancelada. Nenhuma carteira parcial foi exibida.</div>'};

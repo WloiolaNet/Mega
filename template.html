@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 7.6.0 MultiGroup</title>
+<title>MegaSena Lab 7.6.1 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">__DEPLOYMENT_CLOUD__</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -126,7 +126,7 @@ __TRANSPARENCY_STYLE__
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 7.6.0 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 7.6.1 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -157,10 +157,10 @@ __TRANSPARENCY_STYLE__
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.6.0 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.6.1 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 7.6.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 7.6.1 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -212,7 +212,14 @@ __TRANSPARENCY_STYLE__
 </div>
 <div id="optResultCard" class="card" style="margin-top:18px" hidden><div class="card-head"><div><h2>Comparativo de cobertura</h2><div class="hint" id="optMeta"></div></div><div class="controls"><button class="btn secondary" id="optExportBaseline" disabled>Exportar referência</button><button class="btn secondary" id="optExportSummary" disabled>Exportar comparativo</button></div></div><div id="optResults"></div></div>
 <div class="card" style="margin-top:18px"><div class="card-head"><div><h2>Palpites gerados</h2><div class="hint" id="gameSummary">Aguardando geração.</div></div><div class="pro-sticky"><button class="btn secondary" id="exportBtn" disabled>Exportar CSV</button><button class="btn secondary" id="shareCurrent">WhatsApp</button><button class="btn secondary" id="gotoConference">Conferir todos</button><button class="btn" id="gotoSave">Salvar carteira</button></div></div><div id="games" class="game-list"><div class="empty">Escolha o método e clique em Gerar palpites.</div></div></div>
-<div class="card" style="margin-top:18px"><h2>Conferência histórica de um palpite</h2><p class="hint">Digite de 6 a 20 dezenas ou use a primeira combinação gerada. O resultado indica coincidências passadas, não uma previsão.</p><div class="controls"><div class="field"><label for="checkNumbers">Dezenas separadas por espaço</label><input id="checkNumbers" type="text" placeholder="Ex.: 01 12 23 34 45 56"></div><button class="btn" id="checkBtn">Conferir</button></div><div id="checkResult" style="margin-top:14px"></div></div>
+<div class="card hc-card" id="historicalCheck" style="margin-top:18px">
+<h2>Conferência histórica dos palpites</h2>
+<p class="hint">Compare todos os jogos gerados com a base e o período selecionados. Coincidências históricas não são previsões.</p>
+<div id="hcPortfolio"><div class="empty">Gere uma carteira para visualizar a conferência de todos os palpites.</div></div>
+<div class="hc-detail">
+<div class="hc-detail-head"><h3>Detalhamento por palpite</h3><span class="hint">Selecione um jogo ou digite suas próprias dezenas.</span></div>
+<div class="controls hc-controls"><div class="field hc-select"><label for="checkGameSelect">Palpite para detalhar</label><select id="checkGameSelect"><option value="manual">Digitar manualmente</option></select></div><div class="field hc-numbers"><label for="checkNumbers">Dezenas separadas por espaço</label><input id="checkNumbers" type="text" placeholder="Ex.: 01 12 23 34 45 56"></div><button class="btn" id="checkBtn">Conferir</button></div>
+<div id="checkResult" style="margin-top:14px"></div></div></div>
 </section>
 <section class="section" id="backtest">
 <div class="card"><h2>Validação retrospectiva</h2><p class="hint">Em cada edição de teste, o algoritmo enxerga somente os sorteios anteriores. Compare com um gerador aleatório, usando a mesma quantidade de jogos por concurso. Para bases maiores, limita-se aos últimos 100 alvos, com treino anterior a cada um.</p>
