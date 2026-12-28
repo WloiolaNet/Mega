@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 7.0.4 MultiGroup</title>
+<title>MegaSena Lab 7.0.5 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">__DEPLOYMENT_CLOUD__</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -73,12 +73,59 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 @media(max-width:700px){.top>div:first-child{flex:auto}.data-controls{width:100%;flex:auto;gap:12px}.controls>.field{flex:1 1 150px}.controls>.btn{flex:0 1 auto}.cloud-summary{align-items:flex-start}}
 @media(max-width:350px){.data-controls{grid-template-columns:1fr}}
 __MULTI_STYLE__
+
+.auth-gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:28px 16px;background:radial-gradient(ellipse at 15% 5%,#1b6050 0%,#113b33 36%,#092c27 75%)}
+.auth-card{width:min(100%,440px);background:#fff;border:1px solid #dce6de;border-radius:24px;padding:32px;box-shadow:0 20px 80px #0003;min-width:0}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}.auth-brand .logo{flex-shrink:0;background:#66dfb5;color:#0a382d;width:48px;height:48px}.auth-brand strong{display:block;font-size:19px;letter-spacing:-.5px}.auth-brand small{display:block;color:#64756d;font-size:12px}
+.auth-card h1{font-size:29px;line-height:1.18;letter-spacing:-1px;margin:0 0 7px}.auth-intro{color:var(--muted);margin:0 0 24px}
+.auth-form{display:grid;gap:14px}.auth-form .field{min-width:0}.auth-form input,.auth-card #cloudSetup input,.auth-card #recoveryPanel input{width:100%;min-width:0;min-height:48px;padding:11px 13px;border:1px solid #cfdbd4;border-radius:10px;background:#fff;font-size:16px;color:var(--ink)}
+.auth-password{display:flex;position:relative;align-items:center}.auth-password input{padding-right:86px}.auth-show{position:absolute;right:7px;padding:8px;border:0;background:white;color:var(--accent);font-weight:650;font-size:13px;border-radius:6px}
+.auth-primary{width:100%;min-height:48px}.auth-link{border:0;background:transparent;color:var(--accent);font-weight:650;font-size:14px;padding:8px;justify-self:center}.auth-link:hover{text-decoration:underline}
+.auth-divider{height:1px;background:var(--line);margin:2px 0}.auth-hint{margin:0;text-align:center;font-size:12px}.auth-status{margin:16px 0 0;overflow-wrap:anywhere}.auth-footer{margin:18px 0 0;color:var(--muted);font-size:11px;text-align:center}
+.auth-card #cloudSetup{margin-top:18px;border:1px solid var(--line);padding:12px;border-radius:10px}.auth-card #cloudSetup summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--accent)}.auth-card #cloudSetup .controls,.auth-card #recoveryPanel .controls{display:grid;gap:12px}.auth-card #cloudSetup .field,.auth-card #recoveryPanel .field{min-width:0;width:100%}
+.auth-card #recoveryPanel{padding:0;box-shadow:none;border:none;margin:0!important}.auth-card #recoveryPanel h2{font-size:24px}.auth-card #authLocal{display:block;margin:15px auto 0}
+.session-account{margin:0 0 18px;border:1px solid #ffffff24;background:#ffffff0d;border-radius:12px;padding:12px;display:grid;gap:9px;min-width:0}.session-identity{display:flex;align-items:center;gap:9px;min-width:0}.session-avatar{background:#66dfb5;color:#0d392f;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font-size:14px;font-weight:750;flex-shrink:0}.session-text{min-width:0;flex:1}.session-label{font-size:11px;color:#bbdbcf}.session-text strong{display:block;font-size:12px;line-height:1.35;overflow-wrap:anywhere;color:white}.session-logout{font-size:12px;font-weight:700;color:white;background:#ffffff12;border:1px solid #ffffff33;padding:7px 10px;border-radius:8px;min-height:35px}.session-logout:hover{background:#ffffff25}.session-logout:disabled{opacity:.5}.sidebar .brand{margin-bottom:18px}
+.account-settings{display:flex;flex-direction:column;gap:4px;margin:12px 0;overflow-wrap:anywhere}
+@media(max-width:700px){.auth-gate{padding:18px 12px;align-items:center}.auth-card{padding:24px 20px;border-radius:18px}.auth-brand{margin-bottom:22px}.auth-card h1{font-size:26px}.session-account{margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px}.session-identity{flex:1}.session-logout{flex-shrink:0;padding:8px 13px}.sidebar .brand{margin-bottom:10px}}
+@media print{.auth-gate{display:none!important}}
+
 </style>
 </head>
 <body>
-<div class="shell">
+<div id="loginGate" class="auth-gate">
+  <div class="auth-card">
+    <div class="auth-brand"><div class="logo">7</div><div><strong>MegaSena Lab</strong><small>Mega-Sena &amp; Mega da Virada</small></div></div>
+    <div id="loginContent">
+      <h1>Entre na sua conta</h1>
+      <p class="auth-intro">Acesse seus grupos privados, bolões e carteiras.</p>
+      <form id="loginForm" class="auth-form">
+        <div class="field"><label for="cloudEmail">E-mail</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="seu@email.com" required maxlength="254" autocapitalize="none" spellcheck="false"></div>
+        <div class="field"><label for="cloudPassword">Senha</label><div class="auth-password"><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Sua senha" required><button type="button" class="auth-show" id="togglePassword" aria-pressed="false">Mostrar</button></div></div>
+        <button class="btn auth-primary" id="cloudLogin" type="submit" disabled>Entrar</button>
+        <button class="auth-link" id="cloudRecover" type="button" disabled>Esqueci minha senha</button>
+        <div class="auth-divider"></div>
+        <button class="btn secondary auth-primary" id="cloudSignup" type="button" disabled>Criar conta</button>
+        <p class="hint auth-hint" id="signupHint">Para criar sua conta, informe e-mail e senha de pelo menos 8 caracteres. Pode ser necessário confirmar o e-mail.</p>
+      </form>
+      <details id="cloudSetup" open><summary>Configuração do servidor Supabase</summary><p class="hint">O administrador configura uma vez a URL e a chave pública publishable ou anon. Nunca use a chave service_role ou chave secreta. Execute primeiro o schema e a migração 6.0 com RLS.</p>
+<div class="controls"><div class="field"><label for="cloudUrl">URL pública do projeto</label><input id="cloudUrl" type="url" placeholder="https://seu-projeto.supabase.co"></div><div class="field"><label for="cloudKey">Chave pública</label><input id="cloudKey" type="text" autocomplete="off" placeholder="sb_publishable_..."></div><button class="btn secondary" id="cloudConfig">Salvar configuração</button></div></details>
+
+      <button class="auth-link" id="authLocal" type="button" hidden>Continuar no modo local (sem grupos da nuvem)</button>
+    </div>
+    <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
+
+    <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
+    <p class="auth-footer">Versão 7.0.5 MultiGroup · Acesso privado</p>
+  </div>
+</div>
+<noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
+<div class="shell" id="appShell" hidden inert>
 <aside class="sidebar">
 <div class="brand"><div class="logo">7</div><div><strong>MegaSena Lab</strong><small>Mega-Sena & Mega da Virada</small></div></div>
+<div id="sessionAccount" class="session-account">
+<div class="session-identity"><div class="session-avatar" id="sessionInitial" aria-hidden="true">—</div><div class="session-text"><div class="session-label" id="sessionLabel">Conta conectada</div><strong id="sessionEmail">—</strong></div></div>
+<button type="button" class="session-logout" id="cloudLogout" disabled>Sair</button><button class="session-logout" id="localLogin" type="button" hidden>Entrar</button>
+</div>
 <div class="mobile-menu"><label for="mobilePage">Módulo</label><select id="mobilePage" aria-label="Módulo do aplicativo"><option value="overview">Visão geral</option><option value="dashboard">Painel de desempenho</option><option value="intelligence">Inteligência estatística</option><option value="generator">Gerar palpites</option><option value="conference">Conferência de palpites</option><option value="mygames">Meus palpites</option><option value="budget">Cobertura e orçamento</option><option value="expert">Laboratório de cobertura</option><option value="models">Laboratório de modelos</option><option value="multigroup">Meus grupos</option><option value="groups">Bolões locais / legados</option><option value="backtest">Teste retrospectivo</option><option value="simulation">Monte Carlo</option><option value="history">Base histórica</option><option value="settings">Configurações</option></select></div>
 <nav class="nav" aria-label="Menu principal">
 <button class="active" data-page="overview"><span>◈</span>Visão geral</button>
@@ -96,10 +143,10 @@ __MULTI_STYLE__
 <button data-page="history"><span>▤</span>Base histórica</button>
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.0.4 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.0.5 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 7.0.4 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 7.0.5 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -217,12 +264,10 @@ __MULTI_STYLE__
 <div class="card"><h2>Sincronizar com Supabase</h2>
 <div class="cloud-summary"><span id="cloudStateLabel" class="pro-tag tag-warning">Modo local · nuvem não configurada</span><span id="cloudLocalCount" class="hint">Carregando carteiras...</span></div>
 <p id="cloudHelp" class="hint">O banco online ainda precisa ser configurado. Seus palpites locais continuam disponíveis sem login.</p>
-<details id="cloudSetup" open><summary>Configuração do servidor Supabase</summary><p class="hint">O administrador configura uma vez a URL e a chave pública publishable ou anon. Nunca use a chave service_role ou chave secreta. Execute primeiro o schema e a migração 6.0 com RLS.</p>
-<div class="controls"><div class="field"><label for="cloudUrl">URL pública do projeto</label><input id="cloudUrl" type="url" placeholder="https://seu-projeto.supabase.co"></div><div class="field"><label for="cloudKey">Chave pública</label><input id="cloudKey" type="text" autocomplete="off" placeholder="sb_publishable_..."></div><button class="btn secondary" id="cloudConfig">Salvar configuração</button></div></details>
-<div class="controls"><div class="field"><label for="cloudEmail">E-mail da conta</label><input id="cloudEmail" type="email" autocomplete="email"></div><div class="field"><label for="cloudPassword">Senha</label><input id="cloudPassword" type="password" autocomplete="current-password"></div><button class="btn" id="cloudLogin" disabled>Entrar</button><button class="btn secondary" id="cloudSignup" disabled>Criar conta</button><button class="btn secondary" id="cloudRecover" disabled>Esqueci minha senha</button><button class="btn secondary" id="cloudLogout" disabled>Sair</button></div>
-<p id="signupHint" class="hint">Primeiro acesso? Preencha e-mail e senha de pelo menos 8 caracteres, depois clique em Criar conta. Se já tem conta, use Entrar; cadastrar novamente não altera a senha. Para recuperar a senha, preencha só o e-mail e clique em Esqueci minha senha.</p><div id="cloudStatus" class="notice" role="status">Não conectado. Nenhum dado é enviado automaticamente.</div>
-<div class="controls"><button class="btn secondary" id="cloudPull" disabled>Baixar minhas carteiras</button><button class="btn secondary" id="cloudPush" disabled>Enviar todas as carteiras locais</button><button class="btn secondary" id="settingsLocal">Ver carteiras locais</button><button class="btn secondary" id="settingsRestore">Restaurar backup JSON</button></div><p class="hint">Sincronização manual. Enviar inclui os registros de jogos e eventuais apelidos e cotas de bolões. Conflitos de ID com conteúdo diferente não são sobrescritos automaticamente. A senha não é armazenada.</p><div id="cloudList"></div></div><div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
-<div class="card" style="margin-top:18px"><h2>Publicação e atualização</h2><p>O pacote inclui site estático, script de atualização do histórico oficial e instruções de hospedagem no GitHub Pages. Não é necessário servidor próprio para o modo local.</p><div id="baseInfo" class="notice"></div><button id="gotoHistory" class="btn secondary">Gerenciar base histórica</button></div>
+<div class="account-settings"><span class="hint">Conta conectada</span><strong id="settingsAccountEmail">—</strong></div>
+<div class="notice" id="cloudSettingsStatus" role="status">Não conectado.</div>
+<div class="controls" id="settingsLoginActions"><button class="btn" id="settingsLogin">Entrar / configurar servidor</button></div>
+<div class="controls"><button class="btn secondary" id="cloudPull" disabled>Baixar minhas carteiras</button><button class="btn secondary" id="cloudPush" disabled>Enviar todas as carteiras locais</button><button class="btn secondary" id="settingsLocal">Ver carteiras locais</button><button class="btn secondary" id="settingsRestore">Restaurar backup JSON</button></div><p class="hint">Sincronização manual. Enviar inclui os registros de jogos e eventuais apelidos e cotas de bolões. Conflitos de ID com conteúdo diferente não são sobrescritos automaticamente. A senha não é armazenada.</p><div id="cloudList"></div></div><div class="card" style="margin-top:18px"><h2>Publicação e atualização</h2><p>O pacote inclui site estático, script de atualização do histórico oficial e instruções de hospedagem no GitHub Pages. Não é necessário servidor próprio para o modo local.</p><div id="baseInfo" class="notice"></div><button id="gotoHistory" class="btn secondary">Gerenciar base histórica</button></div>
 </section>
 
 <section class="section" id="dashboard">

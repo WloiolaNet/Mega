@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 7.0.4 MultiGroup</title>
+<title>MegaSena Lab 7.0.5 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -114,12 +114,59 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 #multigroup .mg-receipt-meta strong{display:block;color:var(--ink);font-weight:700;overflow-wrap:anywhere}
 #multigroup .mg-payform .controls{gap:12px;align-items:flex-end}
 
+
+.auth-gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:28px 16px;background:radial-gradient(ellipse at 15% 5%,#1b6050 0%,#113b33 36%,#092c27 75%)}
+.auth-card{width:min(100%,440px);background:#fff;border:1px solid #dce6de;border-radius:24px;padding:32px;box-shadow:0 20px 80px #0003;min-width:0}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}.auth-brand .logo{flex-shrink:0;background:#66dfb5;color:#0a382d;width:48px;height:48px}.auth-brand strong{display:block;font-size:19px;letter-spacing:-.5px}.auth-brand small{display:block;color:#64756d;font-size:12px}
+.auth-card h1{font-size:29px;line-height:1.18;letter-spacing:-1px;margin:0 0 7px}.auth-intro{color:var(--muted);margin:0 0 24px}
+.auth-form{display:grid;gap:14px}.auth-form .field{min-width:0}.auth-form input,.auth-card #cloudSetup input,.auth-card #recoveryPanel input{width:100%;min-width:0;min-height:48px;padding:11px 13px;border:1px solid #cfdbd4;border-radius:10px;background:#fff;font-size:16px;color:var(--ink)}
+.auth-password{display:flex;position:relative;align-items:center}.auth-password input{padding-right:86px}.auth-show{position:absolute;right:7px;padding:8px;border:0;background:white;color:var(--accent);font-weight:650;font-size:13px;border-radius:6px}
+.auth-primary{width:100%;min-height:48px}.auth-link{border:0;background:transparent;color:var(--accent);font-weight:650;font-size:14px;padding:8px;justify-self:center}.auth-link:hover{text-decoration:underline}
+.auth-divider{height:1px;background:var(--line);margin:2px 0}.auth-hint{margin:0;text-align:center;font-size:12px}.auth-status{margin:16px 0 0;overflow-wrap:anywhere}.auth-footer{margin:18px 0 0;color:var(--muted);font-size:11px;text-align:center}
+.auth-card #cloudSetup{margin-top:18px;border:1px solid var(--line);padding:12px;border-radius:10px}.auth-card #cloudSetup summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--accent)}.auth-card #cloudSetup .controls,.auth-card #recoveryPanel .controls{display:grid;gap:12px}.auth-card #cloudSetup .field,.auth-card #recoveryPanel .field{min-width:0;width:100%}
+.auth-card #recoveryPanel{padding:0;box-shadow:none;border:none;margin:0!important}.auth-card #recoveryPanel h2{font-size:24px}.auth-card #authLocal{display:block;margin:15px auto 0}
+.session-account{margin:0 0 18px;border:1px solid #ffffff24;background:#ffffff0d;border-radius:12px;padding:12px;display:grid;gap:9px;min-width:0}.session-identity{display:flex;align-items:center;gap:9px;min-width:0}.session-avatar{background:#66dfb5;color:#0d392f;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font-size:14px;font-weight:750;flex-shrink:0}.session-text{min-width:0;flex:1}.session-label{font-size:11px;color:#bbdbcf}.session-text strong{display:block;font-size:12px;line-height:1.35;overflow-wrap:anywhere;color:white}.session-logout{font-size:12px;font-weight:700;color:white;background:#ffffff12;border:1px solid #ffffff33;padding:7px 10px;border-radius:8px;min-height:35px}.session-logout:hover{background:#ffffff25}.session-logout:disabled{opacity:.5}.sidebar .brand{margin-bottom:18px}
+.account-settings{display:flex;flex-direction:column;gap:4px;margin:12px 0;overflow-wrap:anywhere}
+@media(max-width:700px){.auth-gate{padding:18px 12px;align-items:center}.auth-card{padding:24px 20px;border-radius:18px}.auth-brand{margin-bottom:22px}.auth-card h1{font-size:26px}.session-account{margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px}.session-identity{flex:1}.session-logout{flex-shrink:0;padding:8px 13px}.sidebar .brand{margin-bottom:10px}}
+@media print{.auth-gate{display:none!important}}
+
 </style>
 </head>
 <body>
-<div class="shell">
+<div id="loginGate" class="auth-gate">
+  <div class="auth-card">
+    <div class="auth-brand"><div class="logo">7</div><div><strong>MegaSena Lab</strong><small>Mega-Sena &amp; Mega da Virada</small></div></div>
+    <div id="loginContent">
+      <h1>Entre na sua conta</h1>
+      <p class="auth-intro">Acesse seus grupos privados, bolões e carteiras.</p>
+      <form id="loginForm" class="auth-form">
+        <div class="field"><label for="cloudEmail">E-mail</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="seu@email.com" required maxlength="254" autocapitalize="none" spellcheck="false"></div>
+        <div class="field"><label for="cloudPassword">Senha</label><div class="auth-password"><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Sua senha" required><button type="button" class="auth-show" id="togglePassword" aria-pressed="false">Mostrar</button></div></div>
+        <button class="btn auth-primary" id="cloudLogin" type="submit" disabled>Entrar</button>
+        <button class="auth-link" id="cloudRecover" type="button" disabled>Esqueci minha senha</button>
+        <div class="auth-divider"></div>
+        <button class="btn secondary auth-primary" id="cloudSignup" type="button" disabled>Criar conta</button>
+        <p class="hint auth-hint" id="signupHint">Para criar sua conta, informe e-mail e senha de pelo menos 8 caracteres. Pode ser necessário confirmar o e-mail.</p>
+      </form>
+      <details id="cloudSetup" open><summary>Configuração do servidor Supabase</summary><p class="hint">O administrador configura uma vez a URL e a chave pública publishable ou anon. Nunca use a chave service_role ou chave secreta. Execute primeiro o schema e a migração 6.0 com RLS.</p>
+<div class="controls"><div class="field"><label for="cloudUrl">URL pública do projeto</label><input id="cloudUrl" type="url" placeholder="https://seu-projeto.supabase.co"></div><div class="field"><label for="cloudKey">Chave pública</label><input id="cloudKey" type="text" autocomplete="off" placeholder="sb_publishable_..."></div><button class="btn secondary" id="cloudConfig">Salvar configuração</button></div></details>
+
+      <button class="auth-link" id="authLocal" type="button" hidden>Continuar no modo local (sem grupos da nuvem)</button>
+    </div>
+    <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
+
+    <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
+    <p class="auth-footer">Versão 7.0.5 MultiGroup · Acesso privado</p>
+  </div>
+</div>
+<noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
+<div class="shell" id="appShell" hidden inert>
 <aside class="sidebar">
 <div class="brand"><div class="logo">7</div><div><strong>MegaSena Lab</strong><small>Mega-Sena & Mega da Virada</small></div></div>
+<div id="sessionAccount" class="session-account">
+<div class="session-identity"><div class="session-avatar" id="sessionInitial" aria-hidden="true">—</div><div class="session-text"><div class="session-label" id="sessionLabel">Conta conectada</div><strong id="sessionEmail">—</strong></div></div>
+<button type="button" class="session-logout" id="cloudLogout" disabled>Sair</button><button class="session-logout" id="localLogin" type="button" hidden>Entrar</button>
+</div>
 <div class="mobile-menu"><label for="mobilePage">Módulo</label><select id="mobilePage" aria-label="Módulo do aplicativo"><option value="overview">Visão geral</option><option value="dashboard">Painel de desempenho</option><option value="intelligence">Inteligência estatística</option><option value="generator">Gerar palpites</option><option value="conference">Conferência de palpites</option><option value="mygames">Meus palpites</option><option value="budget">Cobertura e orçamento</option><option value="expert">Laboratório de cobertura</option><option value="models">Laboratório de modelos</option><option value="multigroup">Meus grupos</option><option value="groups">Bolões locais / legados</option><option value="backtest">Teste retrospectivo</option><option value="simulation">Monte Carlo</option><option value="history">Base histórica</option><option value="settings">Configurações</option></select></div>
 <nav class="nav" aria-label="Menu principal">
 <button class="active" data-page="overview"><span>◈</span>Visão geral</button>
@@ -137,10 +184,10 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 <button data-page="history"><span>▤</span>Base histórica</button>
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.0.4 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.0.5 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 7.0.4 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 7.0.5 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -258,12 +305,10 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 <div class="card"><h2>Sincronizar com Supabase</h2>
 <div class="cloud-summary"><span id="cloudStateLabel" class="pro-tag tag-warning">Modo local · nuvem não configurada</span><span id="cloudLocalCount" class="hint">Carregando carteiras...</span></div>
 <p id="cloudHelp" class="hint">O banco online ainda precisa ser configurado. Seus palpites locais continuam disponíveis sem login.</p>
-<details id="cloudSetup" open><summary>Configuração do servidor Supabase</summary><p class="hint">O administrador configura uma vez a URL e a chave pública publishable ou anon. Nunca use a chave service_role ou chave secreta. Execute primeiro o schema e a migração 6.0 com RLS.</p>
-<div class="controls"><div class="field"><label for="cloudUrl">URL pública do projeto</label><input id="cloudUrl" type="url" placeholder="https://seu-projeto.supabase.co"></div><div class="field"><label for="cloudKey">Chave pública</label><input id="cloudKey" type="text" autocomplete="off" placeholder="sb_publishable_..."></div><button class="btn secondary" id="cloudConfig">Salvar configuração</button></div></details>
-<div class="controls"><div class="field"><label for="cloudEmail">E-mail da conta</label><input id="cloudEmail" type="email" autocomplete="email"></div><div class="field"><label for="cloudPassword">Senha</label><input id="cloudPassword" type="password" autocomplete="current-password"></div><button class="btn" id="cloudLogin" disabled>Entrar</button><button class="btn secondary" id="cloudSignup" disabled>Criar conta</button><button class="btn secondary" id="cloudRecover" disabled>Esqueci minha senha</button><button class="btn secondary" id="cloudLogout" disabled>Sair</button></div>
-<p id="signupHint" class="hint">Primeiro acesso? Preencha e-mail e senha de pelo menos 8 caracteres, depois clique em Criar conta. Se já tem conta, use Entrar; cadastrar novamente não altera a senha. Para recuperar a senha, preencha só o e-mail e clique em Esqueci minha senha.</p><div id="cloudStatus" class="notice" role="status">Não conectado. Nenhum dado é enviado automaticamente.</div>
-<div class="controls"><button class="btn secondary" id="cloudPull" disabled>Baixar minhas carteiras</button><button class="btn secondary" id="cloudPush" disabled>Enviar todas as carteiras locais</button><button class="btn secondary" id="settingsLocal">Ver carteiras locais</button><button class="btn secondary" id="settingsRestore">Restaurar backup JSON</button></div><p class="hint">Sincronização manual. Enviar inclui os registros de jogos e eventuais apelidos e cotas de bolões. Conflitos de ID com conteúdo diferente não são sobrescritos automaticamente. A senha não é armazenada.</p><div id="cloudList"></div></div><div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
-<div class="card" style="margin-top:18px"><h2>Publicação e atualização</h2><p>O pacote inclui site estático, script de atualização do histórico oficial e instruções de hospedagem no GitHub Pages. Não é necessário servidor próprio para o modo local.</p><div id="baseInfo" class="notice"></div><button id="gotoHistory" class="btn secondary">Gerenciar base histórica</button></div>
+<div class="account-settings"><span class="hint">Conta conectada</span><strong id="settingsAccountEmail">—</strong></div>
+<div class="notice" id="cloudSettingsStatus" role="status">Não conectado.</div>
+<div class="controls" id="settingsLoginActions"><button class="btn" id="settingsLogin">Entrar / configurar servidor</button></div>
+<div class="controls"><button class="btn secondary" id="cloudPull" disabled>Baixar minhas carteiras</button><button class="btn secondary" id="cloudPush" disabled>Enviar todas as carteiras locais</button><button class="btn secondary" id="settingsLocal">Ver carteiras locais</button><button class="btn secondary" id="settingsRestore">Restaurar backup JSON</button></div><p class="hint">Sincronização manual. Enviar inclui os registros de jogos e eventuais apelidos e cotas de bolões. Conflitos de ID com conteúdo diferente não são sobrescritos automaticamente. A senha não é armazenada.</p><div id="cloudList"></div></div><div class="card" style="margin-top:18px"><h2>Publicação e atualização</h2><p>O pacote inclui site estático, script de atualização do histórico oficial e instruções de hospedagem no GitHub Pages. Não é necessário servidor próprio para o modo local.</p><div id="baseInfo" class="notice"></div><button id="gotoHistory" class="btn secondary">Gerenciar base histórica</button></div>
 </section>
 
 <section class="section" id="dashboard">
@@ -293,7 +338,7 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
  <div class="expert-hero"><div><div class="kicker">MegaSena Lab MultiGroup</div><h2>Meus grupos</h2><p>Consulte os bolões privados e as informações autorizadas para sua conta.</p></div><span class="expert-hero-code">7</span></div>
  <div class="card" id="mgAuth"><div class="card-head"><div><h2>Conta individual</h2><p id="mgAuthText" class="hint">Entre para acessar os seus grupos.</p></div><button id="mgLogin" class="btn">Entrar / criar conta</button></div></div>
  <div id="mgArea" hidden>
-  <div class="mg-toolbar"><div class="field"><label for="mgGroup">Grupo privado</label><select id="mgGroup"><option value="">Selecione um grupo</option></select></div><button id="mgRefresh" class="btn secondary">Atualizar grupos</button><button id="mgLogout" class="btn secondary">Sair</button></div>
+  <div class="mg-toolbar"><div class="field"><label for="mgGroup">Grupo privado</label><select id="mgGroup"><option value="">Selecione um grupo</option></select></div><button id="mgRefresh" class="btn secondary">Atualizar grupos</button><button id="mgLogout" hidden class="btn secondary">Sair</button></div>
   <div class="mg-grid" id="mgEntryCards">
    <div class="card" id="mgCreateCard" hidden><h2>Criar grupo</h2><label for="mgNewName">Nome do grupo</label><input id="mgNewName" maxlength="100" placeholder="Grupo Amigos"><label for="mgNewNick">Seu nome de exibição</label><input id="mgNewNick" maxlength="80" placeholder="Seu apelido"><button id="mgCreate" class="btn">Criar grupo privado</button></div>
    <div class="card" id="mgJoinCard" hidden><h2>Entrar com convite antigo</h2><p class="hint">Convites direcionados ao seu e-mail são aceitos automaticamente ao entrar.</p><label for="mgInviteCode">Código de convite individual</label><input id="mgInviteCode" maxlength="36" placeholder="Código recebido"><label for="mgJoinNick">Seu nome de exibição</label><input id="mgJoinNick" maxlength="80" placeholder="Seu apelido"><button id="mgJoin" class="btn">Participar do grupo</button></div>
@@ -4533,9 +4578,9 @@ $('mode').onchange();render();
 <script>'use strict';
 // Professional UI; all private records remain local until explicitly synchronized.
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const status5=(id,t)=>$(id).textContent=t;
+const status5=(id,t)=>{ $(id).textContent=t;if(id==='cloudStatus'){ $(id).hidden=!t;if($('cloudSettingsStatus'))$('cloudSettingsStatus').textContent=t; } };
 const proDbName='megasena-lab-professional-v5';
-const officialCloud=location.origin==='https://wloiolanet.github.io'&&location.pathname.startsWith('/Mega')&&$('deploymentCloud').textContent.trim()!=='null';
+const officialCloud=location.origin==='https://wloiolanet.github.io'&&/^\/Mega(?:\/|$)/.test(location.pathname);
 let proDb=null,records=[],confData=[],confRows=[],confPage=0,confFilter=0,confOrder='max',confDetailIndex=0,confDetailPage=0,coverToken=0,cloudConfig=null,cloudSession=null;
 const recordTitle=r=>r.kind==='virada'?'Mega da Virada '+r.target:'Concurso '+r.target;
 function openProDb(){return new Promise((resolve,reject)=>{if(!globalThis.indexedDB){reject(Error('IndexedDB indisponível'));return}const req=indexedDB.open(proDbName,1);req.onupgradeneeded=()=>req.result.createObjectStore('state');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('Falha de armazenamento'));req.onblocked=()=>reject(Error('Feche outras abas da versão antiga.'))})}
@@ -4685,10 +4730,34 @@ function updateCloudSummary(){
  state.className='pro-tag'+(!configured?' tag-warning':'');
  state.textContent=on?'Nuvem conectada':configured?'Servidor configurado · faça login':'Modo local · nuvem não configurada';
  $('cloudLocalCount').textContent=records.length+' carteira(s) neste navegador';
- $('cloudHelp').textContent=on?'Suas carteiras ficam separadas por conta. Baixe ou envie quando desejar.':configured?'Entre com o e-mail e a senha da sua conta para carregar carteiras na nuvem.':'O administrador precisa ativar o Supabase. Enquanto isso, gere, salve e restaure carteiras localmente.';
+ $('cloudHelp').textContent=on?'As carteiras da nuvem pertencem à conta conectada. As cópias locais continuam neste navegador.':configured?'Entre com o e-mail e a senha da sua conta para carregar carteiras na nuvem.':'O administrador precisa ativar o Supabase. Enquanto isso, gere, salve e restaure carteiras localmente.';
 }
-let authBusy=false,recoveryActive=false;
-function cloudButtons(){const on=!!cloudSession,blocked=on||authBusy||recoveryActive||!cloudConfig;if(typeof refreshExpertAuth==='function')refreshExpertAuth();if(typeof refreshMultiAuth==='function')refreshMultiAuth();$('cloudSignup').disabled=blocked;$('cloudRecover').disabled=blocked;for(const id of ['cloudLogout','cloudPull','cloudPush'])$(id).disabled=!on;$('cloudLogin').disabled=blocked;updateCloudSummary()}
+let authBusy=false,recoveryActive=false,authReady=false,authLocalMode=false;
+function updateLoginShell(){
+ const connected=!!cloudSession,open=connected||(!officialCloud&&authLocalMode&&!recoveryActive);
+ const wasOpen=!$('appShell').hidden;
+ $('appShell').hidden=!open;$('appShell').inert=!open;$('loginGate').hidden=open;
+ $('loginContent').hidden=recoveryActive;$('cloudSetup').hidden=officialCloud;
+ $('authLocal').hidden=officialCloud||!authReady||authBusy||recoveryActive;
+ $('settingsLoginActions').hidden=connected;
+ const email=connected?String(cloudSession.user.email||'E-mail indisponível'):'Modo local';
+ $('sessionEmail').textContent=email;$('sessionEmail').title=email;
+ $('sessionInitial').textContent=connected&&email?email[0].toUpperCase():'L';
+ $('sessionLabel').textContent=connected?'Conta conectada':'Sem login';
+ $('settingsAccountEmail').textContent=email;
+ $('cloudLogout').hidden=!connected;$('localLogin').hidden=connected;
+ if(open!==wasOpen){window.scrollTo(0,0);if(!open&&!recoveryActive&&authReady)$('cloudEmail').focus({preventScroll:true})}
+}
+function resetPasswordVisibility(){
+ $('cloudPassword').type='password';$('togglePassword').textContent='Mostrar';$('togglePassword').setAttribute('aria-pressed','false');
+}
+$('togglePassword').onclick=()=>{const show=$('cloudPassword').type==='password';$('cloudPassword').type=show?'text':'password';$('togglePassword').textContent=show?'Ocultar':'Mostrar';$('togglePassword').setAttribute('aria-pressed',String(show))};
+$('authLocal').onclick=()=>{if(officialCloud||!authReady||authBusy||recoveryActive)return;authLocalMode=true;resetPasswordVisibility();$('cloudPassword').value='';setPage('overview');cloudButtons()};
+$('localLogin').onclick=$('settingsLogin').onclick=()=>goCloudLogin();
+function endCloudSession(message){
+ cloudSession=null;authLocalMode=false;$('cloudPassword').value='';$('cloudEmail').value='';resetPasswordVisibility();$('cloudList').replaceChildren();status5('cloudStatus',message);cloudButtons();
+}
+function cloudButtons(){const on=!!cloudSession,blocked=on||!authReady||authBusy||recoveryActive||!cloudConfig;if(typeof refreshExpertAuth==='function')refreshExpertAuth();if(typeof refreshMultiAuth==='function')refreshMultiAuth();$('cloudSignup').disabled=blocked;$('cloudRecover').disabled=blocked;for(const id of ['cloudLogout','cloudPull','cloudPush'])$(id).disabled=!on;$('cloudLogin').disabled=blocked;$('cloudLogin').textContent=authBusy&&!on&&!recoveryActive?'Aguarde...':'Entrar';updateCloudSummary();updateLoginShell()}
 function applyCloudConfig(cfg){cloudConfig=validateCloud(cfg.url,cfg.key);if(officialCloud){$('cloudUrl').readOnly=true;$('cloudKey').readOnly=true;$('cloudConfig').disabled=true;}$('cloudUrl').value=cloudConfig.url;$('cloudKey').value=cloudConfig.key;$('cloudSetup').open=false;cloudButtons()}
 $('settingsLocal').onclick=()=>{setPage('mygames');$('savedList').scrollIntoView({block:'nearest'})};
 $('settingsRestore').onclick=()=>{setPage('mygames');$('restoreFile').click()};
@@ -4706,25 +4775,31 @@ function authErrorText(code,status,operation){
 async function cloudRequest(path,method='GET',body,authed=true){
  if(!cloudConfig)throw Error('Configure seu projeto Supabase.');
  if(authed&&!cloudSession)throw Error('Entre para sincronizar.');
- const headers={apikey:cloudConfig.key,'Content-Type':'application/json'};if(authed)headers.Authorization='Bearer '+cloudSession.access_token;
+ const session=cloudSession,config=cloudConfig;const headers={apikey:config.key,'Content-Type':'application/json'};if(authed)headers.Authorization='Bearer '+session.access_token;
  if(method==='POST'&&path.startsWith('/rest/v1/')&&!path.startsWith('/rest/v1/rpc/'))headers.Prefer='return=minimal';
- const r=await fetch(cloudConfig.url+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
- if(!r.ok){if(path.startsWith('/auth/v1/')&&!authed){let e;try{e=await r.json()}catch(_){}const op=path.includes('/token')?'login':path.includes('/signup')?'signup':path.includes('/recover')?'recover':'auth';throw Error(authErrorText(e?.error_code||e?.code,r.status,op))}if(r.status===401&&authed){cloudSession=null;cloudButtons();throw Error('Sessão expirada ou não autorizada. Entre novamente.')} if(r.status===409)throw Error('Conflito de registro na nuvem; baixe e confira antes de enviar novamente.');throw Error('Supabase retornou HTTP '+r.status+'. Confira credenciais, schema e políticas RLS.')}
- const t=await r.text();return t?JSON.parse(t):null
+ const r=await fetch(config.url+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+ if(authed&&cloudSession!==session)throw Error('A conta mudou; operação interrompida.');
+ if(!r.ok){if(path.startsWith('/auth/v1/')&&!authed){let e;try{e=await r.json()}catch(_){}const op=path.includes('/token')?'login':path.includes('/signup')?'signup':path.includes('/recover')?'recover':'auth';throw Error(authErrorText(e?.error_code||e?.code,r.status,op))}if(r.status===401&&authed){endCloudSession('Sessão expirada ou não autorizada. Entre novamente.');throw Error('Sessão expirada ou não autorizada. Entre novamente.')} if(r.status===409)throw Error('Conflito de registro na nuvem; baixe e confira antes de enviar novamente.');throw Error('Supabase retornou HTTP '+r.status+'. Confira credenciais, schema e políticas RLS.')}
+ const t=await r.text();if(authed&&cloudSession!==session)throw Error('A conta mudou; operação interrompida.');return t?JSON.parse(t):null
 }
 $('cloudConfig').onclick=async()=>{if(officialCloud||authBusy||recoveryActive)return;try{const next=validateCloud($('cloudUrl').value,$('cloudKey').value);cloudSession=null;applyCloudConfig(next);$('cloudList').innerHTML='';try{await dbSet('cloudConfig',cloudConfig);status5('cloudStatus','Configuração pública salva. Entre com uma conta criada no seu projeto.')}catch(e){status5('cloudStatus','Configuração válida nesta sessão. Não foi persistida.')}}catch(e){status5('cloudStatus',e.message)}};
-$('cloudLogin').onclick=async()=>{if(authBusy||recoveryActive||cloudSession)return;authBusy=true;cloudButtons();try{
+$('loginForm').onsubmit=async e=>{e.preventDefault();if(!authReady||authBusy||recoveryActive||cloudSession)return;authBusy=true;cloudButtons();try{
  if(!cloudConfig)throw Error('Salve a configuração primeiro.');
  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||!password)throw Error('Preencha e-mail e senha.');$('cloudLogin').disabled=true;
  const s=await cloudRequest('/auth/v1/token?grant_type=password','POST',{email,password},false);
- if(!s?.access_token||!s.user?.id)throw Error('Resposta de autenticação inválida.');cloudSession={access_token:s.access_token,user:s.user};
+ if(!s?.access_token||!s.user?.id)throw Error('Resposta de autenticação inválida.');cloudSession={access_token:s.access_token,user:s.user};authLocalMode=false;
  status5('cloudStatus','Conectado como '+s.user.email+'. A sessão está apenas na memória desta aba.')
- }catch(e){cloudSession=null;status5('cloudStatus',e.message)}finally{authBusy=false;$('cloudPassword').value='';cloudButtons()}};
-$('cloudLogout').onclick=async()=>{try{if(cloudSession)await cloudRequest('/auth/v1/logout','POST')}catch(_){}finally{cloudSession=null;cloudButtons();$('cloudList').innerHTML='';status5('cloudStatus','Sessão local encerrada.')}};
+ }catch(e){cloudSession=null;status5('cloudStatus',e.message)}finally{authBusy=false;$('cloudPassword').value='';resetPasswordVisibility();cloudButtons()}};
+$('cloudLogout').onclick=()=>{
+ const session=cloudSession,cfg=cloudConfig;if(!session)return;
+ // Lock immediately; revoking this session is best-effort and cannot invalidate a subsequent login.
+ endCloudSession('Sessão local encerrada. Entre para acessar novamente.');
+ if(cfg)fetch(cfg.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'}).catch(()=>{});
+};
 async function listCloud(){
  const out=[];for(let start=0;start<1000;start+=100){const r=await cloudRequest('/rest/v1/lab5_portfolios?select=id,payload&order=id.asc&limit=100&offset='+start);if(!Array.isArray(r))throw Error('Resposta inesperada.');for(const x of r){const normalized=Lab5.normalizeRecord(x.payload);if(x.id!==normalized.id)throw Error('Identidade de carteira não corresponde.');out.push(normalized)}if(r.length<100)return out}throw Error('Mais de 1.000 carteiras na nuvem; use exportação administrativa.')
 }
-function goCloudLogin(){setPage('settings');status5('cloudStatus','Entre com sua conta para salvar ou carregar carteiras do banco.');$('cloudEmail').focus()}
+function goCloudLogin(){if(cloudSession){setPage('settings');return}authLocalMode=false;status5('cloudStatus','Entre com sua conta para acessar os recursos da nuvem.');cloudButtons();$('cloudEmail').focus({preventScroll:true})}
 async function saveRecordCloud(id,button){
  if(!cloudSession){goCloudLogin();return}
  const r=records.find(x=>x.id===id);if(!r)return;
@@ -4775,8 +4850,8 @@ const proInit=(async function initProfessional(){
   const cfg=officialCloud?null:await dbGet('cloudConfig');if(cfg){try{applyCloudConfig(cfg);status5('cloudStatus','Configuração pública carregada. Entre novamente para sincronizar.')}catch(e){status5('cloudStatus','Configuração local inválida: '+e.message)}}
   status5('storeStatus',records.length+' carteiras disponíveis no banco deste navegador.');
  }catch(e){status5('storeStatus','Atenção: '+e.message+' · faça backup JSON; sincronização é opcional.')}
- if(!cloudConfig){try{const deployed=JSON.parse($('deploymentCloud').textContent);if(deployed){applyCloudConfig(deployed);status5('cloudStatus','Servidor do site configurado. Entre com sua conta.')}}catch(e){status5('cloudStatus','Configuração do site inválida: '+e.message)}}
- renderSaved();updateBaseInfo();cloudButtons();$('budgetRun').onclick()
+ if(!cloudConfig){try{const deployed=JSON.parse($('deploymentCloud').textContent);if(deployed){applyCloudConfig(deployed);status5('cloudStatus','')}}catch(e){status5('cloudStatus','Configuração do site inválida: '+e.message)}}
+ if(!cloudConfig)status5('cloudStatus','Servidor não configurado. Configure o Supabase ou use o modo local na versão portátil.');authReady=true;renderSaved();updateBaseInfo();cloudButtons();$('budgetRun').onclick()
 })();
 </script>
 <script>'use strict';
@@ -4967,7 +5042,7 @@ function refreshExpertAuth(){
  if(on){$('groupsUser').textContent='Identificador da sua conta (compartilhe somente com o proprietário para obter acesso): '+cloudSession.user.id}
  else{$('groupsUser').textContent=cloudConfig?'Entre com sua conta para consultar os grupos. Nenhum dado privado é enviado sem ação explícita.':'Banco online ainda não configurado. Você pode gerenciar bolões localmente sem login.';cloudGroups=[];$('groupsCloudList').innerHTML='';$('groupsCloudDetail').innerHTML=''}
 }
-$('groupsConfig').onclick=()=>setPage('settings');
+$('groupsConfig').onclick=goCloudLogin;
 async function listGroups(){
  const xs=await cloudRequest('/rest/v1/lab6_groups?select=id,owner_id,payload,created_at&order=created_at.desc&limit=200');
  if(!Array.isArray(xs))throw Error('Resposta de grupos inválida.');
@@ -5086,7 +5161,7 @@ function refreshMultiAuth(){
 }
 function onMultiPage(page){if(page!=='multigroup')mgCloseReceipt();if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups)}}
 $('mgLogin').onclick=goCloudLogin;
-$('mgLogout').onclick=()=>{$('cloudLogout').click();setPage('settings')};
+$('mgLogout').onclick=()=>{$('cloudLogout').click()};
 async function mgFetch(session,path,method='GET',body,contentType='application/json',binary=false){
  mgRequireSession(session);const cfg=cloudConfig;if(!cfg)throw Error('Servidor não configurado.');
  const headers={apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':contentType};
@@ -5094,7 +5169,7 @@ async function mgFetch(session,path,method='GET',body,contentType='application/j
  const response=await fetch(cfg.url+path,{method,headers,body:body===undefined?undefined:(contentType==='application/json'&&!binary?JSON.stringify(body):body),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
  mgRequireSession(session);
  if(!response.ok){
-  if(response.status===401){cloudSession=null;cloudButtons();throw Error('Sessão expirada. Entre novamente.')}
+  if(response.status===401){endCloudSession('Sessão expirada. Entre novamente.');throw Error('Sessão expirada. Entre novamente.')}
   let message='Não foi possível concluir a operação (HTTP '+response.status+').';
   if(path.startsWith('/rest/v1/rpc/')){try{const detail=await response.json();if(detail.code==='P0001'&&typeof detail.message==='string')message=detail.message.slice(0,300)}catch(_){}}
   throw Error(message);
@@ -5334,7 +5409,7 @@ $('cloudSignup').onclick=async()=>{
   await cloudRequest('/auth/v1/signup?redirect_to='+encodeURIComponent('https://wloiolanet.github.io/Mega/'),'POST',{email,password},false);
   status5('cloudStatus','Solicitação recebida. Se for uma conta nova, confira o e-mail de confirmação. Se já tiver cadastro, use Entrar ou Esqueci minha senha. Cadastrar novamente não altera sua senha.');
  }catch(e){status5('cloudStatus',e.message)}
- finally{authBusy=false;$('cloudPassword').value='';cloudButtons()}
+ finally{authBusy=false;$('cloudPassword').value='';resetPasswordVisibility();cloudButtons()}
 };
 $('cloudRecover').onclick=async()=>{
  if(!cloudConfig||cloudSession||authBusy||recoveryActive)return;
@@ -5343,7 +5418,7 @@ $('cloudRecover').onclick=async()=>{
  authBusy=true;cloudButtons();
  try{await cloudRequest('/auth/v1/recover?redirect_to='+encodeURIComponent('https://wloiolanet.github.io/Mega/'),'POST',{email},false);status5('cloudStatus','Se a conta existir e o envio estiver disponível, você receberá um link para redefinir a senha. Verifique também o spam.')}
  catch(e){status5('cloudStatus',e.message)}
- finally{authBusy=false;$('cloudPassword').value='';cloudButtons()}
+ finally{authBusy=false;$('cloudPassword').value='';resetPasswordVisibility();cloudButtons()}
 };
 // Recovery credentials remain in memory only, never become a group/portfolio session.
 let recoveryToken=null,recoveryVerified=false;
@@ -5360,7 +5435,7 @@ async function recoveryRequest(path,method='GET',body){
  const text=await r.text();return text?JSON.parse(text):null;
 }
 async function openRecovery(token){
- recoveryToken=token;recoveryVerified=false;recoveryActive=true;authBusy=true;cloudSession=null;cloudButtons();setPage('settings');$('recoveryPanel').hidden=false;
+ recoveryToken=token;recoveryVerified=false;recoveryActive=true;authBusy=true;authLocalMode=false;cloudSession=null;cloudButtons();setPage('settings');$('recoveryPanel').hidden=false;
  $('recoveryAccount').textContent='Validando link de recuperação...';$('recoverySave').disabled=true;$('recoveryCancel').disabled=true;
  status5('cloudStatus','Redefinição de senha: use os campos abaixo.');recoveryMsg('Validando link...');
  try{const u=await recoveryRequest('user');if(!u?.id)throw Error('Link inválido. Solicite outro.');recoveryVerified=true;$('recoveryAccount').textContent='Redefina a senha da conta '+(u.email||'confirmada')+'.';recoveryMsg('Escolha uma nova senha e confirme.');$('recoverySave').disabled=false}
@@ -5378,8 +5453,8 @@ $('recoverySave').onclick=async()=>{
 };
 function checkInviteOrRecovery(){
  const hash=location.hash.slice(1);if(!hash)return;
- if(hash.startsWith('convite=')){try{const code=decodeURIComponent(hash.slice(8));if(isUUID(code)){mgPendingCode=code;$('mgInviteCode').value=code;if(mgBusy)mgQueuedRefresh=true;setPage('multigroup');if(!cloudSession)mgStatus('Convite recebido. Entre ou crie sua conta para abrir o grupo automaticamente.')}}catch(_){}history.replaceState(null,'',location.pathname+location.search)}
- else if(hash.startsWith('grupo=')){const params=new URLSearchParams(hash);if(isUUID(params.get('grupo'))&&isUUID(params.get('bolao'))){mgPendingGroup=params.get('grupo');mgPendingPool=params.get('bolao');if(mgBusy)mgQueuedRefresh=true;setPage('multigroup');if(!cloudSession)mgStatus('Entre com a conta autorizada para consultar o bolão privado.')}history.replaceState(null,'',location.pathname+location.search)}
+ if(hash.startsWith('convite=')){try{const code=decodeURIComponent(hash.slice(8));if(isUUID(code)){mgPendingCode=code;$('mgInviteCode').value=code;if(mgBusy)mgQueuedRefresh=true;setPage('multigroup');if(!cloudSession){mgStatus('Convite recebido. Entre ou crie sua conta para abrir o grupo automaticamente.');status5('cloudStatus','Convite recebido. Entre ou crie sua conta para abrir o grupo automaticamente.')}}}catch(_){}history.replaceState(null,'',location.pathname+location.search)}
+ else if(hash.startsWith('grupo=')){const params=new URLSearchParams(hash);if(isUUID(params.get('grupo'))&&isUUID(params.get('bolao'))){mgPendingGroup=params.get('grupo');mgPendingPool=params.get('bolao');if(mgBusy)mgQueuedRefresh=true;setPage('multigroup');if(!cloudSession){mgStatus('Entre com a conta autorizada para consultar o bolão privado.');status5('cloudStatus','Entre com a conta autorizada para consultar o bolão privado.')}}history.replaceState(null,'',location.pathname+location.search)}
  else if(/(?:access_token|refresh_token|error_code|token_type)=/.test(hash)){
   const params=new URLSearchParams(hash),type=params.get('type'),token=params.get('access_token'),error=params.get('error_code');
   history.replaceState(null,'',location.pathname+location.search);
@@ -5391,6 +5466,7 @@ function checkInviteOrRecovery(){
  }
 }
 window.addEventListener("hashchange",checkInviteOrRecovery);checkInviteOrRecovery();
+proInit.then(()=>{if(!cloudSession&&(mgPendingCode||mgPendingGroup))status5('cloudStatus',mgPendingCode?'Convite recebido. Entre ou crie sua conta para abrir o grupo automaticamente.':'Entre com a conta autorizada para consultar o bolão privado.')});
 refreshMultiAuth();
 </script>
 <script>if(location.protocol==="https:" && "serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>

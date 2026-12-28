@@ -1,9 +1,9 @@
 'use strict';
 // Professional UI; all private records remain local until explicitly synchronized.
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const status5=(id,t)=>$(id).textContent=t;
+const status5=(id,t)=>{ $(id).textContent=t;if(id==='cloudStatus'){ $(id).hidden=!t;if($('cloudSettingsStatus'))$('cloudSettingsStatus').textContent=t; } };
 const proDbName='megasena-lab-professional-v5';
-const officialCloud=location.origin==='https://wloiolanet.github.io'&&location.pathname.startsWith('/Mega')&&$('deploymentCloud').textContent.trim()!=='null';
+const officialCloud=location.origin==='https://wloiolanet.github.io'&&/^\/Mega(?:\/|$)/.test(location.pathname);
 let proDb=null,records=[],confData=[],confRows=[],confPage=0,confFilter=0,confOrder='max',confDetailIndex=0,confDetailPage=0,coverToken=0,cloudConfig=null,cloudSession=null;
 const recordTitle=r=>r.kind==='virada'?'Mega da Virada '+r.target:'Concurso '+r.target;
 function openProDb(){return new Promise((resolve,reject)=>{if(!globalThis.indexedDB){reject(Error('IndexedDB indisponível'));return}const req=indexedDB.open(proDbName,1);req.onupgradeneeded=()=>req.result.createObjectStore('state');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('Falha de armazenamento'));req.onblocked=()=>reject(Error('Feche outras abas da versão antiga.'))})}
@@ -153,10 +153,34 @@ function updateCloudSummary(){
  state.className='pro-tag'+(!configured?' tag-warning':'');
  state.textContent=on?'Nuvem conectada':configured?'Servidor configurado · faça login':'Modo local · nuvem não configurada';
  $('cloudLocalCount').textContent=records.length+' carteira(s) neste navegador';
- $('cloudHelp').textContent=on?'Suas carteiras ficam separadas por conta. Baixe ou envie quando desejar.':configured?'Entre com o e-mail e a senha da sua conta para carregar carteiras na nuvem.':'O administrador precisa ativar o Supabase. Enquanto isso, gere, salve e restaure carteiras localmente.';
+ $('cloudHelp').textContent=on?'As carteiras da nuvem pertencem à conta conectada. As cópias locais continuam neste navegador.':configured?'Entre com o e-mail e a senha da sua conta para carregar carteiras na nuvem.':'O administrador precisa ativar o Supabase. Enquanto isso, gere, salve e restaure carteiras localmente.';
 }
-let authBusy=false,recoveryActive=false;
-function cloudButtons(){const on=!!cloudSession,blocked=on||authBusy||recoveryActive||!cloudConfig;if(typeof refreshExpertAuth==='function')refreshExpertAuth();if(typeof refreshMultiAuth==='function')refreshMultiAuth();$('cloudSignup').disabled=blocked;$('cloudRecover').disabled=blocked;for(const id of ['cloudLogout','cloudPull','cloudPush'])$(id).disabled=!on;$('cloudLogin').disabled=blocked;updateCloudSummary()}
+let authBusy=false,recoveryActive=false,authReady=false,authLocalMode=false;
+function updateLoginShell(){
+ const connected=!!cloudSession,open=connected||(!officialCloud&&authLocalMode&&!recoveryActive);
+ const wasOpen=!$('appShell').hidden;
+ $('appShell').hidden=!open;$('appShell').inert=!open;$('loginGate').hidden=open;
+ $('loginContent').hidden=recoveryActive;$('cloudSetup').hidden=officialCloud;
+ $('authLocal').hidden=officialCloud||!authReady||authBusy||recoveryActive;
+ $('settingsLoginActions').hidden=connected;
+ const email=connected?String(cloudSession.user.email||'E-mail indisponível'):'Modo local';
+ $('sessionEmail').textContent=email;$('sessionEmail').title=email;
+ $('sessionInitial').textContent=connected&&email?email[0].toUpperCase():'L';
+ $('sessionLabel').textContent=connected?'Conta conectada':'Sem login';
+ $('settingsAccountEmail').textContent=email;
+ $('cloudLogout').hidden=!connected;$('localLogin').hidden=connected;
+ if(open!==wasOpen){window.scrollTo(0,0);if(!open&&!recoveryActive&&authReady)$('cloudEmail').focus({preventScroll:true})}
+}
+function resetPasswordVisibility(){
+ $('cloudPassword').type='password';$('togglePassword').textContent='Mostrar';$('togglePassword').setAttribute('aria-pressed','false');
+}
+$('togglePassword').onclick=()=>{const show=$('cloudPassword').type==='password';$('cloudPassword').type=show?'text':'password';$('togglePassword').textContent=show?'Ocultar':'Mostrar';$('togglePassword').setAttribute('aria-pressed',String(show))};
+$('authLocal').onclick=()=>{if(officialCloud||!authReady||authBusy||recoveryActive)return;authLocalMode=true;resetPasswordVisibility();$('cloudPassword').value='';setPage('overview');cloudButtons()};
+$('localLogin').onclick=$('settingsLogin').onclick=()=>goCloudLogin();
+function endCloudSession(message){
+ cloudSession=null;authLocalMode=false;$('cloudPassword').value='';$('cloudEmail').value='';resetPasswordVisibility();$('cloudList').replaceChildren();status5('cloudStatus',message);cloudButtons();
+}
+function cloudButtons(){const on=!!cloudSession,blocked=on||!authReady||authBusy||recoveryActive||!cloudConfig;if(typeof refreshExpertAuth==='function')refreshExpertAuth();if(typeof refreshMultiAuth==='function')refreshMultiAuth();$('cloudSignup').disabled=blocked;$('cloudRecover').disabled=blocked;for(const id of ['cloudLogout','cloudPull','cloudPush'])$(id).disabled=!on;$('cloudLogin').disabled=blocked;$('cloudLogin').textContent=authBusy&&!on&&!recoveryActive?'Aguarde...':'Entrar';updateCloudSummary();updateLoginShell()}
 function applyCloudConfig(cfg){cloudConfig=validateCloud(cfg.url,cfg.key);if(officialCloud){$('cloudUrl').readOnly=true;$('cloudKey').readOnly=true;$('cloudConfig').disabled=true;}$('cloudUrl').value=cloudConfig.url;$('cloudKey').value=cloudConfig.key;$('cloudSetup').open=false;cloudButtons()}
 $('settingsLocal').onclick=()=>{setPage('mygames');$('savedList').scrollIntoView({block:'nearest'})};
 $('settingsRestore').onclick=()=>{setPage('mygames');$('restoreFile').click()};
@@ -174,25 +198,31 @@ function authErrorText(code,status,operation){
 async function cloudRequest(path,method='GET',body,authed=true){
  if(!cloudConfig)throw Error('Configure seu projeto Supabase.');
  if(authed&&!cloudSession)throw Error('Entre para sincronizar.');
- const headers={apikey:cloudConfig.key,'Content-Type':'application/json'};if(authed)headers.Authorization='Bearer '+cloudSession.access_token;
+ const session=cloudSession,config=cloudConfig;const headers={apikey:config.key,'Content-Type':'application/json'};if(authed)headers.Authorization='Bearer '+session.access_token;
  if(method==='POST'&&path.startsWith('/rest/v1/')&&!path.startsWith('/rest/v1/rpc/'))headers.Prefer='return=minimal';
- const r=await fetch(cloudConfig.url+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
- if(!r.ok){if(path.startsWith('/auth/v1/')&&!authed){let e;try{e=await r.json()}catch(_){}const op=path.includes('/token')?'login':path.includes('/signup')?'signup':path.includes('/recover')?'recover':'auth';throw Error(authErrorText(e?.error_code||e?.code,r.status,op))}if(r.status===401&&authed){cloudSession=null;cloudButtons();throw Error('Sessão expirada ou não autorizada. Entre novamente.')} if(r.status===409)throw Error('Conflito de registro na nuvem; baixe e confira antes de enviar novamente.');throw Error('Supabase retornou HTTP '+r.status+'. Confira credenciais, schema e políticas RLS.')}
- const t=await r.text();return t?JSON.parse(t):null
+ const r=await fetch(config.url+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+ if(authed&&cloudSession!==session)throw Error('A conta mudou; operação interrompida.');
+ if(!r.ok){if(path.startsWith('/auth/v1/')&&!authed){let e;try{e=await r.json()}catch(_){}const op=path.includes('/token')?'login':path.includes('/signup')?'signup':path.includes('/recover')?'recover':'auth';throw Error(authErrorText(e?.error_code||e?.code,r.status,op))}if(r.status===401&&authed){endCloudSession('Sessão expirada ou não autorizada. Entre novamente.');throw Error('Sessão expirada ou não autorizada. Entre novamente.')} if(r.status===409)throw Error('Conflito de registro na nuvem; baixe e confira antes de enviar novamente.');throw Error('Supabase retornou HTTP '+r.status+'. Confira credenciais, schema e políticas RLS.')}
+ const t=await r.text();if(authed&&cloudSession!==session)throw Error('A conta mudou; operação interrompida.');return t?JSON.parse(t):null
 }
 $('cloudConfig').onclick=async()=>{if(officialCloud||authBusy||recoveryActive)return;try{const next=validateCloud($('cloudUrl').value,$('cloudKey').value);cloudSession=null;applyCloudConfig(next);$('cloudList').innerHTML='';try{await dbSet('cloudConfig',cloudConfig);status5('cloudStatus','Configuração pública salva. Entre com uma conta criada no seu projeto.')}catch(e){status5('cloudStatus','Configuração válida nesta sessão. Não foi persistida.')}}catch(e){status5('cloudStatus',e.message)}};
-$('cloudLogin').onclick=async()=>{if(authBusy||recoveryActive||cloudSession)return;authBusy=true;cloudButtons();try{
+$('loginForm').onsubmit=async e=>{e.preventDefault();if(!authReady||authBusy||recoveryActive||cloudSession)return;authBusy=true;cloudButtons();try{
  if(!cloudConfig)throw Error('Salve a configuração primeiro.');
  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||!password)throw Error('Preencha e-mail e senha.');$('cloudLogin').disabled=true;
  const s=await cloudRequest('/auth/v1/token?grant_type=password','POST',{email,password},false);
- if(!s?.access_token||!s.user?.id)throw Error('Resposta de autenticação inválida.');cloudSession={access_token:s.access_token,user:s.user};
+ if(!s?.access_token||!s.user?.id)throw Error('Resposta de autenticação inválida.');cloudSession={access_token:s.access_token,user:s.user};authLocalMode=false;
  status5('cloudStatus','Conectado como '+s.user.email+'. A sessão está apenas na memória desta aba.')
- }catch(e){cloudSession=null;status5('cloudStatus',e.message)}finally{authBusy=false;$('cloudPassword').value='';cloudButtons()}};
-$('cloudLogout').onclick=async()=>{try{if(cloudSession)await cloudRequest('/auth/v1/logout','POST')}catch(_){}finally{cloudSession=null;cloudButtons();$('cloudList').innerHTML='';status5('cloudStatus','Sessão local encerrada.')}};
+ }catch(e){cloudSession=null;status5('cloudStatus',e.message)}finally{authBusy=false;$('cloudPassword').value='';resetPasswordVisibility();cloudButtons()}};
+$('cloudLogout').onclick=()=>{
+ const session=cloudSession,cfg=cloudConfig;if(!session)return;
+ // Lock immediately; revoking this session is best-effort and cannot invalidate a subsequent login.
+ endCloudSession('Sessão local encerrada. Entre para acessar novamente.');
+ if(cfg)fetch(cfg.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+session.access_token},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'}).catch(()=>{});
+};
 async function listCloud(){
  const out=[];for(let start=0;start<1000;start+=100){const r=await cloudRequest('/rest/v1/lab5_portfolios?select=id,payload&order=id.asc&limit=100&offset='+start);if(!Array.isArray(r))throw Error('Resposta inesperada.');for(const x of r){const normalized=Lab5.normalizeRecord(x.payload);if(x.id!==normalized.id)throw Error('Identidade de carteira não corresponde.');out.push(normalized)}if(r.length<100)return out}throw Error('Mais de 1.000 carteiras na nuvem; use exportação administrativa.')
 }
-function goCloudLogin(){setPage('settings');status5('cloudStatus','Entre com sua conta para salvar ou carregar carteiras do banco.');$('cloudEmail').focus()}
+function goCloudLogin(){if(cloudSession){setPage('settings');return}authLocalMode=false;status5('cloudStatus','Entre com sua conta para acessar os recursos da nuvem.');cloudButtons();$('cloudEmail').focus({preventScroll:true})}
 async function saveRecordCloud(id,button){
  if(!cloudSession){goCloudLogin();return}
  const r=records.find(x=>x.id===id);if(!r)return;
@@ -243,6 +273,6 @@ const proInit=(async function initProfessional(){
   const cfg=officialCloud?null:await dbGet('cloudConfig');if(cfg){try{applyCloudConfig(cfg);status5('cloudStatus','Configuração pública carregada. Entre novamente para sincronizar.')}catch(e){status5('cloudStatus','Configuração local inválida: '+e.message)}}
   status5('storeStatus',records.length+' carteiras disponíveis no banco deste navegador.');
  }catch(e){status5('storeStatus','Atenção: '+e.message+' · faça backup JSON; sincronização é opcional.')}
- if(!cloudConfig){try{const deployed=JSON.parse($('deploymentCloud').textContent);if(deployed){applyCloudConfig(deployed);status5('cloudStatus','Servidor do site configurado. Entre com sua conta.')}}catch(e){status5('cloudStatus','Configuração do site inválida: '+e.message)}}
- renderSaved();updateBaseInfo();cloudButtons();$('budgetRun').onclick()
+ if(!cloudConfig){try{const deployed=JSON.parse($('deploymentCloud').textContent);if(deployed){applyCloudConfig(deployed);status5('cloudStatus','')}}catch(e){status5('cloudStatus','Configuração do site inválida: '+e.message)}}
+ if(!cloudConfig)status5('cloudStatus','Servidor não configurado. Configure o Supabase ou use o modo local na versão portátil.');authReady=true;renderSaved();updateBaseInfo();cloudButtons();$('budgetRun').onclick()
 })();

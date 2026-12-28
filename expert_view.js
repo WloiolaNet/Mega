@@ -186,7 +186,7 @@ function refreshExpertAuth(){
  if(on){$('groupsUser').textContent='Identificador da sua conta (compartilhe somente com o proprietário para obter acesso): '+cloudSession.user.id}
  else{$('groupsUser').textContent=cloudConfig?'Entre com sua conta para consultar os grupos. Nenhum dado privado é enviado sem ação explícita.':'Banco online ainda não configurado. Você pode gerenciar bolões localmente sem login.';cloudGroups=[];$('groupsCloudList').innerHTML='';$('groupsCloudDetail').innerHTML=''}
 }
-$('groupsConfig').onclick=()=>setPage('settings');
+$('groupsConfig').onclick=goCloudLogin;
 async function listGroups(){
  const xs=await cloudRequest('/rest/v1/lab6_groups?select=id,owner_id,payload,created_at&order=created_at.desc&limit=200');
  if(!Array.isArray(xs))throw Error('Resposta de grupos inválida.');

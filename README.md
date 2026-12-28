@@ -1,6 +1,6 @@
-# MegaSena Lab 7.0.4 MultiGroup
+# MegaSena Lab 7.0.5 MultiGroup
 
-**Novidades 7.0.4:** [anexo administrativo de comprovantes, autoria e visualização privada](README_7_0_4.md). Aplique a migração 7.0.4 antes de publicar a interface.
+**Novidades 7.0.5:** [login inicial e identificação da conta conectada](README_7_0_5.md). Sem nova migração SQL. Mantém a migração 7.0.4 para [anexo administrativo de comprovantes, autoria e visualização privada](README_7_0_4.md).
 
 Veja [README_7_0_2.md](README_7_0_2.md): convites por e-mail confirmado e entrada automática.
 

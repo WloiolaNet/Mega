@@ -75,7 +75,7 @@ function refreshMultiAuth(){
 }
 function onMultiPage(page){if(page!=='multigroup')mgCloseReceipt();if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups)}}
 $('mgLogin').onclick=goCloudLogin;
-$('mgLogout').onclick=()=>{$('cloudLogout').click();setPage('settings')};
+$('mgLogout').onclick=()=>{$('cloudLogout').click()};
 async function mgFetch(session,path,method='GET',body,contentType='application/json',binary=false){
  mgRequireSession(session);const cfg=cloudConfig;if(!cfg)throw Error('Servidor não configurado.');
  const headers={apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':contentType};
@@ -83,7 +83,7 @@ async function mgFetch(session,path,method='GET',body,contentType='application/j
  const response=await fetch(cfg.url+path,{method,headers,body:body===undefined?undefined:(contentType==='application/json'&&!binary?JSON.stringify(body):body),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
  mgRequireSession(session);
  if(!response.ok){
-  if(response.status===401){cloudSession=null;cloudButtons();throw Error('Sessão expirada. Entre novamente.')}
+  if(response.status===401){endCloudSession('Sessão expirada. Entre novamente.');throw Error('Sessão expirada. Entre novamente.')}
   let message='Não foi possível concluir a operação (HTTP '+response.status+').';
   if(path.startsWith('/rest/v1/rpc/')){try{const detail=await response.json();if(detail.code==='P0001'&&typeof detail.message==='string')message=detail.message.slice(0,300)}catch(_){}}
   throw Error(message);
@@ -323,7 +323,7 @@ $('cloudSignup').onclick=async()=>{
   await cloudRequest('/auth/v1/signup?redirect_to='+encodeURIComponent('https://wloiolanet.github.io/Mega/'),'POST',{email,password},false);
   status5('cloudStatus','Solicitação recebida. Se for uma conta nova, confira o e-mail de confirmação. Se já tiver cadastro, use Entrar ou Esqueci minha senha. Cadastrar novamente não altera sua senha.');
  }catch(e){status5('cloudStatus',e.message)}
- finally{authBusy=false;$('cloudPassword').value='';cloudButtons()}
+ finally{authBusy=false;$('cloudPassword').value='';resetPasswordVisibility();cloudButtons()}
 };
 $('cloudRecover').onclick=async()=>{
  if(!cloudConfig||cloudSession||authBusy||recoveryActive)return;
@@ -332,7 +332,7 @@ $('cloudRecover').onclick=async()=>{
  authBusy=true;cloudButtons();
  try{await cloudRequest('/auth/v1/recover?redirect_to='+encodeURIComponent('https://wloiolanet.github.io/Mega/'),'POST',{email},false);status5('cloudStatus','Se a conta existir e o envio estiver disponível, você receberá um link para redefinir a senha. Verifique também o spam.')}
  catch(e){status5('cloudStatus',e.message)}
- finally{authBusy=false;$('cloudPassword').value='';cloudButtons()}
+ finally{authBusy=false;$('cloudPassword').value='';resetPasswordVisibility();cloudButtons()}
 };
 // Recovery credentials remain in memory only, never become a group/portfolio session.
 let recoveryToken=null,recoveryVerified=false;
@@ -349,7 +349,7 @@ async function recoveryRequest(path,method='GET',body){
  const text=await r.text();return text?JSON.parse(text):null;
 }
 async function openRecovery(token){
- recoveryToken=token;recoveryVerified=false;recoveryActive=true;authBusy=true;cloudSession=null;cloudButtons();setPage('settings');$('recoveryPanel').hidden=false;
+ recoveryToken=token;recoveryVerified=false;recoveryActive=true;authBusy=true;authLocalMode=false;cloudSession=null;cloudButtons();setPage('settings');$('recoveryPanel').hidden=false;
  $('recoveryAccount').textContent='Validando link de recuperação...';$('recoverySave').disabled=true;$('recoveryCancel').disabled=true;
  status5('cloudStatus','Redefinição de senha: use os campos abaixo.');recoveryMsg('Validando link...');
  try{const u=await recoveryRequest('user');if(!u?.id)throw Error('Link inválido. Solicite outro.');recoveryVerified=true;$('recoveryAccount').textContent='Redefina a senha da conta '+(u.email||'confirmada')+'.';recoveryMsg('Escolha uma nova senha e confirme.');$('recoverySave').disabled=false}
@@ -367,8 +367,8 @@ $('recoverySave').onclick=async()=>{
 };
 function checkInviteOrRecovery(){
  const hash=location.hash.slice(1);if(!hash)return;
- if(hash.startsWith('convite=')){try{const code=decodeURIComponent(hash.slice(8));if(isUUID(code)){mgPendingCode=code;$('mgInviteCode').value=code;if(mgBusy)mgQueuedRefresh=true;setPage('multigroup');if(!cloudSession)mgStatus('Convite recebido. Entre ou crie sua conta para abrir o grupo automaticamente.')}}catch(_){}history.replaceState(null,'',location.pathname+location.search)}
- else if(hash.startsWith('grupo=')){const params=new URLSearchParams(hash);if(isUUID(params.get('grupo'))&&isUUID(params.get('bolao'))){mgPendingGroup=params.get('grupo');mgPendingPool=params.get('bolao');if(mgBusy)mgQueuedRefresh=true;setPage('multigroup');if(!cloudSession)mgStatus('Entre com a conta autorizada para consultar o bolão privado.')}history.replaceState(null,'',location.pathname+location.search)}
+ if(hash.startsWith('convite=')){try{const code=decodeURIComponent(hash.slice(8));if(isUUID(code)){mgPendingCode=code;$('mgInviteCode').value=code;if(mgBusy)mgQueuedRefresh=true;setPage('multigroup');if(!cloudSession){mgStatus('Convite recebido. Entre ou crie sua conta para abrir o grupo automaticamente.');status5('cloudStatus','Convite recebido. Entre ou crie sua conta para abrir o grupo automaticamente.')}}}catch(_){}history.replaceState(null,'',location.pathname+location.search)}
+ else if(hash.startsWith('grupo=')){const params=new URLSearchParams(hash);if(isUUID(params.get('grupo'))&&isUUID(params.get('bolao'))){mgPendingGroup=params.get('grupo');mgPendingPool=params.get('bolao');if(mgBusy)mgQueuedRefresh=true;setPage('multigroup');if(!cloudSession){mgStatus('Entre com a conta autorizada para consultar o bolão privado.');status5('cloudStatus','Entre com a conta autorizada para consultar o bolão privado.')}}history.replaceState(null,'',location.pathname+location.search)}
  else if(/(?:access_token|refresh_token|error_code|token_type)=/.test(hash)){
   const params=new URLSearchParams(hash),type=params.get('type'),token=params.get('access_token'),error=params.get('error_code');
   history.replaceState(null,'',location.pathname+location.search);
@@ -380,4 +380,5 @@ function checkInviteOrRecovery(){
  }
 }
 window.addEventListener("hashchange",checkInviteOrRecovery);checkInviteOrRecovery();
+proInit.then(()=>{if(!cloudSession&&(mgPendingCode||mgPendingGroup))status5('cloudStatus',mgPendingCode?'Convite recebido. Entre ou crie sua conta para abrir o grupo automaticamente.':'Entre com a conta autorizada para consultar o bolão privado.')});
 refreshMultiAuth();
