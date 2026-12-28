@@ -155,28 +155,39 @@ function updateCloudSummary(){
  $('cloudLocalCount').textContent=records.length+' carteira(s) neste navegador';
  $('cloudHelp').textContent=on?'Suas carteiras ficam separadas por conta. Baixe ou envie quando desejar.':configured?'Entre com o e-mail e a senha da sua conta para carregar carteiras na nuvem.':'O administrador precisa ativar o Supabase. Enquanto isso, gere, salve e restaure carteiras localmente.';
 }
-function cloudButtons(){const on=!!cloudSession;if(typeof refreshExpertAuth==='function')refreshExpertAuth();if(typeof refreshMultiAuth==='function')refreshMultiAuth();$('cloudSignup').disabled=on||!cloudConfig;for(const id of ['cloudLogout','cloudPull','cloudPush'])$(id).disabled=!on;$('cloudLogin').disabled=on||!cloudConfig;updateCloudSummary()}
+let authBusy=false,recoveryActive=false;
+function cloudButtons(){const on=!!cloudSession,blocked=on||authBusy||recoveryActive||!cloudConfig;if(typeof refreshExpertAuth==='function')refreshExpertAuth();if(typeof refreshMultiAuth==='function')refreshMultiAuth();$('cloudSignup').disabled=blocked;$('cloudRecover').disabled=blocked;for(const id of ['cloudLogout','cloudPull','cloudPush'])$(id).disabled=!on;$('cloudLogin').disabled=blocked;updateCloudSummary()}
 function applyCloudConfig(cfg){cloudConfig=validateCloud(cfg.url,cfg.key);if(officialCloud){$('cloudUrl').readOnly=true;$('cloudKey').readOnly=true;$('cloudConfig').disabled=true;}$('cloudUrl').value=cloudConfig.url;$('cloudKey').value=cloudConfig.key;$('cloudSetup').open=false;cloudButtons()}
 $('settingsLocal').onclick=()=>{setPage('mygames');$('savedList').scrollIntoView({block:'nearest'})};
 $('settingsRestore').onclick=()=>{setPage('mygames');$('restoreFile').click()};
 
+function authErrorText(code,status,operation){
+ const byCode={invalid_credentials:'E-mail ou senha incorretos. Confira os dados ou use Esqueci minha senha.',email_not_confirmed:'E-mail ainda não confirmado. Abra a mensagem de confirmação enviada ao endereço cadastrado.',email_address_not_authorized:'O serviço de e-mail do projeto não está autorizado a enviar para este endereço. Solicite auxílio ao administrador.',otp_expired:'Este link expirou ou já foi usado. Solicite outro link.',user_already_exists:'Não foi possível criar a conta novamente. Se já tiver cadastro, use Entrar ou Esqueci minha senha.',email_exists:'Não foi possível criar a conta novamente. Se já tiver cadastro, use Entrar ou Esqueci minha senha.',weak_password:'Senha não atende aos requisitos de segurança. Use pelo menos 8 caracteres e uma senha exclusiva.',over_email_send_rate_limit:'Limite de e-mails atingido. Aguarde antes de tentar novamente.',over_request_rate_limit:'Muitas solicitações. Aguarde alguns minutos.',signup_disabled:'O cadastro de novos usuários está desabilitado. Contate o administrador.',same_password:'Escolha uma senha diferente da atual.',session_not_found:'Link ou sessão de recuperação expirado. Solicite novo link.',bad_jwt:'Link inválido ou expirado. Solicite nova recuperação.'};
+ if(byCode[code])return byCode[code];
+ if(status===429)return 'Muitas tentativas. Aguarde antes de tentar novamente.';
+ if(operation==='login'&&status===400)return 'Não foi possível entrar. Confira e-mail e senha, confirme seu e-mail ou use Esqueci minha senha.';
+ if(operation==='recover')return 'Não foi possível enviar a recuperação agora. Tente mais tarde ou contate o administrador.';
+ if(operation==='signup')return 'Cadastro não concluído. Verifique os dados e a disponibilidade de envio de e-mail.';
+ if(operation==='reset')return 'Não foi possível atualizar a senha. Verifique os requisitos ou solicite um novo link.';
+ return 'Falha de autenticação (HTTP '+status+'). Contate o administrador se persistir.';
+}
 async function cloudRequest(path,method='GET',body,authed=true){
  if(!cloudConfig)throw Error('Configure seu projeto Supabase.');
  if(authed&&!cloudSession)throw Error('Entre para sincronizar.');
  const headers={apikey:cloudConfig.key,'Content-Type':'application/json'};if(authed)headers.Authorization='Bearer '+cloudSession.access_token;
  if(method==='POST'&&path.startsWith('/rest/v1/')&&!path.startsWith('/rest/v1/rpc/'))headers.Prefer='return=minimal';
  const r=await fetch(cloudConfig.url+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
- if(!r.ok){if(r.status===401&&authed){cloudSession=null;cloudButtons();throw Error('Sessão expirada ou não autorizada. Entre novamente.')} if(r.status===409)throw Error('Conflito de registro na nuvem; baixe e confira antes de enviar novamente.');throw Error('Supabase retornou HTTP '+r.status+'. Confira credenciais, schema e políticas RLS.')}
+ if(!r.ok){if(path.startsWith('/auth/v1/')&&!authed){let e;try{e=await r.json()}catch(_){}const op=path.includes('/token')?'login':path.includes('/signup')?'signup':path.includes('/recover')?'recover':'auth';throw Error(authErrorText(e?.error_code||e?.code,r.status,op))}if(r.status===401&&authed){cloudSession=null;cloudButtons();throw Error('Sessão expirada ou não autorizada. Entre novamente.')} if(r.status===409)throw Error('Conflito de registro na nuvem; baixe e confira antes de enviar novamente.');throw Error('Supabase retornou HTTP '+r.status+'. Confira credenciais, schema e políticas RLS.')}
  const t=await r.text();return t?JSON.parse(t):null
 }
-$('cloudConfig').onclick=async()=>{if(officialCloud)return;try{const next=validateCloud($('cloudUrl').value,$('cloudKey').value);cloudSession=null;applyCloudConfig(next);$('cloudList').innerHTML='';try{await dbSet('cloudConfig',cloudConfig);status5('cloudStatus','Configuração pública salva. Entre com uma conta criada no seu projeto.')}catch(e){status5('cloudStatus','Configuração válida nesta sessão. Não foi persistida.')}}catch(e){status5('cloudStatus',e.message)}};
-$('cloudLogin').onclick=async()=>{try{
+$('cloudConfig').onclick=async()=>{if(officialCloud||authBusy||recoveryActive)return;try{const next=validateCloud($('cloudUrl').value,$('cloudKey').value);cloudSession=null;applyCloudConfig(next);$('cloudList').innerHTML='';try{await dbSet('cloudConfig',cloudConfig);status5('cloudStatus','Configuração pública salva. Entre com uma conta criada no seu projeto.')}catch(e){status5('cloudStatus','Configuração válida nesta sessão. Não foi persistida.')}}catch(e){status5('cloudStatus',e.message)}};
+$('cloudLogin').onclick=async()=>{if(authBusy||recoveryActive||cloudSession)return;authBusy=true;cloudButtons();try{
  if(!cloudConfig)throw Error('Salve a configuração primeiro.');
  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||!password)throw Error('Preencha e-mail e senha.');$('cloudLogin').disabled=true;
  const s=await cloudRequest('/auth/v1/token?grant_type=password','POST',{email,password},false);
  if(!s?.access_token||!s.user?.id)throw Error('Resposta de autenticação inválida.');cloudSession={access_token:s.access_token,user:s.user};
- cloudButtons();status5('cloudStatus','Conectado como '+s.user.email+'. A sessão está apenas na memória desta aba.')
- }catch(e){cloudSession=null;cloudButtons();status5('cloudStatus',e.message)}finally{$('cloudPassword').value=''}};
+ status5('cloudStatus','Conectado como '+s.user.email+'. A sessão está apenas na memória desta aba.')
+ }catch(e){cloudSession=null;status5('cloudStatus',e.message)}finally{authBusy=false;$('cloudPassword').value='';cloudButtons()}};
 $('cloudLogout').onclick=async()=>{try{if(cloudSession)await cloudRequest('/auth/v1/logout','POST')}catch(_){}finally{cloudSession=null;cloudButtons();$('cloudList').innerHTML='';status5('cloudStatus','Sessão local encerrada.')}};
 async function listCloud(){
  const out=[];for(let start=0;start<1000;start+=100){const r=await cloudRequest('/rest/v1/lab5_portfolios?select=id,payload&order=id.asc&limit=100&offset='+start);if(!Array.isArray(r))throw Error('Resposta inesperada.');for(const x of r){const normalized=Lab5.normalizeRecord(x.payload);if(x.id!==normalized.id)throw Error('Identidade de carteira não corresponde.');out.push(normalized)}if(r.length<100)return out}throw Error('Mais de 1.000 carteiras na nuvem; use exportação administrativa.')

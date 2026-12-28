@@ -165,19 +165,68 @@ mgBind('mgMakeInvite',async s=>{await mgRpc(s,'make_invite',{p_group:mgId(mgGrou
 $('mgUseGames').onclick=()=>{if(!games.length){mgStatus('Gere uma carteira primeiro.');return}$('mgPoolGames').value=gameText(games);$('mgPoolKind').value=activeBase;$('mgPoolTarget').value=activeBase==='virada'?Math.max(...viradaRows.map(r=>r.year))+1:(fullRows.at(-1)?.contest||0)+1;mgStatus('Palpites copiados. Confirme o concurso e publique.')};
 mgBind('mgCreatePool',async s=>{const name=mgReadText('mgPoolName',100),kind=$('mgPoolKind').value,target=mgPositive($('mgPoolTarget').value,100000),games=parseGamesText($('mgPoolGames').value);if(!confirm('Publicar estes jogos para os integrantes autorizados deste grupo?'))return;mgPoolId=mgId(await mgRpc(s,'create_pool',{p_group:mgId(mgGroupId),p_name:name,p_kind:kind,p_target:target,p_games:games}));$('mgPoolName').value='';$('mgPoolGames').value='';await mgLoadGroup(s);mgStatus('Bolão privado publicado.')});
 $('cloudSignup').onclick=async()=>{
- if(!cloudConfig||cloudSession)return;
+ if(!cloudConfig||cloudSession||authBusy||recoveryActive)return;
  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8){status5('cloudStatus','Informe um e-mail válido e uma senha de pelo menos 8 caracteres.');return}
- $('cloudSignup').disabled=true;$('cloudLogin').disabled=true;
+ authBusy=true;cloudButtons();
  try{
   await cloudRequest('/auth/v1/signup?redirect_to='+encodeURIComponent('https://wloiolanet.github.io/Mega/'),'POST',{email,password},false);
-  status5('cloudStatus','Solicitação registrada. Confira a confirmação no e-mail antes de entrar. Se não chegar, solicite cadastro ao administrador do sistema.');
- }catch(e){status5('cloudStatus','Cadastro indisponível. O servidor pode exigir SMTP próprio para novos endereços. Contate o administrador.')}
- finally{$('cloudPassword').value='';cloudButtons()}
+  status5('cloudStatus','Solicitação recebida. Se for uma conta nova, confira o e-mail de confirmação. Se já tiver cadastro, use Entrar ou Esqueci minha senha. Cadastrar novamente não altera sua senha.');
+ }catch(e){status5('cloudStatus',e.message)}
+ finally{authBusy=false;$('cloudPassword').value='';cloudButtons()}
 };
-(function checkInvite(){
+$('cloudRecover').onclick=async()=>{
+ if(!cloudConfig||cloudSession||authBusy||recoveryActive)return;
+ const email=$('cloudEmail').value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status5('cloudStatus','Informe o e-mail cadastrado para recuperar a senha.');return}
+ authBusy=true;cloudButtons();
+ try{await cloudRequest('/auth/v1/recover?redirect_to='+encodeURIComponent('https://wloiolanet.github.io/Mega/'),'POST',{email},false);status5('cloudStatus','Se a conta existir e o envio estiver disponível, você receberá um link para redefinir a senha. Verifique também o spam.')}
+ catch(e){status5('cloudStatus',e.message)}
+ finally{authBusy=false;$('cloudPassword').value='';cloudButtons()}
+};
+// Recovery credentials remain in memory only, never become a group/portfolio session.
+let recoveryToken=null,recoveryVerified=false;
+const recoveryMsg=t=>status5('recoveryStatus',t);
+function closeRecovery(message){
+ recoveryToken=null;recoveryVerified=false;recoveryActive=false;authBusy=false;
+ $('recoveryPassword').value='';$('recoveryConfirm').value='';$('recoverySave').disabled=true;$('recoveryPanel').hidden=true;
+ cloudButtons();status5('cloudStatus',message);
+}
+async function recoveryRequest(path,method='GET',body){
+ if(!recoveryToken||!cloudConfig)throw Error('Link de recuperação indisponível. Solicite outro.');
+ const r=await fetch(cloudConfig.url+'/auth/v1/'+path,{method,headers:{apikey:cloudConfig.key,Authorization:'Bearer '+recoveryToken,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+ if(!r.ok){let e;try{e=await r.json()}catch(_){}throw Error(authErrorText(e?.error_code||e?.code,r.status,'reset'))}
+ const text=await r.text();return text?JSON.parse(text):null;
+}
+async function openRecovery(token){
+ recoveryToken=token;recoveryVerified=false;recoveryActive=true;authBusy=true;cloudSession=null;cloudButtons();setPage('settings');$('recoveryPanel').hidden=false;
+ $('recoveryAccount').textContent='Validando link de recuperação...';$('recoverySave').disabled=true;$('recoveryCancel').disabled=true;
+ status5('cloudStatus','Redefinição de senha: use os campos abaixo.');recoveryMsg('Validando link...');
+ try{const u=await recoveryRequest('user');if(!u?.id)throw Error('Link inválido. Solicite outro.');recoveryVerified=true;$('recoveryAccount').textContent='Redefina a senha da conta '+(u.email||'confirmada')+'.';recoveryMsg('Escolha uma nova senha e confirme.');$('recoverySave').disabled=false}
+ catch(e){closeRecovery(e.message)}
+ finally{authBusy=false;$('recoveryCancel').disabled=false;cloudButtons()}
+}
+$('recoveryCancel').onclick=()=>{if(!authBusy)closeRecovery('Recuperação cancelada. Solicite novo link se necessário.')};
+$('recoverySave').onclick=async()=>{
+ if(authBusy||!recoveryVerified||!recoveryToken)return;
+ const pw=$('recoveryPassword').value;if(pw.length<8||pw!==$('recoveryConfirm').value){recoveryMsg('Informe uma senha exclusiva de pelo menos 8 caracteres e confirme os dois campos iguais.');return}
+ authBusy=true;$('recoverySave').disabled=true;$('recoveryCancel').disabled=true;
+ try{await recoveryRequest('user','PUT',{password:pw});try{await recoveryRequest('logout?scope=local','POST')}catch(_){}closeRecovery('Senha redefinida com sucesso. Entre com seu e-mail e a NOVA senha.')}
+ catch(e){recoveryMsg(e.message);$('recoverySave').disabled=false}
+ finally{authBusy=false;$('recoveryPassword').value='';$('recoveryConfirm').value='';$('recoveryCancel').disabled=false;cloudButtons()}
+};
+function checkInviteOrRecovery(){
  const hash=location.hash.slice(1);if(!hash)return;
  if(hash.startsWith('convite=')){try{const code=decodeURIComponent(hash.slice(8));if(isUUID(code)){$('mgInviteCode').value=code;setPage('multigroup');mgStatus('Convite recebido. Entre ou crie sua conta para aceitar.')}}catch(_){}history.replaceState(null,'',location.pathname+location.search)}
- else if(/(?:access_token|refresh_token|error_code|token_type)=/.test(hash)){history.replaceState(null,'',location.pathname+location.search);setPage('settings');status5('cloudStatus','Retorno da confirmação de e-mail. Entre com seu e-mail e senha; se não conseguir, contate o administrador.')}
-})();
+ else if(/(?:access_token|refresh_token|error_code|token_type)=/.test(hash)){
+  const params=new URLSearchParams(hash),type=params.get('type'),token=params.get('access_token'),error=params.get('error_code');
+  history.replaceState(null,'',location.pathname+location.search);
+  // Only accept a recovery callback on the official origin or local test HTML. Never forward it to custom servers.
+  proInit.then(()=>{setPage('settings');if(error){status5('cloudStatus',authErrorText(error,400,'reset'));return}
+   if(type==='recovery'&&token&&token.length<8192&&/^[A-Za-z0-9_.-]+$/.test(token)&&cloudConfig?.url===JSON.parse($('deploymentCloud').textContent||'null')?.url){openRecovery(token);return}
+   status5('cloudStatus','Retorno da confirmação de e-mail. Entre com seu e-mail e senha. Se o acesso não funcionar, use Esqueci minha senha.');
+  });
+ }
+}
+window.addEventListener("hashchange",checkInviteOrRecovery);checkInviteOrRecovery();
 refreshMultiAuth();

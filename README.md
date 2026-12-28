@@ -1,4 +1,6 @@
-# MegaSena Lab 7.0 MultiGroup
+# MegaSena Lab 7.0.1 MultiGroup
+
+Hotfix: mensagens de autenticação específicas e recuperação de senha por e-mail com formulário de confirmação. A entrega de e-mail depende da configuração do Supabase; nenhuma credencial de recuperação é persistida.
 
 Veja [README_7.md](README_7.md) para a nova operação, migração e condições do cadastro de contas.
 Aplicação de análise histórica e engenharia combinatória. Consolida as etapas 5.1 Cloud, 5.2 Analytics, 5.3 Intelligence, 5.4 Bolão Manager e 6.0 Expert. Não realiza apostas, não movimenta pagamentos e não prevê resultados.

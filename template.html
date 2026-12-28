@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 7.0 MultiGroup</title>
+<title>MegaSena Lab 7.0.1 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">__DEPLOYMENT_CLOUD__</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -69,6 +69,7 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 #cloudSetup .controls{margin-top:12px}
 .cloud-summary .pro-tag{white-space:normal}
 #cloudStateLabel{font-weight:750}
+#recoveryPanel[hidden]{display:none!important}
 @media(max-width:700px){.top>div:first-child{flex:auto}.data-controls{width:100%;flex:auto;gap:12px}.controls>.field{flex:1 1 150px}.controls>.btn{flex:0 1 auto}.cloud-summary{align-items:flex-start}}
 @media(max-width:350px){.data-controls{grid-template-columns:1fr}}
 __MULTI_STYLE__
@@ -95,10 +96,10 @@ __MULTI_STYLE__
 <button data-page="history"><span>▤</span>Base histórica</button>
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.0 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.0.1 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 7.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 7.0.1 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -218,9 +219,9 @@ __MULTI_STYLE__
 <p id="cloudHelp" class="hint">O banco online ainda precisa ser configurado. Seus palpites locais continuam disponíveis sem login.</p>
 <details id="cloudSetup" open><summary>Configuração do servidor Supabase</summary><p class="hint">O administrador configura uma vez a URL e a chave pública publishable ou anon. Nunca use a chave service_role ou chave secreta. Execute primeiro o schema e a migração 6.0 com RLS.</p>
 <div class="controls"><div class="field"><label for="cloudUrl">URL pública do projeto</label><input id="cloudUrl" type="url" placeholder="https://seu-projeto.supabase.co"></div><div class="field"><label for="cloudKey">Chave pública</label><input id="cloudKey" type="text" autocomplete="off" placeholder="sb_publishable_..."></div><button class="btn secondary" id="cloudConfig">Salvar configuração</button></div></details>
-<div class="controls"><div class="field"><label for="cloudEmail">E-mail da conta</label><input id="cloudEmail" type="email" autocomplete="email"></div><div class="field"><label for="cloudPassword">Senha</label><input id="cloudPassword" type="password" autocomplete="current-password"></div><button class="btn" id="cloudLogin" disabled>Entrar</button><button class="btn secondary" id="cloudSignup" disabled>Criar conta</button><button class="btn secondary" id="cloudLogout" disabled>Sair</button></div>
-<p id="signupHint" class="hint">Novo usuário? Preencha e-mail e uma senha exclusiva de pelo menos 8 caracteres, depois clique em Criar conta. A confirmação por e-mail depende do servidor de e-mail habilitado no projeto; o administrador do sistema também pode cadastrar usuários.</p><div id="cloudStatus" class="notice" role="status">Não conectado. Nenhum dado é enviado automaticamente.</div>
-<div class="controls"><button class="btn secondary" id="cloudPull" disabled>Baixar minhas carteiras</button><button class="btn secondary" id="cloudPush" disabled>Enviar todas as carteiras locais</button><button class="btn secondary" id="settingsLocal">Ver carteiras locais</button><button class="btn secondary" id="settingsRestore">Restaurar backup JSON</button></div><p class="hint">Sincronização manual. Enviar inclui os registros de jogos e eventuais apelidos e cotas de bolões. Conflitos de ID com conteúdo diferente não são sobrescritos automaticamente. A senha não é armazenada.</p><div id="cloudList"></div></div>
+<div class="controls"><div class="field"><label for="cloudEmail">E-mail da conta</label><input id="cloudEmail" type="email" autocomplete="email"></div><div class="field"><label for="cloudPassword">Senha</label><input id="cloudPassword" type="password" autocomplete="current-password"></div><button class="btn" id="cloudLogin" disabled>Entrar</button><button class="btn secondary" id="cloudSignup" disabled>Criar conta</button><button class="btn secondary" id="cloudRecover" disabled>Esqueci minha senha</button><button class="btn secondary" id="cloudLogout" disabled>Sair</button></div>
+<p id="signupHint" class="hint">Primeiro acesso? Preencha e-mail e senha de pelo menos 8 caracteres, depois clique em Criar conta. Se já tem conta, use Entrar; cadastrar novamente não altera a senha. Para recuperar a senha, preencha só o e-mail e clique em Esqueci minha senha.</p><div id="cloudStatus" class="notice" role="status">Não conectado. Nenhum dado é enviado automaticamente.</div>
+<div class="controls"><button class="btn secondary" id="cloudPull" disabled>Baixar minhas carteiras</button><button class="btn secondary" id="cloudPush" disabled>Enviar todas as carteiras locais</button><button class="btn secondary" id="settingsLocal">Ver carteiras locais</button><button class="btn secondary" id="settingsRestore">Restaurar backup JSON</button></div><p class="hint">Sincronização manual. Enviar inclui os registros de jogos e eventuais apelidos e cotas de bolões. Conflitos de ID com conteúdo diferente não são sobrescritos automaticamente. A senha não é armazenada.</p><div id="cloudList"></div></div><div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 <div class="card" style="margin-top:18px"><h2>Publicação e atualização</h2><p>O pacote inclui site estático, script de atualização do histórico oficial e instruções de hospedagem no GitHub Pages. Não é necessário servidor próprio para o modo local.</p><div id="baseInfo" class="notice"></div><button id="gotoHistory" class="btn secondary">Gerenciar base histórica</button></div>
 </section>
 

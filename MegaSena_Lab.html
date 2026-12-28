@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 7.0 MultiGroup</title>
+<title>MegaSena Lab 7.0.1 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -69,6 +69,7 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 #cloudSetup .controls{margin-top:12px}
 .cloud-summary .pro-tag{white-space:normal}
 #cloudStateLabel{font-weight:750}
+#recoveryPanel[hidden]{display:none!important}
 @media(max-width:700px){.top>div:first-child{flex:auto}.data-controls{width:100%;flex:auto;gap:12px}.controls>.field{flex:1 1 150px}.controls>.btn{flex:0 1 auto}.cloud-summary{align-items:flex-start}}
 @media(max-width:350px){.data-controls{grid-template-columns:1fr}}
 #multigroup [hidden]{display:none!important}
@@ -117,10 +118,10 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 <button data-page="history"><span>▤</span>Base histórica</button>
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.0 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.0.1 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 7.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 7.0.1 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -240,9 +241,9 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 <p id="cloudHelp" class="hint">O banco online ainda precisa ser configurado. Seus palpites locais continuam disponíveis sem login.</p>
 <details id="cloudSetup" open><summary>Configuração do servidor Supabase</summary><p class="hint">O administrador configura uma vez a URL e a chave pública publishable ou anon. Nunca use a chave service_role ou chave secreta. Execute primeiro o schema e a migração 6.0 com RLS.</p>
 <div class="controls"><div class="field"><label for="cloudUrl">URL pública do projeto</label><input id="cloudUrl" type="url" placeholder="https://seu-projeto.supabase.co"></div><div class="field"><label for="cloudKey">Chave pública</label><input id="cloudKey" type="text" autocomplete="off" placeholder="sb_publishable_..."></div><button class="btn secondary" id="cloudConfig">Salvar configuração</button></div></details>
-<div class="controls"><div class="field"><label for="cloudEmail">E-mail da conta</label><input id="cloudEmail" type="email" autocomplete="email"></div><div class="field"><label for="cloudPassword">Senha</label><input id="cloudPassword" type="password" autocomplete="current-password"></div><button class="btn" id="cloudLogin" disabled>Entrar</button><button class="btn secondary" id="cloudSignup" disabled>Criar conta</button><button class="btn secondary" id="cloudLogout" disabled>Sair</button></div>
-<p id="signupHint" class="hint">Novo usuário? Preencha e-mail e uma senha exclusiva de pelo menos 8 caracteres, depois clique em Criar conta. A confirmação por e-mail depende do servidor de e-mail habilitado no projeto; o administrador do sistema também pode cadastrar usuários.</p><div id="cloudStatus" class="notice" role="status">Não conectado. Nenhum dado é enviado automaticamente.</div>
-<div class="controls"><button class="btn secondary" id="cloudPull" disabled>Baixar minhas carteiras</button><button class="btn secondary" id="cloudPush" disabled>Enviar todas as carteiras locais</button><button class="btn secondary" id="settingsLocal">Ver carteiras locais</button><button class="btn secondary" id="settingsRestore">Restaurar backup JSON</button></div><p class="hint">Sincronização manual. Enviar inclui os registros de jogos e eventuais apelidos e cotas de bolões. Conflitos de ID com conteúdo diferente não são sobrescritos automaticamente. A senha não é armazenada.</p><div id="cloudList"></div></div>
+<div class="controls"><div class="field"><label for="cloudEmail">E-mail da conta</label><input id="cloudEmail" type="email" autocomplete="email"></div><div class="field"><label for="cloudPassword">Senha</label><input id="cloudPassword" type="password" autocomplete="current-password"></div><button class="btn" id="cloudLogin" disabled>Entrar</button><button class="btn secondary" id="cloudSignup" disabled>Criar conta</button><button class="btn secondary" id="cloudRecover" disabled>Esqueci minha senha</button><button class="btn secondary" id="cloudLogout" disabled>Sair</button></div>
+<p id="signupHint" class="hint">Primeiro acesso? Preencha e-mail e senha de pelo menos 8 caracteres, depois clique em Criar conta. Se já tem conta, use Entrar; cadastrar novamente não altera a senha. Para recuperar a senha, preencha só o e-mail e clique em Esqueci minha senha.</p><div id="cloudStatus" class="notice" role="status">Não conectado. Nenhum dado é enviado automaticamente.</div>
+<div class="controls"><button class="btn secondary" id="cloudPull" disabled>Baixar minhas carteiras</button><button class="btn secondary" id="cloudPush" disabled>Enviar todas as carteiras locais</button><button class="btn secondary" id="settingsLocal">Ver carteiras locais</button><button class="btn secondary" id="settingsRestore">Restaurar backup JSON</button></div><p class="hint">Sincronização manual. Enviar inclui os registros de jogos e eventuais apelidos e cotas de bolões. Conflitos de ID com conteúdo diferente não são sobrescritos automaticamente. A senha não é armazenada.</p><div id="cloudList"></div></div><div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 <div class="card" style="margin-top:18px"><h2>Publicação e atualização</h2><p>O pacote inclui site estático, script de atualização do histórico oficial e instruções de hospedagem no GitHub Pages. Não é necessário servidor próprio para o modo local.</p><div id="baseInfo" class="notice"></div><button id="gotoHistory" class="btn secondary">Gerenciar base histórica</button></div>
 </section>
 
@@ -4659,28 +4660,39 @@ function updateCloudSummary(){
  $('cloudLocalCount').textContent=records.length+' carteira(s) neste navegador';
  $('cloudHelp').textContent=on?'Suas carteiras ficam separadas por conta. Baixe ou envie quando desejar.':configured?'Entre com o e-mail e a senha da sua conta para carregar carteiras na nuvem.':'O administrador precisa ativar o Supabase. Enquanto isso, gere, salve e restaure carteiras localmente.';
 }
-function cloudButtons(){const on=!!cloudSession;if(typeof refreshExpertAuth==='function')refreshExpertAuth();if(typeof refreshMultiAuth==='function')refreshMultiAuth();$('cloudSignup').disabled=on||!cloudConfig;for(const id of ['cloudLogout','cloudPull','cloudPush'])$(id).disabled=!on;$('cloudLogin').disabled=on||!cloudConfig;updateCloudSummary()}
+let authBusy=false,recoveryActive=false;
+function cloudButtons(){const on=!!cloudSession,blocked=on||authBusy||recoveryActive||!cloudConfig;if(typeof refreshExpertAuth==='function')refreshExpertAuth();if(typeof refreshMultiAuth==='function')refreshMultiAuth();$('cloudSignup').disabled=blocked;$('cloudRecover').disabled=blocked;for(const id of ['cloudLogout','cloudPull','cloudPush'])$(id).disabled=!on;$('cloudLogin').disabled=blocked;updateCloudSummary()}
 function applyCloudConfig(cfg){cloudConfig=validateCloud(cfg.url,cfg.key);if(officialCloud){$('cloudUrl').readOnly=true;$('cloudKey').readOnly=true;$('cloudConfig').disabled=true;}$('cloudUrl').value=cloudConfig.url;$('cloudKey').value=cloudConfig.key;$('cloudSetup').open=false;cloudButtons()}
 $('settingsLocal').onclick=()=>{setPage('mygames');$('savedList').scrollIntoView({block:'nearest'})};
 $('settingsRestore').onclick=()=>{setPage('mygames');$('restoreFile').click()};
 
+function authErrorText(code,status,operation){
+ const byCode={invalid_credentials:'E-mail ou senha incorretos. Confira os dados ou use Esqueci minha senha.',email_not_confirmed:'E-mail ainda não confirmado. Abra a mensagem de confirmação enviada ao endereço cadastrado.',email_address_not_authorized:'O serviço de e-mail do projeto não está autorizado a enviar para este endereço. Solicite auxílio ao administrador.',otp_expired:'Este link expirou ou já foi usado. Solicite outro link.',user_already_exists:'Não foi possível criar a conta novamente. Se já tiver cadastro, use Entrar ou Esqueci minha senha.',email_exists:'Não foi possível criar a conta novamente. Se já tiver cadastro, use Entrar ou Esqueci minha senha.',weak_password:'Senha não atende aos requisitos de segurança. Use pelo menos 8 caracteres e uma senha exclusiva.',over_email_send_rate_limit:'Limite de e-mails atingido. Aguarde antes de tentar novamente.',over_request_rate_limit:'Muitas solicitações. Aguarde alguns minutos.',signup_disabled:'O cadastro de novos usuários está desabilitado. Contate o administrador.',same_password:'Escolha uma senha diferente da atual.',session_not_found:'Link ou sessão de recuperação expirado. Solicite novo link.',bad_jwt:'Link inválido ou expirado. Solicite nova recuperação.'};
+ if(byCode[code])return byCode[code];
+ if(status===429)return 'Muitas tentativas. Aguarde antes de tentar novamente.';
+ if(operation==='login'&&status===400)return 'Não foi possível entrar. Confira e-mail e senha, confirme seu e-mail ou use Esqueci minha senha.';
+ if(operation==='recover')return 'Não foi possível enviar a recuperação agora. Tente mais tarde ou contate o administrador.';
+ if(operation==='signup')return 'Cadastro não concluído. Verifique os dados e a disponibilidade de envio de e-mail.';
+ if(operation==='reset')return 'Não foi possível atualizar a senha. Verifique os requisitos ou solicite um novo link.';
+ return 'Falha de autenticação (HTTP '+status+'). Contate o administrador se persistir.';
+}
 async function cloudRequest(path,method='GET',body,authed=true){
  if(!cloudConfig)throw Error('Configure seu projeto Supabase.');
  if(authed&&!cloudSession)throw Error('Entre para sincronizar.');
  const headers={apikey:cloudConfig.key,'Content-Type':'application/json'};if(authed)headers.Authorization='Bearer '+cloudSession.access_token;
  if(method==='POST'&&path.startsWith('/rest/v1/')&&!path.startsWith('/rest/v1/rpc/'))headers.Prefer='return=minimal';
  const r=await fetch(cloudConfig.url+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
- if(!r.ok){if(r.status===401&&authed){cloudSession=null;cloudButtons();throw Error('Sessão expirada ou não autorizada. Entre novamente.')} if(r.status===409)throw Error('Conflito de registro na nuvem; baixe e confira antes de enviar novamente.');throw Error('Supabase retornou HTTP '+r.status+'. Confira credenciais, schema e políticas RLS.')}
+ if(!r.ok){if(path.startsWith('/auth/v1/')&&!authed){let e;try{e=await r.json()}catch(_){}const op=path.includes('/token')?'login':path.includes('/signup')?'signup':path.includes('/recover')?'recover':'auth';throw Error(authErrorText(e?.error_code||e?.code,r.status,op))}if(r.status===401&&authed){cloudSession=null;cloudButtons();throw Error('Sessão expirada ou não autorizada. Entre novamente.')} if(r.status===409)throw Error('Conflito de registro na nuvem; baixe e confira antes de enviar novamente.');throw Error('Supabase retornou HTTP '+r.status+'. Confira credenciais, schema e políticas RLS.')}
  const t=await r.text();return t?JSON.parse(t):null
 }
-$('cloudConfig').onclick=async()=>{if(officialCloud)return;try{const next=validateCloud($('cloudUrl').value,$('cloudKey').value);cloudSession=null;applyCloudConfig(next);$('cloudList').innerHTML='';try{await dbSet('cloudConfig',cloudConfig);status5('cloudStatus','Configuração pública salva. Entre com uma conta criada no seu projeto.')}catch(e){status5('cloudStatus','Configuração válida nesta sessão. Não foi persistida.')}}catch(e){status5('cloudStatus',e.message)}};
-$('cloudLogin').onclick=async()=>{try{
+$('cloudConfig').onclick=async()=>{if(officialCloud||authBusy||recoveryActive)return;try{const next=validateCloud($('cloudUrl').value,$('cloudKey').value);cloudSession=null;applyCloudConfig(next);$('cloudList').innerHTML='';try{await dbSet('cloudConfig',cloudConfig);status5('cloudStatus','Configuração pública salva. Entre com uma conta criada no seu projeto.')}catch(e){status5('cloudStatus','Configuração válida nesta sessão. Não foi persistida.')}}catch(e){status5('cloudStatus',e.message)}};
+$('cloudLogin').onclick=async()=>{if(authBusy||recoveryActive||cloudSession)return;authBusy=true;cloudButtons();try{
  if(!cloudConfig)throw Error('Salve a configuração primeiro.');
  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||!password)throw Error('Preencha e-mail e senha.');$('cloudLogin').disabled=true;
  const s=await cloudRequest('/auth/v1/token?grant_type=password','POST',{email,password},false);
  if(!s?.access_token||!s.user?.id)throw Error('Resposta de autenticação inválida.');cloudSession={access_token:s.access_token,user:s.user};
- cloudButtons();status5('cloudStatus','Conectado como '+s.user.email+'. A sessão está apenas na memória desta aba.')
- }catch(e){cloudSession=null;cloudButtons();status5('cloudStatus',e.message)}finally{$('cloudPassword').value=''}};
+ status5('cloudStatus','Conectado como '+s.user.email+'. A sessão está apenas na memória desta aba.')
+ }catch(e){cloudSession=null;status5('cloudStatus',e.message)}finally{authBusy=false;$('cloudPassword').value='';cloudButtons()}};
 $('cloudLogout').onclick=async()=>{try{if(cloudSession)await cloudRequest('/auth/v1/logout','POST')}catch(_){}finally{cloudSession=null;cloudButtons();$('cloudList').innerHTML='';status5('cloudStatus','Sessão local encerrada.')}};
 async function listCloud(){
  const out=[];for(let start=0;start<1000;start+=100){const r=await cloudRequest('/rest/v1/lab5_portfolios?select=id,payload&order=id.asc&limit=100&offset='+start);if(!Array.isArray(r))throw Error('Resposta inesperada.');for(const x of r){const normalized=Lab5.normalizeRecord(x.payload);if(x.id!==normalized.id)throw Error('Identidade de carteira não corresponde.');out.push(normalized)}if(r.length<100)return out}throw Error('Mais de 1.000 carteiras na nuvem; use exportação administrativa.')
@@ -5137,21 +5149,70 @@ mgBind('mgMakeInvite',async s=>{await mgRpc(s,'make_invite',{p_group:mgId(mgGrou
 $('mgUseGames').onclick=()=>{if(!games.length){mgStatus('Gere uma carteira primeiro.');return}$('mgPoolGames').value=gameText(games);$('mgPoolKind').value=activeBase;$('mgPoolTarget').value=activeBase==='virada'?Math.max(...viradaRows.map(r=>r.year))+1:(fullRows.at(-1)?.contest||0)+1;mgStatus('Palpites copiados. Confirme o concurso e publique.')};
 mgBind('mgCreatePool',async s=>{const name=mgReadText('mgPoolName',100),kind=$('mgPoolKind').value,target=mgPositive($('mgPoolTarget').value,100000),games=parseGamesText($('mgPoolGames').value);if(!confirm('Publicar estes jogos para os integrantes autorizados deste grupo?'))return;mgPoolId=mgId(await mgRpc(s,'create_pool',{p_group:mgId(mgGroupId),p_name:name,p_kind:kind,p_target:target,p_games:games}));$('mgPoolName').value='';$('mgPoolGames').value='';await mgLoadGroup(s);mgStatus('Bolão privado publicado.')});
 $('cloudSignup').onclick=async()=>{
- if(!cloudConfig||cloudSession)return;
+ if(!cloudConfig||cloudSession||authBusy||recoveryActive)return;
  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8){status5('cloudStatus','Informe um e-mail válido e uma senha de pelo menos 8 caracteres.');return}
- $('cloudSignup').disabled=true;$('cloudLogin').disabled=true;
+ authBusy=true;cloudButtons();
  try{
   await cloudRequest('/auth/v1/signup?redirect_to='+encodeURIComponent('https://wloiolanet.github.io/Mega/'),'POST',{email,password},false);
-  status5('cloudStatus','Solicitação registrada. Confira a confirmação no e-mail antes de entrar. Se não chegar, solicite cadastro ao administrador do sistema.');
- }catch(e){status5('cloudStatus','Cadastro indisponível. O servidor pode exigir SMTP próprio para novos endereços. Contate o administrador.')}
- finally{$('cloudPassword').value='';cloudButtons()}
+  status5('cloudStatus','Solicitação recebida. Se for uma conta nova, confira o e-mail de confirmação. Se já tiver cadastro, use Entrar ou Esqueci minha senha. Cadastrar novamente não altera sua senha.');
+ }catch(e){status5('cloudStatus',e.message)}
+ finally{authBusy=false;$('cloudPassword').value='';cloudButtons()}
 };
-(function checkInvite(){
+$('cloudRecover').onclick=async()=>{
+ if(!cloudConfig||cloudSession||authBusy||recoveryActive)return;
+ const email=$('cloudEmail').value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status5('cloudStatus','Informe o e-mail cadastrado para recuperar a senha.');return}
+ authBusy=true;cloudButtons();
+ try{await cloudRequest('/auth/v1/recover?redirect_to='+encodeURIComponent('https://wloiolanet.github.io/Mega/'),'POST',{email},false);status5('cloudStatus','Se a conta existir e o envio estiver disponível, você receberá um link para redefinir a senha. Verifique também o spam.')}
+ catch(e){status5('cloudStatus',e.message)}
+ finally{authBusy=false;$('cloudPassword').value='';cloudButtons()}
+};
+// Recovery credentials remain in memory only, never become a group/portfolio session.
+let recoveryToken=null,recoveryVerified=false;
+const recoveryMsg=t=>status5('recoveryStatus',t);
+function closeRecovery(message){
+ recoveryToken=null;recoveryVerified=false;recoveryActive=false;authBusy=false;
+ $('recoveryPassword').value='';$('recoveryConfirm').value='';$('recoverySave').disabled=true;$('recoveryPanel').hidden=true;
+ cloudButtons();status5('cloudStatus',message);
+}
+async function recoveryRequest(path,method='GET',body){
+ if(!recoveryToken||!cloudConfig)throw Error('Link de recuperação indisponível. Solicite outro.');
+ const r=await fetch(cloudConfig.url+'/auth/v1/'+path,{method,headers:{apikey:cloudConfig.key,Authorization:'Bearer '+recoveryToken,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+ if(!r.ok){let e;try{e=await r.json()}catch(_){}throw Error(authErrorText(e?.error_code||e?.code,r.status,'reset'))}
+ const text=await r.text();return text?JSON.parse(text):null;
+}
+async function openRecovery(token){
+ recoveryToken=token;recoveryVerified=false;recoveryActive=true;authBusy=true;cloudSession=null;cloudButtons();setPage('settings');$('recoveryPanel').hidden=false;
+ $('recoveryAccount').textContent='Validando link de recuperação...';$('recoverySave').disabled=true;$('recoveryCancel').disabled=true;
+ status5('cloudStatus','Redefinição de senha: use os campos abaixo.');recoveryMsg('Validando link...');
+ try{const u=await recoveryRequest('user');if(!u?.id)throw Error('Link inválido. Solicite outro.');recoveryVerified=true;$('recoveryAccount').textContent='Redefina a senha da conta '+(u.email||'confirmada')+'.';recoveryMsg('Escolha uma nova senha e confirme.');$('recoverySave').disabled=false}
+ catch(e){closeRecovery(e.message)}
+ finally{authBusy=false;$('recoveryCancel').disabled=false;cloudButtons()}
+}
+$('recoveryCancel').onclick=()=>{if(!authBusy)closeRecovery('Recuperação cancelada. Solicite novo link se necessário.')};
+$('recoverySave').onclick=async()=>{
+ if(authBusy||!recoveryVerified||!recoveryToken)return;
+ const pw=$('recoveryPassword').value;if(pw.length<8||pw!==$('recoveryConfirm').value){recoveryMsg('Informe uma senha exclusiva de pelo menos 8 caracteres e confirme os dois campos iguais.');return}
+ authBusy=true;$('recoverySave').disabled=true;$('recoveryCancel').disabled=true;
+ try{await recoveryRequest('user','PUT',{password:pw});try{await recoveryRequest('logout?scope=local','POST')}catch(_){}closeRecovery('Senha redefinida com sucesso. Entre com seu e-mail e a NOVA senha.')}
+ catch(e){recoveryMsg(e.message);$('recoverySave').disabled=false}
+ finally{authBusy=false;$('recoveryPassword').value='';$('recoveryConfirm').value='';$('recoveryCancel').disabled=false;cloudButtons()}
+};
+function checkInviteOrRecovery(){
  const hash=location.hash.slice(1);if(!hash)return;
  if(hash.startsWith('convite=')){try{const code=decodeURIComponent(hash.slice(8));if(isUUID(code)){$('mgInviteCode').value=code;setPage('multigroup');mgStatus('Convite recebido. Entre ou crie sua conta para aceitar.')}}catch(_){}history.replaceState(null,'',location.pathname+location.search)}
- else if(/(?:access_token|refresh_token|error_code|token_type)=/.test(hash)){history.replaceState(null,'',location.pathname+location.search);setPage('settings');status5('cloudStatus','Retorno da confirmação de e-mail. Entre com seu e-mail e senha; se não conseguir, contate o administrador.')}
-})();
+ else if(/(?:access_token|refresh_token|error_code|token_type)=/.test(hash)){
+  const params=new URLSearchParams(hash),type=params.get('type'),token=params.get('access_token'),error=params.get('error_code');
+  history.replaceState(null,'',location.pathname+location.search);
+  // Only accept a recovery callback on the official origin or local test HTML. Never forward it to custom servers.
+  proInit.then(()=>{setPage('settings');if(error){status5('cloudStatus',authErrorText(error,400,'reset'));return}
+   if(type==='recovery'&&token&&token.length<8192&&/^[A-Za-z0-9_.-]+$/.test(token)&&cloudConfig?.url===JSON.parse($('deploymentCloud').textContent||'null')?.url){openRecovery(token);return}
+   status5('cloudStatus','Retorno da confirmação de e-mail. Entre com seu e-mail e senha. Se o acesso não funcionar, use Esqueci minha senha.');
+  });
+ }
+}
+window.addEventListener("hashchange",checkInviteOrRecovery);checkInviteOrRecovery();
 refreshMultiAuth();
 </script>
 <script>if(location.protocol==="https:" && "serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
