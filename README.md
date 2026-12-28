@@ -1,4 +1,6 @@
-# MegaSena Lab 7.3.1 MultiGroup
+# MegaSena Lab 7.4.0 MultiGroup
+
+**Novidades 7.4.0:** [sistema visual unificado](README_7_4.md). Sem nova migração SQL.
 
 **Novidades 7.3.1:** [novo cadastro de comprovantes e seleção de arquivos](README_7_3_1.md). Sem migração SQL.
 

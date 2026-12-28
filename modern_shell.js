@@ -153,6 +153,116 @@ function mgUiReset() { mgUiActive = 'pools'; mgUiPending = null; mgUiRefresh(); 
     }
     mgUiRefresh();
 })();
+// Design system 7.4: module composition and local shortcuts only.
+// No permission, data or business-rule changes: original section and control IDs remain intact.
+(() => {
+    const modules = {
+        overview: { icon: 'layout-dashboard', shortcuts: [{ label: 'Frequências', icon: 'chart-bar', target: '#heatmap' }, { label: 'Comparar resultados', icon: 'list-checks', target: '#compResult' }, { label: 'Histórico recente', icon: 'history', target: '#recentCompare' }] },
+        dashboard: { icon: 'chart-no-axes-combined', shortcuts: [{ label: 'Acompanhamento', icon: 'chart-line', target: '#dashHits' }, { label: 'Atualizar base', icon: 'refresh-cw', target: '#dashBase' }, { label: 'Carteiras', icon: 'bookmark', target: '#dashTable' }] },
+        intelligence: { icon: 'chart-bar', shortcuts: [{ label: 'Frequências', icon: 'chart-bar', target: '#intelRows' }, { label: 'Pares e trincas', icon: 'layers', target: '#pairAnalysis' }, { label: 'Repetições', icon: 'refresh-cw', target: '#repeatAnalysis' }, { label: 'Hipóteses', icon: 'flask-conical', target: '#hypResults' }, { label: 'Validação', icon: 'clipboard-check', target: '#forecastResults' }] },
+        generator: { icon: 'sparkles', header: { title: 'Palpites e configuração da carteira', description: 'Jogos de 6 a 20 dezenas, com filtros e comparação de cobertura.' }, shortcuts: [{ label: 'Configuração', icon: 'settings-2', target: '#mode' }, { label: 'Otimização', icon: 'layers', target: '.opt-panel', exact: true }, { label: 'Palpites gerados', icon: 'list-checks', target: '#games' }, { label: 'Conferência histórica', icon: 'history', target: '#checkNumbers' }] },
+        conference: { icon: 'list-checks' },
+        mygames: { icon: 'bookmark', shortcuts: [{ label: 'Salvar carteira', icon: 'save', target: '#saveCard', exact: true }, { label: 'Carteiras salvas', icon: 'folder-open', target: '#savedList' }] },
+        budget: { icon: 'wallet', shortcuts: [{ label: 'Comparar limites', icon: 'wallet', target: '#budgetRun' }, { label: 'Medir cobertura', icon: 'layers', target: '#coverMeasure' }, { label: 'Fechamento', icon: 'check-circle', target: '#closureRun' }] },
+        expert: { icon: 'layers', shortcuts: [{ label: 'Auditoria exata', icon: 'clipboard-check', target: '#exactRun' }, { label: 'Otimização genética', icon: 'layers', target: '#evoRun' }] },
+        models: { icon: 'flask-conical', shortcuts: [{ label: 'Experimento', icon: 'flask-conical', target: '#mlRun' }, { label: 'Estimativas', icon: 'chart-bar', target: '#mlNumbers' }] },
+        access: { icon: 'shield-check' },
+        groups: { icon: 'folder-clock', shortcuts: [{ label: 'Cotas locais', icon: 'users-round', target: '#groupSummary' }, { label: 'Compartilhados', icon: 'users-round', target: '#groupsUser' }] },
+        backtest: { icon: 'history', header: { title: 'Validação de métodos no histórico', description: 'Compare os métodos em concursos posteriores ao treinamento.' } },
+        simulation: { icon: 'dice-5', shortcuts: [{ label: 'Experimento', icon: 'settings-2', target: '#simStart' }, { label: 'Resultados', icon: 'chart-line', target: '#simResults', exact: true }, { label: 'Probabilidades', icon: 'target', target: '#theorySummary' }] },
+        history: { icon: 'database', header: { title: 'Resultados e atualização da base', description: 'Consulte os concursos registrados e importe as bases de resultados.' }, shortcuts: [{ label: 'Resultados', icon: 'list-checks', target: '#historyRows' }, { label: 'Importar Mega-Sena', icon: 'file-spreadsheet', target: '#allImport' }, { label: 'Atualizar Virada', icon: 'refresh-cw', target: '#importFile' }] },
+        settings: { icon: 'settings', shortcuts: [{ label: 'Sincronização', icon: 'database', target: '#cloudSettingsStatus' }, { label: 'Atualização do histórico', icon: 'refresh-cw', target: '#baseInfo' }] },
+    };
+    const element = (tag, className) => {
+        const node = document.createElement(tag);
+        node.className = className;
+        return node;
+    };
+    function icon(name, className) {
+        const tile = element('span', className);
+        tile.dataset.icon = name;
+        tile.setAttribute('aria-hidden', 'true');
+        return tile;
+    }
+    for (const [pageId, config] of Object.entries(modules)) {
+        const page = document.getElementById(pageId);
+        if (!page)
+            continue;
+        page.classList.add('ds-page');
+        page.dataset.moduleIcon = config.icon;
+        let hero = page.querySelector(':scope > .hero,:scope > .pro-hero,:scope > .sim-hero,:scope > .expert-hero');
+        if (!hero && config.header) {
+            hero = element('div', 'ds-hero');
+            const copy = element('div', 'ds-hero-copy');
+            const heading = element('h2', '');
+            heading.textContent = config.header.title;
+            const description = element('p', '');
+            description.textContent = config.header.description;
+            copy.append(heading, description);
+            hero.append(copy);
+            page.prepend(hero);
+        }
+        if (hero) {
+            hero.classList.add('ds-hero');
+            hero.querySelector(':scope > .pro-mark,:scope > .expert-hero-code')?.remove();
+            const copy = hero.firstElementChild;
+            if (copy instanceof HTMLElement)
+                copy.classList.add('ds-hero-copy');
+            hero.prepend(icon(config.icon, 'ds-hero-icon'));
+        }
+        if (pageId === 'history') {
+            // Results are the primary action. Keep import controls accessible underneath.
+            const results = page.querySelector('#historyRows')?.closest('.card');
+            const all = page.querySelector('#allImport')?.closest('.card');
+            const virada = page.querySelector('#importFile')?.closest('.card');
+            if (hero && results && all && virada) {
+                hero.after(results);
+                const imports = element('div', 'ds-paired ds-history-imports');
+                results.after(imports);
+                imports.append(all, virada);
+            }
+        }
+        if (pageId === 'settings') {
+            const sync = page.querySelector('#cloudSettingsStatus')?.closest('.card');
+            const publish = page.querySelector('#baseInfo')?.closest('.card');
+            if (sync && publish && hero) {
+                const pair = element('div', 'ds-paired ds-settings-pair');
+                hero.after(pair);
+                pair.append(sync, publish);
+            }
+        }
+        if (config.shortcuts && hero) {
+            const nav = element('nav', 'ds-module-nav');
+            nav.setAttribute('aria-label', 'Seções deste módulo');
+            config.shortcuts.forEach((shortcut, index) => {
+                const found = page.querySelector(shortcut.target);
+                const target = shortcut.exact ? found : found?.closest('.card');
+                if (!target)
+                    return;
+                if (!target.id)
+                    target.id = 'ds-' + pageId + '-' + String(index);
+                target.classList.add('ds-jump-target');
+                const button = element('button', 'ds-module-link');
+                button.type = 'button';
+                button.dataset.icon = shortcut.icon;
+                button.textContent = shortcut.label;
+                button.setAttribute('aria-controls', target.id);
+                button.addEventListener('click', () => {
+                    if (!page.classList.contains('active') || !target.isConnected)
+                        return;
+                    target.tabIndex = -1;
+                    target.focus({ preventScroll: true });
+                    target.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+                });
+                nav.append(button);
+            });
+            if (nav.children.length > 1)
+                hero.after(nav);
+        }
+    }
+    // Design tokens also apply to the original group screen without altering its existing layout or ACL tabs.
+    document.getElementById('multigroup')?.classList.add('ds-group-page');
+})();
 /* Lucide static v0.456.0, ISC license.
 ISC License
 
@@ -172,6 +282,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 */
 const uiIconMarkup = {
+    "chevron-left": "<path d=\"m15 18-6-6 6-6\" />",
+    "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" />\n  <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" />\n  <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />",
     "file-up": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" />\n  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />\n  <path d=\"M12 12v6\" />\n  <path d=\"m15 15-3-3-3 3\" />",
     "check-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"m9 12 2 2 4-4\" />",
     "plus-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"M8 12h8\" />\n  <path d=\"M12 8v8\" />",
@@ -247,7 +359,7 @@ const uiIconMarkup = {
 };
 (() => {
     const pageIcons = { overview: 'layout-dashboard', dashboard: 'chart-no-axes-combined', intelligence: 'chart-bar', generator: 'sparkles', conference: 'list-checks', mygames: 'bookmark', budget: 'wallet', expert: 'layers', models: 'flask-conical', multigroup: 'users-round', access: 'shield-check', groups: 'folder-clock', backtest: 'history', simulation: 'dice-5', history: 'database', settings: 'settings' };
-    const idIcons = { cloudLogin: 'log-in', cloudLogout: 'log-out', cloudSignup: 'user-plus', cloudRecover: 'key-round', cloudConfig: 'save', localLogin: 'log-in', recoverySave: 'save', recoveryCancel: 'x', pgRefresh: 'refresh-cw', pgManage: 'users-round', pgTabRoles: 'shield-check', pgTabUsers: 'users-round', pgNew: 'plus', pgDuplicate: 'copy', pgSave: 'save', pgReset: 'x', pgDelete: 'trash-2', pgAssign: 'shield-check', pgRevoke: 'user-round-x', mgSharePool: 'message-circle', mgAllocSave: 'save', mgPaySubmit: 'upload', mgAdminPaySubmit: 'upload', mgAck: 'check-circle', generateBtn: 'sparkles', optimizeBtn: 'layers', gotoConference: 'list-checks', gotoSave: 'save', checkBtn: 'check-circle', runHyp: 'flask-conical', runForecast: 'chart-line', btBtn: 'play', simStart: 'play' };
+    const idIcons = { cloudLogin: 'log-in', cloudLogout: 'log-out', cloudSignup: 'user-plus', cloudRecover: 'key-round', cloudConfig: 'save', localLogin: 'log-in', recoverySave: 'save', recoveryCancel: 'x', pgRefresh: 'refresh-cw', pgManage: 'users-round', pgTabRoles: 'shield-check', pgTabUsers: 'users-round', pgNew: 'plus', pgDuplicate: 'copy', pgSave: 'save', pgReset: 'x', pgDelete: 'trash-2', pgAssign: 'shield-check', pgRevoke: 'user-round-x', mgSharePool: 'message-circle', mgAllocSave: 'save', mgPaySubmit: 'upload', mgAdminPaySubmit: 'upload', mgAck: 'check-circle', generateBtn: 'sparkles', optimizeBtn: 'layers', gotoConference: 'list-checks', gotoSave: 'save', checkBtn: 'check-circle', runHyp: 'flask-conical', runForecast: 'chart-line', btBtn: 'play', simStart: 'play', confRun: 'list-checks', confCurrent: 'folder-open', confSaved: 'bookmark', confPrint: 'printer', savedPrint: 'printer', dashPrint: 'printer', groupPrint: 'printer', backupBtn: 'download', budgetRun: 'chart-bar', coverMeasure: 'layers', coverSim: 'play', closureRun: 'clipboard-check', exactRun: 'target', exactCompare: 'layers', evoRun: 'play', evoApply: 'check-circle', mlRun: 'flask-conical', dashUpdate: 'refresh-cw', dashHistory: 'database', gotoHistory: 'database', settingsRestore: 'folder-open', settingsLogin: 'log-in', historyPrev: 'chevron-left', historyNext: 'chevron-right' };
     const attrIcons = { 'data-mg-copy': 'copy', 'data-mg-share': 'message-circle', 'data-mg-invrevoke': 'x', 'data-mg-revoke': 'user-round-x', 'data-mg-preview': 'eye', 'data-mg-download': 'download', 'data-mg-confirm': 'check-circle', 'data-mg-reject': 'x', 'data-mg-retry': 'upload', 'data-mg-finalize': 'check', 'data-mg-cancel': 'x', 'data-pg-user': 'settings-2' };
     const nameOf = (el) => {
         if (el.dataset.icon)
@@ -286,20 +398,41 @@ const uiIconMarkup = {
                 return 'receipt-text';
             if (/permissões|acessos/.test(text))
                 return 'shield-check';
-            if (/cotas|orçamento/.test(text))
+            if (/cotas|orçamento|limite|preço|planejador/.test(text))
                 return 'wallet';
-            if (/integrantes|usuários/.test(text))
+            if (/integrantes|usuários|participantes/.test(text))
                 return 'users-round';
-            if (/auditoria/.test(text))
-                return 'clipboard-list';
-            if (/jogos e acertos|bolões/.test(text))
+            if (/auditoria|validar|validação|fechamento/.test(text))
+                return 'clipboard-check';
+            if (/jogos e acertos|bolões|bolão/.test(text))
                 return 'ticket';
-            if (/frequência|distribuição|comparar resultados/.test(text))
+            if (/frequência|distribuição|comparar resultados|trincas|pares|soma das dezenas|estimativas/.test(text))
                 return 'chart-bar';
-            if (/histórico|base de dados/.test(text))
+            if (/repetições|atualiza|sincroniza/.test(text))
+                return 'refresh-cw';
+            if (/histórico|base de dados|base da mega|base histórica|resultados da mega/.test(text))
                 return 'database';
-            if (/gerar palpites|gerador/.test(text))
+            if (/palpites gerados|gerar palpites|gerador|configuração dos palpites/.test(text))
                 return 'sparkles';
+            if (/salvar carteira|carteiras salvas|selecionar carteira/.test(text))
+                return 'bookmark';
+            if (/conferência|coincidências|acertos/.test(text))
+                return 'list-checks';
+            if (/probabilidade|probabilidades/.test(text))
+                return 'target';
+            if (/otimiza|cobertura|evolução/.test(text))
+                return 'layers';
+            if (/experimento|hipótese|simulação/.test(text))
+                return 'flask-conical';
+            if (/configura|publicação/.test(text))
+                return 'settings-2';
+            if (/desempenho|acompanhamento/.test(text))
+                return 'chart-line';
+            if (el.matches('.card h2')) {
+                const page = el.closest('.ds-page');
+                if (page?.dataset.moduleIcon)
+                    return page.dataset.moduleIcon;
+            }
         }
         return undefined;
     };

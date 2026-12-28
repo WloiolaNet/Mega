@@ -1,0 +1,133 @@
+/* MegaSena Lab Design System v1 — based on the approved Meus grupos workspace.
+   Tokens are shared; only presentation rules for .ds-page are applied to other modules. */
+:root{
+  --ds-forest:#123e34;--ds-forest-end:#086d55;--ds-accent:#087d61;
+  --ds-mint:#e5f3eb;--ds-tint:#f6faf8;--ds-stroke:#dce9e2;
+  --ds-card-radius:17px;--ds-control-radius:10px;--ds-gap:16px;
+  --ds-card-shadow:0 4px 17px #183d2808;
+}
+/* All modules share the group workspace's header: tile, title, description and optional data. */
+.ds-page .ds-hero{position:relative;isolation:isolate;display:flex;flex-direction:row;align-items:center;text-align:left;justify-content:flex-start;gap:17px;color:white;background:linear-gradient(118deg,var(--ds-forest),var(--ds-forest-end));border:0;border-radius:var(--ds-card-radius);padding:22px 25px;box-shadow:0 5px 16px #163e2820;margin:0 0 var(--ds-gap);min-width:0;overflow:hidden}
+.ds-page .ds-hero:after{content:none}
+.ds-hero-icon{height:56px;width:56px;flex:none;border:1px solid #ffffff30;background:#ffffff19;color:#9ae6c5;border-radius:15px;display:grid;place-items:center}
+.ds-hero-icon .ui-icon{height:29px;width:29px;stroke-width:1.7}
+.ds-hero-copy{flex:1 1 auto;min-width:0}
+.ds-page .ds-hero h2{font-size:clamp(22px,2.7vw,31px);line-height:1.19;letter-spacing:-.65px;font-weight:750;color:white;margin:0;overflow-wrap:anywhere}
+.ds-page .ds-hero .kicker{font-size:10px;color:#b8dfcf;margin:0 0 5px;letter-spacing:.8px}
+.ds-page .ds-hero p,.ds-page .ds-hero .sub{font-size:13px;color:#d3ece1;margin:5px 0 0;line-height:1.5;max-width:760px}
+.ds-page .ds-hero .hero-right,.ds-page .ds-hero .sim-hero-chip{flex:none}
+.ds-page .ds-hero .hero-right{margin-left:auto}
+.ds-page .ds-hero .hero-right small{color:#d8ede2}
+.ds-page .ds-hero .sim-hero-chip{display:flex;align-items:center;gap:7px;color:white;border:1px solid #ffffff2e;background:#ffffff0d;border-radius:11px;padding:10px 14px}
+.ds-page .ds-hero .sim-hero-chip span{color:white;font-size:25px;font-weight:750}
+.ds-page .ds-hero .sim-hero-chip small{font-size:11px;color:#d4ede1;line-height:1.35}
+.ds-page .ds-hero .sim-hero-chip i{font-size:14px;color:#b3dfca}
+/* Jump navigation looks like the group's segments, but deliberately doesn't hide panels. */
+.ds-module-nav{display:flex;flex-wrap:wrap;align-items:stretch;gap:5px;background:white;border:1px solid var(--ds-stroke);border-radius:12px;padding:5px;margin:0 0 var(--ds-gap)}
+.ds-module-nav button.ds-module-link{display:flex;align-items:center;justify-content:center;gap:7px;flex:1 1 120px;min-height:42px;border:1px solid transparent;background:transparent;border-radius:8px;padding:9px 11px;font:inherit;font-size:13px;font-weight:680;color:#4c6d60;text-align:center;cursor:pointer;white-space:normal}
+.ds-module-nav button.ds-module-link:hover,.ds-module-nav button.ds-module-link:focus-visible{background:#e4f4eb;border-color:#c6e5d5;color:#09684f}
+.ds-module-link .ui-icon{width:17px;height:17px;flex:none}
+.ds-jump-target{scroll-margin-top:20px}
+.ds-jump-target:focus:not(:focus-visible){outline:none}
+.ds-jump-target:focus-visible{outline:2px solid #82bca6;outline-offset:3px}
+/* Same card, consistent icon title block; existing status/metric content stays intact. */
+.ds-page .card{border:1px solid var(--ds-stroke);border-radius:var(--ds-card-radius);padding:20px;box-shadow:var(--ds-card-shadow);min-width:0}
+.ds-page .card:not(.metric)>h2,.ds-page .card-head h2{display:flex;gap:10px;align-items:center;margin:0 0 10px;font-size:18px;line-height:1.35;letter-spacing:-.25px;font-weight:740;overflow-wrap:anywhere}
+.ds-page .card h2.has-ui-icon>.ui-icon{width:37px;height:37px;box-sizing:border-box;border:1px solid #d4e9df;background:var(--ds-mint);border-radius:11px;padding:8px;color:#0e795e;flex:none;stroke-width:1.8}
+.ds-page .card-head{align-items:center;flex-wrap:wrap;margin-bottom:14px;gap:12px}
+.ds-page .card-head>div:first-child{min-width:0;flex:1 1 220px}
+.ds-page .card-head h2{margin-bottom:4px}
+.ds-page .card-head>div:first-child:has(>h2.has-ui-icon)>.hint{margin:0 0 0 47px;font-size:12px;line-height:1.45}
+.ds-page .card>h2+.hint{margin:0 0 14px;line-height:1.55}
+.ds-page .card h3.has-ui-icon>.ui-icon{color:#0e795e}
+.ds-page .card .field label{font-size:12px;font-weight:680;color:var(--ink);margin-bottom:6px}
+.ds-page .card .controls{gap:12px;align-items:flex-end;min-width:0;margin-top:12px}
+.ds-page .card .controls>.field{flex:1 1 165px;min-width:0;max-width:100%}
+.ds-page .card .controls>.field input,.ds-page .card .controls>.field select{width:100%;min-width:0}
+.ds-page .card .controls>.btn{flex-shrink:0;white-space:normal}
+.ds-page .card input:not([type=checkbox]):not([type=file]),.ds-page .card textarea,.ds-page .card select{border:1px solid #d7e3dc;border-radius:var(--ds-control-radius);min-height:43px;color:var(--ink)}
+.ds-page .card textarea{resize:vertical;min-width:0}
+.ds-page .card .checkboxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:9px;margin:14px 0}
+.ds-page .checkboxes label{display:flex;align-items:flex-start;gap:9px;border:1px solid #dce9e1;background:var(--ds-tint);border-radius:10px;padding:11px 12px;font-size:13px;line-height:1.35;cursor:pointer}
+.ds-page .checkboxes label:has(input:checked){background:#e3f3e9;border-color:#a5d2bb;color:#0c6249}
+.ds-page .checkboxes input{width:17px;height:17px;flex:none;accent-color:var(--ds-accent);margin:1px 0 0}
+.ds-page .pool-panel,.ds-page .opt-panel{border:1px solid #d8e9df;background:var(--ds-tint);border-radius:13px;padding:15px}
+.ds-page .pool-panel .pool-header h3,.ds-page .opt-panel .opt-heading h3{font-size:17px}
+.ds-page .pool-panel .pool-toggle{padding:9px 11px;border:1px solid #cfe4d8;border-radius:9px;background:#fff}
+.ds-page .pool-panel .pool-toggle:has(input:checked){background:#e5f4eb;border-color:#98c9b0}
+.ds-page .pool-panel .pool-header p,.ds-page .opt-heading p{font-size:12px;line-height:1.45}
+/* Dashboards and result cards use the same compact KPI tile treatment. */
+.ds-page .grid4,.ds-page .grid3,.ds-page .grid2{gap:var(--ds-gap)}
+.ds-page .metric{position:relative;gap:0;min-height:112px;padding:17px;display:flex;flex-direction:column;justify-content:center}
+.ds-page .metric:before{display:none}
+.ds-page .metric>.ui-icon{position:absolute;top:13px;right:13px;background:var(--ds-mint);border:1px solid #d5e9df;color:#0d795d;border-radius:9px;padding:6px;width:32px;height:32px;box-sizing:border-box}
+.ds-page .metric small{padding-right:32px;font-weight:650;font-size:12px}
+.ds-page .metric strong{font-size:clamp(24px,2.6vw,32px);color:var(--ink);margin:5px 0;font-variant-numeric:tabular-nums}
+.ds-page .metric .hint{font-size:11px}
+.ds-page .theory-tile,.ds-page .expert-result{border:1px solid #dce9e2;background:#f5faf7;border-radius:12px;padding:14px;min-width:0}
+.ds-page .theory-tile strong,.ds-page .expert-result strong{font-variant-numeric:tabular-nums}
+.ds-page .tablewrap{border:1px solid #e0eae4;border-radius:11px;margin-top:12px;max-width:100%}
+.ds-page .tablewrap th{background:#eff5f1;color:#4c6b5e;padding:12px 10px;font-size:11px;white-space:nowrap}
+.ds-page .tablewrap td{padding:12px 10px;vertical-align:middle}
+.ds-page .notice{border-radius:10px;margin:12px 0;line-height:1.5}
+.ds-page .empty{background:#f8fbf9;border:1px dashed #d5e5dc;border-radius:12px;padding:20px;color:#627b6e}
+.ds-page .pro-card,.ds-page .expert-members{border:1px solid #dce9e2;background:#f9fcfa;border-radius:12px;padding:14px;margin:10px 0;min-width:0}
+.ds-page .card details:not(#cloudSetup):not([class]){border:1px solid #dce9e2;background:var(--ds-tint);padding:12px 14px;margin:13px 0}
+.ds-page .card details summary{color:#09694f;font-weight:680;cursor:pointer}
+.ds-page .game-list .game{border:1px solid #dce9e2;border-radius:11px;background:#f8fbf9;min-width:0}
+.ds-page .ds-paired{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ds-gap);align-items:start;margin-top:var(--ds-gap)}
+.ds-page .ds-paired>.card{margin:0!important}
+.ds-page .ds-settings-pair{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);margin-top:0}
+.ds-page .ds-paired .controls>.field{flex:1 1 100%}
+.ds-page .ds-paired .controls>.btn{flex:0 1 auto}
+/* Permissions: match the approved Meus grupos segmented tabs. */
+#access .access-tabs{display:flex;border:1px solid var(--ds-stroke);background:white;padding:5px;border-radius:12px;gap:5px}
+#access .access-tabs button{flex:1 1 140px;border:1px solid transparent;border-radius:8px;padding:10px 13px;min-height:42px;justify-content:center;color:#527168}
+#access .access-tabs button[aria-selected=true]{background:#e4f4eb;color:#09684f;border-color:#c6e5d5}
+#access .access-tabs button:hover:not([aria-selected=true]){background:#f0f6f2}
+@media(max-width:1150px){
+  .ds-page .ds-paired{grid-template-columns:minmax(0,1fr)}
+  .ds-page .ds-hero{flex-wrap:wrap}
+  .ds-page .ds-hero .hero-right,.ds-page .ds-hero .sim-hero-chip{margin-left:73px}
+}
+@media(max-width:900px){
+  .ds-page .ds-jump-target{scroll-margin-top:145px}
+  .ds-page .ds-hero{padding:17px;gap:12px}
+  .ds-hero-icon{width:44px;height:44px;border-radius:12px}
+  .ds-hero-icon .ui-icon{width:24px;height:24px}
+  .ds-page .ds-hero .hero-right,.ds-page .ds-hero .sim-hero-chip{margin-left:56px}
+  .ds-page .card{padding:15px;border-radius:14px}
+  .ds-page .grid4,.ds-page .grid3,.ds-page .grid2,.ds-page .ds-paired{gap:10px}
+  .ds-page .card h2.has-ui-icon>.ui-icon{width:34px;height:34px;padding:7px}
+  .ds-page .card-head>div:first-child:has(>h2.has-ui-icon)>.hint{margin-left:44px}
+  .ds-page .metric{padding:13px;min-height:110px}
+  .ds-page .metric>.ui-icon{width:28px;height:28px;padding:5px;top:10px;right:10px}
+  .ds-page .metric small{padding-right:25px}
+}
+@media(max-width:520px){
+  .ds-page .ds-hero{padding:15px;gap:10px}
+  .ds-page .ds-hero-copy{flex:1 1 calc(100% - 54px)}
+  .ds-page .ds-hero h2{font-size:23px}
+  .ds-page .ds-hero p,.ds-page .ds-hero .sub{font-size:12px}
+  .ds-page .ds-hero .hero-right,.ds-page .ds-hero .sim-hero-chip{margin-left:0;width:100%}
+  .ds-page .ds-hero .hero-right{text-align:left}
+  .ds-page .ds-hero .hero-right .balls{justify-content:flex-start}
+  .ds-page .ds-hero .sim-hero-chip{justify-content:center}
+  .ds-module-nav button.ds-module-link{flex:1 1 calc(50% - 5px);font-size:12px;min-height:42px}
+  .ds-page .card:not(.metric)>h2,.ds-page .card-head h2{font-size:16px;gap:8px}
+  .ds-page .card-head>div:first-child:has(>h2.has-ui-icon)>.hint{margin-left:0}
+  .ds-page .card{padding:13px}
+  .ds-page .card .controls>.field{flex:1 1 140px}
+ #generator .controls>.field:has(#mode),#mygames .controls>.field:has(#saveKind){flex:1 1 100%}
+  .ds-page .card .controls>.btn{flex:1 1 auto;max-width:100%}
+  .ds-page .metric{padding:11px;min-height:104px}
+  .ds-page .metric small{padding-right:0;font-size:11px;max-width:calc(100% - 26px)}
+  .ds-page .metric strong{font-size:24px}
+  .ds-page .metric>.ui-icon{width:25px;height:25px;padding:4px;top:10px;right:9px}
+  .ds-page .theory-tile,.ds-page .expert-result{padding:10px}
+}
+@media print{
+  .ds-module-nav{display:none!important}.ds-page .ds-hero{background:white!important;color:black!important;border:1px solid #ccc;box-shadow:none}
+  .ds-page .ds-hero h2,.ds-page .ds-hero .kicker,.ds-page .ds-hero p,.ds-page .ds-hero .sub,.ds-page .ds-hero .sim-hero-chip span,.ds-page .ds-hero .sim-hero-chip small{color:#222!important}
+  .ds-page .card{box-shadow:none}.ds-hero-icon{color:#28634d;border-color:#ccc;background:#f0f4f1}
+}

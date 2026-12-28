@@ -17,6 +17,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 */
 const uiIconMarkup: Readonly<Record<string,string>> = {
+  "chevron-left": "<path d=\"m15 18-6-6 6-6\" />",
+  "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" />\n  <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" />\n  <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />",
   "file-up": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" />\n  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />\n  <path d=\"M12 12v6\" />\n  <path d=\"m15 15-3-3-3 3\" />",
   "check-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"m9 12 2 2 4-4\" />",
   "plus-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"M8 12h8\" />\n  <path d=\"M12 8v8\" />",
@@ -92,7 +94,7 @@ const uiIconMarkup: Readonly<Record<string,string>> = {
 };
 (() => {
  const pageIcons: Readonly<Record<string,string>> = {overview:'layout-dashboard',dashboard:'chart-no-axes-combined',intelligence:'chart-bar',generator:'sparkles',conference:'list-checks',mygames:'bookmark',budget:'wallet',expert:'layers',models:'flask-conical',multigroup:'users-round',access:'shield-check',groups:'folder-clock',backtest:'history',simulation:'dice-5',history:'database',settings:'settings'};
- const idIcons: Readonly<Record<string,string>> = {cloudLogin:'log-in',cloudLogout:'log-out',cloudSignup:'user-plus',cloudRecover:'key-round',cloudConfig:'save',localLogin:'log-in',recoverySave:'save',recoveryCancel:'x',pgRefresh:'refresh-cw',pgManage:'users-round',pgTabRoles:'shield-check',pgTabUsers:'users-round',pgNew:'plus',pgDuplicate:'copy',pgSave:'save',pgReset:'x',pgDelete:'trash-2',pgAssign:'shield-check',pgRevoke:'user-round-x',mgSharePool:'message-circle',mgAllocSave:'save',mgPaySubmit:'upload',mgAdminPaySubmit:'upload',mgAck:'check-circle',generateBtn:'sparkles',optimizeBtn:'layers',gotoConference:'list-checks',gotoSave:'save',checkBtn:'check-circle',runHyp:'flask-conical',runForecast:'chart-line',btBtn:'play',simStart:'play'};
+ const idIcons: Readonly<Record<string,string>> = {cloudLogin:'log-in',cloudLogout:'log-out',cloudSignup:'user-plus',cloudRecover:'key-round',cloudConfig:'save',localLogin:'log-in',recoverySave:'save',recoveryCancel:'x',pgRefresh:'refresh-cw',pgManage:'users-round',pgTabRoles:'shield-check',pgTabUsers:'users-round',pgNew:'plus',pgDuplicate:'copy',pgSave:'save',pgReset:'x',pgDelete:'trash-2',pgAssign:'shield-check',pgRevoke:'user-round-x',mgSharePool:'message-circle',mgAllocSave:'save',mgPaySubmit:'upload',mgAdminPaySubmit:'upload',mgAck:'check-circle',generateBtn:'sparkles',optimizeBtn:'layers',gotoConference:'list-checks',gotoSave:'save',checkBtn:'check-circle',runHyp:'flask-conical',runForecast:'chart-line',btBtn:'play',simStart:'play',confRun:'list-checks',confCurrent:'folder-open',confSaved:'bookmark',confPrint:'printer',savedPrint:'printer',dashPrint:'printer',groupPrint:'printer',backupBtn:'download',budgetRun:'chart-bar',coverMeasure:'layers',coverSim:'play',closureRun:'clipboard-check',exactRun:'target',exactCompare:'layers',evoRun:'play',evoApply:'check-circle',mlRun:'flask-conical',dashUpdate:'refresh-cw',dashHistory:'database',gotoHistory:'database',settingsRestore:'folder-open',settingsLogin:'log-in',historyPrev:'chevron-left',historyNext:'chevron-right'};
  const attrIcons: Readonly<Record<string,string>> = {'data-mg-copy':'copy','data-mg-share':'message-circle','data-mg-invrevoke':'x','data-mg-revoke':'user-round-x','data-mg-preview':'eye','data-mg-download':'download','data-mg-confirm':'check-circle','data-mg-reject':'x','data-mg-retry':'upload','data-mg-finalize':'check','data-mg-cancel':'x','data-pg-user':'settings-2'};
  const nameOf = (el: HTMLElement): string | undefined => {
   if(el.dataset.icon) return el.dataset.icon;
@@ -115,13 +117,25 @@ const uiIconMarkup: Readonly<Record<string,string>> = {
   if(el.matches('summary, .card h2, .card h3')) {
    if(/comprovante|pagamento|pix/.test(text)) return 'receipt-text';
    if(/permissões|acessos/.test(text)) return 'shield-check';
-   if(/cotas|orçamento/.test(text)) return 'wallet';
-   if(/integrantes|usuários/.test(text)) return 'users-round';
-   if(/auditoria/.test(text)) return 'clipboard-list';
-   if(/jogos e acertos|bolões/.test(text)) return 'ticket';
-   if(/frequência|distribuição|comparar resultados/.test(text)) return 'chart-bar';
-   if(/histórico|base de dados/.test(text)) return 'database';
-   if(/gerar palpites|gerador/.test(text)) return 'sparkles';
+   if(/cotas|orçamento|limite|preço|planejador/.test(text)) return 'wallet';
+   if(/integrantes|usuários|participantes/.test(text)) return 'users-round';
+   if(/auditoria|validar|validação|fechamento/.test(text)) return 'clipboard-check';
+   if(/jogos e acertos|bolões|bolão/.test(text)) return 'ticket';
+   if(/frequência|distribuição|comparar resultados|trincas|pares|soma das dezenas|estimativas/.test(text)) return 'chart-bar';
+   if(/repetições|atualiza|sincroniza/.test(text)) return 'refresh-cw';
+   if(/histórico|base de dados|base da mega|base histórica|resultados da mega/.test(text)) return 'database';
+   if(/palpites gerados|gerar palpites|gerador|configuração dos palpites/.test(text)) return 'sparkles';
+   if(/salvar carteira|carteiras salvas|selecionar carteira/.test(text)) return 'bookmark';
+   if(/conferência|coincidências|acertos/.test(text)) return 'list-checks';
+   if(/probabilidade|probabilidades/.test(text)) return 'target';
+   if(/otimiza|cobertura|evolução/.test(text)) return 'layers';
+   if(/experimento|hipótese|simulação/.test(text)) return 'flask-conical';
+   if(/configura|publicação/.test(text)) return 'settings-2';
+   if(/desempenho|acompanhamento/.test(text)) return 'chart-line';
+   if(el.matches('.card h2')) {
+    const page=el.closest<HTMLElement>('.ds-page');
+    if(page?.dataset.moduleIcon) return page.dataset.moduleIcon;
+   }
   }
   return undefined;
  };

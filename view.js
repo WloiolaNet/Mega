@@ -11,7 +11,7 @@ const dateFmt=s=>s.split('-').reverse().join('/');
 const fmt=Lab.fmt, pct=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2});
 const balls=(a,common=[])=>a.map(n=>'<span class="ball'+(common.includes(n)?' common':'')+'">'+fmt(n)+'</span>').join('');
 const chosen=()=> $('window').value==='all'?rows:rows.slice(-Number($('window').value));
-const metric=(label,value,hint)=>'<div class="card metric"><small>'+label+'</small><strong>'+value+'</strong><div class="hint">'+hint+'</div></div>';
+const metric=(label,value,hint)=>{const key=String(label).toLowerCase(),icon=/probabilidade|chance|acertos/.test(key)?'target':/aguardando|atraso/.test(key)?'clock':/carteira|jogos/.test(key)?'bookmark':/concurso|ediç|sorteio/.test(key)?'database':/frequente|ocorrência|dezena/.test(key)?'chart-bar':'chart-line';return '<div class="card metric" data-icon="'+icon+'"><small>'+label+'</small><strong>'+value+'</strong><div class="hint">'+hint+'</div></div>'};
 const msg=(el,m)=>{el.innerHTML='';const d=document.createElement('div');d.className='notice';d.textContent=m;el.append(d)};
 function bar(label,n,max){return '<div class="barrow"><strong>'+label+'</strong><div class="track"><div class="fill" style="width:'+((max?n/max:0)*100)+'%"></div></div><span class="value">'+n+'</span></div>'}
 let historyPage=0;

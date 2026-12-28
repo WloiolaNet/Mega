@@ -15,6 +15,7 @@
   "files": [
     "modern_shell.ts",
     "group_layout.ts",
+    "design_system.ts",
     "ui_icons.ts",
     "receipt_controls.ts"
   ]
