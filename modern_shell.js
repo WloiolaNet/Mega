@@ -97,3 +97,273 @@
     document.documentElement.classList.add('modern-enabled');
     updateFilter();
 })();
+let mgUiActive = 'pools';
+let mgUiPending = null;
+const mgUiEl = (id) => document.getElementById(id);
+function mgUiAllowed(pane) {
+    if (pane === 'pools')
+        return true;
+    if (pane === 'audit')
+        return mgUiEl('mgAuditPanel')?.hidden === false;
+    if (mgUiEl('mgOwnerPanel')?.hidden !== false)
+        return false;
+    if (pane === 'members')
+        return mgUiEl('mgManageMembers')?.hidden === false || mgUiEl('mgAccessPanel')?.hidden === false;
+    return mgUiEl('mgPublishPanel')?.hidden === false;
+}
+function mgUiRefresh() {
+    if (mgUiPending) {
+        mgUiActive = mgUiPending;
+        mgUiPending = null;
+    }
+    if (!mgUiAllowed(mgUiActive))
+        mgUiActive = 'pools';
+    for (const button of document.querySelectorAll('[data-mg-tab]')) {
+        const pane = button.dataset.mgTab;
+        button.hidden = !mgUiAllowed(pane);
+        const selected = pane === mgUiActive;
+        button.setAttribute('aria-selected', String(selected));
+        button.tabIndex = selected ? 0 : -1;
+    }
+    for (const pane of document.querySelectorAll('[data-mg-pane]')) {
+        pane.classList.toggle('mg-pane-inactive', pane.dataset.mgPane !== mgUiActive);
+    }
+}
+function mgUiRequest(pane) { mgUiPending = pane; }
+function mgUiSelect(pane) { mgUiActive = mgUiAllowed(pane) ? pane : 'pools'; mgUiRefresh(); }
+function mgUiReset() { mgUiActive = 'pools'; mgUiPending = null; mgUiRefresh(); }
+(() => {
+    const tabs = Array.from(document.querySelectorAll('[data-mg-tab]'));
+    for (const tab of tabs) {
+        tab.addEventListener('click', () => mgUiSelect(tab.dataset.mgTab));
+        tab.addEventListener('keydown', (event) => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key))
+                return;
+            const visible = tabs.filter(t => !t.hidden && !t.disabled);
+            const i = visible.indexOf(tab);
+            if (i < 0 || !visible.length)
+                return;
+            const next = event.key === 'Home' ? visible[0] : event.key === 'End' ? visible[visible.length - 1] : visible[(i + (event.key === 'ArrowRight' ? 1 : -1) + visible.length) % visible.length];
+            if (next) {
+                event.preventDefault();
+                mgUiSelect(next.dataset.mgTab);
+                next.focus();
+            }
+        });
+    }
+    mgUiRefresh();
+})();
+/* Lucide static v0.456.0, ISC license.
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+*/
+const uiIconMarkup = {
+    "check-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"m9 12 2 2 4-4\" />",
+    "plus-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"M8 12h8\" />\n  <path d=\"M12 8v8\" />",
+    "layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" />\n  <rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" />\n  <rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" />\n  <rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />",
+    "chart-no-axes-combined": "<path d=\"M12 16v5\" />\n  <path d=\"M16 14v7\" />\n  <path d=\"M20 10v11\" />\n  <path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\" />\n  <path d=\"M4 18v3\" />\n  <path d=\"M8 14v7\" />",
+    "chart-bar": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" />\n  <path d=\"M7 16h8\" />\n  <path d=\"M7 11h12\" />\n  <path d=\"M7 6h3\" />",
+    "chart-pie": "<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\" />\n  <path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\" />",
+    "sparkles": "<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" />\n  <path d=\"M20 3v4\" />\n  <path d=\"M22 5h-4\" />\n  <path d=\"M4 17v2\" />\n  <path d=\"M5 18H3\" />",
+    "list-checks": "<path d=\"m3 17 2 2 4-4\" />\n  <path d=\"m3 7 2 2 4-4\" />\n  <path d=\"M13 6h8\" />\n  <path d=\"M13 12h8\" />\n  <path d=\"M13 18h8\" />",
+    "bookmark": "<path d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z\" />",
+    "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" />\n  <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />",
+    "layers": "<path d=\"m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z\" />\n  <path d=\"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65\" />\n  <path d=\"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65\" />",
+    "flask-conical": "<path d=\"M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2\" />\n  <path d=\"M8.5 2h7\" />\n  <path d=\"M7 16h10\" />",
+    "users-round": "<path d=\"M18 21a8 8 0 0 0-16 0\" />\n  <circle cx=\"10\" cy=\"8\" r=\"5\" />\n  <path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\" />",
+    "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />\n  <path d=\"m9 12 2 2 4-4\" />",
+    "folder-clock": "<circle cx=\"16\" cy=\"16\" r=\"6\" />\n  <path d=\"M7 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2\" />\n  <path d=\"M16 14v2l1 1\" />",
+    "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" />\n  <path d=\"M3 3v5h5\" />\n  <path d=\"M12 7v5l4 2\" />",
+    "dice-5": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" />\n  <path d=\"M16 8h.01\" />\n  <path d=\"M8 8h.01\" />\n  <path d=\"M8 16h.01\" />\n  <path d=\"M16 16h.01\" />\n  <path d=\"M12 12h.01\" />",
+    "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" />\n  <path d=\"M3 5V19A9 3 0 0 0 21 19V5\" />\n  <path d=\"M3 12A9 3 0 0 0 21 12\" />",
+    "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" />\n  <circle cx=\"12\" cy=\"12\" r=\"3\" />",
+    "user-round": "<circle cx=\"12\" cy=\"8\" r=\"5\" />\n  <path d=\"M20 21a8 8 0 0 0-16 0\" />",
+    "log-in": "<path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\" />\n  <polyline points=\"10 17 15 12 10 7\" />\n  <line x1=\"15\" x2=\"3\" y1=\"12\" y2=\"12\" />",
+    "log-out": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />\n  <polyline points=\"16 17 21 12 16 7\" />\n  <line x1=\"21\" x2=\"9\" y1=\"12\" y2=\"12\" />",
+    "user-plus": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" />\n  <circle cx=\"9\" cy=\"7\" r=\"4\" />\n  <line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\" />\n  <line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\" />",
+    "plus": "<path d=\"M5 12h14\" />\n  <path d=\"M12 5v14\" />",
+    "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" />\n  <path d=\"M21 3v5h-5\" />\n  <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" />\n  <path d=\"M8 16H3v5\" />",
+    "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\" />\n  <path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\" />",
+    "send": "<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\" />\n  <path d=\"m21.854 2.147-10.94 10.939\" />",
+    "mail": "<rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\" />\n  <path d=\"m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7\" />",
+    "ticket": "<path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\" />\n  <path d=\"M13 5v2\" />\n  <path d=\"M13 17v2\" />\n  <path d=\"M13 11v2\" />",
+    "clipboard-list": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" />\n  <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" />\n  <path d=\"M12 11h4\" />\n  <path d=\"M12 16h4\" />\n  <path d=\"M8 11h.01\" />\n  <path d=\"M8 16h.01\" />",
+    "settings-2": "<path d=\"M20 7h-9\" />\n  <path d=\"M14 17H5\" />\n  <circle cx=\"17\" cy=\"17\" r=\"3\" />\n  <circle cx=\"7\" cy=\"7\" r=\"3\" />",
+    "folder-open": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\" />",
+    "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />\n  <polyline points=\"7 10 12 15 17 10\" />\n  <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />",
+    "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />\n  <polyline points=\"17 8 12 3 7 8\" />\n  <line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />",
+    "file-check": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" />\n  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />\n  <path d=\"m9 15 2 2 4-4\" />",
+    "x": "<path d=\"M18 6 6 18\" />\n  <path d=\"m6 6 12 12\" />",
+    "external-link": "<path d=\"M15 3h6v6\" />\n  <path d=\"M10 14 21 3\" />\n  <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />",
+    "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <polyline points=\"12 6 12 12 16 14\" />",
+    "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" />\n  <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />",
+    "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"M12 16v-4\" />\n  <path d=\"M12 8h.01\" />",
+    "search": "<circle cx=\"11\" cy=\"11\" r=\"8\" />\n  <path d=\"m21 21-4.3-4.3\" />",
+    "key-round": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" />\n  <circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />",
+    "save": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" />\n  <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" />\n  <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" />",
+    "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" />\n  <path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />",
+    "trash-2": "<path d=\"M3 6h18\" />\n  <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" />\n  <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" />\n  <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" />\n  <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />",
+    "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" />\n  <circle cx=\"12\" cy=\"12\" r=\"3\" />",
+    "eye-off": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\" />\n  <path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" />\n  <path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" />\n  <path d=\"m2 2 20 20\" />",
+    "message-circle": "<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\" />",
+    "check": "<path d=\"M20 6 9 17l-5-5\" />",
+    "chevron-right": "<path d=\"m9 18 6-6-6-6\" />",
+    "chevron-down": "<path d=\"m6 9 6 6 6-6\" />",
+    "file-text": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" />\n  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />\n  <path d=\"M10 9H8\" />\n  <path d=\"M16 13H8\" />\n  <path d=\"M16 17H8\" />",
+    "receipt-text": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\" />\n  <path d=\"M14 8H8\" />\n  <path d=\"M16 12H8\" />\n  <path d=\"M13 16H8\" />",
+    "chart-line": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" />\n  <path d=\"m19 9-5 5-4-4-3 3\" />",
+    "circle-dollar-sign": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\" />\n  <path d=\"M12 18V6\" />",
+    "user-round-check": "<path d=\"M2 21a8 8 0 0 1 13.292-6\" />\n  <circle cx=\"10\" cy=\"8\" r=\"5\" />\n  <path d=\"m16 19 2 2 4-4\" />",
+    "user-round-x": "<path d=\"M2 21a8 8 0 0 1 11.873-7\" />\n  <circle cx=\"10\" cy=\"8\" r=\"5\" />\n  <path d=\"m17 17 5 5\" />\n  <path d=\"m22 17-5 5\" />",
+    "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" />\n  <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />",
+    "filter": "<polygon points=\"22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3\" />",
+    "play": "<polygon points=\"6 3 20 12 6 21 6 3\" />",
+    "square": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />",
+    "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />\n  <path d=\"m15 5 4 4\" />",
+    "archive": "<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" />\n  <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" />\n  <path d=\"M10 12h4\" />",
+    "file-spreadsheet": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" />\n  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />\n  <path d=\"M8 13h2\" />\n  <path d=\"M14 13h2\" />\n  <path d=\"M8 17h2\" />\n  <path d=\"M14 17h2\" />",
+    "clipboard-check": "<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\" />\n  <path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\" />\n  <path d=\"m9 14 2 2 4-4\" />",
+    "target": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <circle cx=\"12\" cy=\"12\" r=\"6\" />\n  <circle cx=\"12\" cy=\"12\" r=\"2\" />",
+    "grid-2x2": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />\n  <path d=\"M3 12h18\" />\n  <path d=\"M12 3v18\" />",
+    "minus": "<path d=\"M5 12h14\" />",
+    "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\" />\n  <path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\" />\n  <path d=\"M12 17h.01\" />",
+    "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />",
+    "file": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" />\n  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />"
+};
+(() => {
+    const pageIcons = { overview: 'layout-dashboard', dashboard: 'chart-no-axes-combined', intelligence: 'chart-bar', generator: 'sparkles', conference: 'list-checks', mygames: 'bookmark', budget: 'wallet', expert: 'layers', models: 'flask-conical', multigroup: 'users-round', access: 'shield-check', groups: 'folder-clock', backtest: 'history', simulation: 'dice-5', history: 'database', settings: 'settings' };
+    const idIcons = { cloudLogin: 'log-in', cloudLogout: 'log-out', cloudSignup: 'user-plus', cloudRecover: 'key-round', cloudConfig: 'save', localLogin: 'log-in', recoverySave: 'save', recoveryCancel: 'x', pgRefresh: 'refresh-cw', pgManage: 'users-round', pgTabRoles: 'shield-check', pgTabUsers: 'users-round', pgNew: 'plus', pgDuplicate: 'copy', pgSave: 'save', pgReset: 'x', pgDelete: 'trash-2', pgAssign: 'shield-check', pgRevoke: 'user-round-x', mgSharePool: 'message-circle', mgAllocSave: 'save', mgPaySubmit: 'upload', mgAdminPaySubmit: 'upload', mgAck: 'check-circle', generateBtn: 'sparkles', optimizeBtn: 'layers', gotoConference: 'list-checks', gotoSave: 'save', checkBtn: 'check-circle', runHyp: 'flask-conical', runForecast: 'chart-line', btBtn: 'play', simStart: 'play' };
+    const attrIcons = { 'data-mg-copy': 'copy', 'data-mg-share': 'message-circle', 'data-mg-invrevoke': 'x', 'data-mg-revoke': 'user-round-x', 'data-mg-preview': 'eye', 'data-mg-download': 'download', 'data-mg-confirm': 'check-circle', 'data-mg-reject': 'x', 'data-mg-retry': 'upload', 'data-mg-finalize': 'check', 'data-mg-cancel': 'x', 'data-pg-user': 'settings-2' };
+    const nameOf = (el) => {
+        if (el.dataset.icon)
+            return el.dataset.icon;
+        if (el.matches('h2,h3') && el.closest('.mg-section-heading'))
+            return undefined;
+        if (el.id && idIcons[el.id])
+            return idIcons[el.id];
+        for (const [attribute, name] of Object.entries(attrIcons))
+            if (el.hasAttribute(attribute))
+                return name;
+        const text = (el.textContent || '').trim().toLocaleLowerCase('pt-BR');
+        // Do not change the message itself or infer permissions. These rules select an icon only.
+        if (el.matches('button.btn, a.btn')) {
+            if (text.startsWith('exportar') || text.startsWith('baixar'))
+                return 'download';
+            if (text.startsWith('importar') || text.startsWith('carregar'))
+                return 'folder-open';
+            if (text.startsWith('salvar'))
+                return 'save';
+            if (text.startsWith('atualizar'))
+                return 'refresh-cw';
+            if (text.startsWith('excluir') || text.startsWith('remover'))
+                return 'trash-2';
+            if (text.startsWith('compartilhar') || text === 'whatsapp')
+                return 'message-circle';
+            if (text.startsWith('cancelar'))
+                return 'x';
+            if (text.startsWith('conferir') || text.startsWith('confirmar'))
+                return 'check-circle';
+            if (text.startsWith('copiar'))
+                return 'copy';
+        }
+        if (el.matches('summary, .card h2, .card h3')) {
+            if (/comprovante|pagamento|pix/.test(text))
+                return 'receipt-text';
+            if (/permissões|acessos/.test(text))
+                return 'shield-check';
+            if (/cotas|orçamento/.test(text))
+                return 'wallet';
+            if (/integrantes|usuários/.test(text))
+                return 'users-round';
+            if (/auditoria/.test(text))
+                return 'clipboard-list';
+            if (/jogos e acertos|bolões/.test(text))
+                return 'ticket';
+            if (/frequência|distribuição|comparar resultados/.test(text))
+                return 'chart-bar';
+            if (/histórico|base de dados/.test(text))
+                return 'database';
+            if (/gerar palpites|gerador/.test(text))
+                return 'sparkles';
+        }
+        return undefined;
+    };
+    const add = (el, name) => {
+        if (!Object.prototype.hasOwnProperty.call(uiIconMarkup, name))
+            return;
+        const prev = el.querySelector(':scope > svg.ui-icon');
+        if (prev?.getAttribute('data-ui-icon') === name)
+            return;
+        prev?.remove();
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'ui-icon');
+        svg.setAttribute('data-ui-icon', name);
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', '24');
+        svg.setAttribute('height', '24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.8');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        svg.innerHTML = uiIconMarkup[name]; // only the bundled, static library markup
+        el.prepend(svg);
+        el.classList.add('has-ui-icon');
+    };
+    for (const button of document.querySelectorAll('.nav button[data-page]')) {
+        const name = pageIcons[button.dataset.page || ''];
+        const span = button.querySelector(':scope > span');
+        if (name && span) {
+            span.textContent = '';
+            span.setAttribute('aria-hidden', 'true');
+            add(span, name);
+        }
+    }
+    const decorate = (root) => {
+        const selector = '[data-icon],button.btn,a.btn,.session-logout,[role=tab],summary,.card h2,.card h3';
+        const items = Array.from(root.querySelectorAll(selector));
+        if (root instanceof HTMLElement && root.matches(selector))
+            items.unshift(root);
+        for (const el of items) {
+            const name = nameOf(el);
+            if (name)
+                add(el, name);
+        }
+    };
+    decorate(document);
+    // Batch dynamically rendered buttons/headers without scanning the whole document on each mutation.
+    const pending = new Set();
+    let scheduled = false;
+    const observer = new MutationObserver(records => {
+        for (const record of records) {
+            if (record.target instanceof HTMLElement && record.target.matches('button,summary,h2,h3,[data-icon]'))
+                pending.add(record.target);
+            for (const node of record.addedNodes)
+                if (node instanceof HTMLElement)
+                    pending.add(node);
+        }
+        if (pending.size && !scheduled) {
+            scheduled = true;
+            requestAnimationFrame(() => { scheduled = false; const roots = [...pending]; pending.clear(); for (const root of roots)
+                if (root.isConnected)
+                    decorate(root); });
+        }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+})();

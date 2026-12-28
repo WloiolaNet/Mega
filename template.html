@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 7.2.0 MultiGroup</title>
+<title>MegaSena Lab 7.3.0 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">__DEPLOYMENT_CLOUD__</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -91,6 +91,7 @@ __ACCESS_STYLE__
 @media print{.auth-gate{display:none!important}}
 
 __MODERN_STYLE__
+__GROUP_DESIGN__
 </style>
 </head>
 <body>
@@ -121,7 +122,7 @@ __MODERN_STYLE__
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 7.2.0 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 7.3.0 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -151,10 +152,10 @@ __MODERN_STYLE__
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.2.0 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.3.0 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 7.2.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 7.3.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>

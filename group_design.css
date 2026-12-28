@@ -1,0 +1,138 @@
+/* 7.3 - Consistent line icons, compact group workspace and fixed sidebar chrome. */
+.ui-icon{display:inline-block;width:18px;height:18px;flex:none;vertical-align:middle;stroke:currentColor}
+.has-ui-icon:not(.mg-group-symbol):not(.mg-section-icon){gap:8px}
+button.has-ui-icon,a.btn.has-ui-icon{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button.has-ui-icon[hidden],a.btn.has-ui-icon[hidden]{display:none!important}
+h2.has-ui-icon,h3.has-ui-icon{display:flex;align-items:center;gap:9px}
+.card h2.has-ui-icon>.ui-icon,.card h3.has-ui-icon>.ui-icon{color:#168568;flex-shrink:0}
+summary.has-ui-icon>.ui-icon{margin:0 7px 2px 2px;vertical-align:middle;color:#087c61}
+.nav button span .ui-icon{width:17px;height:17px}
+.nav button span{background:none;border-radius:7px}
+.nav button.active span{background:#d4f6e8;color:#155b48}
+.nav button{gap:9px;min-height:37px;padding:8px 10px}
+.nav button .ui-icon{stroke-width:1.85}
+.brand .logo,.auth-brand .logo{font-size:21px}
+.btn.has-ui-icon .ui-icon,.session-logout .ui-icon{width:16px;height:16px}
+.expert-hero-code>.ui-icon{width:32px;height:32px;color:#88e2bc}
+#access .expert-hero{padding:20px 24px}
+#access .access-tabs button{display:inline-flex;gap:8px;align-items:center}
+#access .access-checks label{border-radius:10px;padding:12px 11px;align-items:center;min-height:52px}
+#access .access-checks label:has(input:checked){border-color:#72b79d;background:#e9f6ef;box-shadow:inset 0 0 0 1px #72b79d25}
+#access .access-role-item{padding:14px 13px}
+#access .access-role-item strong{display:flex;align-items:center;gap:7px}
+#access .access-role-item strong:before{content:"";width:9px;height:9px;border-radius:3px;background:#a4bcaf}
+#access .access-role-item[aria-pressed=true] strong:before{background:#08856a}
+#access .access-list .card-head{margin-bottom:12px}
+#access .access-context{padding:18px 21px}
+#access .access-actions{padding-top:12px;border-top:1px solid var(--line)}
+/* desktop: scroll just the navigation, keeping the signed-in account and tools reachable */
+@media(min-width:901px){
+ .sidebar{height:100dvh;overflow:hidden;min-height:0;display:flex}
+ .sidebar .brand,.session-account,.modern-search,.sidebar-footer{flex-shrink:0}
+ .sidebar .brand{margin-bottom:15px}
+ .sidebar .session-account{margin-bottom:12px}
+ .sidebar .nav{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;margin-top:8px;padding:0 3px 6px 0;scrollbar-width:thin;scrollbar-color:#466a5d transparent}
+ .sidebar .nav button,.nav-category{flex-shrink:0}
+ .sidebar .nav-category{margin:10px 8px 2px}
+ .sidebar-footer{margin-top:8px;padding-top:10px;line-height:1.5}
+}
+#multigroup{--mg-border:#dfe9e5}
+#multigroup .mg-context{padding:15px 19px;margin-bottom:16px}
+#multigroup .mg-context .mg-toolbar{margin:0;gap:13px}
+#multigroup .mg-context .mg-toolbar .field{flex:1 1 490px}
+#multigroup .mg-context #mgRefresh{margin-left:auto}
+#multigroup label{color:var(--ink);font-size:12px;font-weight:650}
+#multigroup input,#multigroup select,#multigroup textarea{border-color:#d9e4e0!important}
+#multigroup .mg-grid{margin-top:11px;gap:10px}
+#multigroup .mg-grid:has(> [hidden]){grid-template-columns:1fr}
+#multigroup .mg-create{margin:0;border:1px solid #d8e9df;background:#f6faf8;border-radius:10px;min-width:0}
+#multigroup .mg-create summary{list-style:none;padding:11px 13px;cursor:pointer;font-weight:700;color:#11634e;display:flex;align-items:center;gap:8px;font-size:13px}
+#multigroup .mg-create summary::-webkit-details-marker{display:none}
+#multigroup .mg-create summary:after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:auto;margin-right:4px}
+#multigroup .mg-create[open] summary:after{transform:rotate(225deg)}
+#multigroup .mg-entry-body{border-top:1px solid #e2ece6;padding:13px 15px}
+#multigroup .mg-entry-body p{margin:0 0 10px}
+#multigroup .mg-entry-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:12px}
+#multigroup .mg-entry-fields .field{min-width:0}
+.mg-group-header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;overflow:hidden;padding:22px 25px;background:linear-gradient(118deg,#123e34,#086d55);color:#fff;border-radius:17px;box-shadow:0 5px 16px #163e2820;margin-bottom:16px}
+.mg-group-identity{display:flex;align-items:center;gap:16px;min-width:0}
+.mg-group-symbol{width:56px;height:56px;border-radius:15px;background:#ffffff19;border:1px solid #ffffff30;display:grid;place-items:center;flex:none;color:#9ae6c5}
+.mg-group-symbol .ui-icon{width:30px;height:30px}
+.mg-group-identity h2{font-size:clamp(23px,2.9vw,31px);line-height:1.18;letter-spacing:-.65px;margin:0;overflow-wrap:anywhere}
+.mg-group-identity p{color:#d2ebe0;font-size:13px;margin:5px 0 8px;line-height:1.35}
+.mg-member-badge{display:inline-flex;align-items:center;gap:6px;font-weight:650;font-size:11px;line-height:1.35;color:#d8f7e8;background:#ffffff16;border:1px solid #ffffff20;padding:5px 9px;border-radius:7px}
+.mg-member-badge:before{content:"";width:6px;height:6px;border-radius:50%;background:#a2eac7}
+.mg-head-stats{display:grid;grid-template-columns:repeat(2,minmax(116px,1fr));gap:9px;flex:none}
+.mg-head-stat{border:1px solid #ffffff2e;border-radius:11px;background:#ffffff0d;padding:10px 14px;min-width:0}
+.mg-head-stat span{display:flex;align-items:center;gap:5px;color:#d3ede1;font-size:11px;line-height:1.3}
+.mg-head-stat .ui-icon{width:14px;height:14px}
+.mg-head-stat strong{display:block;font-size:27px;margin:4px 0 0;line-height:1.15;font-weight:760}
+.mg-tabbar{display:flex;align-items:center;flex-wrap:wrap;gap:5px;border:1px solid var(--mg-border);padding:5px;background:#fff;border-radius:12px;margin-bottom:16px}
+.mg-tabbar button{border:1px solid transparent;background:transparent;color:#527168;padding:10px 15px;font:inherit;font-size:13px;font-weight:670;border-radius:8px;min-height:42px;flex:1 1 125px;white-space:normal}
+.mg-tabbar button[aria-selected=true]{background:#e4f4eb;color:#09684f;border-color:#c6e5d5}
+.mg-tabbar button:hover:not([aria-selected=true]){background:#f0f6f2}
+.mg-tabbar button .ui-icon{width:18px;height:18px}
+#multigroup #mgOwnerPanel{display:contents}
+#multigroup .mg-pane-inactive{display:none!important}
+#multigroup .mg-members-grid{display:grid;grid-template-columns:minmax(270px,.8fr) minmax(0,1.2fr);gap:16px;align-items:start}
+#multigroup .mg-section-heading{display:flex;align-items:center;gap:11px;margin:0 0 15px;min-width:0}
+#multigroup .mg-section-heading h3{font-size:17px;margin:0;font-weight:730;line-height:1.3}
+#multigroup .mg-section-heading p{margin:3px 0 0;font-size:12px}
+.mg-section-icon{width:37px;height:37px;background:#e5f3eb;border:1px solid #d4e9df;border-radius:11px;color:#0e795e;display:grid;place-items:center;flex:none}
+.mg-section-icon .ui-icon{width:21px;height:21px}
+#multigroup .mg-invite-fields{display:grid;gap:12px}
+#multigroup .mg-invite-fields .btn{justify-self:stretch}
+#multigroup .mg-invite-card>.hint{margin:13px 0 0;line-height:1.45;font-size:12px}
+#multigroup .mg-invite-link{padding:10px 12px;margin:12px 0 0;background:#f6faf8;border-color:#dcebe2}
+#multigroup .mg-invites-card{margin-top:15px}
+#multigroup .mg-invites-card .mg-section-heading{margin-bottom:9px}
+#multigroup .mg-invites-card #mgInviteList>.hint{margin:0;padding:9px 12px;background:#f6faf8;border:1px dashed #d8e6de;border-radius:8px}
+#multigroup .mg-access-shortcut{margin-top:15px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+#multigroup .mg-access-shortcut .mg-section-heading{margin:0}
+#multigroup .mg-roster-card .tablewrap{border:1px solid #e2ebe6}
+#multigroup .mg-roster-card th{font-size:11px}
+#multigroup .mg-roster-card td{white-space:normal;vertical-align:middle}
+#multigroup .mg-roster-card .btn{font-size:11px;padding:6px 9px;min-height:34px;white-space:normal}
+.mg-person{display:flex;align-items:center;gap:8px;min-width:0}
+.mg-person strong{font-weight:650;overflow-wrap:anywhere}
+.mg-person-avatar{width:27px;height:27px;border-radius:50%;background:#e6f1eb;color:#176c55;display:grid;place-items:center;font-weight:800;flex-shrink:0;font-size:12px}
+.mg-role-chip{display:inline-block;border:1px solid #dce9e1;border-radius:7px;padding:4px 7px;background:#f3f8f5;color:#476a5c;font-size:11px;font-weight:650;line-height:1.3}
+.mg-role-owner{background:#e4f4eb;color:#0b674e;border-color:#c4e4d3}.mg-role-revoked{background:#fceeed;color:#9b4440;border-color:#f0d1ce}
+#multigroup .mg-publish summary{font-size:17px;font-weight:730;color:var(--ink);cursor:pointer;margin-bottom:15px}
+#multigroup .mg-publish-import{display:flex;align-items:end;gap:12px;background:#f2f8f4;border:1px solid #e0ebe4;padding:13px;border-radius:11px;margin-bottom:16px}
+#multigroup .mg-publish-import .field{min-width:0}
+#multigroup .mg-publish-fields{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.8fr);gap:12px;margin-bottom:13px}
+#multigroup .mg-publish-fields .field{min-width:0}
+#multigroup .mg-publish-actions{margin-top:12px;justify-content:flex-end}
+#multigroup .mg-pools-card .mg-toolbar{margin:0 0 17px}
+#multigroup .mg-pool-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;padding:13px 15px;background:#f5faf7;border:1px solid #dfebe4;border-radius:11px}
+#multigroup .mg-pool-heading h3{margin:0 0 3px;font-size:18px;line-height:1.25}
+#multigroup .mg-pool-heading .hint{margin:0;font-size:12px}
+.mg-result-chip{display:inline-flex;align-items:center;gap:5px;background:#fff5df;color:#805d1b;border:1px solid #f0e3bf;padding:6px 9px;border-radius:8px;font-size:11px;font-weight:660}
+.mg-result-chip .ui-icon{width:14px;height:14px}.mg-result-ready{background:#e5f6eb;color:#146b4e;border-color:#cbe8d7}
+#multigroup .mg-details{border-color:#dfe9e2;padding:14px 15px}
+#multigroup .mg-details summary{color:#176f57;font-size:14px}
+#multigroup .mg-details[open] summary{padding-bottom:10px;border-bottom:1px solid #e4eee8;margin-bottom:12px}
+#multigroup .mg-statrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+#multigroup .mg-statrow .theory-tile{background:#f5faf7;border-color:#dcebe2;padding:12px 13px;border-radius:11px;min-width:0}
+#multigroup .mg-statrow .theory-tile strong{font-size:clamp(17px,2vw,23px);overflow-wrap:anywhere;line-height:1.3}
+#multigroup #mgStatus{font-size:12px;border-radius:9px;background:#f4f7f5;color:#527064;border:1px solid #e0e9e3}
+@media(max-width:1150px){#multigroup .mg-members-grid{grid-template-columns:1fr}.mg-head-stats{grid-template-columns:repeat(2,minmax(92px,1fr))}}
+@media(max-width:900px){
+ .mg-group-header{padding:16px;gap:14px;align-items:stretch;flex-direction:column}.mg-group-symbol{width:45px;height:45px}.mg-group-symbol .ui-icon{width:25px;height:25px}
+ .mg-group-identity h2{font-size:25px}.mg-head-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #multigroup .mg-context{padding:14px}#multigroup .mg-context .mg-toolbar .field{flex:1 1 100%}#multigroup .mg-context #mgRefresh{margin-left:0}
+ #multigroup .mg-entry-fields,#multigroup .mg-publish-fields{grid-template-columns:1fr}
+ #multigroup .mg-entry-fields .btn{justify-self:stretch}
+ #multigroup .mg-publish-import{flex-wrap:wrap}#multigroup .mg-publish-import .field{flex:1 1 100%}
+ #multigroup .mg-tabbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #multigroup .mg-tabbar button{font-size:12px;padding:9px 7px}
+ #multigroup .mg-tabbar button:only-of-type{grid-column:1/-1}
+ #multigroup .mg-tabbar:has(> button[hidden]):not(:has(> button[data-mg-tab=members]:not([hidden]),> button[data-mg-tab=publish]:not([hidden]),> button[data-mg-tab=audit]:not([hidden]))){grid-template-columns:1fr}
+ #multigroup .mg-access-shortcut{align-items:stretch;flex-direction:column}#multigroup .mg-statrow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #multigroup .mg-roster-card .tablewrap{overflow-x:auto}
+ #multigroup .mg-group-identity p{font-size:12px}
+ #access .access-tabs button .ui-icon{width:15px;height:15px}
+}
+@media(max-width:420px){#multigroup .mg-group-header{padding:14px}.mg-head-stat{padding:10px}.mg-head-stat span{font-size:10px}.mg-head-stat strong{font-size:24px}.mg-tabbar button{gap:5px!important}#multigroup .mg-section-heading h3{font-size:16px}.mg-person-avatar{display:none}#multigroup .mg-roster-card th,#multigroup .mg-roster-card td{padding:9px 6px}#multigroup .mg-role-chip{font-size:10px}}
+@media print{.mg-tabbar,.mg-create,.mg-context,.mg-pane-inactive,#mgOwnerPanel{display:none!important}.mg-group-header{color:#000;background:white;box-shadow:none;border:1px solid #aaa}.mg-group-identity p,.mg-head-stat span{color:#333}.mg-member-badge{color:#333}.mg-head-stat{border-color:#999}}

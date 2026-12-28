@@ -1,28 +1,56 @@
 <section class="section" id="multigroup">
- <div class="expert-hero"><div><div class="kicker">MegaSena Lab MultiGroup</div><h2>Meus grupos</h2><p>Consulte os bolões privados e as informações autorizadas para sua conta.</p></div><span class="expert-hero-code">7</span></div>
- <div class="card" id="mgAuth"><div class="card-head"><div><h2>Conta individual</h2><p id="mgAuthText" class="hint">Entre para acessar os seus grupos.</p></div><button id="mgLogin" class="btn">Entrar / criar conta</button></div></div>
+ <div class="card" id="mgAuth"><div class="card-head"><div><h2 data-icon="user-round">Conta individual</h2><p id="mgAuthText" class="hint">Entre para acessar os seus grupos.</p></div><button id="mgLogin" class="btn" data-icon="log-in">Entrar / criar conta</button></div></div>
  <div id="mgArea" hidden>
-  <div class="mg-toolbar"><div class="field"><label for="mgGroup">Grupo privado</label><select id="mgGroup"><option value="">Selecione um grupo</option></select></div><button id="mgRefresh" class="btn secondary">Atualizar grupos</button><button id="mgLogout" hidden class="btn secondary">Sair</button></div>
-  <div class="mg-grid" id="mgEntryCards">
-   <div class="card" id="mgCreateCard" hidden><h2>Criar grupo</h2><label for="mgNewName">Nome do grupo</label><input id="mgNewName" maxlength="100" placeholder="Grupo Amigos"><label for="mgNewNick">Seu nome de exibição</label><input id="mgNewNick" maxlength="80" placeholder="Seu apelido"><button id="mgCreate" class="btn">Criar grupo privado</button></div>
-   <div class="card" id="mgJoinCard" hidden><h2>Entrar com convite antigo</h2><p class="hint">Convites direcionados ao seu e-mail são aceitos automaticamente ao entrar.</p><label for="mgInviteCode">Código de convite individual</label><input id="mgInviteCode" maxlength="36" placeholder="Código recebido"><label for="mgJoinNick">Seu nome de exibição</label><input id="mgJoinNick" maxlength="80" placeholder="Seu apelido"><button id="mgJoin" class="btn">Participar do grupo</button></div>
+  <div class="card mg-context">
+   <div class="mg-toolbar"><div class="field"><label for="mgGroup">Grupo privado</label><select id="mgGroup"><option value="">Selecione um grupo</option></select></div><button id="mgRefresh" class="btn secondary" data-icon="refresh-cw">Atualizar grupos</button><button id="mgLogout" hidden class="btn secondary" data-icon="log-out">Sair</button></div>
+   <div class="mg-grid" id="mgEntryCards">
+    <details class="mg-create" id="mgCreateCard" hidden><summary data-icon="plus-circle">Criar grupo privado</summary><div class="mg-entry-body"><div class="mg-entry-fields"><div class="field"><label for="mgNewName">Nome do grupo</label><input id="mgNewName" maxlength="100" placeholder="Grupo Amigos"></div><div class="field"><label for="mgNewNick">Seu nome de exibição</label><input id="mgNewNick" maxlength="80" placeholder="Seu apelido"></div><button id="mgCreate" class="btn" data-icon="plus">Criar grupo privado</button></div></div></details>
+    <details class="mg-create" id="mgJoinCard" hidden><summary data-icon="link">Entrar com convite antigo</summary><div class="mg-entry-body"><p class="hint">Convites direcionados ao seu e-mail são aceitos automaticamente ao entrar.</p><div class="mg-entry-fields"><div class="field"><label for="mgInviteCode">Código de convite individual</label><input id="mgInviteCode" maxlength="36" placeholder="Código recebido"></div><div class="field"><label for="mgJoinNick">Seu nome de exibição</label><input id="mgJoinNick" maxlength="80" placeholder="Seu apelido"></div><button id="mgJoin" class="btn" data-icon="user-plus">Participar do grupo</button></div></div></details>
+   </div>
   </div>
   <div id="mgGroupPanel" hidden>
-   <div class="card" style="margin-top:16px"><div class="card-head"><div><h2 id="mgGroupName">Grupo</h2><p class="hint" id="mgRole"></p></div><span class="pro-tag" id="mgMemberCount"></span></div>
-   <div id="mgOwnerPanel" hidden>
-<div id="mgManageMembers" hidden>
-    <h3>Integrantes e convites</h3><div class="controls"><div class="field"><label for="mgInviteEmail">E-mail do convidado</label><input id="mgInviteEmail" type="email" maxlength="254" placeholder="integrante@exemplo.com"></div><div class="field"><label for="mgInviteName">Nome de exibição (opcional)</label><input id="mgInviteName" maxlength="80" placeholder="Nome do integrante"></div><button id="mgMakeEmailInvite" class="btn">Convidar por e-mail</button></div><p class="hint">O convidado entra com a conta confirmada deste e-mail e é associado automaticamente ao grupo. O convite vale por 7 dias. Envie o link pelo WhatsApp se desejar.</p><details class="mg-details"><summary>Convite individual por link (sem e-mail)</summary><div class="controls"><button id="mgMakeInvite" class="btn secondary">Gerar convite individual</button></div><p class="hint">Quem receber esse link poderá usá-lo uma única vez. Prefira o convite direcionado ao e-mail.</p></details>
-    <div id="mgInviteList"></div><div id="mgMembers"></div></div>
-<div id="mgAccessPanel" hidden class="mg-item"><div class="card-head"><div><h3>Grupos de permissões</h3><p class="hint">Defina perfis reutilizáveis e associe os usuários.</p></div><button id="mgOpenAccess" class="btn secondary" type="button">Administrar acessos</button></div></div>
-    <details id="mgPublishPanel" class="mg-details" hidden><summary>Novo bolão do grupo</summary><label for="mgSavedPortfolio">Importar carteira salva neste dispositivo</label><select id="mgSavedPortfolio"><option value="">Selecione uma carteira</option></select><button id="mgImportSaved" class="btn secondary" style="margin:8px 0">Carregar carteira salva</button><label for="mgPoolName">Nome</label><input id="mgPoolName" maxlength="100" placeholder="Mega da Virada 2026"><div class="controls"><div class="field"><label for="mgPoolKind">Concurso</label><select id="mgPoolKind"><option value="virada">Mega da Virada</option><option value="all">Mega-Sena</option></select></div><div class="field"><label for="mgPoolTarget">Ano / número do concurso</label><input id="mgPoolTarget" type="number" min="1" max="100000"></div></div><label for="mgPoolGames">Jogos (uma linha por jogo)</label><textarea id="mgPoolGames" rows="4" placeholder="01 02 03 04 05 06"></textarea><div class="controls"><button id="mgUseGames" class="btn secondary">Importar palpites atuais</button><button id="mgCreatePool" class="btn">Publicar bolão privado</button></div><p class="hint">Os integrantes verão os jogos. O registro não é comprovante de aposta oficial.</p></details>
+   <div class="mg-group-header">
+    <div class="mg-group-identity"><div class="mg-group-symbol" data-icon="users-round" aria-hidden="true"></div><div><h2 id="mgGroupName">Grupo</h2><p id="mgRole"></p><span class="mg-member-badge" id="mgMemberCount"></span></div></div>
+    <div class="mg-head-stats"><div class="mg-head-stat"><span data-icon="ticket">Bolões disponíveis</span><strong id="mgPoolCount">0</strong></div><div class="mg-head-stat"><span data-icon="list-checks">Jogos publicados</span><strong id="mgGameCount">0</strong></div></div>
    </div>
-   <div id="mgAuditPanel" hidden><details class="mg-details"><summary>Auditoria do grupo</summary><div id="mgAuditList"></div></details></div><h3>Bolões do grupo</h3><div class="mg-toolbar"><div class="field"><label for="mgPool">Bolão</label><select id="mgPool"><option value="">Selecione um bolão</option></select></div><button id="mgRefreshPool" class="btn secondary">Atualizar bolão</button></div><div id="mgPoolDetail"></div></div>
+   <div class="mg-tabbar" role="tablist" aria-label="Módulos do grupo">
+    <button type="button" role="tab" id="mgTabPools" data-mg-tab="pools" data-icon="ticket" aria-controls="mgPanePools" aria-selected="true">Bolões</button>
+    <button type="button" role="tab" id="mgTabMembers" data-mg-tab="members" data-icon="users-round" aria-controls="mgPaneMembers" aria-selected="false" hidden>Integrantes</button>
+    <button type="button" role="tab" id="mgTabPublish" data-mg-tab="publish" data-icon="plus-circle" aria-controls="mgPanePublish" aria-selected="false" hidden>Novo bolão</button>
+    <button type="button" role="tab" id="mgTabAudit" data-mg-tab="audit" data-icon="clipboard-list" aria-controls="mgAuditPanel" aria-selected="false" hidden>Auditoria</button>
+   </div>
+   <div id="mgOwnerPanel" hidden>
+    <div id="mgPaneMembers" data-mg-pane="members" role="tabpanel" aria-labelledby="mgTabMembers">
+     <div id="mgManageMembers" hidden>
+      <div class="mg-members-grid">
+       <div class="card mg-invite-card">
+        <div class="mg-section-heading"><span class="mg-section-icon" data-icon="user-plus" aria-hidden="true"></span><div><h3>Convidar integrante</h3><p class="hint">Convite válido por 7 dias.</p></div></div>
+        <div class="mg-invite-fields"><div class="field"><label for="mgInviteEmail">E-mail do convidado</label><input id="mgInviteEmail" type="email" maxlength="254" placeholder="integrante@exemplo.com"></div><div class="field"><label for="mgInviteName">Nome de exibição (opcional)</label><input id="mgInviteName" maxlength="80" placeholder="Nome do integrante"></div><button id="mgMakeEmailInvite" class="btn" data-icon="send">Convidar por e-mail</button></div>
+        <p class="hint">O convidado é associado ao grupo automaticamente ao entrar com a conta deste e-mail confirmado.</p>
+        <details class="mg-details mg-invite-link"><summary data-icon="link">Convite individual por link</summary><div class="controls"><button id="mgMakeInvite" class="btn secondary" data-icon="link">Gerar convite individual</button></div><p class="hint">Link de uso único. Prefira o convite direcionado ao e-mail.</p></details>
+       </div>
+       <div class="card mg-roster-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="users-round" aria-hidden="true"></span><div><h3>Integrantes do grupo</h3><p class="hint">Acessos e situação dos integrantes.</p></div></div><div id="mgMembers"></div></div>
+      </div>
+      <div class="card mg-invites-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="mail" aria-hidden="true"></span><div><h3>Convites pendentes</h3></div></div><div id="mgInviteList"></div></div>
+     </div>
+     <div id="mgAccessPanel" hidden class="card mg-access-shortcut"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="shield-check" aria-hidden="true"></span><div><h3>Grupos de permissões</h3><p class="hint">Defina perfis e associe os usuários.</p></div></div><button id="mgOpenAccess" class="btn secondary" type="button" data-icon="settings-2">Administrar acessos</button></div>
+    </div>
+    <div id="mgPanePublish" data-mg-pane="publish" role="tabpanel" aria-labelledby="mgTabPublish">
+     <details id="mgPublishPanel" class="card mg-publish" hidden open><summary data-icon="ticket">Novo bolão do grupo</summary>
+      <div class="mg-publish-import"><div class="field"><label for="mgSavedPortfolio">Importar carteira salva neste dispositivo</label><select id="mgSavedPortfolio"><option value="">Selecione uma carteira</option></select></div><button id="mgImportSaved" class="btn secondary" data-icon="folder-open">Carregar carteira salva</button></div>
+      <div class="mg-publish-fields"><div class="field"><label for="mgPoolName">Nome do bolão</label><input id="mgPoolName" maxlength="100" placeholder="Mega da Virada 2026"></div><div class="field"><label for="mgPoolKind">Concurso</label><select id="mgPoolKind"><option value="virada">Mega da Virada</option><option value="all">Mega-Sena</option></select></div><div class="field"><label for="mgPoolTarget">Ano / número do concurso</label><input id="mgPoolTarget" type="number" min="1" max="100000"></div></div>
+      <div class="field"><label for="mgPoolGames">Jogos (uma linha por jogo)</label><textarea id="mgPoolGames" rows="5" placeholder="01 02 03 04 05 06"></textarea></div><div class="controls mg-publish-actions"><button id="mgUseGames" class="btn secondary" data-icon="download">Importar palpites atuais</button><button id="mgCreatePool" class="btn" data-icon="upload">Publicar bolão privado</button></div><p class="hint">Os integrantes verão os jogos. O registro não é comprovante de aposta oficial.</p>
+     </details>
+    </div>
+   </div>
+   <div id="mgAuditPanel" data-mg-pane="audit" role="tabpanel" aria-labelledby="mgTabAudit" hidden><div class="card"><details class="mg-details" open><summary data-icon="clipboard-list">Auditoria do grupo</summary><div id="mgAuditList"></div></details></div></div>
+   <div id="mgPanePools" data-mg-pane="pools" role="tabpanel" aria-labelledby="mgTabPools" class="card mg-pools-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="ticket" aria-hidden="true"></span><div><h3>Bolões do grupo</h3></div></div><div class="mg-toolbar"><div class="field"><label for="mgPool">Bolão</label><select id="mgPool"><option value="">Selecione um bolão</option></select></div><button id="mgRefreshPool" class="btn secondary" data-icon="refresh-cw">Atualizar bolão</button></div><div id="mgPoolDetail"></div></div>
   </div>
  </div>
  <dialog id="mgReceiptDialog" aria-labelledby="mgReceiptTitle">
-  <div class="card-head"><div><h2 id="mgReceiptTitle">Comprovante privado</h2><p id="mgReceiptInfo" class="hint"></p></div><button id="mgReceiptClose" class="btn secondary" aria-label="Fechar comprovante">Fechar</button></div>
+  <div class="card-head"><div><h2 id="mgReceiptTitle" data-icon="file-check">Comprovante privado</h2><p id="mgReceiptInfo" class="hint"></p></div><button id="mgReceiptClose" class="btn secondary" aria-label="Fechar comprovante" data-icon="x">Fechar</button></div>
   <div id="mgReceiptPreview"></div>
-  <div class="controls"><a id="mgReceiptOpen" class="btn secondary" target="_blank" rel="noopener noreferrer" hidden>Abrir PDF no navegador</a><a id="mgReceiptDownload" class="btn">Baixar arquivo original</a></div>
+  <div class="controls"><a id="mgReceiptOpen" class="btn secondary" target="_blank" rel="noopener noreferrer" hidden data-icon="external-link">Abrir PDF no navegador</a><a id="mgReceiptDownload" class="btn" data-icon="download">Baixar arquivo original</a></div>
   <p class="hint">Exibição local após autorização; fechar encerra a prévia. O arquivo baixado permanece no seu dispositivo.</p>
  </dialog>
  <div id="mgStatus" class="notice" role="status">O acesso aos dados de grupos exige login.</div>

@@ -42,6 +42,25 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  }
  const wait=(p,txt)=>p.waitForFunction(t=>document.querySelector('#pgStatus').textContent.includes(t),txt);
  const a=await login(A),b=await login(B,390);
+ // 7.3 — group workspace, responsive tabs and icons.
+ assert.equal(await a.locator('#mgPoolCount').textContent(),'1');
+ assert.equal(await a.locator('#mgGameCount').textContent(),'1');
+ assert.equal(await a.locator('#mgCreateCard').evaluate(e=>e.open),false);
+ assert.equal(await a.locator('[data-mg-tab]:not([hidden])').count(),4);
+ assert.equal(await b.locator('[data-mg-tab]:not([hidden])').count(),1);
+ await b.evaluate(()=>mgUiSelect('members'));assert.equal(await b.locator('#mgTabPools').getAttribute('aria-selected'),'true');
+ assert.ok(await b.locator('#mgManageMembers').isHidden());
+ await a.locator('#mgTabMembers').click();
+ assert.ok(await a.locator('#mgManageMembers').isVisible());assert.ok(await a.locator('#mgPanePools').isHidden());
+ assert.ok(await a.locator('#mgTabMembers svg').isVisible());assert.ok(await a.locator('#mgMakeEmailInvite svg').isVisible());
+ await a.evaluate(()=>window.scrollTo(0,0));await a.screenshot({path:'/tmp/mega73-members.png'});
+ await a.locator('#mgTabMembers').press('ArrowRight');assert.equal(await a.locator('#mgTabPublish').getAttribute('aria-selected'),'true');assert.ok(await a.locator('#mgPublishPanel').isVisible());
+ await a.screenshot({path:'/tmp/mega73-publish.png'});
+ await a.click('#mgTabAudit');assert.ok(await a.locator('#mgAuditPanel').isVisible());
+ await a.click('#mgTabPools');assert.ok(await a.locator('#mgPanePools').isVisible());await a.evaluate(()=>window.scrollTo(0,0));await a.screenshot({path:'/tmp/mega73-pools.png'});
+ await a.setViewportSize({width:390,height:844});await a.click('#mgTabMembers');await a.evaluate(()=>window.scrollTo(0,0));
+ assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await a.screenshot({path:'/tmp/mega73-mobile.png'});
+ await a.setViewportSize({width:1440,height:900});await a.click('#mgTabPools');
  // 7.2 — navigation search, restricted account, keyboard and no overflow.
  assert.ok(await a.locator('#modernNavFilter').isVisible());await a.fill('#modernNavFilter','administracao');
  assert.ok(await a.locator('[data-page=access]').isVisible());assert.ok(await a.locator('[data-page=generator]').isHidden());

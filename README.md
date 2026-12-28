@@ -1,4 +1,6 @@
-# MegaSena Lab 7.2.0 MultiGroup
+# MegaSena Lab 7.3.0 MultiGroup
+
+**Novidades 7.3.0:** [nova área de grupos, ícones Lucide e layout responsivo](README_7_3.md). Sem nova migração SQL.
 
 **Novidades 7.2.0:** [interface modernizada e TypeScript](README_7_2.md). Não requer migração SQL adicional.
 

@@ -82,7 +82,7 @@ async function pgLoad(s,e){
 function pgOpen(){if(!cloudSession)return;if(pgSession&&pgSession!==cloudSession)pgClear();pgAct(pgLoad)}
 $('pgGroup').onchange=()=>{pgGroupId=$('pgGroup').value;pgRoleId='';pgAct(pgReadGroup)};
 $('pgRefresh').onclick=()=>pgAct(pgLoad);
-$('pgManage').onclick=()=>{if(!pgOwnerGroup())return;mgPendingGroup=pgGroupId;mgPendingPool=null;setPage('multigroup')};
+$('pgManage').onclick=()=>{if(!pgOwnerGroup())return;mgPendingGroup=pgGroupId;mgPendingPool=null;if(typeof mgUiRequest==='function')mgUiRequest('members');setPage('multigroup')};
 $('pgTabRoles').onclick=()=>pgSwitch('roles');$('pgTabUsers').onclick=()=>pgSwitch('users');
 $('pgNew').onclick=()=>pgEditor(null);$('pgDuplicate').onclick=()=>pgEditor(pgRole(),true);$('pgReset').onclick=()=>pgEditor(pgRole());
 $('pgActions').onchange=pgWarn;$('pgMenus').onchange=pgWarn;
