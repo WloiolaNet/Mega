@@ -2,7 +2,7 @@ from pathlib import Path
 import json, re
 p=Path(__file__).resolve().parent
 s=(p/'template.html').read_text(encoding='utf-8')
-tags=[('__DATA__','dados/mega_da_virada.csv'),('__FULL_DATA__','dados/megasena_completa.csv'),('__ENGINE__','engine.js'),('__ANALYTICS__','analytics.js'),('__PROFESSIONAL__','professional.js'),('__EXPERT__','expert.js'),('__VIEW__','view.js'),('__PRO_VIEW__','pro_view.js'),('__EXPERT_VIEW__','expert_view.js'),('__MULTI_SECTION__','multi_section.html'),('__MULTI_STYLE__','multi_style.css'),('__MULTI_VIEW__','multi_view.js'),('__ACCESS_SECTION__','access_section.html'),('__ACCESS_STYLE__','access_style.css'),('__ACCESS_VIEW__','access_view.js')]
+tags=[('__DATA__','dados/mega_da_virada.csv'),('__FULL_DATA__','dados/megasena_completa.csv'),('__ENGINE__','engine.js'),('__ANALYTICS__','analytics.js'),('__PROFESSIONAL__','professional.js'),('__EXPERT__','expert.js'),('__VIEW__','view.js'),('__PRO_VIEW__','pro_view.js'),('__EXPERT_VIEW__','expert_view.js'),('__MULTI_SECTION__','multi_section.html'),('__MULTI_STYLE__','multi_style.css'),('__MULTI_VIEW__','multi_view.js'),('__ACCESS_SECTION__','access_section.html'),('__ACCESS_STYLE__','access_style.css'),('__ACCESS_VIEW__','access_view.js'),('__MODERN_STYLE__','modern_style.css'),('__MODERN_SHELL__','modern_shell.js')]
 for tag,file in tags:
     s=s.replace(tag,(p/file).read_text(encoding='utf-8'))
 config_file=p/'public-config.json'

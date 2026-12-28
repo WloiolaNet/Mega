@@ -1,4 +1,6 @@
-# MegaSena Lab 7.1.0 MultiGroup
+# MegaSena Lab 7.2.0 MultiGroup
+
+**Novidades 7.2.0:** [interface modernizada e TypeScript](README_7_2.md). Não requer migração SQL adicional.
 
 **Novidades 7.1.0:** [Administração de acessos e grupos de permissões](README_7_1.md). Aplicar migration_7_1.sql depois da migração 7.0.4 e antes de publicar o novo HTML.
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 7.1.0 MultiGroup</title>
+<title>MegaSena Lab 7.2.0 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">__DEPLOYMENT_CLOUD__</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -90,10 +90,15 @@ __ACCESS_STYLE__
 @media(max-width:700px){.auth-gate{padding:18px 12px;align-items:center}.auth-card{padding:24px 20px;border-radius:18px}.auth-brand{margin-bottom:22px}.auth-card h1{font-size:26px}.session-account{margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px}.session-identity{flex:1}.session-logout{flex-shrink:0;padding:8px 13px}.sidebar .brand{margin-bottom:10px}}
 @media print{.auth-gate{display:none!important}}
 
+__MODERN_STYLE__
 </style>
 </head>
 <body>
 <div id="loginGate" class="auth-gate">
+  <div class="auth-feature" aria-hidden="true">
+      <div class="login-art"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-tile"><span class="art-glyph"></span><div class="art-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="art-balls"><b></b><b></b><b></b><b></b><b></b><b></b></div></div></div>
+      <div class="auth-feature-copy"><div class="feature-rule"></div><h2>Seus grupos.<br>Seus resultados.</h2><p>Organize e confira seus bolões com segurança.</p></div>
+    </div>
   <div class="auth-card">
     <div class="auth-brand"><div class="logo">7</div><div><strong>MegaSena Lab</strong><small>Mega-Sena &amp; Mega da Virada</small></div></div>
     <div id="loginContent">
@@ -116,19 +121,20 @@ __ACCESS_STYLE__
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 7.1.0 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 7.2.0 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
 <div class="shell" id="appShell" hidden inert>
 <aside class="sidebar">
-<div class="brand"><div class="logo">7</div><div><strong>MegaSena Lab</strong><small>Mega-Sena & Mega da Virada</small></div></div>
+<div class="brand"><div class="logo">7</div><div><strong>MegaSena Lab</strong><small>Mega-Sena & Mega da Virada</small></div><button class="modern-menu-toggle" id="modernMenuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="modernNav"><span aria-hidden="true" class="hamburger"><i></i><i></i><i></i></span> Menu</button></div>
 <div id="sessionAccount" class="session-account">
 <div class="session-identity"><div class="session-avatar" id="sessionInitial" aria-hidden="true">—</div><div class="session-text"><div class="session-label" id="sessionLabel">Conta conectada</div><strong id="sessionEmail">—</strong></div></div>
 <button type="button" class="session-logout" id="cloudLogout" disabled>Sair</button><button class="session-logout" id="localLogin" type="button" hidden>Entrar</button>
 </div>
 <div class="mobile-menu"><label for="mobilePage">Módulo</label><select id="mobilePage" aria-label="Módulo do aplicativo"><option value="overview">Visão geral</option><option value="dashboard">Painel de desempenho</option><option value="intelligence">Inteligência estatística</option><option value="generator">Gerar palpites</option><option value="conference">Conferência de palpites</option><option value="mygames">Meus palpites</option><option value="budget">Cobertura e orçamento</option><option value="expert">Laboratório de cobertura</option><option value="models">Laboratório de modelos</option><option value="multigroup">Meus grupos</option><option value="access" hidden>Administração de acessos</option><option value="groups">Bolões locais / legados</option><option value="backtest">Teste retrospectivo</option><option value="simulation">Monte Carlo</option><option value="history">Base histórica</option><option value="settings">Configurações</option></select></div>
-<nav class="nav" aria-label="Menu principal">
+<div id="modernSearch" class="modern-search"><label class="sr-only" for="modernNavFilter">Buscar módulo</label><span aria-hidden="true" class="search-icon"></span><input id="modernNavFilter" type="search" placeholder="Buscar módulo" autocomplete="off"><button id="modernSearchClear" type="button" aria-label="Limpar busca" hidden>×</button></div>
+<nav class="nav" id="modernNav" aria-label="Menu principal">
 <button class="active" data-page="overview"><span>◈</span>Visão geral</button>
 <button data-page="dashboard"><span>▥</span>Painel de desempenho</button>
 <button data-page="intelligence"><span>✧</span>Inteligência estatística</button>
@@ -144,10 +150,11 @@ __ACCESS_STYLE__
 <button data-page="history"><span>▤</span>Base histórica</button>
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.1.0 MultiGroup</div>
+<p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.2.0 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 7.1.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 7.2.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -315,5 +322,6 @@ __ACCESS_SECTION__
 <script>__EXPERT_VIEW__</script>
 <script>__MULTI_VIEW__</script>
 <script>__ACCESS_VIEW__</script>
+<script>__MODERN_SHELL__</script>
 <script>if(location.protocol==="https:" && "serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
 </body></html>

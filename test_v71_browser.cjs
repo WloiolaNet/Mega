@@ -42,6 +42,17 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  }
  const wait=(p,txt)=>p.waitForFunction(t=>document.querySelector('#pgStatus').textContent.includes(t),txt);
  const a=await login(A),b=await login(B,390);
+ // 7.2 — navigation search, restricted account, keyboard and no overflow.
+ assert.ok(await a.locator('#modernNavFilter').isVisible());await a.fill('#modernNavFilter','administracao');
+ assert.ok(await a.locator('[data-page=access]').isVisible());assert.ok(await a.locator('[data-page=generator]').isHidden());
+ await a.locator('#modernNavFilter').press('Enter');await wait(a,'carregados');assert.equal(await a.locator('#modernNavFilter').inputValue(),'');
+ assert.equal(await a.locator('[data-page=access]').getAttribute('aria-current'),'page');
+ await a.fill('#modernNavFilter','inexistente');assert.ok(await a.locator('#modernNoResults').isVisible());await a.click('#modernSearchClear');assert.ok(await a.locator('#modernNoResults').isHidden());
+ await b.click('#modernMenuToggle');assert.equal(await b.locator('#modernMenuToggle').getAttribute('aria-expanded'),'true');
+ assert.ok(await b.locator('[data-page=multigroup]').isVisible());assert.ok(await b.locator('[data-page=access]').isHidden());assert.ok(await b.locator('#modernNavFilter').isHidden());
+ await b.keyboard.press('Escape');assert.equal(await b.locator('#modernMenuToggle').getAttribute('aria-expanded'),'false');
+ await a.locator('[data-page=overview]').click();await a.screenshot({path:'/tmp/mega72-dashboard.png'});
+
  assert.ok(await a.locator('[data-page=access]').isVisible());assert.ok(await b.locator('[data-page=access]').isHidden());await b.evaluate(()=>setPage('access'));assert.ok(await b.locator('#multigroup').evaluate(x=>x.classList.contains('active')));
  await a.locator('[data-page=access]').click();await wait(a,'carregados');assert.equal(await a.locator('#pgRoleList button').count(),3);
  await a.screenshot({path:'/tmp/mega71-perfis.png'});
@@ -56,7 +67,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await a.selectOption('#pgGroup',H);await wait(a,'carregados');assert.equal(await a.locator('#pgRoleList button').count(),3);assert.ok(!await a.locator('#pgRoleList').textContent().then(x=>x.includes('Financeiro teste')));
  await a.selectOption('#pgGroup',G);await wait(a,'carregados');await a.click('#pgTabUsers');await a.selectOption('#pgUser',B);await a.selectOption('#pgAssignRole',profiles[0].id);await a.click('#pgAssign');await wait(a,'atribuído');await a.selectOption('#pgUser',C);await a.selectOption('#pgAssignRole',profiles[0].id);await a.click('#pgAssign');await wait(a,'atribuído');
  await a.click('#pgTabRoles');await a.locator('[data-pg-role="'+f.id+'"]').click();assert.ok(await a.locator('#pgDelete').isEnabled());await a.click('#pgDelete');await wait(a,'excluído');assert.equal(profiles.filter(x=>x.group_id===G).length,3);
- await a.setViewportSize({width:390,height:844});assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await a.screenshot({path:'/tmp/mega71-mobile.png'});await a.click('#pgTabUsers');assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await a.selectOption('#pgUser',B);await a.click('#pgRevoke');await wait(a,'Acesso revogado');assert.equal(member(B,G),undefined);
+ await a.setViewportSize({width:390,height:844});await a.click('#modernMenuToggle');assert.ok(await a.locator('#modernNavFilter').isVisible());await a.fill('#modernNavFilter','acessos');assert.ok(await a.locator('[data-page=access]').isVisible());await a.screenshot({path:'/tmp/mega72-menu-mobile.png'});await a.locator('[data-page=access]').click();assert.equal(await a.locator('#modernMenuToggle').getAttribute('aria-expanded'),'false');await wait(a,'carregados');assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await a.screenshot({path:'/tmp/mega71-mobile.png'});await a.click('#pgTabUsers');assert.ok(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await a.selectOption('#pgUser',B);await a.click('#pgRevoke');await wait(a,'Acesso revogado');assert.equal(member(B,G),undefined);
  await a.click('#cloudLogout');assert.ok(await a.locator('#loginGate').isVisible());assert.equal(await a.locator('#pgRoleList').textContent(),'');assert.equal(await a.locator('#pgUserRows').textContent(),'');assert.deepEqual(errors,[]);
  await br.close();console.log('OK 7.1 desktop/celular: painel exclusivo, criação, edição, atribuição a dois membros, propagação, isolamento, exclusão sem uso, revogação e limpeza no logout.')
 })().catch(e=>{console.error(e);process.exit(1)})
