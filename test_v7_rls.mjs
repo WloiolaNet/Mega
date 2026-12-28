@@ -1,0 +1,36 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');
+const db=new PGlite();await db.waitReady;
+const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',C='33333333-3333-4333-8333-333333333333',D='44444444-4444-4444-8444-444444444444';
+await db.exec(`create role anon nologin; create role authenticated nologin; create schema auth; create table auth.users(id uuid primary key); insert into auth.users values ('${A}'),('${B}'),('${C}'),('${D}'); grant usage on schema auth to anon,authenticated; create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$; grant execute on function auth.uid() to anon,authenticated;
+create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text,metadata jsonb,unique(bucket_id,name));alter table storage.objects enable row level security;grant usage on schema storage to authenticated,anon;grant select,insert,update,delete on storage.objects to authenticated,anon;
+-- Deliberately broad existing permissive policy: the new restrictive guards must still protect receipts.
+create policy unsafe_other_bucket on storage.objects for all to public using(true) with check(true);
+`);
+await db.exec(fs.readFileSync(new URL('./migration_7.sql',import.meta.url),'utf8'));
+async function as(u,role='authenticated'){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[u||'']);await db.exec('set role '+role)}
+const rpc=async(name,args=[])=>{const r=await db.query('select public.lab7_'+name+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') as v',args);return r.rows[0].v};
+const count=async(t)=>Number((await db.query('select count(*) as n from '+t)).rows[0].n);
+const games=JSON.stringify([[1,2,3,4,5,6]]);
+await as(A);const g=await rpc('create_group',['Grupo A','Dono A']);const invite=await rpc('make_invite',[g]);assert.equal(await count('lab7_groups'),1);
+await as(C);const g2=await rpc('create_group',['Grupo C','Dono C']);assert.notEqual(g,g2);assert.equal(await count('lab7_groups'),1);assert.equal(await count('lab7_invites'),0);await assert.rejects(()=>rpc('make_invite',[g]));
+await as(B);assert.equal(await count('lab7_groups'),0);await rpc('join',[invite,'Membro B']);assert.equal(await count('lab7_groups'),1);assert.equal(await count('lab7_members'),1);assert.equal(await count('lab7_invites'),0);
+await as(D);await assert.rejects(()=>rpc('join',[invite,'Outro']));assert.equal(await count('lab7_groups'),0);
+await as(B);await assert.rejects(()=>rpc('create_pool',[g,'Invasão','virada',2026,games]));await assert.rejects(()=>db.query('update lab7_members set active=true'));await assert.rejects(()=>rpc('revoke_member',[g,A]));
+await as(A);await assert.rejects(()=>rpc('create_pool',[g,'inválido','virada',2026,JSON.stringify([[1,1,2,3,4,5]])]));
+const p=await rpc('create_pool',[g,'Bolão A','virada',2026,games]);await rpc('set_allocation',[p,B,2,10000]);await rpc('set_allocation',[p,A,1,5000]);await assert.rejects(()=>rpc('set_allocation',[p,D,1,100]));
+await as(C);assert.equal(await count('lab7_pools'),0);assert.equal(await count('lab7_allocations'),0);assert.equal(await count('lab7_payments'),0);await assert.rejects(()=>rpc('begin_payment',[p,1000,'application/pdf']));
+await as(B);assert.equal(await count('lab7_pools'),1);assert.equal(await count('lab7_allocations'),1);await assert.rejects(()=>rpc('begin_payment',[p,10001,'application/pdf']));const pay=await rpc('begin_payment',[p,5000,'application/pdf']);
+const path=(await db.query("select receipt_path from lab7_payments where id=$1",[pay])).rows[0].receipt_path;
+await assert.rejects(()=>rpc('submit_payment',[pay]));await assert.rejects(()=>rpc('review_payment',[pay,true,'fraude']));await assert.rejects(()=>rpc('begin_payment',[p,1000,'application/pdf']));
+await as(C);assert.equal(await count('lab7_payments'),0);await assert.rejects(()=>db.query("insert into storage.objects(bucket_id,name,metadata) values('lab7-pix-private',$1,$2)",[path,{size:100,mimetype:'application/pdf'}]));
+await as(B);await db.query("insert into storage.objects(bucket_id,name,metadata) values('lab7-pix-private',$1,$2)",[path,{size:100,mimetype:'application/pdf'}]);assert.equal(await count("storage.objects where bucket_id='lab7-pix-private'"),1);
+await as(A);assert.equal(await count("storage.objects where bucket_id='lab7-pix-private'"),0);await assert.rejects(()=>rpc('review_payment',[pay,true,'antes do envio']));
+await as(B);await rpc('submit_payment',[pay]);await assert.rejects(()=>db.query("update lab7_payments set status='confirmed'"));
+await as(A);assert.equal(await count("storage.objects where bucket_id='lab7-pix-private'"),1);await assert.rejects(()=>rpc('set_allocation',[p,B,3,20000]));await rpc('review_payment',[pay,true,'Conferido']);assert.equal((await db.query("select status from lab7_payments where id=$1",[pay])).rows[0].status,'confirmed');
+await as(B);assert.equal(await count('lab7_payments'),1);await assert.rejects(()=>rpc('begin_payment',[p,5001,'application/pdf']));const pay2=await rpc('begin_payment',[p,5000,'image/png']);await rpc('cancel_upload',[pay2]);
+await as(C);assert.equal(await count("storage.objects where bucket_id='lab7-pix-private'"),0);await assert.rejects(()=>rpc('review_payment',[pay,false,'invasão']));
+await as(A);await rpc('revoke_member',[g,B]);assert.equal(await count('lab7_payments'),2);assert.equal(await count("storage.objects where bucket_id='lab7-pix-private'"),1);
+await as(B);for(const t of ['lab7_groups','lab7_pools','lab7_members','lab7_allocations','lab7_payments'])assert.equal(await count(t),0);assert.equal(await count("storage.objects where bucket_id='lab7-pix-private'"),0);
+await as('', 'anon');await assert.rejects(()=>count('lab7_groups'));assert.equal(await count("storage.objects where bucket_id='lab7-pix-private'"),0);await assert.rejects(()=>rpc('create_group',['Anon','Anon']));
+await db.close();console.log('OK: 4 usuários, 2 grupos isolados, convite único, validação de jogos, cotas privadas, upload só do pagador, comprovante privado, conferência só do dono, saldo, revogação, anon bloqueado.');

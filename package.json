@@ -1,6 +1,6 @@
 {
   "name": "megasena-lab-professional",
-  "version": "6.2.0",
+  "version": "7.0.0",
   "private": true,
   "description": "Ferramenta estática de análise histórica e combinatória",
   "scripts": {

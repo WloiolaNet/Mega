@@ -1,7 +1,9 @@
-# MegaSena Lab 6.2 Expert
+# MegaSena Lab 7.0 MultiGroup
+
+Veja [README_7.md](README_7.md) para a nova operação, migração e condições do cadastro de contas.
 Aplicação de análise histórica e engenharia combinatória. Consolida as etapas 5.1 Cloud, 5.2 Analytics, 5.3 Intelligence, 5.4 Bolão Manager e 6.0 Expert. Não realiza apostas, não movimenta pagamentos e não prevê resultados.
 
-## Revisão 6.2 — Banco de dados
+## Revisão 6.2 (anterior) — Banco de dados
 
 - Projeto Supabase provisionado com RLS; conexão pública incorporada ao site.
 - Em Meus palpites, Salvar no banco envia uma carteira selecionada e Carregar carteiras do banco recupera os registros da conta conectada. Não há envio automático.

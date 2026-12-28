@@ -3,6 +3,7 @@
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status5=(id,t)=>$(id).textContent=t;
 const proDbName='megasena-lab-professional-v5';
+const officialCloud=location.origin==='https://wloiolanet.github.io'&&location.pathname.startsWith('/Mega')&&$('deploymentCloud').textContent.trim()!=='null';
 let proDb=null,records=[],confData=[],confRows=[],confPage=0,confFilter=0,confOrder='max',confDetailIndex=0,confDetailPage=0,coverToken=0,cloudConfig=null,cloudSession=null;
 const recordTitle=r=>r.kind==='virada'?'Mega da Virada '+r.target:'Concurso '+r.target;
 function openProDb(){return new Promise((resolve,reject)=>{if(!globalThis.indexedDB){reject(Error('IndexedDB indisponível'));return}const req=indexedDB.open(proDbName,1);req.onupgradeneeded=()=>req.result.createObjectStore('state');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||Error('Falha de armazenamento'));req.onblocked=()=>reject(Error('Feche outras abas da versão antiga.'))})}
@@ -154,8 +155,8 @@ function updateCloudSummary(){
  $('cloudLocalCount').textContent=records.length+' carteira(s) neste navegador';
  $('cloudHelp').textContent=on?'Suas carteiras ficam separadas por conta. Baixe ou envie quando desejar.':configured?'Entre com o e-mail e a senha da sua conta para carregar carteiras na nuvem.':'O administrador precisa ativar o Supabase. Enquanto isso, gere, salve e restaure carteiras localmente.';
 }
-function cloudButtons(){const on=!!cloudSession;if(typeof refreshExpertAuth==='function')refreshExpertAuth();for(const id of ['cloudLogout','cloudPull','cloudPush'])$(id).disabled=!on;$('cloudLogin').disabled=on||!cloudConfig;updateCloudSummary()}
-function applyCloudConfig(cfg){cloudConfig=validateCloud(cfg.url,cfg.key);$('cloudUrl').value=cloudConfig.url;$('cloudKey').value=cloudConfig.key;$('cloudSetup').open=false;cloudButtons()}
+function cloudButtons(){const on=!!cloudSession;if(typeof refreshExpertAuth==='function')refreshExpertAuth();if(typeof refreshMultiAuth==='function')refreshMultiAuth();$('cloudSignup').disabled=on||!cloudConfig;for(const id of ['cloudLogout','cloudPull','cloudPush'])$(id).disabled=!on;$('cloudLogin').disabled=on||!cloudConfig;updateCloudSummary()}
+function applyCloudConfig(cfg){cloudConfig=validateCloud(cfg.url,cfg.key);if(officialCloud){$('cloudUrl').readOnly=true;$('cloudKey').readOnly=true;$('cloudConfig').disabled=true;}$('cloudUrl').value=cloudConfig.url;$('cloudKey').value=cloudConfig.key;$('cloudSetup').open=false;cloudButtons()}
 $('settingsLocal').onclick=()=>{setPage('mygames');$('savedList').scrollIntoView({block:'nearest'})};
 $('settingsRestore').onclick=()=>{setPage('mygames');$('restoreFile').click()};
 
@@ -163,12 +164,12 @@ async function cloudRequest(path,method='GET',body,authed=true){
  if(!cloudConfig)throw Error('Configure seu projeto Supabase.');
  if(authed&&!cloudSession)throw Error('Entre para sincronizar.');
  const headers={apikey:cloudConfig.key,'Content-Type':'application/json'};if(authed)headers.Authorization='Bearer '+cloudSession.access_token;
- if(method==='POST'&&path.startsWith('/rest/v1/'))headers.Prefer='return=minimal';
+ if(method==='POST'&&path.startsWith('/rest/v1/')&&!path.startsWith('/rest/v1/rpc/'))headers.Prefer='return=minimal';
  const r=await fetch(cloudConfig.url+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
  if(!r.ok){if(r.status===401&&authed){cloudSession=null;cloudButtons();throw Error('Sessão expirada ou não autorizada. Entre novamente.')} if(r.status===409)throw Error('Conflito de registro na nuvem; baixe e confira antes de enviar novamente.');throw Error('Supabase retornou HTTP '+r.status+'. Confira credenciais, schema e políticas RLS.')}
  const t=await r.text();return t?JSON.parse(t):null
 }
-$('cloudConfig').onclick=async()=>{try{const next=validateCloud($('cloudUrl').value,$('cloudKey').value);cloudSession=null;applyCloudConfig(next);$('cloudList').innerHTML='';try{await dbSet('cloudConfig',cloudConfig);status5('cloudStatus','Configuração pública salva. Entre com uma conta criada no seu projeto.')}catch(e){status5('cloudStatus','Configuração válida nesta sessão. Não foi persistida.')}}catch(e){status5('cloudStatus',e.message)}};
+$('cloudConfig').onclick=async()=>{if(officialCloud)return;try{const next=validateCloud($('cloudUrl').value,$('cloudKey').value);cloudSession=null;applyCloudConfig(next);$('cloudList').innerHTML='';try{await dbSet('cloudConfig',cloudConfig);status5('cloudStatus','Configuração pública salva. Entre com uma conta criada no seu projeto.')}catch(e){status5('cloudStatus','Configuração válida nesta sessão. Não foi persistida.')}}catch(e){status5('cloudStatus',e.message)}};
 $('cloudLogin').onclick=async()=>{try{
  if(!cloudConfig)throw Error('Salve a configuração primeiro.');
  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||!password)throw Error('Preencha e-mail e senha.');$('cloudLogin').disabled=true;
@@ -228,7 +229,7 @@ const proInit=(async function initProfessional(){
    const check=Lab4.integrity(fullRows,candidateVirada);if(!check.mismatches.length&&candidateVirada.at(-1).year>=viradaRows.at(-1).year)viradaRows=candidateVirada;
    rows=activeBase==='all'?fullRows:viradaRows;render()
   }
-  const cfg=await dbGet('cloudConfig');if(cfg){try{applyCloudConfig(cfg);status5('cloudStatus','Configuração pública carregada. Entre novamente para sincronizar.')}catch(e){status5('cloudStatus','Configuração local inválida: '+e.message)}}
+  const cfg=officialCloud?null:await dbGet('cloudConfig');if(cfg){try{applyCloudConfig(cfg);status5('cloudStatus','Configuração pública carregada. Entre novamente para sincronizar.')}catch(e){status5('cloudStatus','Configuração local inválida: '+e.message)}}
   status5('storeStatus',records.length+' carteiras disponíveis no banco deste navegador.');
  }catch(e){status5('storeStatus','Atenção: '+e.message+' · faça backup JSON; sincronização é opcional.')}
  if(!cloudConfig){try{const deployed=JSON.parse($('deploymentCloud').textContent);if(deployed){applyCloudConfig(deployed);status5('cloudStatus','Servidor do site configurado. Entre com sua conta.')}}catch(e){status5('cloudStatus','Configuração do site inválida: '+e.message)}}

@@ -1,0 +1,22 @@
+#multigroup [hidden]{display:none!important}
+#multigroup .mg-toolbar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:14px 0}
+#multigroup .mg-toolbar .field{flex:1 1 220px;min-width:0}
+#multigroup .mg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#multigroup .mg-grid .card{display:flex;flex-direction:column;gap:9px;min-width:0}
+#multigroup .mg-grid .card .btn{align-self:flex-start;margin-top:6px}
+#multigroup label{display:block;font-weight:650;font-size:13px;color:var(--text)}
+#multigroup input,#multigroup select,#multigroup textarea{width:100%;max-width:100%;min-width:0}
+#multigroup h3{margin:18px 0 9px}
+#multigroup .mg-details{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:12px}
+#multigroup .mg-details summary{font-weight:700;cursor:pointer;color:var(--accent)}
+#multigroup .mg-details label{margin-top:8px}
+#multigroup .mg-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0;overflow-wrap:anywhere}
+#multigroup .mg-item .controls{margin-top:8px}
+#multigroup .mg-item .btn{font-size:13px}
+#multigroup .mg-status{font-weight:650;color:var(--accent)}
+#multigroup .mg-payform{background:#edf6f1;padding:14px;border-radius:12px;margin-top:14px}
+#multigroup .mg-receipt{border:1px dashed var(--line);border-radius:10px;padding:10px;background:#fff}
+#multigroup .mg-statrow{display:flex;flex-wrap:wrap;gap:10px}
+#multigroup .mg-statrow .theory-tile{flex:1 1 135px}
+#multigroup #mgStatus{position:sticky;bottom:12px;z-index:4;margin-top:14px;box-shadow:0 1px 8px #092c2710}
+@media(max-width:720px){#multigroup .mg-grid{grid-template-columns:1fr;gap:12px}#multigroup .mg-toolbar .btn{flex:1 1 auto}#multigroup .mg-toolbar .field{flex:1 1 100%}#multigroup .mg-details{padding:10px}}

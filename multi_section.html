@@ -1,0 +1,21 @@
+<section class="section" id="multigroup">
+ <div class="expert-hero"><div><div class="kicker">MegaSena Lab MultiGroup</div><h2>Meus grupos</h2><p>Grupos privados, bolões e cotas por conta. Registre e confira comprovantes Pix sem realizar transferências pelo aplicativo.</p></div><span class="expert-hero-code">7</span></div>
+ <div class="card" id="mgAuth"><div class="card-head"><div><h2>Conta individual</h2><p id="mgAuthText" class="hint">Entre para acessar os seus grupos.</p></div><button id="mgLogin" class="btn">Entrar / criar conta</button></div></div>
+ <div id="mgArea" hidden>
+  <div class="mg-toolbar"><div class="field"><label for="mgGroup">Grupo privado</label><select id="mgGroup"><option value="">Selecione um grupo</option></select></div><button id="mgRefresh" class="btn secondary">Atualizar grupos</button><button id="mgLogout" class="btn secondary">Sair</button></div>
+  <div class="mg-grid">
+   <div class="card"><h2>Criar grupo</h2><label for="mgNewName">Nome do grupo</label><input id="mgNewName" maxlength="100" placeholder="Grupo Amigos"><label for="mgNewNick">Seu nome de exibição</label><input id="mgNewNick" maxlength="80" placeholder="Seu apelido"><button id="mgCreate" class="btn">Criar grupo privado</button></div>
+   <div class="card"><h2>Entrar com convite</h2><label for="mgInviteCode">Código de convite individual</label><input id="mgInviteCode" maxlength="36" placeholder="Código recebido"><label for="mgJoinNick">Seu nome de exibição</label><input id="mgJoinNick" maxlength="80" placeholder="Seu apelido"><button id="mgJoin" class="btn">Participar do grupo</button></div>
+  </div>
+  <div id="mgGroupPanel" hidden>
+   <div class="card" style="margin-top:16px"><div class="card-head"><div><h2 id="mgGroupName">Grupo</h2><p class="hint" id="mgRole"></p></div><span class="pro-tag" id="mgMemberCount"></span></div>
+   <div id="mgOwnerPanel" hidden>
+    <h3>Integrantes e convites</h3><div class="controls"><button id="mgMakeInvite" class="btn">Gerar convite individual</button></div><p class="hint">Cada convite é utilizável uma vez e expira em 7 dias. Envie somente à pessoa que deseja autorizar.</p>
+    <div id="mgInviteList"></div><div id="mgMembers"></div>
+    <details class="mg-details"><summary>Novo bolão do grupo</summary><label for="mgPoolName">Nome</label><input id="mgPoolName" maxlength="100" placeholder="Mega da Virada 2026"><div class="controls"><div class="field"><label for="mgPoolKind">Concurso</label><select id="mgPoolKind"><option value="virada">Mega da Virada</option><option value="all">Mega-Sena</option></select></div><div class="field"><label for="mgPoolTarget">Ano / número do concurso</label><input id="mgPoolTarget" type="number" min="1" max="100000"></div></div><label for="mgPoolGames">Jogos (uma linha por jogo)</label><textarea id="mgPoolGames" rows="4" placeholder="01 02 03 04 05 06"></textarea><div class="controls"><button id="mgUseGames" class="btn secondary">Importar palpites atuais</button><button id="mgCreatePool" class="btn">Publicar bolão privado</button></div><p class="hint">Os integrantes verão os jogos. O registro não é comprovante de aposta oficial.</p></details>
+   </div>
+   <h3>Bolões do grupo</h3><div class="mg-toolbar"><div class="field"><label for="mgPool">Bolão</label><select id="mgPool"><option value="">Selecione um bolão</option></select></div><button id="mgRefreshPool" class="btn secondary">Atualizar bolão</button></div><div id="mgPoolDetail"></div></div>
+  </div>
+ </div>
+ <div id="mgStatus" class="notice" role="status">O acesso aos dados de grupos exige login.</div>
+</section>
