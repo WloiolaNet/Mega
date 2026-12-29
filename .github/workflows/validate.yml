@@ -31,8 +31,8 @@ jobs:
                   p.write_text(m.group(1), encoding="utf-8")
           PYDATA
       - run: node test_v776_simulation.cjs && node test_v777_intelligence.cjs && node test_v778_criteria.cjs
-      - run: npm run test:rls:800
+      - run: npm run test:rls:820
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser:800 && npm run test:browser:778
+      - run: npm run test:browser:820 && npm run test:browser:778
       - name: Testes adicionais quando presentes no repositorio
         run: if [ -d tests ]; then npm test; fi
