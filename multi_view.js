@@ -61,7 +61,7 @@ function mgRequireSession(session){if(!session||cloudSession!==session)throw Err
 function mgClear(){
  mgCloseReceipt();if(typeof tpReset==='function')tpReset();if(typeof mgCloseDelete==='function')mgCloseDelete();if(typeof pgClear==='function')pgClear();
  mgCanCreate=false;mgViewRows=[];mgSourceRecord=null;mgPendingRecord=null;mgGroups=[];mgMembers=[];mgPools=[];mgAlloc=[];mgPayments=[];mgInvites=[];mgGroupId='';mgPoolId='';
- for(const id of ['mgInviteList','mgMembers','mgPoolDetail','mgAuditList'])$(id).replaceChildren();
+ for(const id of ['mgInviteList','mgMembers','mgPoolDetail','mgAuditList','mgMemberNotice'])$(id).replaceChildren();$('mgMemberFilter').value='all';
  $('mgGroup').innerHTML='<option value="">Selecione um grupo</option>';$('mgPool').innerHTML='<option value="">Selecione um bolão</option>';
  $('mgGroupPanel').hidden=true;$('mgOwnerPanel').hidden=true;$('mgCreateCard').hidden=true;$('mgJoinCard').hidden=true;$('mgAccessPanel').hidden=true;$('mgManageMembers').hidden=true;$('mgPublishPanel').hidden=true;$('mgAuditPanel').hidden=true;$('mgGroupName').textContent='Grupo';$('mgRole').textContent='';$('mgMemberCount').textContent='';$('mgPoolCount').textContent='0';$('mgGameCount').textContent='0';if(typeof mgUiReset==='function')mgUiReset();
  for(const id of ['mgNewName','mgNewNick','mgJoinNick','mgInviteEmail','mgInviteName','mgPoolName','mgPoolTarget','mgPoolGames','mgPoolPrice'])$(id).value='';
@@ -153,12 +153,39 @@ function mgInviteURL(code){return 'https://wloiolanet.github.io/Mega/#convite='+
 function mgRenderOwner(){
  const live=mgInvites.filter(i=>!i.used_at&&!i.revoked_at&&new Date(i.expires_at)>new Date());
  $('mgInviteList').innerHTML=live.length?live.map(i=>'<div class="mg-item"><strong>'+(i.invited_email?'Convite para '+esc(i.invited_email):'Convite individual por link')+'</strong><p class="hint">Expira em '+esc(mgDate(i.expires_at))+'</p><input readonly aria-label="Link de convite" value="'+esc(mgInviteURL(i.code))+'"><div class="controls"><button class="btn secondary" data-mg-copy="'+mgId(i.code)+'">Copiar link</button><button class="btn secondary" data-mg-share="'+mgId(i.code)+'">WhatsApp</button><button class="btn secondary" data-mg-invrevoke="'+mgId(i.code)+'">Revogar</button></div></div>').join(''):'<p class="hint">Nenhum convite disponível.</p>';
- $('mgMembers').innerHTML='<div class="tablewrap"><table><thead><tr><th>Integrante</th><th>Acesso</th><th></th></tr></thead><tbody>'+mgMembers.map(m=>'<tr><td><div class="mg-person"><span class="mg-person-avatar" aria-hidden="true">'+esc((m.nickname||'?').trim().slice(0,1).toUpperCase())+'</span><strong>'+esc(m.nickname)+'</strong></div></td><td><span class="mg-role-chip '+(!m.active?'mg-role-revoked':m.user_id===mgGroup().owner_id?'mg-role-owner':'')+'">'+mgRoleLabel(m)+'</span></td><td>'+(m.active&&m.user_id!==mgGroup().owner_id&&m.user_id!==mgMe()&&(mgOwner()||m.access_role!=='administrator')?'<button class="btn secondary" data-mg-revoke="'+mgId(m.user_id)+'">Revogar acesso</button>':'—')+'</td></tr>').join('')+'</tbody></table></div>';
+ mgRenderMembers();
  $('mgInviteList').querySelectorAll('[data-mg-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(mgInviteURL(b.dataset.mgCopy));mgStatus('Link copiado. Envie apenas à pessoa convidada.')}catch(_){mgStatus('Selecione e copie o link no campo do convite.')}});
  $('mgInviteList').querySelectorAll('[data-mg-share]').forEach(b=>b.onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent('Convite individual para '+mgGroup().name+' no MegaSena Lab: '+mgInviteURL(b.dataset.mgShare)),'_blank','noopener,noreferrer'));
  $('mgInviteList').querySelectorAll('[data-mg-invrevoke]').forEach(b=>b.onclick=()=>mgAct(async s=>{if(!confirm('Revogar este convite?'))return;await mgRpc(s,'revoke_invite',{p_code:mgId(b.dataset.mgInvrevoke)});await mgLoadGroup(s);mgStatus('Convite revogado.')}));
- $('mgMembers').querySelectorAll('[data-mg-revoke]').forEach(b=>b.onclick=()=>mgAct(async s=>{if(!confirm('Revogar o acesso deste integrante? Os registros de cotas e pagamentos serão preservados.'))return;await mgRpc(s,'revoke_member',{p_group:mgId(mgGroupId),p_user:mgId(b.dataset.mgRevoke)});await mgLoadGroup(s);mgStatus('Acesso revogado.')}));
+
 }
+// Deletion is distinct from revoking access; authorization and dependency checks are server-side.
+async function mgDeleteMember(s,group,user,nickname,notify){
+ const args={p_group:mgId(group),p_user:mgId(user)};
+ let preview;
+ try{preview=await mgRpc(s,'member_delete_preview',args)}catch(e){
+  if(e.message.includes('HTTP 404'))throw Error('Exclusão ainda não habilitada no banco. Aplique a migração 7.6.4; revogar acesso continua disponível.');
+  throw e;
+ }
+ if(!preview||typeof preview.allowed!=='boolean'||typeof preview.joined_at!=='string')throw Error('Resposta da verificação inválida.');
+ if(!preview.allowed){notify('Não é possível excluir '+nickname+': existem cotas, pagamentos, visualizações ou histórico de premiação. Revogue o acesso para preservar esses registros.');return false}
+ if(!confirm('Excluir '+nickname+' somente deste grupo? A conta de login, os outros grupos e os registros de auditoria serão preservados. Para voltar, será necessário novo convite.')){notify('Exclusão cancelada.');return false}
+ await mgRpc(s,'delete_member',{...args,p_expected_joined_at:preview.joined_at});
+ return true;
+}
+function mgRenderMembers(){
+ const filter=$('mgMemberFilter').value,visible=mgMembers.filter(m=>filter==='all'||(filter==='active'?m.active:!m.active));
+ const canRevoke=m=>m.active&&m.user_id!==mgGroup()?.owner_id&&m.user_id!==mgMe()&&(mgOwner()||m.access_role!=='administrator');
+ const canDelete=m=>mgOwner()&&m.user_id!==mgGroup()?.owner_id&&m.user_id!==mgMe();
+ $('mgMembers').innerHTML=visible.length?'<div class="tablewrap"><table><thead><tr><th>Integrante</th><th>Acesso</th><th>Ações</th></tr></thead><tbody>'+visible.map(m=>'<tr><td><div class="mg-person"><span class="mg-person-avatar" aria-hidden="true">'+esc((m.nickname||'?').trim().slice(0,1).toUpperCase())+'</span><strong>'+esc(m.nickname)+'</strong></div></td><td><span class="mg-role-chip '+(!m.active?'mg-role-revoked':m.user_id===mgGroup().owner_id?'mg-role-owner':'')+'">'+mgRoleLabel(m)+'</span></td><td><div class="mg-member-actions">'+(canRevoke(m)?'<button class="btn secondary" data-mg-revoke="'+mgId(m.user_id)+'">Revogar acesso</button>':'')+(canDelete(m)?'<button type="button" class="btn secondary mg-danger-outline" data-icon="trash-2" data-mg-delete-member="'+mgId(m.user_id)+'">Excluir do grupo</button>':'')+(!canRevoke(m)&&!canDelete(m)?'—':'')+'</div></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhum integrante nesta situação.</div>';
+ const notify=t=>{$('mgMemberNotice').textContent=t;mgStatus(t)};
+ $('mgMembers').querySelectorAll('[data-mg-revoke]').forEach(b=>b.onclick=()=>mgAct(async s=>{if(!confirm('Revogar o acesso deste integrante? Os registros de cotas e pagamentos serão preservados.'))return;try{await mgRpc(s,'revoke_member',{p_group:mgId(mgGroupId),p_user:mgId(b.dataset.mgRevoke)});await mgLoadGroup(s);notify('Acesso revogado. O integrante continua no histórico.')}catch(e){notify(e.message)}}));
+ $('mgMembers').querySelectorAll('[data-mg-delete-member]').forEach(b=>b.onclick=()=>mgAct(async s=>{
+  const m=mgMembers.find(x=>x.user_id===b.dataset.mgDeleteMember);if(!m||!canDelete(m))return;
+  try{if(await mgDeleteMember(s,mgGroupId,m.user_id,m.nickname,notify)){await mgLoadGroup(s);notify(m.nickname+' foi excluído somente deste grupo.')}}catch(e){notify(e.message)}
+ }));
+}
+$('mgMemberFilter').onchange=()=>{if(mgCan('members')&&mgGroup()){ $('mgMemberNotice').textContent='';mgRenderMembers()}};
 async function mgLoadPool(s){
  mgCloseReceipt();
  const p=mgPool();if(!p){$('mgPoolDetail').innerHTML='<div class="empty">Nenhum bolão selecionado.</div>';mgStatus('Grupo carregado.');return}
@@ -259,7 +286,7 @@ function mgRenderPool(p){
  for(const accept of [true,false])$('mgPoolDetail').querySelectorAll(accept?'[data-mg-confirm]':'[data-mg-reject]').forEach(b=>b.onclick=()=>mgAct(async s=>{const id=mgId(accept?b.dataset.mgConfirm:b.dataset.mgReject);if(!confirm(accept?'Você conferiu o comprovante e o crédito na conta recebedora? Registrar confirmação manual?':'Registrar recusa manual deste comprovante?'))return;await mgRpc(s,'review_payment',{p_payment:id,p_accept:accept,p_note:$('note-'+id).value.trim().slice(0,300)});await mgLoadPool(s);mgStatus(accept?'Pagamento confirmado manualmente.':'Pagamento recusado manualmente.')}));
 }
 function mgRenderAudit(events){
- const labels={preco_referencia_alterado:'Preço de referência alterado',despesa_registrada:'Despesa registrada',comprovante_despesa_anexado:'Comprovante de despesa anexado',envio_despesa_cancelado:'Envio de despesa cancelado',despesa_anulada:'Despesa anulada',bolao_exclusao_iniciada:'Exclusão do bolão iniciada',bolao_excluido:'Bolão excluído definitivamente',integrante_adicionado:'Integrante adicionado',acesso_revogado:'Acesso revogado',acesso_reativado:'Acesso reativado',perfil_alterado:'Perfil alterado',grupo_permissao_criado:'Grupo de permissões criado',grupo_permissao_alterado:'Grupo de permissões alterado',grupo_permissao_atribuido:'Grupo de permissões atribuído',grupo_permissao_excluido:'Grupo de permissões excluído',convite_criado:'Convite criado',convite_revogado:'Convite revogado',convite_aceito:'Convite aceito',bolao_publicado:'Bolão publicado',cotas_atualizadas:'Cotas atualizadas',registro_pix_criado:'Registro Pix criado',pix_submitted:'Comprovante enviado',pix_confirmed:'Pagamento conferido',pix_rejected:'Comprovante recusado',pix_cancelled:'Envio cancelado',bolao_visualizado:'Bolão visualizado',ciencia_confirmada:'Ciência confirmada'};
+ const labels={integrante_excluido:'Integrante excluído do grupo',preco_referencia_alterado:'Preço de referência alterado',despesa_registrada:'Despesa registrada',comprovante_despesa_anexado:'Comprovante de despesa anexado',envio_despesa_cancelado:'Envio de despesa cancelado',despesa_anulada:'Despesa anulada',bolao_exclusao_iniciada:'Exclusão do bolão iniciada',bolao_excluido:'Bolão excluído definitivamente',integrante_adicionado:'Integrante adicionado',acesso_revogado:'Acesso revogado',acesso_reativado:'Acesso reativado',perfil_alterado:'Perfil alterado',grupo_permissao_criado:'Grupo de permissões criado',grupo_permissao_alterado:'Grupo de permissões alterado',grupo_permissao_atribuido:'Grupo de permissões atribuído',grupo_permissao_excluido:'Grupo de permissões excluído',convite_criado:'Convite criado',convite_revogado:'Convite revogado',convite_aceito:'Convite aceito',bolao_publicado:'Bolão publicado',cotas_atualizadas:'Cotas atualizadas',registro_pix_criado:'Registro Pix criado',pix_submitted:'Comprovante enviado',pix_confirmed:'Pagamento conferido',pix_rejected:'Comprovante recusado',pix_cancelled:'Envio cancelado',bolao_visualizado:'Bolão visualizado',ciencia_confirmada:'Ciência confirmada'};
  $('mgAuditList').innerHTML=events.length?'<div class="tablewrap"><table><thead><tr><th>Data e hora</th><th>Ação</th><th>Conta</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+esc(mgDate(e.created_at))+'</td><td>'+esc(labels[e.action]||e.action)+'</td><td>'+esc(e.actor_id?mgName(e.actor_id):'Sistema')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="hint">Nenhuma operação registrada desde o início da auditoria.</p>';
 }
 function mgRenderTracking(p){
@@ -316,7 +343,7 @@ async function mgDownload(s,p){
  const blob=await mgGetReceipt(s,p);mgRequireSession(s);const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=mgReceiptFilename(p);a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 mgBind('mgRefresh',mgLoadGroups);
-$('mgGroup').onchange=()=>{mgCloseReceipt();mgGroupId=$('mgGroup').value;mgPoolId='';if(typeof tpReset==='function')tpReset();mgMembers=[];if(typeof mgUiReset==='function')mgUiReset();$('mgGroupPanel').hidden=true;mgApplyMenus();mgAct(mgLoadGroup)};
+$('mgGroup').onchange=()=>{mgCloseReceipt();mgGroupId=$('mgGroup').value;mgPoolId='';$('mgMemberNotice').textContent='';$('mgMemberFilter').value='all';if(typeof tpReset==='function')tpReset();mgMembers=[];if(typeof mgUiReset==='function')mgUiReset();$('mgGroupPanel').hidden=true;mgApplyMenus();mgAct(mgLoadGroup)};
 $('mgPool').onchange=()=>{mgCloseReceipt();mgPoolId=$('mgPool').value;$('mgPoolDetail').replaceChildren();mgAct(mgLoadPool)};
 mgBind('mgRefreshPool',mgLoadGroup);
  $('mgOpenAccess').onclick=()=>{if(mgOwner()){if(typeof pgGroupId!=='undefined')pgGroupId=mgGroupId;setPage('access')}};

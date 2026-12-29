@@ -49,11 +49,12 @@ function pgRenderList(){
 }
 function pgRenderUsers(){
  const g=pgOwnerGroup(),selectable=pgUsers.filter(m=>m.active&&m.user_id!==g?.owner_id);
- $('pgUserRows').innerHTML=pgUsers.length?pgUsers.map(m=>'<tr><td>'+esc(m.nickname)+'</td><td>'+esc(pgNameOf(m))+'</td><td><span class="pro-tag '+(!m.active?'tag-warning':'')+'">'+(m.active?'Ativo':'Revogado')+'</span></td><td>'+(m.active&&m.user_id!==g?.owner_id?'<button type="button" class="btn secondary access-user-action" data-pg-user="'+mgId(m.user_id)+'">Configurar</button>':'—')+'</td></tr>').join(''):'<tr><td colspan="4">Nenhum usuário.</td></tr>';
+ $('pgUserRows').innerHTML=pgUsers.length?pgUsers.map(m=>'<tr><td>'+esc(m.nickname)+'</td><td>'+esc(pgNameOf(m))+'</td><td><span class="pro-tag '+(!m.active?'tag-warning':'')+'">'+(m.active?'Ativo':'Revogado')+'</span></td><td>'+(m.user_id!==g?.owner_id?'<div class="mg-member-actions">'+(m.active?'<button type="button" class="btn secondary access-user-action" data-pg-user="'+mgId(m.user_id)+'">Configurar</button>':'')+'<button type="button" class="btn secondary mg-danger-outline" data-icon="trash-2" data-pg-delete-member="'+mgId(m.user_id)+'">Excluir do grupo</button></div>':'—')+'</td></tr>').join(''):'<tr><td colspan="4">Nenhum usuário.</td></tr>';
  $('pgUser').innerHTML='<option value="">Selecione um integrante</option>'+selectable.map(m=>'<option value="'+mgId(m.user_id)+'">'+esc(m.nickname)+'</option>').join('');
  pgUserId=selectable.some(m=>m.user_id===pgUserId)?pgUserId:selectable[0]?.user_id||'';$('pgUser').value=pgUserId;
  $('pgAssignRole').innerHTML=mgOptions(pgRoles,'Selecione um grupo de permissões','',r=>r.name);
  $('pgUserRows').querySelectorAll('[data-pg-user]').forEach(b=>b.onclick=()=>{pgUserId=b.dataset.pgUser;$('pgUser').value=pgUserId;pgPickUser();$('pgUser').focus()});
+ $('pgUserRows').querySelectorAll('[data-pg-delete-member]').forEach(b=>b.onclick=()=>{const m=pgUsers.find(x=>x.user_id===b.dataset.pgDeleteMember);if(!m||m.user_id===g?.owner_id)return;pgAct(async(s,e)=>{if(await mgDeleteMember(s,g.id,m.user_id,m.nickname,pgStatus)){pgRequire(s,e);await pgReadGroup(s,e);pgStatus(m.nickname+' foi excluído somente deste grupo.')}})});
  pgPickUser();
 }
 function pgPickUser(){pgUserId=$('pgUser').value;const u=pgUser();$('pgCurrentAccess').textContent=u?'Acesso atual: '+pgNameOf(u):'Selecione um integrante ativo.';$('pgAssignRole').value=u?.permission_group_id||'';pgPreview()}

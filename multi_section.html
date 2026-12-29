@@ -30,7 +30,7 @@
         <p class="hint">O convidado é associado ao grupo automaticamente ao entrar com a conta deste e-mail confirmado.</p>
         <details class="mg-details mg-invite-link"><summary data-icon="link">Convite individual por link</summary><div class="controls"><button id="mgMakeInvite" class="btn secondary" data-icon="link">Gerar convite individual</button></div><p class="hint">Link de uso único. Prefira o convite direcionado ao e-mail.</p></details>
        </div>
-       <div class="card mg-roster-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="users-round" aria-hidden="true"></span><div><h3>Integrantes do grupo</h3><p class="hint">Acessos e situação dos integrantes.</p></div></div><div id="mgMembers"></div></div>
+       <div class="card mg-roster-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="users-round" aria-hidden="true"></span><div><h3>Integrantes do grupo</h3><p class="hint">Acessos e situação dos integrantes.</p></div></div><div class="mg-roster-toolbar"><label for="mgMemberFilter">Situação</label><select id="mgMemberFilter"><option value="all">Todos</option><option value="active">Ativos</option><option value="revoked">Revogados</option></select></div><div id="mgMembers"></div><p id="mgMemberNotice" class="hint" role="status" aria-live="polite"></p></div>
       </div>
       <div class="card mg-invites-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="mail" aria-hidden="true"></span><div><h3>Convites pendentes</h3></div></div><div id="mgInviteList"></div></div>
      </div>

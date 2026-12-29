@@ -1,4 +1,6 @@
-# MegaSena Lab 7.6.3 MultiGroup
+# MegaSena Lab 7.6.4 MultiGroup
+
+**Novidades 7.6.4:** Na lista de integrantes, o proprietário pode excluir o vínculo quando não há cotas, pagamentos, visualizações ou registros de premiação; registros vinculados são preservados com revogação. A conta global nunca é excluída. Execute a migração independente `migration_7_6_4.sql` no Supabase.
 
 **Novidades 7.6.3:** Consulta online de resultados encerrados e rateios oficiais por faixa, contabilização separada de prêmios efetivamente recebidos e distribuições realizadas, cotas congeladas no primeiro recebimento, comprovantes privados e estimativa provisória de custos. Requer migration_7_6_3.sql após 7.6.0. A consulta nunca usa o prêmio estimado do próximo concurso.
 
