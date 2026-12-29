@@ -72,7 +72,7 @@ async function ntAction(action,button){
  catch(e){if(ntValid(s,gen)){ntStatus('Não foi possível concluir. Atualize a central e tente novamente.');button.disabled=false;}}
  finally{if(ntValid(s,gen))ntBusy=false;}
 }
-$('ntRefresh').onclick=()=>{ntOffset=ntTrackOffset=0;void ntLoad();};
+$('ntRefresh').onclick=()=>{if(typeof alInboxLoad==='function')void alInboxLoad();ntOffset=ntTrackOffset=0;void ntLoad();};
 for(const id of ['ntGroup','ntCategory','ntState'])$(id).onchange=()=>{ntOffset=ntTrackOffset=0;void ntLoad();};
 $('ntPrev').onclick=()=>{ntOffset=Math.max(0,ntOffset-25);void ntLoad();};
 $('ntNext').onclick=()=>{ntOffset+=25;void ntLoad();};

@@ -106,6 +106,7 @@ __CRITERIA_STYLE__
 __OPERATIONS_STYLE__
 __WORKFLOW_STYLE__
 __NOTICES_STYLE__
+__ALERT_STYLE__
 </style>
 </head>
 <body>
@@ -147,7 +148,7 @@ __NOTICES_STYLE__
 <div class="session-identity"><div class="session-avatar" id="sessionInitial" aria-hidden="true">—</div><div class="session-text"><div class="session-label" id="sessionLabel">Conta conectada</div><strong id="sessionEmail">—</strong></div></div>
 <button type="button" class="session-logout" id="cloudLogout" disabled>Sair</button><button class="session-logout" id="localLogin" type="button" hidden>Entrar</button>
 </div>
-<div class="mobile-menu"><label for="mobilePage">Módulo</label><select id="mobilePage" aria-label="Módulo do aplicativo"><option value="central">Dashboard</option><option value="notifications">Notificações</option><option value="overview">Visão geral</option><option value="dashboard">Painel de desempenho</option><option value="officialresults" hidden>Resultados oficiais</option><option value="intelligence">Inteligência estatística</option><option value="generator">Gerar palpites</option><option value="conference">Conferência de palpites</option><option value="mygames">Meus palpites</option><option value="budget">Cobertura e orçamento</option><option value="expert">Laboratório de cobertura</option><option value="models">Laboratório de modelos</option><option value="multigroup">Meus grupos</option><option value="access" hidden>Administração de acessos</option><option value="platformadmin" hidden>Administração da plataforma</option><option value="security" hidden>Segurança e monitoramento</option><option value="groups">Bolões locais / legados</option><option value="backtest">Teste retrospectivo</option><option value="simulation">Monte Carlo</option><option value="history">Base histórica</option><option value="settings">Configurações</option></select></div>
+<div class="mobile-menu"><label for="mobilePage">Módulo</label><select id="mobilePage" aria-label="Módulo do aplicativo"><option value="central">Dashboard</option><option value="notifications">Notificações</option><option value="overview">Visão geral</option><option value="dashboard">Painel de desempenho</option><option value="officialresults" hidden>Resultados oficiais</option><option value="intelligence">Inteligência estatística</option><option value="generator">Gerar palpites</option><option value="conference">Conferência de palpites</option><option value="mygames">Meus palpites</option><option value="budget">Cobertura e orçamento</option><option value="expert">Laboratório de cobertura</option><option value="models">Laboratório de modelos</option><option value="multigroup">Meus grupos</option><option value="access" hidden>Administração de acessos</option><option value="platformadmin" hidden>Administração da plataforma</option><option value="alertsadmin" hidden>Comunicados e alertas</option><option value="security" hidden>Segurança e monitoramento</option><option value="groups">Bolões locais / legados</option><option value="backtest">Teste retrospectivo</option><option value="simulation">Monte Carlo</option><option value="history">Base histórica</option><option value="settings">Configurações</option></select></div>
 <div id="modernSearch" class="modern-search"><label class="sr-only" for="modernNavFilter">Buscar módulo</label><span aria-hidden="true" class="search-icon"></span><input id="modernNavFilter" type="search" placeholder="Buscar módulo" autocomplete="off"><button id="modernSearchClear" type="button" aria-label="Limpar busca" hidden>×</button></div>
 <nav class="nav" id="modernNav" aria-label="Menu principal">
 <button data-page="central"><span>▥</span>Dashboard</button>
@@ -162,7 +163,7 @@ __NOTICES_STYLE__
 <button data-page="budget"><span>∑</span>Cobertura e orçamento</button>
 <button data-page="expert"><span>✳</span>Laboratório de cobertura</button>
 <button data-page="models"><span>✧</span>Laboratório de modelos</button>
-<button data-page="multigroup"><span>▣</span>Meus grupos</button><button data-page="access" hidden><span>⚿</span>Administração de acessos</button><button data-page="platformadmin" hidden><span>⚿</span>Administração da plataforma</button><button data-page="security" hidden><span>⚿</span>Segurança e monitoramento</button><button data-page="groups"><span>▣</span>Bolões locais / legados</button>
+<button data-page="multigroup"><span>▣</span>Meus grupos</button><button data-page="access" hidden><span>⚿</span>Administração de acessos</button><button data-page="platformadmin" hidden><span>⚿</span>Administração da plataforma</button><button data-page="alertsadmin" hidden><span>♢</span>Comunicados e alertas</button><button data-page="security" hidden><span>⚿</span>Segurança e monitoramento</button><button data-page="groups"><span>▣</span>Bolões locais / legados</button>
 <button data-page="backtest"><span>▥</span>Teste retrospectivo</button>
 <button data-page="simulation"><span>◉</span>Monte Carlo</button>
 <button data-page="history"><span>▤</span>Base histórica</button>
@@ -344,6 +345,7 @@ __NOTICES_SECTION__
 __MULTI_SECTION__
 __ACCESS_SECTION__
 __PLATFORM_SECTION__
+__ALERT_SECTION__
 __SECURITY_SECTION__
 __RESULTS_SECTION__
 <section class="section" id="groups">
@@ -375,6 +377,7 @@ __FINANCE_REPORTS__</script>
 <script>__OPERATIONS_VIEW__</script>
 <script>__WORKFLOW_VIEW__</script>
 <script>__NOTICES_VIEW__</script>
+<script>__ALERT_VIEW__</script>
 <script>__SECURITY_VIEW__</script>
 <script>__STAT_LAB__</script>
 <script>__STAT_LAB_VIEW__</script>

@@ -286,4 +286,15 @@ await as(A);assert.equal((await sec('history',['access',0])).total,2);assert.equ
 await pa('set_suspended',[B,true]);await as(B);await assert.rejects(()=>sec('record_access'),/não autorizado/);
 await db.exec('reset role');await db.query('insert into lab770_suspensions(user_id) values($1)',[A]);await as(A);await assert.rejects(()=>sec('health'),/não autorizada/);
 await as(null,'anon');await assert.rejects(()=>sec('record_access'));await assert.rejects(()=>sec('health'));
+// 8.6 can be installed over the entire actual migration chain.
+if(process.env.TEST_ALERTS86==='1'){
+ await db.exec('reset role');await db.exec('delete from public.lab770_suspensions');
+ const migration86=fs.readFileSync(new URL('./migration_8_6.sql',import.meta.url),'utf8');
+ await db.exec(migration86);await db.exec(migration86);
+ assert.deepEqual((await db.query('select * from lab7_payments order by id')).rows,oldPayments84);
+ assert.deepEqual((await db.query('select * from storage.objects order by id')).rows,oldObjects84);
+ await as(A);const target=(await db.query("select public.lab86_preview('all',null,'{}') as v")).rows[0].v;
+ assert.ok(target.count>=3);
+ console.log('OK 8.6: instalação sobre a cadeia de migrações e dados financeiros preservados.');
+}
 await db.exec('reset role');await db.close();console.log('OK 8.4: diagnóstico seguro, diário de acessos deduplicado, registro de backup declarado, RLS, suspensão e preservação dos dados + regressão 8.3.');

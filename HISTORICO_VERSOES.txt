@@ -129,3 +129,5 @@ VERSÃO 6.0 EXPERT - 28/12/2026
 8.5.0 — Laboratório de modelos: comparação cronológica e calibração, estabilidade temporal, auditoria de cobertura/duplicidade, gráficos de desempenho e precisão Monte Carlo. Sem alteração no banco.
 
 8.5.1 — Homologação: versão única no build, painel e relatórios; status explícito das declarações de backup. Sem migração.
+
+8.6.0 — Comunicados administrativos direcionados, revisão de destinatários, agendamento, expiração, caixa privada e histórico de leitura.

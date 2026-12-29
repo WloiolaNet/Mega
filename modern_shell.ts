@@ -18,7 +18,7 @@
   const categories: ReadonlyArray<{label: string; pages: readonly string[]}> = [
     {label:'Gestão de bolões',pages:['central','notifications','multigroup','groups']},
     {label:'Inteligência e análises',pages:['overview','dashboard','officialresults','intelligence','generator','conference','mygames','budget','expert','models','backtest','simulation','history']},
-    {label:'Administração do sistema',pages:['access','platformadmin','security','settings']}
+    {label:'Administração do sistema',pages:['access','platformadmin','alertsadmin','security','settings']}
   ];
   const labels = categories.map(({label,pages}) => {
     const heading = document.createElement('div');

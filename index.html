@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 8.5.1 MultiGroup</title>
-<meta name="megasena-version" content="8.5.1">
+<title>MegaSena Lab 8.6.0 MultiGroup</title>
+<meta name="megasena-version" content="8.6.0">
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1019,6 +1019,23 @@ body:has(#notifications.active) .data-controls{display:none!important}
 #ntStatus{margin-top:16px}
 @media(max-width:720px){.nt-metrics{gap:7px}.nt-metric{padding:12px 8px;display:block}.nt-metric .ops-icon{display:none}.nt-metric strong{display:block;font-size:24px;margin-top:5px}.nt-filters{grid-template-columns:1fr}.nt-item{grid-template-columns:auto minmax(0,1fr);gap:9px;padding:12px 8px}.nt-item-actions{grid-column:2;justify-content:flex-start}.nt-table table{min-width:550px}}
 
+body:has(#alertsadmin.active) .data-controls{display:none!important}
+.al-compose{margin-top:18px}
+.al-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.al-preview{display:flex;align-items:center;gap:14px;background:#eef7f2;border:1px solid #d7e8df;border-radius:14px;padding:16px;margin:14px 0}
+.al-preview p{margin:4px 0 0;color:#46665c;line-height:1.5}
+.al-scope{border:1px solid #dce7e3;border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
+.al-scope legend{font-weight:700;padding:0 8px}
+.al-scope label,.al-choice{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:9px;background:#f3f7f5;cursor:pointer;font-size:14px;overflow-wrap:anywhere}
+.al-scope input,.al-choice input{width:auto;min-width:18px;min-height:18px;accent-color:#0b8068}
+.al-choices{display:grid;gap:6px;margin-top:12px;max-height:310px;overflow:auto}
+.al-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.al-inbox{margin:18px 0}
+.al-important{background:#fff2d8!important;color:#79520a!important}
+.al-dashboard{margin:16px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-left:4px solid #0b8068}
+.al-dashboard p{margin:0}
+@media(max-width:720px){.al-grid{grid-template-columns:1fr}.al-scope{display:grid}.al-actions button{flex:1}.al-inbox .card-head{align-items:flex-start;flex-wrap:wrap}}
+
 </style>
 </head>
 <body>
@@ -1049,7 +1066,7 @@ body:has(#notifications.active) .data-controls{display:none!important}
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 8.5.1 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 8.6.0 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -1060,7 +1077,7 @@ body:has(#notifications.active) .data-controls{display:none!important}
 <div class="session-identity"><div class="session-avatar" id="sessionInitial" aria-hidden="true">—</div><div class="session-text"><div class="session-label" id="sessionLabel">Conta conectada</div><strong id="sessionEmail">—</strong></div></div>
 <button type="button" class="session-logout" id="cloudLogout" disabled>Sair</button><button class="session-logout" id="localLogin" type="button" hidden>Entrar</button>
 </div>
-<div class="mobile-menu"><label for="mobilePage">Módulo</label><select id="mobilePage" aria-label="Módulo do aplicativo"><option value="central">Dashboard</option><option value="notifications">Notificações</option><option value="overview">Visão geral</option><option value="dashboard">Painel de desempenho</option><option value="officialresults" hidden>Resultados oficiais</option><option value="intelligence">Inteligência estatística</option><option value="generator">Gerar palpites</option><option value="conference">Conferência de palpites</option><option value="mygames">Meus palpites</option><option value="budget">Cobertura e orçamento</option><option value="expert">Laboratório de cobertura</option><option value="models">Laboratório de modelos</option><option value="multigroup">Meus grupos</option><option value="access" hidden>Administração de acessos</option><option value="platformadmin" hidden>Administração da plataforma</option><option value="security" hidden>Segurança e monitoramento</option><option value="groups">Bolões locais / legados</option><option value="backtest">Teste retrospectivo</option><option value="simulation">Monte Carlo</option><option value="history">Base histórica</option><option value="settings">Configurações</option></select></div>
+<div class="mobile-menu"><label for="mobilePage">Módulo</label><select id="mobilePage" aria-label="Módulo do aplicativo"><option value="central">Dashboard</option><option value="notifications">Notificações</option><option value="overview">Visão geral</option><option value="dashboard">Painel de desempenho</option><option value="officialresults" hidden>Resultados oficiais</option><option value="intelligence">Inteligência estatística</option><option value="generator">Gerar palpites</option><option value="conference">Conferência de palpites</option><option value="mygames">Meus palpites</option><option value="budget">Cobertura e orçamento</option><option value="expert">Laboratório de cobertura</option><option value="models">Laboratório de modelos</option><option value="multigroup">Meus grupos</option><option value="access" hidden>Administração de acessos</option><option value="platformadmin" hidden>Administração da plataforma</option><option value="alertsadmin" hidden>Comunicados e alertas</option><option value="security" hidden>Segurança e monitoramento</option><option value="groups">Bolões locais / legados</option><option value="backtest">Teste retrospectivo</option><option value="simulation">Monte Carlo</option><option value="history">Base histórica</option><option value="settings">Configurações</option></select></div>
 <div id="modernSearch" class="modern-search"><label class="sr-only" for="modernNavFilter">Buscar módulo</label><span aria-hidden="true" class="search-icon"></span><input id="modernNavFilter" type="search" placeholder="Buscar módulo" autocomplete="off"><button id="modernSearchClear" type="button" aria-label="Limpar busca" hidden>×</button></div>
 <nav class="nav" id="modernNav" aria-label="Menu principal">
 <button data-page="central"><span>▥</span>Dashboard</button>
@@ -1075,19 +1092,20 @@ body:has(#notifications.active) .data-controls{display:none!important}
 <button data-page="budget"><span>∑</span>Cobertura e orçamento</button>
 <button data-page="expert"><span>✳</span>Laboratório de cobertura</button>
 <button data-page="models"><span>✧</span>Laboratório de modelos</button>
-<button data-page="multigroup"><span>▣</span>Meus grupos</button><button data-page="access" hidden><span>⚿</span>Administração de acessos</button><button data-page="platformadmin" hidden><span>⚿</span>Administração da plataforma</button><button data-page="security" hidden><span>⚿</span>Segurança e monitoramento</button><button data-page="groups"><span>▣</span>Bolões locais / legados</button>
+<button data-page="multigroup"><span>▣</span>Meus grupos</button><button data-page="access" hidden><span>⚿</span>Administração de acessos</button><button data-page="platformadmin" hidden><span>⚿</span>Administração da plataforma</button><button data-page="alertsadmin" hidden><span>♢</span>Comunicados e alertas</button><button data-page="security" hidden><span>⚿</span>Segurança e monitoramento</button><button data-page="groups"><span>▣</span>Bolões locais / legados</button>
 <button data-page="backtest"><span>▥</span>Teste retrospectivo</button>
 <button data-page="simulation"><span>◉</span>Monte Carlo</button>
 <button data-page="history"><span>▤</span>Base histórica</button>
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.5.1 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.6.0 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 8.5.1 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 8.6.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section" id="central">
  <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="layout-dashboard"></span><div><p class="ops-overline">Central de gerenciamento</p><h2 id="opsWelcome">Seu painel de operações</h2><p id="opsRole">Selecione um grupo autorizado.</p></div></div><button class="btn secondary ops-refresh" id="opsRefresh" data-icon="refresh-cw">Atualizar painel</button></div>
+ <div class="card al-dashboard" id="alDashboard" hidden><div class="ops-heading"><span class="ops-icon" data-icon="bell"></span><div><h2>Comunicados administrativos</h2><p id="alDashboardText"></p></div></div><button class="btn secondary" id="alDashboardOpen" data-icon="arrow-right">Abrir notificações</button></div>
  <div class="card ops-selector">
   <div class="field"><label for="opsGroup">Grupo privado</label><select id="opsGroup" disabled><option value="">Selecione um grupo</option></select></div>
   <div class="field"><label for="opsPool">Bolão para acompanhar</label><select id="opsPool" disabled><option value="">Selecione um bolão</option></select></div>
@@ -1112,6 +1130,8 @@ body:has(#notifications.active) .data-controls{display:none!important}
 
 <section class="section" id="notifications">
  <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="bell"></span><div><h2>Central de notificações</h2><p>Atualizações dos seus grupos privados, em um só lugar.</p></div></div><button class="btn secondary ops-refresh" id="ntRefresh" data-icon="refresh-cw">Atualizar</button></div>
+ <div class="card al-inbox" id="alInbox"><div class="card-head"><div class="ops-heading"><span class="ops-icon" data-icon="bell"></span><div><h2>Comunicados administrativos</h2><p id="alInboxCount" class="hint">Avisos da administração destinados à sua conta.</p></div></div><button id="alInboxRefresh" class="btn secondary" data-icon="refresh-cw">Atualizar</button></div><div id="alInboxList" aria-live="polite"></div><div class="nt-pagination"><button id="alInboxPrev" class="btn secondary">Anterior</button><span id="alInboxPage" class="hint"></span><button id="alInboxNext" class="btn secondary">Próxima</button></div></div>
+
  <div id="ntMetrics" class="nt-metrics" aria-live="polite"></div>
  <div class="card nt-inbox">
   <div class="ops-heading"><span class="ops-icon" data-icon="mail"></span><div><h2>Caixa de entrada</h2><p class="hint">Avisos individuais dentro do aplicativo.</p></div></div>
@@ -1567,6 +1587,22 @@ body:has(#notifications.active) .data-controls{display:none!important}
  <div class="controls pa-pager"><button class="btn secondary" id="paGroupPrev">Anterior</button><span id="paGroupPage" class="hint"></span><button class="btn secondary" id="paGroupNext">Próxima</button></div></div>
  <div class="card"><div class="card-head"><div><h2>Auditoria da plataforma</h2><p class="hint">Últimas 100 alterações administrativas.</p></div><button class="btn secondary" id="paAudit" data-icon="refresh-cw">Consultar</button></div><div class="tablewrap"><table><thead><tr><th>Data</th><th>Administrador</th><th>Usuário</th><th>Grupo</th><th>Ação</th></tr></thead><tbody id="paEvents"></tbody></table></div></div>
  <div class="notice" id="paStatus" role="status" aria-live="polite">Acesso exclusivo da administração central.</div>
+</section>
+
+<section class="section" id="alertsadmin">
+ <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="bell"></span><div><h2>Comunicados e alertas</h2><p>Administração de avisos internos da plataforma.</p></div></div><button class="btn secondary ops-refresh" id="alRefresh" data-icon="refresh-cw">Atualizar</button></div>
+ <div class="card al-compose">
+  <div class="ops-heading"><span class="ops-icon" data-icon="send"></span><div><h2>Novo comunicado</h2><p class="hint">Selecione um modelo administrativo e defina quem deve recebê-lo.</p></div></div>
+  <div class="al-grid"><div class="field"><label for="alTemplate">Modelo</label><select id="alTemplate"><option value="maintenance">Manutenção programada</option><option value="restored">Serviço restabelecido</option><option value="security">Orientação de segurança</option><option value="account_access">Acesso à conta</option><option value="support">Orientação de suporte</option></select></div><div class="field"><label for="alPriority">Prioridade</label><select id="alPriority"><option value="normal">Normal</option><option value="important">Importante</option></select></div></div>
+  <div class="al-preview" aria-live="polite"><span class="ops-icon" data-icon="bell"></span><div><strong id="alPreviewTitle"></strong><p id="alPreviewBody"></p></div></div>
+  <fieldset class="al-scope"><legend>Destinatários</legend><label><input type="radio" name="alScope" value="all"> Todos os usuários ativos</label><label><input type="radio" name="alScope" value="group"> Grupo específico</label><label><input type="radio" name="alScope" value="selected" checked> Usuários selecionados</label></fieldset>
+  <div id="alDirectory" hidden><div class="controls"><div class="field"><label for="alSearch">Pesquisar</label><input id="alSearch" type="search" maxlength="254" placeholder="Nome do grupo ou e-mail"></div><button class="btn secondary" id="alFind" data-icon="search">Buscar</button></div><div id="alChoices" class="al-choices"></div><div class="nt-pagination"><button id="alDirPrev" class="btn secondary">Anterior</button><span id="alDirPage" class="hint"></span><button id="alDirNext" class="btn secondary">Próxima</button></div><p id="alSelected" class="hint" aria-live="polite"></p><button id="alClearSelection" class="btn secondary">Limpar seleção</button></div>
+  <div class="al-grid"><div class="field"><label for="alStarts">Início (opcional; vazio = agora)</label><input type="datetime-local" id="alStarts"></div><div class="field"><label for="alEnds">Expiração (obrigatória)</label><input type="datetime-local" id="alEnds"></div></div>
+  <p class="hint">Horário local deste dispositivo. Alertas aparecem na próxima consulta no aplicativo, sem e-mail ou push.</p>
+  <div class="al-actions"><button class="btn" id="alReview" data-icon="clipboard-check">Revisar destinatários</button><button class="btn" id="alPublish" data-icon="send" hidden>Confirmar publicação</button></div>
+  <div id="alStatus" role="status" class="notice">Preencha e revise antes de publicar.</div>
+ </div>
+ <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="clipboard-list"></span><div><h2>Histórico de comunicados</h2><p class="hint">Destinatários registrados e marcações de leitura; não comprovam leitura integral.</p></div></div><div id="alHistory"></div><div class="nt-pagination"><button id="alHistPrev" class="btn secondary">Anterior</button><span id="alHistPage" class="hint"></span><button id="alHistNext" class="btn secondary">Próxima</button></div></div>
 </section>
 
 <section class="section" id="security">
@@ -5749,7 +5785,7 @@ function captureCriteriaAudit(cfg,provenance){
  const c=Lab.generationCriteria(cfg.r,cfg.options),uses=Array(61).fill(0);
  games.forEach(g=>g.forEach(n=>uses[n]++));
  // Historical summary is already calculated against this same selected dataset.
- criteriaAudit={version:'8.5.1',created:new Date().toISOString(),base:gameContext.scope,period:periodLabel(cfg.r),
+ criteriaAudit={version:'8.6.0',created:new Date().toISOString(),base:gameContext.scope,period:periodLabel(cfg.r),
   records:cfg.r.length,firstContest:cfg.r[0].contest,lastContest:cfg.r.at(-1).contest,
   settings:{...cfg.options,price:cfg.price},provenance,
   coverage:{nominal:games.length*gameContext.simple,unique:gameContext.covered,duplicates:games.length*gameContext.simple-gameContext.covered,probabilitySena:gameContext.covered/Lab.T,costEstimate:games.length*gameContext.simple*cfg.price},
@@ -5933,7 +5969,7 @@ function backtest(){
   }catch(e){msg($('btResults'),e.message)}
 }
 function download(filename,content){const blob=new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}), url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
-const pages={central:'Dashboard',notifications:'Notificações',overview:'Visão geral',intelligence:'Inteligência estatística',generator:'Gerar palpites',backtest:'Teste retrospectivo',simulation:'Monte Carlo',history:'Base histórica',conference:'Conferência de palpites',mygames:'Meus palpites',budget:'Cobertura e orçamento',settings:'Configurações',dashboard:'Painel de desempenho',expert:'Laboratório de cobertura',models:'Laboratório de modelos',groups:'Bolões locais / legados',multigroup:'Meus grupos',access:'Administração de acessos',platformadmin:'Administração da plataforma',security:'Segurança e monitoramento',officialresults:'Resultados oficiais'};
+const pages={central:'Dashboard',notifications:'Notificações',overview:'Visão geral',intelligence:'Inteligência estatística',generator:'Gerar palpites',backtest:'Teste retrospectivo',simulation:'Monte Carlo',history:'Base histórica',conference:'Conferência de palpites',mygames:'Meus palpites',budget:'Cobertura e orçamento',settings:'Configurações',dashboard:'Painel de desempenho',expert:'Laboratório de cobertura',models:'Laboratório de modelos',groups:'Bolões locais / legados',multigroup:'Meus grupos',access:'Administração de acessos',platformadmin:'Administração da plataforma',alertsadmin:'Comunicados e alertas',security:'Segurança e monitoramento',officialresults:'Resultados oficiais'};
 function setPage(page){if(typeof multiCanPage==='function'&&!multiCanPage(page))page='multigroup';document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===page));$('pageTitle').textContent=pages[page];$('mobilePage').value=page;if(typeof onExpertPage==='function')onExpertPage(page);if(typeof onMultiPage==='function')onMultiPage(page);window.scrollTo(0,0)}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
 $('mobilePage').onchange=()=>setPage($('mobilePage').value);
@@ -6696,7 +6732,7 @@ const mgPerson=()=>mgMembers.find(m=>m.user_id===mgMe()&&m.group_id===mgGroupId&
 const mgProfile=()=>mgOwner()?'owner':mgPerson()?.access_role||'viewer';
 const mgCan=a=>mgOwner()||mgProfile()==='administrator'&&mgPerson()?.permissions?.includes(a)||mgProfile()==='participant'&&['receipt','ack'].includes(a);
 function multiCanPage(page){
- if(page==='platformadmin'||page==='security')return !!cloudSession&&mgPlatformAdmin&&!mgSuspended;
+ if(page==='platformadmin'||page==='security'||page==='alertsadmin')return !!cloudSession&&mgPlatformAdmin&&!mgSuspended;
  if(mgSuspended)return page==='multigroup';
  if(page==='notifications')return !!cloudSession;
  if(page==='officialresults')return !!cloudSession&&typeof resCanEdit!=='undefined'&&resCanEdit;
@@ -6748,6 +6784,7 @@ const mgState=s=>({uploading:'Envio incompleto',submitted:'Aguardando conferênc
 const mgDate=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
 function mgRequireSession(session){if(!session||cloudSession!==session)throw Error('Sessão alterada. Entre novamente.')}
 function mgClear(){
+ if(typeof alReset==='function')alReset();
  if(typeof secSessionClear==='function')secSessionClear();
  if(typeof ntClear==='function')ntClear();if(typeof opsClear==='function')opsClear();if(typeof wfClear==='function')wfClear();
  mgCloseReceipt();if(typeof tpReset==='function')tpReset();if(typeof mgCloseDelete==='function')mgCloseDelete();if(typeof pgClear==='function')pgClear();
@@ -6765,7 +6802,7 @@ function refreshMultiAuth(){
  $('mgAuth').hidden=!!cloudSession;$('mgArea').hidden=!cloudSession;
  if(changed){if(typeof resAuthRefresh==='function')resAuthRefresh(cloudSession);mgApplyMenus();if(cloudSession)setPage(mgPendingCode||mgPendingGroup?'multigroup':'central')}
 }
-function onMultiPage(page){if(page!=='security'&&typeof secClear==='function')secClear();if(page!=='notifications'&&typeof ntLeave==='function')ntLeave();if(page!=='platformadmin'&&typeof paClearGmail==='function')paClearGmail();if(page!=='multigroup'){mgCloseReceipt();if(typeof mgCloseDelete==='function')mgCloseDelete();}if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups);else if(cloudSession&&mgBusy)mgQueuedRefresh=true}else if(page==='notifications'&&typeof ntOpen==='function')ntOpen();else if(page==='central'&&typeof opsOpen==='function')opsOpen();else if(page==='platformadmin'&&typeof paOpen==='function')paOpen();else if(page==='security'&&typeof secLoad==='function')void secLoad();else if(page==='access'&&typeof pgOpen==='function')pgOpen();else if(page==='officialresults'&&typeof resSync==='function'&&cloudSession){resStatus('Sincronizando base central...');void resSync(cloudSession).then(ok=>{if(cloudSession&&resCanEdit){resStatus(ok?'Base central atualizada.':'Base central indisponível.');resFormState()}})}}
+function onMultiPage(page){if(typeof alPage==='function')alPage(page);if(page!=='security'&&typeof secClear==='function')secClear();if(page!=='notifications'&&typeof ntLeave==='function')ntLeave();if(page!=='platformadmin'&&typeof paClearGmail==='function')paClearGmail();if(page!=='multigroup'){mgCloseReceipt();if(typeof mgCloseDelete==='function')mgCloseDelete();}if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups);else if(cloudSession&&mgBusy)mgQueuedRefresh=true}else if(page==='notifications'&&typeof ntOpen==='function')ntOpen();else if(page==='central'&&typeof opsOpen==='function')opsOpen();else if(page==='platformadmin'&&typeof paOpen==='function')paOpen();else if(page==='security'&&typeof secLoad==='function')void secLoad();else if(page==='access'&&typeof pgOpen==='function')pgOpen();else if(page==='officialresults'&&typeof resSync==='function'&&cloudSession){resStatus('Sincronizando base central...');void resSync(cloudSession).then(ok=>{if(cloudSession&&resCanEdit){resStatus(ok?'Base central atualizada.':'Base central indisponível.');resFormState()}})}}
 $('mgLogin').onclick=goCloudLogin;
 $('mgLogout').onclick=()=>{$('cloudLogout').click()};
 async function mgFetch(session,path,method='GET',body,contentType='application/json',binary=false){
@@ -8282,7 +8319,7 @@ function opsGo(pane){
  if(!mgUiAllowed(pane))return;
  mgUiRequest(pane);mgUiSelect(pane);setPage('multigroup');
 }
-$('opsRefresh').onclick=()=>opsOpen();
+$('opsRefresh').onclick=()=>{opsOpen();if(typeof alDashboardLoad==='function')void alDashboardLoad();};
 $('opsGroup').onchange=()=>{const id=$('opsGroup').value;if(mgBusy||!mgGroups.some(g=>g.id===id))return;mgAct(async s=>{opsClear();mgGroupId=id;mgPoolId='';mgMembers=[];mgUiReset();tpReset();await mgLoadGroup(s);await opsLoad(s)})};
 $('opsPool').onchange=()=>{const id=$('opsPool').value;if(mgBusy||!mgPools.some(p=>p.id===id&&!p.deleting_at))return;mgAct(async s=>{opsData=null;opsReady=false;mgPoolId=id;$('mgPool').value=id;$('mgFinancePool').value=id;await mgLoadPool(s);await opsLoad(s)})};
 $('central').addEventListener('click',e=>{const target=e.target.closest('button');if(!target||target.disabled)return;if(target.dataset.opsSeen&&opsInbox?.some(n=>n.id===target.dataset.opsSeen&&!n.seen_at)){
@@ -8470,7 +8507,7 @@ async function ntAction(action,button){
  catch(e){if(ntValid(s,gen)){ntStatus('Não foi possível concluir. Atualize a central e tente novamente.');button.disabled=false;}}
  finally{if(ntValid(s,gen))ntBusy=false;}
 }
-$('ntRefresh').onclick=()=>{ntOffset=ntTrackOffset=0;void ntLoad();};
+$('ntRefresh').onclick=()=>{if(typeof alInboxLoad==='function')void alInboxLoad();ntOffset=ntTrackOffset=0;void ntLoad();};
 for(const id of ['ntGroup','ntCategory','ntState'])$(id).onchange=()=>{ntOffset=ntTrackOffset=0;void ntLoad();};
 $('ntPrev').onclick=()=>{ntOffset=Math.max(0,ntOffset-25);void ntLoad();};
 $('ntNext').onclick=()=>{ntOffset+=25;void ntLoad();};
@@ -8484,6 +8521,135 @@ $('ntList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||nt
 };
 $('ntReminders').onclick=e=>{const b=e.target.closest('[data-nt-remind]');if(!b||b.disabled||ntBusy||!ntGroup()||!confirm('Registrar um lembrete interno para este integrante? Nenhum e-mail será enviado.'))return;const group=ntGroup(),pool=mgId(b.dataset.ntPool),user=mgId(b.dataset.ntRemind);void ntAction(async s=>{const ok=await ntRpc(s,'remind',{p_group:mgId(group),p_pool:pool,p_user:user});return ok?'Lembrete interno registrado.':'Lembrete já registrado ou saldo não elegível.';},b);};
 $('opsOpenNotices').onclick=()=>setPage('notifications');
+</script>
+<script>'use strict';
+// Fixed administrative templates; the server accepts only their identifiers.
+const alModels=Object.freeze({
+ maintenance:['Manutenção programada','O aplicativo poderá ficar temporariamente indisponível durante uma manutenção. Salve seu trabalho e consulte a central para novas informações.'],
+ restored:['Serviço restabelecido','O acesso ao aplicativo foi restabelecido. Caso ainda tenha dificuldades, contate o suporte.'],
+ security:['Orientação de segurança','Revise a segurança da sua conta e não compartilhe senhas, códigos de acesso ou links privados.'],
+ account_access:['Acesso à conta','Verifique se consegue acessar sua conta. Em caso de dificuldade, utilize a recuperação de senha ou contate o suporte.'],
+ support:['Orientação de suporte','Caso encontre dificuldades no aplicativo, entre em contato com o administrador responsável. Não envie senhas ou dados bancários.']
+});
+const alScopes={all:'Todos os usuários',group:'Grupo específico',selected:'Usuários selecionados'};
+const alStates={active:'Ativo',scheduled:'Agendado',expired:'Expirado',cancelled:'Cancelado'};
+const alRpc=(s,fn,args)=>mgFetch(s,'/rest/v1/rpc/lab86_'+fn,'POST',args);
+let alGen=0,alBusy=false,alDirOffset=0,alHistoryOffset=0,alInboxOffset=0,alSelected=new Map(),alReviewed=null,alDirGen=0;
+const alScope=()=>document.querySelector('input[name="alScope"]:checked').value;
+const alActive=()=>!!cloudSession&&mgPlatformAdmin&&!mgSuspended&&$('alertsadmin').classList.contains('active');
+const alValid=(s,g)=>cloudSession===s&&alGen===g&&!mgSuspended;
+const alStatus=t=>$('alStatus').textContent=t;
+const alLocalDate=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+function alInvalidate(){alReviewed=null;$('alPublish').hidden=true;$('alReview').disabled=alBusy;}
+function alRenderPreview(){const m=alModels[$('alTemplate').value];$('alPreviewTitle').textContent=m[0];$('alPreviewBody').textContent=m[1];$('alPreviewTitle').classList.toggle('al-important',$('alPriority').value==='important');alInvalidate();}
+function alSelection(){const group=alScope()==='group';$('alSelected').textContent=alSelected.size?(group?'Grupo: '+[...alSelected.values()][0]:alSelected.size+' conta(s) selecionada(s) · '+[...alSelected.values()].join(', ')):'Nenhum destinatário selecionado.';alInvalidate();}
+function alReset(){
+ alGen++;alDirGen++;alBusy=false;alDirOffset=alHistoryOffset=alInboxOffset=0;alSelected.clear();alReviewed=null;
+ for(const id of ['alChoices','alHistory','alInboxList'])$(id).replaceChildren();
+ for(const id of ['alDirPage','alHistPage','alInboxPage','alSelected'])$(id).textContent='';
+ for(const id of ['alDirPrev','alDirNext','alHistPrev','alHistNext','alInboxPrev','alInboxNext','alPublish'])$(id).disabled=true;
+ $('alDashboard').hidden=true;$('alDashboardText').textContent='';$('alInboxCount').textContent='Avisos da administração destinados à sua conta.';
+ $('alDirectory').hidden=true;$('alSearch').value='';document.querySelector('input[name=alScope][value=selected]').checked=true;
+ $('alTemplate').value='maintenance';$('alPriority').value='normal';$('alStarts').value='';$('alEnds').value=alLocalDate(new Date(Date.now()+7*86400000));
+ alRenderPreview();alStatus('Preencha e revise antes de publicar.');
+}
+function alPage(page){
+ alReset();
+ if(page==='alertsadmin'&&alActive()){$('alDirectory').hidden=false;alSelection();void alDirectoryLoad();void alHistoryLoad();}
+ if(page==='notifications'&&cloudSession)void alInboxLoad();
+ if(page==='central'&&cloudSession)void alDashboardLoad();
+}
+async function alDirectoryLoad(){
+ if(!alActive()||alScope()==='all')return;
+ const s=cloudSession,g=alGen,dg=++alDirGen,scope=alScope();
+ $('alChoices').innerHTML='<div class="empty">Consultando destinatários…</div>'; $('alDirPrev').disabled=$('alDirNext').disabled=true;
+ try{
+  const result=await alRpc(s,'directory',{p_kind:scope==='group'?'groups':'users',p_search:$('alSearch').value.trim(),p_offset:alDirOffset});
+  if(!alValid(s,g)||dg!==alDirGen||!alActive()||alScope()!==scope)return;
+  if(!Array.isArray(result.items))throw Error('Resposta inválida.');
+  $('alChoices').innerHTML=result.items.length?result.items.filter(x=>isUUID(x.id)&&typeof x.label==='string').map(x=>'<label class="al-choice"><input type="'+(scope==='group'?'radio':'checkbox')+'" name="alChoice" value="'+esc(x.id)+'" '+(alSelected.has(x.id)?'checked':'')+'><span>'+esc(x.label)+'</span></label>').join(''):'<div class="empty">Nenhum destinatário neste filtro.</div>';
+  $('alDirPage').textContent=(alDirOffset+result.items.length)+' de '+result.total;
+  $('alDirPrev').disabled=alDirOffset===0;$('alDirNext').disabled=alDirOffset+50>=Number(result.total);
+ }catch(e){if(alValid(s,g)&&dg===alDirGen&&alActive())$('alChoices').innerHTML='<div class="empty">Diretório indisponível. Verifique a migração 8.6.</div>';}
+}
+function alPayload(){
+ const scope=alScope(),users=scope==='selected'?[...alSelected.keys()].sort():[],group=scope==='group'?[...alSelected.keys()][0]||null:null;
+ if(scope==='group'&&!group||scope==='selected'&&!users.length)throw Error('Selecione os destinatários.');
+ const st=$('alStarts').value?new Date($('alStarts').value):null,et=new Date($('alEnds').value);
+ if(!Number.isFinite(et.getTime())||st&&!Number.isFinite(st.getTime())||et.getTime()<=Math.max(Date.now(),st?.getTime()||0))throw Error('Informe uma expiração posterior ao início.');
+ return {p_template:$('alTemplate').value,p_priority:$('alPriority').value,p_scope:scope,p_group:group,p_users:users,p_starts:st?.toISOString()||null,p_ends:et.toISOString()};
+}
+async function alReview(){
+ if(!alActive()||alBusy)return;const s=cloudSession,g=alGen;alBusy=true;alInvalidate();
+ try{
+  const p=alPayload();
+  const r=await alRpc(s,'preview',{p_scope:p.p_scope,p_group:p.p_group,p_users:p.p_users});
+  if(!alValid(s,g)||!alActive())return;
+  if(JSON.stringify(alPayload())!==JSON.stringify(p)){alStatus('Configuração alterada. Revise novamente.');return;}
+  if(!Number.isInteger(Number(r.count))||Number(r.count)<=0||!/^([a-f0-9]{32})$/.test(r.fingerprint))throw Error('Nenhuma conta elegível.');
+  alReviewed={p,fingerprint:r.fingerprint,count:Number(r.count),id:crypto.randomUUID()};
+  $('alPublish').hidden=false;$('alPublish').disabled=false;
+  alStatus('Revise: '+alModels[p.p_template][0]+' · '+r.count+' destinatário(s) · '+(p.p_starts?mgDate(p.p_starts):'Disponível imediatamente')+' · expira em '+mgDate(p.p_ends)+'. Confirme para publicar.');
+ }catch(e){if(alValid(s,g)&&alActive())alStatus('Não foi possível revisar: '+e.message);}
+ finally{if(alValid(s,g)){alBusy=false;$('alReview').disabled=false;}}
+}
+async function alPublish(){
+ if(!alActive()||alBusy||!alReviewed)return;const s=cloudSession,g=alGen,rev=alReviewed;
+ try{if(JSON.stringify(alPayload())!==JSON.stringify(rev.p)){alInvalidate();return;}}catch(e){alInvalidate();alStatus(e.message);return;}
+ if(!confirm('Confirmar este comunicado interno para '+rev.count+' destinatário(s)? Nenhum e-mail será enviado.'))return;
+ alBusy=true;$('alReview').disabled=$('alPublish').disabled=true;
+ try{
+  const id=await alRpc(s,'publish',{...rev.p,p_id:rev.id,p_fingerprint:rev.fingerprint});
+  if(!alValid(s,g)||!alActive())return;
+  if(id!==rev.id)throw Error('Não foi possível confirmar a publicação.');
+  alInvalidate();alStatus('Comunicado registrado para '+rev.count+' destinatário(s).');alHistoryOffset=0;await alHistoryLoad();
+ }catch(e){if(alValid(s,g)&&alActive()){alStatus('Publicação não confirmada. Consulte o histórico antes de tentar novamente. '+e.message);alInvalidate();await alHistoryLoad();}}
+ finally{if(alValid(s,g)){alBusy=false;$('alReview').disabled=false;}}
+}
+const alBadge=p=>'<span class="nt-badge'+(p==='important'?' al-important':'')+'">'+(p==='important'?'Importante':'Normal')+'</span>';
+async function alHistoryLoad(){
+ if(!alActive())return;const s=cloudSession,g=alGen,offset=alHistoryOffset;$('alHistPrev').disabled=$('alHistNext').disabled=true;
+ try{
+  const d=await alRpc(s,'history',{p_offset:offset});if(!alValid(s,g)||!alActive()||offset!==alHistoryOffset)return;
+  $('alHistory').innerHTML=d.items.length?'<div class="nt-table"><table><thead><tr><th>Comunicado</th><th>Destinatários</th><th>Período</th><th>Leituras</th><th>Situação</th><th>Ações</th></tr></thead><tbody>'+d.items.filter(x=>isUUID(x.id)&&Object.hasOwn(alModels,x.template)).map(x=>'<tr><td><strong>'+esc(alModels[x.template][0])+'</strong>'+alBadge(x.priority)+'</td><td>'+esc(alScopes[x.scope]||'')+(x.group_name?'<p class="hint">'+esc(x.group_name)+'</p>':'')+'</td><td>'+esc(mgDate(x.starts_at))+'<p class="hint">Até '+esc(mgDate(x.ends_at))+'</p></td><td>'+esc(x.seen)+' / '+esc(x.recipients)+'</td><td>'+esc(alStates[x.state]||'')+'</td><td>'+(['active','scheduled'].includes(x.state)?'<button class="btn secondary" data-al-cancel="'+esc(x.id)+'">Cancelar</button>':'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhum comunicado registrado.</div>';
+  $('alHistPage').textContent=(offset+d.items.length)+' de '+d.total;$('alHistPrev').disabled=!offset;$('alHistNext').disabled=offset+25>=Number(d.total);
+ }catch(e){if(alValid(s,g)&&alActive())$('alHistory').innerHTML='<div class="empty">Histórico indisponível. Verifique a instalação da migração 8.6.</div>';}
+}
+async function alInboxLoad(){
+ if(!cloudSession||mgSuspended||!$('notifications').classList.contains('active'))return;
+ const s=cloudSession,g=alGen,offset=alInboxOffset;$('alInboxPrev').disabled=$('alInboxNext').disabled=true;
+ try{
+  const d=await alRpc(s,'inbox',{p_offset:offset});if(!alValid(s,g)||offset!==alInboxOffset)return;
+  $('alInboxCount').textContent=d.unread+' não lido(s) · '+d.total+' comunicado(s) ativos';
+  $('alInboxList').innerHTML=d.items.length?d.items.filter(x=>isUUID(x.id)&&Object.hasOwn(alModels,x.template)).map(x=>'<article class="nt-item'+(!x.seen_at?' nt-unread':'')+'"><span class="ops-icon" data-icon="bell"></span><div><h3>'+esc(alModels[x.template][0])+alBadge(x.priority)+ntBadge(x.seen_at)+'</h3><p>'+esc(alModels[x.template][1])+'</p><p class="hint">Disponível até '+esc(mgDate(x.ends_at))+'</p></div><div class="nt-item-actions">'+(!x.seen_at?'<button class="btn secondary" data-al-seen="'+esc(x.id)+'" data-icon="check-circle">Marcar como lido</button>':'')+'</div></article>').join(''):'<div class="empty">Nenhum comunicado administrativo ativo.</div>';
+  $('alInboxPage').textContent=(offset+d.items.length)+' de '+d.total;$('alInboxPrev').disabled=!offset;$('alInboxNext').disabled=offset+25>=Number(d.total);
+ }catch(e){if(alValid(s,g))$('alInboxList').innerHTML='<div class="empty">Comunicados indisponíveis. Tente atualizar.</div>';}
+}
+async function alDashboardLoad(){
+ if(!cloudSession||mgSuspended||!$('central').classList.contains('active'))return;
+ const s=cloudSession,g=alGen;
+ try{const d=await alRpc(s,'inbox',{p_offset:0});if(!alValid(s,g)||!$('central').classList.contains('active'))return;
+ $('alDashboard').hidden=!Number(d.unread);$('alDashboardText').textContent=Number(d.unread)+' comunicado(s) administrativo(s) não lido(s).';
+ }catch(e){if(alValid(s,g))$('alDashboard').hidden=true;}
+}
+for(const e of document.querySelectorAll('input[name=alScope]'))e.onchange=()=>{alDirGen++;alSelected.clear();alDirOffset=0;$('alDirectory').hidden=alScope()==='all';$('alSearch').value='';alSelection();void alDirectoryLoad();};
+$('alChoices').onchange=e=>{const b=e.target;if(!b.matches('input[name=alChoice]')||!alActive())return;if(alScope()==='group')alSelected.clear();if(b.checked){if(alSelected.size>=500){b.checked=false;return;}alSelected.set(b.value,b.nextElementSibling.textContent);}else alSelected.delete(b.value);alSelection();};
+$('alClearSelection').onclick=()=>{alSelected.clear();alSelection();void alDirectoryLoad();};
+$('alFind').onclick=()=>{alDirOffset=0;void alDirectoryLoad();};
+$('alDirPrev').onclick=()=>{alDirOffset=Math.max(0,alDirOffset-50);void alDirectoryLoad();};
+$('alDirNext').onclick=()=>{alDirOffset+=50;void alDirectoryLoad();};
+$('alTemplate').onchange=$('alPriority').onchange=alRenderPreview;
+$('alStarts').oninput=$('alEnds').oninput=alInvalidate;
+$('alReview').onclick=()=>void alReview();$('alPublish').onclick=()=>void alPublish();
+$('alRefresh').onclick=()=>{alHistoryOffset=0;void alHistoryLoad();if(alScope()!=='all')void alDirectoryLoad();};
+$('alHistPrev').onclick=()=>{alHistoryOffset=Math.max(0,alHistoryOffset-25);void alHistoryLoad();};$('alHistNext').onclick=()=>{alHistoryOffset+=25;void alHistoryLoad();};
+$('alHistory').onclick=async e=>{const b=e.target.closest('[data-al-cancel]');if(!b||!alActive()||alBusy||!confirm('Cancelar este comunicado? O histórico será preservado.'))return;
+ const s=cloudSession,g=alGen;b.disabled=true;try{const ok=await alRpc(s,'cancel',{p_id:mgId(b.dataset.alCancel)});if(alValid(s,g)){alStatus(ok?'Comunicado cancelado.':'Comunicado já indisponível.');await alHistoryLoad();}}catch(e){if(alValid(s,g)){alStatus('Não foi possível cancelar.');b.disabled=false;}}};
+$('alInboxRefresh').onclick=()=>{alInboxOffset=0;void alInboxLoad();};
+$('alInboxPrev').onclick=()=>{alInboxOffset=Math.max(0,alInboxOffset-25);void alInboxLoad();};$('alInboxNext').onclick=()=>{alInboxOffset+=25;void alInboxLoad();};
+$('alInboxList').onclick=async e=>{const b=e.target.closest('[data-al-seen]');if(!b||!cloudSession||mgSuspended)return;
+ const s=cloudSession,g=alGen;b.disabled=true;try{await alRpc(s,'seen',{p_id:mgId(b.dataset.alSeen)});if(alValid(s,g))await alInboxLoad();}catch(e){if(alValid(s,g))b.disabled=false;}};
+$('alDashboardOpen').onclick=()=>setPage('notifications');
 </script>
 <script>'use strict';
 // 8.4 | Private on-demand diagnostics. No credentials or private document payloads.
@@ -8514,7 +8680,7 @@ function secRender(){
  const backupTotal=Object.keys(secKinds).length,backupDone=Object.values(backups).filter(Boolean).length,backupPending=backupTotal-backupDone;
  $('secMetrics').innerHTML=secTile('Banco de dados','Respondendo',secLatency+' ms · ida e volta')+secTile('Controles estruturais',passed+' / '+total,passed===total?'Itens presentes':'Requer revisão',passed!==total)+secTile('E-mails com falha',d.mail.failed,'Últimos 7 dias')+secTile('Backup · verificações declaradas',backupDone+' / '+backupTotal,backupPending?backupPending+' pendente(s) de declaração':'Todas as declarações registradas',backupPending>0);
  $('secChecks').innerHTML=secLine('Bucket de comprovantes','Configuração de acesso público',''+(d.private_bucket?'Privado':'Revisar'),d.private_bucket?'ok':'warn')+secLine('RLS do Storage','Proteção de linhas habilitada',d.storage_rls?'Ativa':'Revisar',d.storage_rls?'ok':'warn')+secLine('Políticas restritivas de arquivos','Presença de duas políticas esperadas',d.private_guards?'Presentes':'Revisar',d.private_guards?'ok':'warn')+'<details class="sec-rls" '+(d.rls.some(x=>!x.ok)?'open':'')+'><summary>RLS das tabelas · '+d.rls.filter(x=>x.ok).length+' / '+d.rls.length+' ativas</summary>'+d.rls.map(x=>secLine(x.name,'RLS no banco',x.ok?'Ativa':'Revisar',x.ok?'ok':'warn')).join('')+'</details>';
- $('secServices').innerHTML=secLine('Supabase / API','Resposta da consulta administrativa','Respondendo','ok')+secLine('Versão do aplicativo','Código carregado neste navegador','8.5.1','neutral')+secLine('Envios de e-mail · 7 dias',d.mail.accepted+' aceitos pelo provedor · '+d.mail.failed+' falhas · '+d.mail.uncertain+' incertos · '+d.mail.processing+' em processamento',d.mail.failed||d.mail.uncertain?'Revisar':'Histórico',''+(d.mail.failed||d.mail.uncertain?'warn':'neutral'))+secLine('Último envio aceito',d.mail.last_accepted?mgDate(d.mail.last_accepted):'Nenhum no período','Entrega não verificada','neutral')+'<div id="secGithubStatus">'+secLine('GitHub Actions · validação',secGithub?.detail||'Consultando última validação pública...',secGithub?.label||'Consultando',secGithub?.state||'neutral')+'</div>';
+ $('secServices').innerHTML=secLine('Supabase / API','Resposta da consulta administrativa','Respondendo','ok')+secLine('Versão do aplicativo','Código carregado neste navegador','8.6.0','neutral')+secLine('Envios de e-mail · 7 dias',d.mail.accepted+' aceitos pelo provedor · '+d.mail.failed+' falhas · '+d.mail.uncertain+' incertos · '+d.mail.processing+' em processamento',d.mail.failed||d.mail.uncertain?'Revisar':'Histórico',''+(d.mail.failed||d.mail.uncertain?'warn':'neutral'))+secLine('Último envio aceito',d.mail.last_accepted?mgDate(d.mail.last_accepted):'Nenhum no período','Entrega não verificada','neutral')+'<div id="secGithubStatus">'+secLine('GitHub Actions · validação',secGithub?.detail||'Consultando última validação pública...',secGithub?.label||'Consultando',secGithub?.state||'neutral')+'</div>';
  $('secInventory').innerHTML=Object.entries(secInventoryNames).map(([k,name])=>secTile(name,intFmt(d.inventory[k]))).join('');
  $('secBackupSummary').classList.toggle('pending',backupPending>0);
  $('secBackupSummary').innerHTML='<div><strong>'+esc(backupDone+' de '+backupTotal+' verificações declaradas')+'</strong><p class="hint">'+(backupPending?esc(backupPending+' item(ns) ainda não declarado(s). Não significa que as cópias não existam.'):'As quatro declarações estão registradas. Confira as datas e a política de retenção.')+'</p></div><span class="sec-mark '+(backupPending?'warn':'')+'">'+(backupPending?'Verificação pendente':'Declarações registradas')+'</span>';
@@ -8577,8 +8743,8 @@ $('secBackups').onclick=async e=>{
 };
 $('secExport').onclick=()=>{
  if(!secAuthorized()||!secData||!$('security').classList.contains('active'))return;
- const d=secData;const report={version:'8.5.1',description:'Diagnóstico estrutural; não é backup nem auditoria completa.',checked_at:d.checked_at,inventory:Object.fromEntries(Object.keys(secInventoryNames).map(k=>[k,d.inventory[k]])),rls:d.rls.map(x=>({name:x.name,ok:x.ok})),private_bucket:d.private_bucket,storage_rls:d.storage_rls,private_guards:d.private_guards,backups:d.backups.map(x=>({kind:x.kind,created_at:x.created_at})),mail:Object.fromEntries(['accepted','failed','uncertain','processing','last_accepted'].map(k=>[k,d.mail[k]]))};
- const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='MegaSena-diagnostico-8.5.1.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ const d=secData;const report={version:'8.6.0',description:'Diagnóstico estrutural; não é backup nem auditoria completa.',checked_at:d.checked_at,inventory:Object.fromEntries(Object.keys(secInventoryNames).map(k=>[k,d.inventory[k]])),rls:d.rls.map(x=>({name:x.name,ok:x.ok})),private_bucket:d.private_bucket,storage_rls:d.storage_rls,private_guards:d.private_guards,backups:d.backups.map(x=>({kind:x.kind,created_at:x.created_at})),mail:Object.fromEntries(['accepted','failed','uncertain','processing','last_accepted'].map(k=>[k,d.mail[k]]))};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='MegaSena-diagnostico-8.6.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 </script>
 <script>// 8.5: local, descriptive validation and coverage audit. No remote calls.
@@ -8675,7 +8841,7 @@ $('secExport').onclick=()=>{
  el('statRun').onclick=()=>{
   reset();try{
    const s=source(),analysis=Lab85.chronology(s.rows,{window:Number(el('statWindow').value),maxTests:Number(el('statTests').value)});
-   result={schema:1,version:'8.5.1',base:s.base,period:s.period,analysis};const d=analysis,better=d.models.slice(1).filter(m=>m.brierSkill>1e-10&&m.logSkill>1e-10).length;
+   result={schema:1,version:'8.6.0',base:s.base,period:s.period,analysis};const d=analysis,better=d.models.slice(1).filter(m=>m.brierSkill>1e-10&&m.logSkill>1e-10).length;
    el('statOutcome').innerHTML='<div class="stat-grid">'+kpi('Concursos testados',n(d.n),'Alvos '+d.first+'–'+d.last)+kpi('Treino inicial',n(d.initialTrainCount),'Até o concurso '+d.initialTrain)+kpi('Referência uniforme','10%','Por dezena em sorteio justo')+'</div><div class="stat-inline-note"><strong>Leitura:</strong> '+(better?better+' de 3 modelos tiveram erro menor nos dois indicadores neste recorte. Isso não comprova vantagem preditiva.':'Nenhum dos três modelos exploratórios reduziu simultaneamente os dois erros neste recorte.')+(d.n<30?' A amostra é pequena: interprete com cautela.':'')+' Não há recomendação de dezenas ou método de aposta.</div>';
    el('statResults').hidden=false;el('statReport').disabled=false;el('statCsv').disabled=false;renderScore();renderCalibration();
   }catch(e){el('statOutcome').textContent=e.message}
@@ -8697,7 +8863,7 @@ $('secExport').onclick=()=>{
    el('statAuditExport').disabled=false;
   }catch(e){el('statAuditOutput').textContent=e.message}
  };
- el('statAuditExport').onclick=()=>{if(audit)json('auditoria_cobertura_8_5.json',{version:'8.5.1',...audit})};
+ el('statAuditExport').onclick=()=>{if(audit)json('auditoria_cobertura_8_5.json',{version:'8.6.0',...audit})};
  // Clear on selected base/period changes (including reloading a historical base).
  const oldRender=render;render=function(){oldRender();refresh()};
  // Clear on authentication changes; the local audit must not be carried to the next account.
@@ -8711,7 +8877,7 @@ $('secExport').onclick=()=>{
  renderSimulation=function(data){oldSim(data);const rows=Lab85.monteSummary(data),model=Object.assign(document.createElement('div'),{className:'card stat-monte-card'});model.innerHTML='<div class="card-head"><div><h2>Precisão da simulação e eventos raros</h2><p class="hint">A sena por sorteio é comparada com a probabilidade exata da carteira. Valores esperados podem ser fracionários.</p></div><button id="statMonteExport" class="btn secondary">Relatório JSON</button></div>'+table(['Método','Senas observadas','Senas esperadas','Taxa observada','Taxa exata','IC 95% da taxa'],rows.map(s=>[names[s.mode],n(s.hits),f(s.expected,4),p(s.observed,6),p(s.exact,8),p(s.interval[0],6)+' – '+p(s.interval[1],6)]))+'<p class="hint">Zero ocorrência não significa chance zero. Intervalos referem-se aos sorteios fictícios e às carteiras fixas desta execução.</p><div class="stat-subhead"><div><h3>Evolução cumulativa · 4 ou mais acertos</h3><p class="hint">Dez pontos de acompanhamento, usando os mesmos sorteios e carteiras da simulação. Pontos cumulativos dependem uns dos outros.</p></div><div class="field"><label for="statMonteModel">Método</label><select id="statMonteModel">'+data.strategies.map(s=>'<option value="'+s.mode+'">'+names[s.mode]+'</option>').join('')+'</select></div></div><div id="statConvergence"></div>';
   el('simResults').append(model);
   const draw=()=>{const method=el('statMonteModel').value,points=data.checkpoints||[];const max=Math.max(.001,...points.flatMap(c=>Object.values(c.rates)));el('statConvergence').innerHTML='<div class="stat-convergence">'+points.map(c=>'<div class="stat-bar-row"><span>'+n(c.draws)+' sorteios</span>'+fill(c.rates[method]/max)+'<strong>'+p(c.rates[method],3)+'</strong></div>').join('')+'</div><p class="hint">Escala das barras: 0 a '+p(max,3)+'. Oscilações não demonstram tendência futura.</p>';};
-  el('statMonteModel').onchange=draw;draw();el('statMonteExport').onclick=()=>json('monte_carlo_precisao_8_5.json',{version:'8.5.1',draws:data.draws,count:data.count,size:data.size,seed:data.seed,period:data.period,contestPeriod:data.contestPeriod,observedOnly:data.observedOnly,summary:rows,checkpoints:data.checkpoints});
+  el('statMonteModel').onchange=draw;draw();el('statMonteExport').onclick=()=>json('monte_carlo_precisao_8_5.json',{version:'8.6.0',draws:data.draws,count:data.count,size:data.size,seed:data.seed,period:data.period,contestPeriod:data.contestPeriod,observedOnly:data.observedOnly,summary:rows,checkpoints:data.checkpoints});
  };
  refresh();
 })();
@@ -8736,7 +8902,7 @@ $('secExport').onclick=()=>{
     const categories = [
         { label: 'Gestão de bolões', pages: ['central', 'notifications', 'multigroup', 'groups'] },
         { label: 'Inteligência e análises', pages: ['overview', 'dashboard', 'officialresults', 'intelligence', 'generator', 'conference', 'mygames', 'budget', 'expert', 'models', 'backtest', 'simulation', 'history'] },
-        { label: 'Administração do sistema', pages: ['access', 'platformadmin', 'security', 'settings'] }
+        { label: 'Administração do sistema', pages: ['access', 'platformadmin', 'alertsadmin', 'security', 'settings'] }
     ];
     const labels = categories.map(({ label, pages }) => {
         const heading = document.createElement('div');
@@ -9086,7 +9252,7 @@ const uiIconMarkup = {
     "file": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" />\n  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />"
 };
 (() => {
-    const pageIcons = { central: 'layout-dashboard', notifications: 'bell', overview: 'layout-dashboard', dashboard: 'chart-no-axes-combined', intelligence: 'chart-bar', generator: 'sparkles', conference: 'list-checks', mygames: 'bookmark', budget: 'wallet', expert: 'layers', models: 'flask-conical', multigroup: 'users-round', access: 'shield-check', platformadmin: 'shield-check', security: 'shield-check', officialresults: 'clipboard-check', groups: 'folder-clock', backtest: 'history', simulation: 'dice-5', history: 'database', settings: 'settings' };
+    const pageIcons = { central: 'layout-dashboard', notifications: 'bell', overview: 'layout-dashboard', dashboard: 'chart-no-axes-combined', intelligence: 'chart-bar', generator: 'sparkles', conference: 'list-checks', mygames: 'bookmark', budget: 'wallet', expert: 'layers', models: 'flask-conical', multigroup: 'users-round', access: 'shield-check', alertsadmin: 'bell', platformadmin: 'shield-check', security: 'shield-check', officialresults: 'clipboard-check', groups: 'folder-clock', backtest: 'history', simulation: 'dice-5', history: 'database', settings: 'settings' };
     const idIcons = { cloudLogin: 'log-in', cloudLogout: 'log-out', cloudSignup: 'user-plus', cloudRecover: 'key-round', cloudConfig: 'save', localLogin: 'log-in', recoverySave: 'save', recoveryCancel: 'x', pgRefresh: 'refresh-cw', pgManage: 'users-round', pgTabRoles: 'shield-check', pgTabUsers: 'users-round', pgNew: 'plus', pgDuplicate: 'copy', pgSave: 'save', pgReset: 'x', pgDelete: 'trash-2', pgAssign: 'shield-check', pgRevoke: 'user-round-x', mgSharePool: 'message-circle', mgAllocSave: 'save', mgPaySubmit: 'upload', mgAdminPaySubmit: 'upload', mgAck: 'check-circle', generateBtn: 'sparkles', optimizeBtn: 'layers', gotoConference: 'list-checks', gotoSave: 'save', checkBtn: 'check-circle', runHyp: 'flask-conical', criteriaIntel: 'chart-bar', criteriaExport: 'download', criteriaTest: 'play', criteriaCancel: 'x', criteriaReportExport: 'download', runForecast: 'chart-line', btBtn: 'play', simStart: 'play', confRun: 'list-checks', confCurrent: 'folder-open', confSaved: 'bookmark', confPrint: 'printer', savedPrint: 'printer', dashPrint: 'printer', groupPrint: 'printer', backupBtn: 'download', budgetRun: 'chart-bar', coverMeasure: 'layers', coverSim: 'play', closureRun: 'clipboard-check', exactRun: 'target', exactCompare: 'layers', evoRun: 'play', evoApply: 'check-circle', mlRun: 'flask-conical', dashUpdate: 'refresh-cw', dashHistory: 'database', gotoHistory: 'database', settingsRestore: 'folder-open', settingsLogin: 'log-in', historyPrev: 'chevron-left', historyNext: 'chevron-right' };
     const attrIcons = { 'data-mg-copy': 'copy', 'data-mg-share': 'message-circle', 'data-mg-invrevoke': 'x', 'data-mg-revoke': 'user-round-x', 'data-mg-preview': 'eye', 'data-mg-download': 'download', 'data-mg-confirm': 'check-circle', 'data-mg-reject': 'x', 'data-mg-retry': 'upload', 'data-mg-finalize': 'check', 'data-mg-cancel': 'x', 'data-pg-user': 'settings-2' };
     const nameOf = (el) => {

@@ -12,7 +12,7 @@ const mgPerson=()=>mgMembers.find(m=>m.user_id===mgMe()&&m.group_id===mgGroupId&
 const mgProfile=()=>mgOwner()?'owner':mgPerson()?.access_role||'viewer';
 const mgCan=a=>mgOwner()||mgProfile()==='administrator'&&mgPerson()?.permissions?.includes(a)||mgProfile()==='participant'&&['receipt','ack'].includes(a);
 function multiCanPage(page){
- if(page==='platformadmin'||page==='security')return !!cloudSession&&mgPlatformAdmin&&!mgSuspended;
+ if(page==='platformadmin'||page==='security'||page==='alertsadmin')return !!cloudSession&&mgPlatformAdmin&&!mgSuspended;
  if(mgSuspended)return page==='multigroup';
  if(page==='notifications')return !!cloudSession;
  if(page==='officialresults')return !!cloudSession&&typeof resCanEdit!=='undefined'&&resCanEdit;
@@ -64,6 +64,7 @@ const mgState=s=>({uploading:'Envio incompleto',submitted:'Aguardando conferênc
 const mgDate=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
 function mgRequireSession(session){if(!session||cloudSession!==session)throw Error('Sessão alterada. Entre novamente.')}
 function mgClear(){
+ if(typeof alReset==='function')alReset();
  if(typeof secSessionClear==='function')secSessionClear();
  if(typeof ntClear==='function')ntClear();if(typeof opsClear==='function')opsClear();if(typeof wfClear==='function')wfClear();
  mgCloseReceipt();if(typeof tpReset==='function')tpReset();if(typeof mgCloseDelete==='function')mgCloseDelete();if(typeof pgClear==='function')pgClear();
@@ -81,7 +82,7 @@ function refreshMultiAuth(){
  $('mgAuth').hidden=!!cloudSession;$('mgArea').hidden=!cloudSession;
  if(changed){if(typeof resAuthRefresh==='function')resAuthRefresh(cloudSession);mgApplyMenus();if(cloudSession)setPage(mgPendingCode||mgPendingGroup?'multigroup':'central')}
 }
-function onMultiPage(page){if(page!=='security'&&typeof secClear==='function')secClear();if(page!=='notifications'&&typeof ntLeave==='function')ntLeave();if(page!=='platformadmin'&&typeof paClearGmail==='function')paClearGmail();if(page!=='multigroup'){mgCloseReceipt();if(typeof mgCloseDelete==='function')mgCloseDelete();}if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups);else if(cloudSession&&mgBusy)mgQueuedRefresh=true}else if(page==='notifications'&&typeof ntOpen==='function')ntOpen();else if(page==='central'&&typeof opsOpen==='function')opsOpen();else if(page==='platformadmin'&&typeof paOpen==='function')paOpen();else if(page==='security'&&typeof secLoad==='function')void secLoad();else if(page==='access'&&typeof pgOpen==='function')pgOpen();else if(page==='officialresults'&&typeof resSync==='function'&&cloudSession){resStatus('Sincronizando base central...');void resSync(cloudSession).then(ok=>{if(cloudSession&&resCanEdit){resStatus(ok?'Base central atualizada.':'Base central indisponível.');resFormState()}})}}
+function onMultiPage(page){if(typeof alPage==='function')alPage(page);if(page!=='security'&&typeof secClear==='function')secClear();if(page!=='notifications'&&typeof ntLeave==='function')ntLeave();if(page!=='platformadmin'&&typeof paClearGmail==='function')paClearGmail();if(page!=='multigroup'){mgCloseReceipt();if(typeof mgCloseDelete==='function')mgCloseDelete();}if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups);else if(cloudSession&&mgBusy)mgQueuedRefresh=true}else if(page==='notifications'&&typeof ntOpen==='function')ntOpen();else if(page==='central'&&typeof opsOpen==='function')opsOpen();else if(page==='platformadmin'&&typeof paOpen==='function')paOpen();else if(page==='security'&&typeof secLoad==='function')void secLoad();else if(page==='access'&&typeof pgOpen==='function')pgOpen();else if(page==='officialresults'&&typeof resSync==='function'&&cloudSession){resStatus('Sincronizando base central...');void resSync(cloudSession).then(ok=>{if(cloudSession&&resCanEdit){resStatus(ok?'Base central atualizada.':'Base central indisponível.');resFormState()}})}}
 $('mgLogin').onclick=goCloudLogin;
 $('mgLogout').onclick=()=>{$('cloudLogout').click()};
 async function mgFetch(session,path,method='GET',body,contentType='application/json',binary=false){

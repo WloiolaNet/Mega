@@ -115,7 +115,7 @@ function opsGo(pane){
  if(!mgUiAllowed(pane))return;
  mgUiRequest(pane);mgUiSelect(pane);setPage('multigroup');
 }
-$('opsRefresh').onclick=()=>opsOpen();
+$('opsRefresh').onclick=()=>{opsOpen();if(typeof alDashboardLoad==='function')void alDashboardLoad();};
 $('opsGroup').onchange=()=>{const id=$('opsGroup').value;if(mgBusy||!mgGroups.some(g=>g.id===id))return;mgAct(async s=>{opsClear();mgGroupId=id;mgPoolId='';mgMembers=[];mgUiReset();tpReset();await mgLoadGroup(s);await opsLoad(s)})};
 $('opsPool').onchange=()=>{const id=$('opsPool').value;if(mgBusy||!mgPools.some(p=>p.id===id&&!p.deleting_at))return;mgAct(async s=>{opsData=null;opsReady=false;mgPoolId=id;$('mgPool').value=id;$('mgFinancePool').value=id;await mgLoadPool(s);await opsLoad(s)})};
 $('central').addEventListener('click',e=>{const target=e.target.closest('button');if(!target||target.disabled)return;if(target.dataset.opsSeen&&opsInbox?.some(n=>n.id===target.dataset.opsSeen&&!n.seen_at)){

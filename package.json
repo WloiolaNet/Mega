@@ -1,8 +1,8 @@
 {
   "name": "megasena-lab-professional",
-  "version": "8.5.1",
+  "version": "8.6.0",
   "private": true,
-  "description": "Ferramenta estática de análise histórica e combinatória",
+  "description": "Ferramenta est\u00e1tica de an\u00e1lise hist\u00f3rica e combinat\u00f3ria",
   "scripts": {
     "test": "node tests/test_expert.js && node tests/test_professional.js && node tests/test_engine.js && node tests/test_multidezenas.js && node tests/test_observed.js && node tests/test_optimization.js && node tests/test_analytics.js && node tests/test_simulation.js && node tests/test_view.js && node test_v776_simulation.cjs && node test_v777_intelligence.cjs && node test_v778_criteria.cjs && node test_v850_lab.cjs",
     "test:browser": "node tests/test_browser.cjs && node tests/test_expert_browser.cjs && node tests/test_v61_browser.cjs",
@@ -56,7 +56,9 @@
     "test:browser:830": "node test_v830_browser.cjs",
     "test:rls:840": "node test_v840_rls.mjs",
     "test:browser:840": "node test_v840_browser.cjs",
-    "test:browser:850": "node test_v850_browser.cjs"
+    "test:browser:850": "node test_v850_browser.cjs",
+    "test:rls:860": "node test_v860_rls.mjs",
+    "test:browser:860": "node test_v860_browser.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
