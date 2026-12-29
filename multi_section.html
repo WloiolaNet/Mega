@@ -15,6 +15,7 @@
    </div>
    <div class="mg-tabbar" role="tablist" aria-label="Módulos do grupo">
     <button type="button" role="tab" id="mgTabPools" data-mg-tab="pools" data-icon="ticket" aria-controls="mgPanePools" aria-selected="true">Bolões</button>
+    <button type="button" role="tab" id="mgTabFinance" data-mg-tab="finance" data-icon="wallet" aria-controls="mgPaneFinance" aria-selected="false">Cotas e pagamentos</button>
     <button type="button" role="tab" id="mgTabTransparency" data-mg-tab="transparency" data-icon="shield-check" aria-controls="tpPane" aria-selected="false">Transparência</button>
     <button type="button" role="tab" id="mgTabMembers" data-mg-tab="members" data-icon="users-round" aria-controls="mgPaneMembers" aria-selected="false" hidden>Integrantes</button>
     <button type="button" role="tab" id="mgTabPublish" data-mg-tab="publish" data-icon="plus-circle" aria-controls="mgPanePublish" aria-selected="false" hidden>Novo bolão</button>
@@ -60,6 +61,7 @@
    </div>
    __TRANSPARENCY_SECTION__
    <div id="mgPanePools" data-mg-pane="pools" role="tabpanel" aria-labelledby="mgTabPools" class="card mg-pools-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="ticket" aria-hidden="true"></span><div><h3>Bolões do grupo</h3></div></div><div class="mg-toolbar"><div class="field"><label for="mgPool">Bolão</label><select id="mgPool"><option value="">Selecione um bolão</option></select></div><button id="mgRefreshPool" class="btn secondary" data-icon="refresh-cw">Atualizar bolão</button></div><p class="hint" id="mgPoolScope">Cada bolão possui suas próprias cotas, pagamentos e comprovantes. Apagar uma carteira local não apaga um bolão publicado.</p><div id="mgPoolDetail"></div></div>
+   <div id="mgPaneFinance" data-mg-pane="finance" role="tabpanel" aria-labelledby="mgTabFinance" class="card mg-finance-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="wallet" aria-hidden="true"></span><div><h3>Cotas e pagamentos</h3><p class="hint">Atribuições, saldos e comprovantes do bolão selecionado.</p></div></div><div class="mg-toolbar"><div class="field"><label for="mgFinancePool">Bolão</label><select id="mgFinancePool"><option value="">Selecione um bolão</option></select></div><button id="mgRefreshFinance" class="btn secondary" data-icon="refresh-cw">Atualizar cotas</button></div><div id="mgFinanceDetail"></div></div>
   </div>
  </div>
  <dialog id="mgReceiptDialog" aria-labelledby="mgReceiptTitle">

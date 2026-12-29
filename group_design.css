@@ -213,3 +213,29 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
 @media print{#mgPaneLifecycle{display:none!important}}
 #multigroup label.lc-check{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;width:fit-content!important;margin:14px 0!important}
 #multigroup .lc-check input[type=checkbox]{width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;margin:0!important;flex:0 0 18px!important}
+
+/* 7.7.4 — situação financeira individual e estados inequívocos. */
+.mg-pay-summary{border:1px solid #dbe5e0;border-radius:16px;padding:19px 21px;margin:16px 0;background:#f6faf8}
+.mg-pay-summary-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.mg-pay-summary-head h3{margin:0 0 4px;display:flex;align-items:center;gap:8px}.mg-pay-summary-head p{margin:0}
+.mg-pay-summary.danger{border-color:#edd3d0;background:#fff9f8}.mg-pay-summary.warning{border-color:#efdfb9;background:#fffbef}.mg-pay-summary.success{border-color:#c7e5d5;background:#f1faf5}
+.mg-pay-status-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #dce4e0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;line-height:1.4;white-space:normal;color:#46645a;background:#f4f8f6}
+.mg-pay-status-chip.danger{background:#fbe9e8;color:#9b302c;border-color:#edc9c6}.mg-pay-status-chip.warning{background:#fff2d5;color:#855b13;border-color:#ead5a6}.mg-pay-status-chip.success{background:#e1f4e8;color:#08663f;border-color:#c5e6d2}
+.mg-pay-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:9px;margin-top:16px}
+.mg-pay-summary-grid>div{border:1px solid #dce6e0;background:#fff;border-radius:11px;padding:12px;min-width:0;overflow-wrap:anywhere}
+.mg-pay-summary-grid span{display:block;font-size:12px;color:#546a61;margin-bottom:6px}.mg-pay-summary-grid strong{font-size:20px;font-weight:750;color:#123e31}
+@media(max-width:480px){.mg-pay-summary{padding:15px}.mg-pay-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mg-pay-summary-grid strong{font-size:16px}}
+/* 7.7.5 — Gestão financeira por bolão */
+.mg-finance-card .mg-toolbar{margin-bottom:16px}
+.mg-finance-private{display:inline-flex;align-items:center;gap:6px;color:#17654e;border:1px solid #cfe2d7;background:#e8f4ed;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:650;white-space:nowrap}
+.mg-finance-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0}
+.mg-finance-kpi{padding:17px 14px;border-radius:12px;border:1px solid #dce7e1;background:#f5f9f7;min-width:0}
+.mg-finance-kpi span{font-size:12px;color:#507068;display:flex;align-items:center;gap:6px}.mg-finance-kpi strong{display:block;font-size:clamp(18px,2vw,25px);font-weight:750;margin-top:9px;overflow-wrap:anywhere;color:#105641}
+.mg-finance-kpi:last-child{background:#fff9f0;border-color:#f0e1c5}.mg-finance-kpi:last-child strong{color:#8a601c}
+.mg-finance-roster{border:1px solid #dce7e1;border-radius:14px;padding:18px;margin:16px 0;background:#fff;min-width:0}
+.mg-finance-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,.45fr);gap:12px;margin:14px 0}
+.mg-finance-roster .tablewrap{overflow-x:auto;max-width:100%}.mg-finance-roster table{min-width:820px}.mg-finance-roster td{vertical-align:middle}.mg-finance-roster tr[hidden]{display:none!important}
+.mg-finance-edit{font-size:12px!important;padding:9px 10px!important;white-space:nowrap}
+.mg-finance-link{justify-content:flex-end;margin-top:-3px;margin-bottom:14px}
+@media(max-width:650px){.mg-finance-roster{padding:13px}.mg-finance-filters{grid-template-columns:1fr}.mg-finance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mg-finance-kpi{padding:11px}.mg-finance-kpi:last-child{grid-column:1/-1}}
+

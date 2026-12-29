@@ -121,7 +121,7 @@ Deno.serve(async(req:Request):Promise<Response>=>{
  try{
   const raw=await req.text();if(raw.length>512)return out({status:'failed'},400);
   const input=JSON.parse(raw);kind=input.kind??'invite';password=input.password;target=input.code??input.target??null;user=input.user??null;
-  if(!['invite','test','pool','receipt','status','save_gmail'].includes(kind)||(['invite','pool','receipt'].includes(kind)&&!(typeof target==='string'&&UUID.test(target)))||(kind==='pool'&&!(typeof user==='string'&&UUID.test(user))))return out({status:'failed'},400);
+  if(!['invite','test','pool','receipt','status','save_gmail','recovery'].includes(kind)||(['invite','pool','receipt','recovery'].includes(kind)&&!(typeof target==='string'&&UUID.test(target)))||(kind==='pool'&&!(typeof user==='string'&&UUID.test(user))))return out({status:'failed'},400);
   if(kind!=='pool')user=null;if(kind==='test'||kind==='status'||kind==='save_gmail')target=null;
  }catch{return out({status:'failed'},400)}
  if(kind==='save_gmail'){
@@ -146,7 +146,7 @@ Deno.serve(async(req:Request):Promise<Response>=>{
   }catch{return out({status:'unavailable'})}
  }
  let job;try{
-  const r=await rpc('prepare',{p_kind:kind,p_target:target,p_user:user},auth,anon);if(!r.ok)return out({status:'unavailable'});
+  const r=kind==='recovery'?await versionRpc('774','prepare_recovery',{p_user:target},auth,anon):await rpc('prepare',{p_kind:kind,p_target:target,p_user:user},auth,anon);if(!r.ok)return out({status:'unavailable'});
   job=await r.json();if(job.status!=='processing')return out({status:job.status});
   if(!UUID.test(job.id)||!['gmail','resend'].includes(job.provider))return out({status:'unavailable'});
  }catch{return out({status:'unavailable'})}
@@ -154,7 +154,7 @@ Deno.serve(async(req:Request):Promise<Response>=>{
  const gmailPass=job.provider==='gmail'?(await readGmail()).password:undefined;
  if(job.provider==='gmail'?!!(validAddress(gmailUser)&&gmailPass):!!(resendKey&&sender)){
   try{
-   const r=await rpc('payload',{p_id:job.id},'Bearer '+service,service);
+   const r=kind==='recovery'?await versionRpc('774','recovery_payload',{p_id:job.id},'Bearer '+service,service):await rpc('payload',{p_id:job.id},'Bearer '+service,service);
    if(!r.ok){delivery=fail('invalid_address')}else{
     const payload=await r.json();
     if(!validAddress(payload.to))delivery=fail('invalid_address');
@@ -166,7 +166,17 @@ Deno.serve(async(req:Request):Promise<Response>=>{
       pool:['Novo bolão publicado — MegaSena Lab','Há uma publicação no seu grupo privado "'+group+'". Acesse sua conta para consultar os detalhes: '+APP],
       receipt:['Comprovante registrado — MegaSena Lab','Um comprovante foi registrado para sua conta no grupo privado "'+group+'". Consulte a situação em '+APP+'\n\nEste aviso não confirma crédito bancário nem movimenta dinheiro.']
      };
-     const [subject,body]=messages[kind];
+     let subject:string,body:string;
+     if(kind==='recovery'){
+      // Generate a one-time recovery link in Auth; neither administrator nor logs receive it.
+      const response=await fetch(url+'/auth/v1/admin/generate_link?redirect_to='+encodeURIComponent(APP),{method:'POST',headers:{Authorization:'Bearer '+service,apikey:service,'Content-Type':'application/json'},body:JSON.stringify({type:'recovery',email:payload.to,redirect_to:APP}),signal:AbortSignal.timeout(12000)});
+      if(!response.ok)throw Error('recovery');
+      const generated=await response.json();
+      const action=new URL(generated.action_link);
+      if(action.origin!==new URL(url).origin||action.pathname!=='/auth/v1/verify'||action.searchParams.get('type')!=='recovery'||action.searchParams.get('redirect_to')!==APP||!action.searchParams.get('token'))throw Error('invalid recovery link');
+      subject='Redefinição de senha — MegaSena Lab';
+      body='A administração solicitou a redefinição da senha da sua conta MegaSena Lab.\n\nPara escolher uma nova senha, abra este link privado:\n'+action.href+'\n\nSe não solicitou a alteração, ignore este e-mail. Sua senha permanece inalterada até a redefinição. Não compartilhe o link.';
+     }else{[subject,body]=messages[kind]}
      delivery=job.provider==='gmail'?await gmailSend(gmailUser!,gmailPass!,payload.to,subject,body,job.id):await resendSend(resendKey!,sender!,payload.to,subject,body,job.id);
     }
    }

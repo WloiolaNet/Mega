@@ -101,7 +101,7 @@ let mgUiActive = 'pools';
 let mgUiPending = null;
 const mgUiEl = (id) => document.getElementById(id);
 function mgUiAllowed(pane) {
-    if (pane === 'pools' || pane === 'transparency')
+    if (pane === 'pools' || pane === 'transparency' || pane === 'finance')
         return true;
     if (pane === 'lifecycle')
         return mgUiEl('mgPaneLifecycle')?.hidden === false;

@@ -27,3 +27,5 @@
 #platformadmin .pa-credential a{color:#076b54;font-weight:650}
 @media(max-width:1050px){#platformadmin .pa-credential-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#platformadmin .pa-credential-fields .btn{justify-self:start}}
 @media(max-width:620px){#platformadmin .pa-credential-fields{grid-template-columns:1fr}#platformadmin .pa-credential-fields .btn{width:100%}}
+
+.pa-account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}.pa-account-card{background:#f5faf7;border:1px solid #dce7e0;border-radius:14px;padding:18px;min-width:0}.pa-account-card h3{margin:0 0 6px}.pa-account-card .hint{margin:6px 0 14px}.pa-account-card .controls{gap:9px;flex-wrap:wrap}.pa-account-card .btn{white-space:normal}.pa-account-card #paRecoveryStatus:empty{display:none}@media(max-width:760px){.pa-account-actions{grid-template-columns:1fr}}

@@ -1,10 +1,10 @@
 // Abas exclusivamente de apresentação: autorização continua em multi_view.js e nas políticas RLS.
-type GroupPane = 'pools' | 'members' | 'publish' | 'audit' | 'transparency' | 'lifecycle';
+type GroupPane = 'pools' | 'finance' | 'members' | 'publish' | 'audit' | 'transparency' | 'lifecycle';
 let mgUiActive: GroupPane = 'pools';
 let mgUiPending: GroupPane | null = null;
 const mgUiEl = (id: string): HTMLElement | null => document.getElementById(id);
 function mgUiAllowed(pane: GroupPane): boolean {
-  if (pane === 'pools' || pane === 'transparency') return true;
+  if (pane === 'pools' || pane === 'transparency' || pane === 'finance') return true;
   if (pane === 'lifecycle') return mgUiEl('mgPaneLifecycle')?.hidden === false;
   if (pane === 'audit') return mgUiEl('mgAuditPanel')?.hidden === false;
   if (mgUiEl('mgOwnerPanel')?.hidden !== false) return false;
