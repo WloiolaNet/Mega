@@ -1,5 +1,6 @@
-# MegaSena Lab 7.7.5
+# MegaSena Lab 7.7.6
 
+- [Novidades da versão 7.7.6](README_7_7_6.md) — interpretação e comparação pareada das simulações Monte Carlo.
 - [Novidades da versão 7.7.5](README_7_7_5.md) — aba Cotas e pagamentos, gestão por integrante e filtros.
 - Administração da plataforma > Configuração de e-mail > Credencial do Gmail: disponível no site oficial ao administrador central com e-mail confirmado correspondente a MEGA_GMAIL_USER.
 - Utilize somente a senha de aplicativo do Google de 16 caracteres. O campo não é pré-preenchido nem persistido no dispositivo. O servidor recebe a senha por HTTPS, criptografa com AES-256-GCM e chave derivada via HKDF da credencial de serviço do backend. A tabela armazena somente ciphertext, nonce e metadados; nenhum usuário autenticado ou anônimo pode consultá-la ou alterá-la. O endpoint de gravação verifica o administrador, o remetente configurado e a origem, e a RPC verifica novamente a identidade e o perfil. A auditoria registra somente o evento.

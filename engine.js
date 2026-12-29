@@ -257,6 +257,27 @@
       meanOverlap:pairCount?counts.reduce((s,n)=>s+comb(n,2),0)/pairCount:0,
       unique:new Set(games.map(key)).size};
   }
+  // Exact two-sided paired binary test (McNemar): condition on discordant draws.
+  // Scale the lower binomial tail relative to its largest term to avoid overflow.
+  function pairedExactP(a,b){
+    if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<0||b<0)throw Error('Contagem pareada inválida.');
+    const n=a+b,k=Math.min(a,b);
+    if(n===0||a===b)return 1;
+    let logMass=-n*Math.LN2;
+    for(let j=1;j<=k;j++)logMass+=Math.log((n-j+1)/j);
+    let term=1,sum=1;
+    for(let j=k;j>0;j--){term*=j/(n-j+1);sum+=term;if(term===0)break;}
+    return Math.min(1,2*Math.exp(logMass+Math.log(sum)));
+  }
+  function pairedComparisons(pairs,n){
+    const result=pairs.map(({mode,onlyMethod,onlyRandom})=>({mode,onlyMethod,onlyRandom,
+      difference:n?(onlyMethod-onlyRandom)/n:0,p:pairedExactP(onlyMethod,onlyRandom),adjusted:1}));
+    // Holm correction for the three comparisons against the random reference.
+    const ordered=result.slice().sort((a,b)=>a.p-b.p);
+    let previous=0;
+    ordered.forEach((r,i)=>{previous=Math.min(1,Math.max(previous,(ordered.length-i)*r.p));r.adjusted=previous;});
+    return result;
+  }
   const SIM_MODES=['random','frequent','rare','balanced'];
   function createSimulation(rows,{draws=20000,count=25,size=6,seed=2026,observedOnly=false}={}){
     if(!Number.isInteger(size)||size<6||size>20)throw Error('Escolha de 6 a 20 dezenas por jogo.');
@@ -276,19 +297,24 @@
     });
     const drawRng=rng32((seed^0xA5A5A5A5)>>>0);
     let done=0;
+    const pairs=SIM_MODES.slice(1).map(mode=>({mode,onlyMethod:0,onlyRandom:0}));
     // Todas as estratégias recebem exatamente o mesmo sorteio em cada rodada.
     function step(batch=500){
       if(!Number.isInteger(batch)||batch<1)throw Error('Lote de simulação inválido.');
       const end=Math.min(draws,done+batch);
       while(done<end){
         const [lo,hi]=uniformMask(drawRng);
-        for(const s of strategies){
-          let best=0;
+        let randomSuccess=false;
+        for(let i=0;i<strategies.length;i++){
+          const s=strategies[i];let best=0;
           for(const m of s.masks){
             const h=pop(lo&m[0])+pop(hi&m[1]);
             s.ticketHits[h]++;if(h>best)best=h;
           }
           s.bestHits[best]++;
+          const success=best>=4;
+          if(i===0)randomSuccess=success;
+          else if(success!==randomSuccess)pairs[i-1][success?'onlyMethod':'onlyRandom']++;
         }
         done++;
       }
@@ -297,7 +323,7 @@
     function result(){
       const probs=exactDistribution(size);
       return {draws:done,targetDraws:draws,count,size,seed,observedOnly,universe:simUniverse,period:[rows[0].year,rows.at(-1).year],contestPeriod:[rows[0].contest,rows.at(-1).contest],
-        theoretical:probs,
+        theoretical:probs,comparisons4:pairedComparisons(pairs,done),
         strategies:strategies.map(s=>{
           const atLeast4=s.bestHits.slice(4).reduce((a,b)=>a+b,0);
           const interval4=done?wilson(atLeast4,done):[0,1];
@@ -312,5 +338,5 @@
     while(!simulation.step(1000).complete){}
     return simulation.result();
   }
-  return {NUMS,T,fmt,key,valid,validGame,hits,parseCSV,toCSV,freq,universe,stats,pairs,generate,compare,backtest,probability,seeded,comb,exactDistribution,coveredCombinations,portfolioMetrics,createOptimizer,optimize,wilson,portfolioInfo,createSimulation,simulate};
+  return {NUMS,T,fmt,key,valid,validGame,hits,parseCSV,toCSV,freq,universe,stats,pairs,generate,compare,backtest,probability,seeded,comb,exactDistribution,coveredCombinations,portfolioMetrics,createOptimizer,optimize,wilson,portfolioInfo,pairedExactP,pairedComparisons,createSimulation,simulate};
 });

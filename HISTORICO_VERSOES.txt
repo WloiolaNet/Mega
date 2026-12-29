@@ -107,3 +107,5 @@ VERSÃO 6.0 EXPERT - 28/12/2026
 7.7.4 - Situação financeira do integrante, gestão de contas, recuperação de senha e histórico de autenticação.
 
 7.7.5 — Nova aba Cotas e pagamentos por bolão, indicadores, filtros, atribuição/edição por integrante e registros individuais protegidos.
+
+7.7.6 — Monte Carlo: resumo por método, acertos esperados/observados, percentuais por sorteio e teste pareado com ajuste de Holm.
