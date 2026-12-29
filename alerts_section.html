@@ -1,5 +1,10 @@
  <div class="card al-compose" id="ntComposePanel" aria-labelledby="alComposeTitle" hidden>
   <div class="ops-heading"><span class="ops-icon" data-icon="send"></span><div><h2 id="alComposeTitle">Nova mensagem</h2><p class="hint">Escolha os destinatários e publique agora ou agende para mais tarde.</p></div></div>
+  <div class="al-target">
+   <span class="ops-icon" data-icon="users-round" aria-hidden="true"></span>
+   <div aria-live="polite"><span class="hint" id="alTargetLabel">Enviar para</span><strong id="alTargetName"></strong></div>
+   <button class="btn secondary" type="button" id="alEditTarget" aria-controls="alRecipients" data-icon="pencil">Alterar</button>
+  </div>
   <div class="al-grid al-options">
    <div class="field"><label for="alTemplate">Modelo</label><select id="alTemplate">
     <option value="custom">Alerta personalizado</option>
@@ -18,14 +23,15 @@
    </div>
    <aside class="al-preview" id="alPreview" aria-label="Prévia do alerta">
     <div class="al-preview-head"><span data-icon="bell" aria-hidden="true"></span> Prévia do alerta <span class="nt-badge" id="alBadge">Normal</span></div>
+    <div id="alPreviewTarget"></div>
     <strong id="alPreviewTitle"></strong><p id="alPreviewBody" class="al-message"></p>
     <button type="button" id="alCustomize" class="al-link" data-icon="pencil" hidden>Personalizar este modelo</button>
    </aside>
   </div>
-  <fieldset class="al-scope"><legend>Destinatários</legend>
+  <fieldset class="al-scope" id="alRecipients"><legend>Destinatários</legend>
+   <label><input type="radio" name="alScope" value="group" checked> Grupo específico</label>
+   <label><input type="radio" name="alScope" value="selected"> Usuários selecionados</label>
    <label><input type="radio" name="alScope" value="all"> Todos os usuários ativos</label>
-   <label><input type="radio" name="alScope" value="group"> Grupo específico</label>
-   <label><input type="radio" name="alScope" value="selected" checked> Usuários selecionados</label>
   </fieldset>
   <div id="alDirectory" hidden>
    <div class="controls"><div class="field"><label for="alSearch">Pesquisar</label><input id="alSearch" type="search" maxlength="254" placeholder="Pesquisar por e-mail" autocomplete="off"></div><button class="btn secondary" id="alFind" data-icon="search">Buscar</button></div>

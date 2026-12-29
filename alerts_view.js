@@ -11,6 +11,7 @@ const alScopes={all:'Todos os usuários',group:'Grupo específico',selected:'Usu
 const alStates={active:'Ativo',scheduled:'Agendado',expired:'Expirado',cancelled:'Cancelado'};
 const alRpc=(s,fn,args)=>mgFetch(s,'/rest/v1/rpc/lab86_'+fn,'POST',args);
 let alGen=0,alBusy=false,alDirOffset=0,alSelected=new Map(),alReviewed=null,alDirGen=0;
+let alStarted=false,alSuggested=null,alContextId=null;
 let alHistoryOffset=0,alHistorySeq=0,alHistoryData=null,alPanelSeq=0;
 // O aviso flutuante deve funcionar até quando a Central estiver oculta.
 document.body.append($('alSignal'));
@@ -65,7 +66,23 @@ function alUseText(title,body){
  alRenderPreview();
  $('alTitle').focus();
 }
+// O filtro explícito da caixa tem precedência sobre o grupo do painel.
+function alContextGroup(){
+ const group=ntGroup()?ntGroups.find(g=>g.id===ntGroup()):mgGroup();
+ return group&&isUUID(group.id)&&!group.archived_at&&!group.lifecycle_deleting?{id:group.id,label:group.name}:null;
+}
+function alTarget(){
+ const scope=alScope(),group=scope==='group',count=alSelected.size;
+ const name=scope==='all'?'Todos os usuários ativos':group?
+  (count?[...alSelected.values()][0]:alSuggested?'Verificando grupo…':'Escolha um grupo'):
+  (count===1?[...alSelected.values()][0]:count?intFmt(count)+' usuários selecionados':'Escolha os destinatários');
+ $('alTargetLabel').textContent=group?'Grupo de destino':'Enviar para';
+ $('alTargetName').textContent=name;
+ $('alPreviewTarget').textContent=(group?'Grupo · ':'Para · ')+name;
+ $('alTargetName').closest('.al-target').classList.toggle('al-broadcast',scope==='all');
+}
 function alSelection(){
+ alTarget();
  const group=alScope()==='group';
  $('alSearch').placeholder=group?'Pesquisar por nome do grupo':'Pesquisar por e-mail';
  $('alClearSelection').hidden=!alSelected.size;
@@ -78,7 +95,7 @@ function alHideSignal(){
  alSignalId=null;
 }
 function alReset(changingPage=false){
- alGen++;alDirGen++;alPanelSeq++;alBusy=false;alDirOffset=0;alSelected.clear();alReviewed=null;alMigrated=null;
+ alGen++;alDirGen++;alPanelSeq++;alBusy=false;alDirOffset=0;alSelected.clear();alReviewed=null;alMigrated=null;alStarted=false;alSuggested=null;alContextId=null;
  $('ntComposePanel').hidden=$('ntHistoryPanel').hidden=true;
  alHistoryClear();
  if(!changingPage)alDismissed.clear();
@@ -87,7 +104,7 @@ function alReset(changingPage=false){
  for(const id of ['alDirPage','alSelected'])$(id).textContent='';
  for(const id of ['alDirPrev','alDirNext','alPublish'])$(id).disabled=true;
  $('alDashboard').hidden=true;$('alDashboardText').textContent='';
- $('alDirectory').hidden=true;$('alSearch').value='';document.querySelector('input[name=alScope][value=selected]').checked=true;
+ $('alDirectory').hidden=true;$('alSearch').value='';document.querySelector('input[name=alScope][value=group]').checked=true;alTarget();
  $('alTitle').value=$('alBody').value='';
  $('alTemplate').value='custom';$('alPriority').value='normal';$('alStarts').value='';$('alEnds').value=alLocalDate(new Date(Date.now()+7*86400000));
  $('alZone').textContent='Horário deste dispositivo ('+Intl.DateTimeFormat().resolvedOptions().timeZone+'). Agende com até 90 dias de antecedência.';
@@ -110,8 +127,15 @@ function alPanel(tab){
   $('alChoices').replaceChildren();
  }
  if(compose){
+  const context=alContextGroup(),contextId=context?.id||null;
+  const empty=alIsCustom()&&!$('alTitle').value&&!$('alBody').value&&!$('alStarts').value;
+  if(empty&&(!alStarted||alContextId!==contextId)){
+   alStarted=true;alSuggested=context;alContextId=contextId;
+   alSelected.clear();alDirOffset=0;$('alSearch').value='';
+   document.querySelector('input[name=alScope][value=group]').checked=true;
+   alSelection();
+  }
   $('alDirectory').hidden=alScope()==='all';
-  if(!$('alSelected').textContent)alSelection();
   void alDirectoryLoad();
   void alCheckMigration();
  }else if(history){
@@ -153,10 +177,45 @@ async function alDirectoryLoad(){
   const result=await alRpc(s,'directory',{p_kind:scope==='group'?'groups':'users',p_search:$('alSearch').value.trim(),p_offset:alDirOffset});
   if(!alValid(s,g)||dg!==alDirGen||!alActive()||alScope()!==scope)return;
   if(!Array.isArray(result.items))throw Error('Resposta inválida.');
-  $('alChoices').innerHTML=result.items.length?result.items.filter(x=>isUUID(x.id)&&typeof x.label==='string').map(x=>'<label class="al-choice"><input type="'+(scope==='group'?'radio':'checkbox')+'" name="alChoice" value="'+esc(x.id)+'" '+(alSelected.has(x.id)?'checked':'')+'><span>'+esc(x.label)+'</span></label>').join(''):'<div class="empty">Nenhum destinatário neste filtro.</div>';
+  const rows=result.items.filter(x=>x&&isUUID(x.id)&&typeof x.label==='string');
+  // Nomes podem se repetir. Aceite somente o ID confirmado no diretório de grupos ativos.
+  if(scope==='group'&&alSuggested){
+   const want=alSuggested;
+   let match=rows.find(x=>x.id===want.id);
+   if(!match&&(result.total>50||$('alSearch').value.trim()||alDirOffset)){
+    let pos=0;
+    do{
+     const page=await alRpc(s,'directory',{p_kind:'groups',p_search:want.label,p_offset:pos});
+     if(!alValid(s,g)||dg!==alDirGen||!alActive()||alScope()!==scope||alSuggested!==want)return;
+     match=page.items.find(x=>x.id===want.id&&typeof x.label==='string');
+     pos+=page.items.length;
+     if(match||!page.items.length||pos>=page.total)break;
+    }while(true);
+   }
+   alSuggested=null;
+   if(match){
+    alSelected.set(match.id,match.label);
+    if(!rows.some(x=>x.id===match.id))rows.unshift(match);
+   }
+   alSelection();
+   if(!match)alStatus('O grupo atual não está disponível para envio. Escolha outro grupo ativo.',true);
+  }
+  if(scope==='group'&&alSelected.size){
+   const chosen=rows.find(x=>alSelected.has(x.id));
+   if(chosen&&chosen.label!==alSelected.get(chosen.id)){alSelected.set(chosen.id,chosen.label);alSelection();}
+   if(!chosen&&alDirOffset===0&&!$('alSearch').value.trim()&&result.total<=50){
+    alSelected.clear();alSelection();alStatus('O grupo selecionado não está mais disponível. Escolha outro grupo.',true);
+   }
+   rows.sort((a,b)=>Number(alSelected.has(b.id))-Number(alSelected.has(a.id)));
+  }
+  $('alChoices').innerHTML=rows.length?rows.map(x=>'<label class="al-choice"><input type="'+(scope==='group'?'radio':'checkbox')+'" name="alChoice" value="'+esc(x.id)+'" '+(alSelected.has(x.id)?'checked':'')+'><span>'+esc(x.label)+'</span></label>').join(''):'<div class="empty">Nenhum destinatário neste filtro.</div>';
   $('alDirPage').textContent=(alDirOffset+result.items.length)+' de '+result.total;
   $('alDirPrev').disabled=alDirOffset===0;$('alDirNext').disabled=alDirOffset+50>=Number(result.total);
- }catch(e){if(alValid(s,g)&&dg===alDirGen&&alActive())$('alChoices').innerHTML='<div class="empty">Diretório indisponível. Verifique a migração 8.6.</div>';}
+ }catch(e){
+  if(!alValid(s,g)||dg!==alDirGen||!alActive())return;
+  $('alChoices').innerHTML='<div class="empty">Não foi possível consultar os destinatários. Clique em Atualizar.</div>';
+  if(alSuggested){$('alTargetName').textContent='Grupo não confirmado';$('alPreviewTarget').textContent='Grupo não confirmado';}
+ }
 }
 function alPayload(){
  const scope=alScope(),users=scope==='selected'?[...alSelected.keys()].sort():[],group=scope==='group'?[...alSelected.keys()][0]||null:null;
@@ -168,7 +227,8 @@ function alPayload(){
   if(!alHasText(body)||body.length>1000)throw Error('Escreva a mensagem do alerta com até 1.000 caracteres.');
   text.p_title=title;text.p_body=body;
  }else text.p_template=$('alTemplate').value;
- if(scope==='group'&&!group||scope==='selected'&&!users.length)throw Error('Selecione os destinatários.');
+ if(scope==='group'&&!group)throw Error('Selecione um grupo ativo para enviar a mensagem.');
+ if(scope==='selected'&&!users.length)throw Error('Selecione os destinatários.');
  const now=Date.now(),max=90*86400000,st=$('alStarts').value?new Date($('alStarts').value):null,et=new Date($('alEnds').value);
  if($('alStarts').validity.badInput||st&&(!Number.isFinite(st.getTime())||alLocalDate(st)!==$('alStarts').value.slice(0,16)||st.getTime()<now-120000||st.getTime()>now+max))throw Error('Informe um início válido nos próximos 90 dias ou deixe em branco para publicar agora.');
  if(!Number.isFinite(et.getTime())||alLocalDate(et)!==$('alEnds').value.slice(0,16)||et.getTime()<=Math.max(now,st?.getTime()||0))throw Error('Informe uma expiração posterior ao início e ao horário atual.');
@@ -187,7 +247,7 @@ async function alReview(){
   if(JSON.stringify(alPayload())!==JSON.stringify(p)){alStatus('Configuração alterada. Revise novamente.');return;}
   const n=Number(r.count);
   if(!Number.isInteger(n)||n<=0||!/^([a-f0-9]{32})$/.test(r.fingerprint))throw Error('Nenhuma conta elegível.');
-  alReviewed={p,fingerprint:r.fingerprint,count:n,id:crypto.randomUUID()};
+  alReviewed={p,fingerprint:r.fingerprint,count:n,id:crypto.randomUUID(),audience:alAudience(p,n)};
   $('alPublish').hidden=false;$('alPublish').disabled=false;
   $('alReview').classList.add('secondary');
   const timing=p.p_starts?mgDate(p.p_starts):'Agora';
@@ -199,7 +259,7 @@ async function alPublish(){
  if(!alActive()||alBusy||!alReviewed)return;const s=cloudSession,g=alGen,rev=alReviewed;
  try{if(JSON.stringify(alPayload())!==JSON.stringify(rev.p)){alInvalidate();return;}}catch(e){alInvalidate();alStatus(e.message,true);return;}
  const when=rev.p.p_starts?'em '+mgDate(rev.p.p_starts):'agora';
- if(!confirm('Publicar “'+alTitleFor(rev.p)+'” '+when+'?\n'+alAudience(rev.p,rev.count)+'\nO aviso será exibido somente no aplicativo.'))return;
+ if(!confirm('Publicar “'+alTitleFor(rev.p)+'” '+when+'?\n'+rev.audience+'\nO aviso será exibido somente no aplicativo.'))return;
  alBusy=true;$('alReview').disabled=$('alPublish').disabled=true;
  try{
   const id=await alRpc(s,rev.p.p_template?'publish':'publish_custom',{...rev.p,p_id:rev.id,p_fingerprint:rev.fingerprint});
@@ -212,9 +272,10 @@ async function alPublish(){
    $('alPriority').value='normal';
    alRenderPreview();
    $('alStarts').value='';$('alEnds').value=alLocalDate(new Date(Date.now()+7*86400000));
-   document.querySelector('input[name=alScope][value=selected]').checked=true;alChangeScope();
+   if(rev.p.p_scope!=='group'){document.querySelector('input[name=alScope][value=selected]').checked=true;alChangeScope();}
+   alStarted=false;
   }
-  alStatus('Comunicado “'+alTitleFor(rev.p)+'” registrado para '+rev.count+(rev.count===1?' destinatário':' destinatários')+(rev.p.p_starts?' · Início em '+mgDate(rev.p.p_starts):'')+'.');
+  alStatus('Comunicado “'+alTitleFor(rev.p)+'” registrado para '+rev.audience+(rev.p.p_starts?' · Início em '+mgDate(rev.p.p_starts):'')+'.');
   void ntRefreshTotals();
   if(alHistoryActive())alRefreshPanel();
  }catch(e){if(alValid(s,g)&&alAdminActive()){alInvalidate();alStatus('Publicação não confirmada. Consulte Enviadas e Agendadas antes de tentar novamente. '+e.message,true);if(alHistoryActive())alRefreshPanel();}}
@@ -295,9 +356,13 @@ async function alHistoryLoad(){
   $('alHistory').innerHTML='<div class="empty">Histórico indisponível. Clique em Atualizar para tentar novamente.</div>';
  }
 }
+function alSource(x){
+ if(x.scope==='group'&&isUUID(x.group_id)&&typeof x.group_name==='string'&&x.group_name.trim())return 'Comunicado · '+x.group_name;
+ return x.scope==='all'?'Comunicado geral':x.scope==='selected'?'Comunicado direto':'Comunicado';
+}
 function alInboxRow(x){
  return '<article class="nt-item'+(!x.seen_at?' nt-unread':'')+'"><span class="ops-icon" data-icon="bell"></span>'+
-  '<div><p class="nt-origin">Comunicado · <time>'+esc(mgDate(x.starts_at))+'</time></p><h3>'+esc(x.copy[0])+alBadge(x.priority)+ntBadge(x.seen_at)+'</h3><p class="al-message">'+esc(x.copy[1])+
+  '<div><p class="nt-origin">'+esc(alSource(x))+' · <time>'+esc(mgDate(x.starts_at))+'</time></p><h3>'+esc(x.copy[0])+alBadge(x.priority)+ntBadge(x.seen_at)+'</h3><p class="al-message">'+esc(x.copy[1])+
   '</p><p class="hint">Disponível até '+esc(mgDate(x.ends_at))+'</p></div><div class="nt-item-actions">'+
   (!x.seen_at?'<button class="btn secondary" data-al-seen="'+esc(x.id)+'" data-icon="check-circle">Marcar como lida</button>':'')+'</div></article>';
 }
@@ -310,7 +375,7 @@ async function alDashboardLoad(){
   if(!alValid(s,g)||seq!==alPollSeq)return;
   const first=alRows(d).find(x=>!x.seen_at);
   $('alDashboard').hidden=!Number(d.unread);
-  $('alDashboardText').textContent=Number(d.unread)+(Number(d.unread)===1?' comunicado não lido':' comunicados não lidos')+(first?' · '+first.copy[0]:'');
+  $('alDashboardText').textContent=Number(d.unread)+(Number(d.unread)===1?' comunicado não lido':' comunicados não lidos')+(first?' · '+(first.scope==='group'&&first.group_name?first.group_name+' · ':'')+first.copy[0]:'');
  }catch(e){if(alValid(s,g)&&seq===alPollSeq)$('alDashboard').hidden=true;}
 }
 // Relógio do banco governa a visibilidade. Não há envio em segundo plano.
@@ -326,7 +391,7 @@ async function alPoll(){
   if(!next){alHideSignal();return;}
   if(alSignalId===next.id)return;
   alSignalId=next.id;
-  $('alSignalTitle').textContent=next.title;
+  $('alSignalTitle').textContent=(next.scope==='group'&&next.group_name?next.group_name+' · ':'')+next.title;
   $('alSignal').classList.toggle('important',next.priority==='important');
   $('alSignal').hidden=false;
  }catch(e){if(alValid(s,g)&&seq===alPollSeq)alHideSignal();}
@@ -335,7 +400,15 @@ setInterval(()=>void alPoll(),60000);
 document.addEventListener('visibilitychange',()=>void alPoll());
 $('alSignalOpen').onclick=()=>setPage('notifications');
 $('alDismiss').onclick=()=>{if(alSignalId)alDismissed.add(alSignalId);alHideSignal();};
+$('alEditTarget').onclick=()=>{
+ if(!alActive())return;
+ const field=$('alRecipients');
+ field.scrollIntoView({block:'start'});
+ field.querySelector('input:checked').focus({preventScroll:true});
+};
 function alChangeScope(){
+ alStarted=true;alContextId=alContextGroup()?.id||null;
+ alSuggested=alScope()==='group'?alContextGroup():null;
  alDirGen++;alSelected.clear();alDirOffset=0;$('alDirectory').hidden=alScope()==='all';$('alSearch').value='';alSelection();void alDirectoryLoad();
 }
 for(const e of document.querySelectorAll('input[name=alScope]'))e.onchange=alChangeScope;
@@ -344,7 +417,7 @@ $('alExample').onclick=()=>alUseText('Lembrete de prazo','Pessoal, o prazo do no
 $('alCustomize').onclick=()=>alUseText(...alModels[$('alTemplate').value]);
 $('alSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('alFind').click();}};
 $('alChoices').onchange=e=>{const b=e.target;if(!b.matches('input[name=alChoice]')||!alActive())return;if(alScope()==='group')alSelected.clear();if(b.checked){if(alSelected.size>=500){b.checked=false;alStatus('Selecione até 500 contas por vez.',true);return;}alSelected.set(b.value,b.nextElementSibling.textContent);}else alSelected.delete(b.value);alSelection();};
-$('alClearSelection').onclick=()=>{alSelected.clear();alSelection();void alDirectoryLoad();};
+$('alClearSelection').onclick=()=>{alSuggested=null;alSelected.clear();alSelection();void alDirectoryLoad();};
 $('alFind').onclick=()=>{alDirOffset=0;void alDirectoryLoad();};
 $('alDirPrev').onclick=()=>{alDirOffset=Math.max(0,alDirOffset-50);void alDirectoryLoad();};
 $('alDirNext').onclick=()=>{alDirOffset+=50;void alDirectoryLoad();};

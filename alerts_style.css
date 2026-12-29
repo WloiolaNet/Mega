@@ -115,3 +115,21 @@
  #alHistory td:last-child{grid-column:1/-1;text-align:left}
  #alHistory td:last-child:empty{display:none}
 }
+.al-target{display:flex;align-items:center;gap:12px;margin:4px 0 18px;padding:14px 16px;border:1px solid #bfdfd3;background:#f2faf6;border-radius:14px}
+.al-target>div{min-width:0;flex:1}
+#alTargetName{display:block;overflow-wrap:anywhere;color:#0b5142;font-size:18px;line-height:1.35}
+#alTargetLabel{display:block;font-size:12px;font-weight:600;margin-bottom:2px}
+#alPreviewTarget{margin:0 0 10px;font-size:14px;font-weight:650;color:#176655;overflow-wrap:anywhere}
+#alEditTarget{flex:none;padding:9px 13px;font-size:13px}
+.al-target.al-broadcast{background:#fffaed;border-color:#ebd5a0}
+#alRecipients{scroll-margin-top:24px}
+#alRecipients:focus-within{border-color:#268c70}
+#alChoices input[type=radio]{flex-shrink:0}
+#alChoices .al-choice:has(input[type=radio]:checked){font-weight:700}
+@media(max-width:720px){
+ #alRecipients{scroll-margin-top:155px}
+ .al-target{padding:12px;gap:10px}
+ #alTargetName{font-size:16px}
+ .al-target>.ops-icon{display:none}
+ #alEditTarget{padding:8px 10px}
+}

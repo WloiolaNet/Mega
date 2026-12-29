@@ -216,9 +216,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  }
  await a.locator('[data-page=notifications]').click();
  await a.click('#ntCompose');
- await a.waitForSelector('#alChoices input');
+ await a.waitForSelector('#alChoices input[value="'+G+'"]:checked');
  await a.waitForFunction(()=>alMigrated!==null);
- assert.equal(await a.locator('input[name=alScope]:checked').inputValue(),'selected');
+ assert.equal(await a.inputValue('input[name=alScope]:checked'),'group');
+ assert.ok((await a.innerText('#alSelected')).includes(groups[0].name));
+ assert.equal(await a.locator('#alChoices input:checked').count(),1);
+ await a.check('input[name=alScope][value=selected]');
+ await a.waitForSelector('#alChoices input[value="'+B+'"]');
+ assert.equal(await a.inputValue('input[name=alScope]:checked'),'selected');
+ assert.equal(await a.locator('#alChoices input:checked').count(),0);
+ assert.ok(!(await a.innerText('#alSelected')).includes(groups[0].name));
  assert.equal(await a.locator('#alChoices input').count(),3);
  await a.locator('#alChoices input[value="'+B+'"]').check();
  await a.selectOption('#alTemplate','security');await a.selectOption('#alPriority','important');

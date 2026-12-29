@@ -1,4 +1,6 @@
-# MegaSena Lab 8.7.0
+# MegaSena Lab 8.7.1
+
+- [Grupo de destino nas notificações](README_8_7_1.md) — seleção do grupo atual, troca de destinatários e filtro por grupo em Recebidas.
 
 - [Central de notificações unificada](README_8_7.md) — mensagens administrativas e avisos de grupos em uma caixa, com envio e agendamento para a administração central.
 

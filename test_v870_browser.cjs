@@ -42,6 +42,20 @@ function sample(){
     fail:null,writes:[],calls:[]
   };
 }
+function sampleWithGroups(){
+  const data=sample(),[g,h]=groups;
+  data.groupContext=true;
+  // Não inclua nomes de grupos no título ou no corpo. O rótulo visível precisa vir da RPC.
+  data.alerts=[
+    {...data.alerts[0],scope:'group',group_id:g.id,group_name:g.name},
+    {...alertRow(2,31,'Escolha dos jogos','A lista de palpites já está disponível para conferência.'),scope:'group',group_id:h.id,group_name:h.name},
+    {...alertRow(3,62,'Atualização do aplicativo','Confira as novidades da Central de notificações.'),scope:'all',group_id:null,group_name:null},
+    {...alertRow(4,98,'Aviso individual','Confirme se os dados da sua conta estão corretos.'),scope:'selected',group_id:null,group_name:null},
+    {...data.alerts[1],scope:'group',group_id:g.id,group_name:g.name}
+  ];
+  data.notices[1].seen_at=null; // H permanece pendente depois da leitura em massa de G.
+  return data;
+}
 function longInbox(data){
   // O comunicado mais novo, já lido, só vem na segunda página do banco.
   data.alerts=Array.from({length:29},(_,i)=>alertRow(i,10+2*i,'Comunicado '+String(i).padStart(2,'0'),
@@ -65,7 +79,9 @@ function groupInbox(data,params){
 function alertInbox(data,offset){
   const sorted=[...data.alerts].sort((x,y)=>Number(!!x.seen_at)-Number(!!y.seen_at)||
     Number(y.priority==='important')-Number(x.priority==='important')||recent(x,y));
-  return {total:sorted.length,unread:unread(sorted),items:sorted.slice(offset,offset+25)};
+  // Na versão 8.6.1 não havia indicador de suporte a grupos nem escopo nos itens.
+  return {...(data.groupContext?{group_context:true}:{}),
+    total:sorted.length,unread:unread(sorted),items:sorted.slice(offset,offset+25)};
 }
 async function login(browser,user,data){
   const context=await browser.newContext({offline:true,serviceWorkers:'block',locale:'pt-BR',
@@ -109,7 +125,7 @@ async function login(browser,user,data){
       return ok({items,total:items.length});
     }
     if(fn==='lab86_history'){
-      const rows=[data.scheduled,...data.alerts].map((x,i)=>({...x,scope:'all',group_name:null,
+      const rows=[data.scheduled,...data.alerts].map((x,i)=>({...x,scope:x.scope||'all',group_name:x.group_name||null,
         created_at:i?x.starts_at:ago(5),state:i?'active':'scheduled',recipients:2,seen:Number(!!x.seen_at)}));
       return ok({items:rows.slice(offset,offset+25),total:rows.length,custom_enabled:true});
     }
@@ -261,6 +277,109 @@ async function paginate(page,data){
   await checkList(page,data.alerts.filter(x=>x.seen_at));
   assert.ok(await page.isDisabled('#ntPrev'),'O filtro volta à primeira página');
 }
+async function captureGroupView(page,name){
+  await page.mouse.move(0,0);
+  await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo({top:0,behavior:'instant'});});
+  await page.screenshot({path:path.join(os.tmpdir(),'nt871-'+name+'.png'),fullPage:true,animations:'disabled'});
+}
+async function verifyGroupInbox(browser){
+  const data=sampleWithGroups(),[g,h]=groups;
+  const page=await login(browser,member,data);
+  const scoped=group=>stream(data).filter(x=>x.group_id===group.id);
+  const messages=group=>scoped(group).filter(x=>x.scope==='group');
+  await checkList(page,stream(data));
+  await metrics(page,stream(data));
+  for(const alert of data.alerts){
+    const card=page.locator('#ntList .nt-item').filter({hasText:alert.title});
+    const text=await card.innerText();
+    for(const group of groups){
+      assert.equal(text.includes(group.name),alert.group_id===group.id,
+        'O destinatário deve ver apenas o grupo associado ao comunicado “'+alert.title+'”');
+    }
+  }
+  await captureGroupView(page,'inbox');
+  // Filtrar alertas e depois escolher um grupo não pode descartar a categoria.
+  await page.selectOption('#ntCategory','alerts');
+  await checkList(page,data.alerts);
+  for(const group of [h,g]){
+    await page.selectOption('#ntGroup',group.id);
+    await checkList(page,messages(group));
+    assert.equal(await page.inputValue('#ntCategory'),'alerts');
+    assert.equal(await page.inputValue('#ntGroup'),group.id);
+    await metrics(page,scoped(group));
+  }
+  await page.selectOption('#ntCategory','all');
+  await checkList(page,scoped(g));
+  await metrics(page,scoped(g));
+  await page.selectOption('#ntCategory','alerts');
+  await checkList(page,messages(g));
+  assert.equal(await page.inputValue('#ntGroup'),g.id,'Filtrar comunicados preserva o grupo');
+  // A ação abrange inclusive os eventos do grupo fora do filtro de categoria.
+  const untouched=stream(data).filter(x=>x.group_id!==g.id).map(x=>[x.id,x.seen_at]);
+  page.removeAllListeners('dialog');
+  page.on('dialog',d=>d.accept());
+  await page.click('#ntMarkAll');
+  await page.waitForFunction(()=>!ntBusy&&!ntWriting&&ntData?.unread===0);
+  await checkList(page,messages(g));
+  await metrics(page,scoped(g));
+  assert.equal(unread(scoped(g)),0);
+  assert.equal(unread(scoped(h)),2);
+  assert.equal(unread(data.alerts.filter(x=>!x.group_id)),2);
+  assert.deepEqual(stream(data).filter(x=>x.group_id!==g.id).map(x=>[x.id,x.seen_at]),untouched);
+  assert.deepEqual(data.writes.filter(([fn])=>fn==='lab82_mark_all'),[['lab82_mark_all',g.id]]);
+  assert.deepEqual(data.writes.filter(([fn])=>fn==='lab86_seen'),[['lab86_seen',data.alerts[0].id]]);
+  await page.selectOption('#ntGroup','');
+  await checkList(page,data.alerts);
+  await page.selectOption('#ntCategory','all');
+  await checkList(page,stream(data));
+  await metrics(page,stream(data));
+  assert.ok(!data.calls.some(c=>['lab86_directory','lab86_history'].includes(c.fn)));
+  await page.context().close();
+}
+async function verifyGroupCompose(browser,filterGroup){
+  // Abra uma sessão limpa por cenário, sem rascunho que tenha sido escolhido manualmente.
+  const data=sampleWithGroups(),[current,other]=groups;
+  const page=await login(browser,admin,data);
+  assert.equal(await page.evaluate(()=>mgGroupId),current.id);
+  if(filterGroup){
+    await page.selectOption('#ntGroup',filterGroup.id);
+    await checkList(page,stream(data).filter(x=>x.group_id===filterGroup.id));
+  }
+  const choice=g=>'#alChoices input[value="'+g.id+'"]';
+  const expectTarget=async group=>{
+    await page.waitForSelector('input[name=alScope][value=group]:checked');
+    await page.waitForSelector(choice(group)+':checked');
+    assert.equal(await page.locator('#alChoices input:checked').count(),1);
+    for(const selector of ['#alTargetName','#alPreviewTarget']){
+      await page.waitForSelector(selector+':visible');
+      const label=await page.innerText(selector);
+      assert.ok(label.includes(group.name),'Falta o destino em '+selector+': '+label);
+      assert.ok(!label.includes(groups.find(x=>x.id!==group.id).name),'Destino anterior ainda visível em '+selector);
+    }
+    assert.equal(await page.evaluate(()=>mgGroupId),current.id,'O destino do comunicado não altera o grupo em uso');
+  };
+  await page.click('#ntCompose');
+  await expectTarget(filterGroup||current);
+  if(filterGroup){
+    await page.fill('#alTitle',data.alerts[1].title);
+    await page.fill('#alBody',data.alerts[1].body);
+    await captureGroupView(page,'compose');
+  }
+  const alternate=filterGroup?current:other;
+  await page.click('#alEditTarget');
+  await page.check(choice(alternate));
+  await expectTarget(alternate);
+  assert.equal(await page.inputValue('#ntGroup'),filterGroup?.id||'');
+  await page.click('#ntInbox');
+  await page.waitForFunction(()=>!ntBusy);
+  await page.selectOption('#ntGroup',filterGroup?'':other.id);
+  await page.waitForFunction(()=>!ntBusy);
+  await page.click('#ntCompose');
+  await expectTarget(alternate);
+  if(filterGroup)assert.equal(await page.inputValue('#alTitle'),data.alerts[1].title);
+  assert.deepEqual(data.writes,[],'Selecionar o grupo não envia nem marca mensagens');
+  await page.context().close();
+}
 (async()=>{
   const executablePath=process.env.CHROMIUM_PATH;
   const browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox']});
@@ -300,7 +419,12 @@ async function paginate(page,data){
     await b.evaluate(()=>setPage('alertsadmin'));
     assert.ok(await b.isVisible('#notifications'));
     assert.ok(await b.isHidden('#ntCompose'));
+    await b.context().close();
+    await verifyGroupInbox(browser);
+    await verifyGroupCompose(browser,null);
+    await verifyGroupCompose(browser,groups[1]);
     assert.deepEqual(errors,[]);
+    console.log('OK 8.7.1 — contexto de grupo, destinatários, prévia, filtros, contagem e leitura em massa restrita ao grupo.');
     console.log('OK 8.7.0 — caixa unificada, leituras independentes, filtros, duas origens paginadas, falhas isoladas, perfis e telas móveis.');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e,errors);process.exitCode=1});

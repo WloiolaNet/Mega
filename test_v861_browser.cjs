@@ -90,8 +90,18 @@ async function login(browser, user, width, migrated = true) {
 async function compose(page) {
   await page.click('[data-page=notifications]');
   await page.click('#ntCompose');
-  await page.waitForSelector('#alChoices input');
+  await page.waitForSelector('#alChoices input[value="'+group.id+'"]:checked');
   await page.waitForFunction(()=>alMigrated!==null);
+  assert.equal(await page.inputValue('input[name=alScope]:checked'),'group');
+  assert.equal(await page.locator('#alChoices input:checked').count(),1);
+  assert.ok((await page.innerText('#alSelected')).includes(group.name));
+}
+async function individual(page) {
+  await page.check('input[name=alScope][value=selected]');
+  await page.waitForSelector('#alChoices input[value="'+B+'"]');
+  assert.equal(await page.inputValue('input[name=alScope]:checked'),'selected');
+  assert.equal(await page.locator('#alChoices input:checked').count(),0);
+  assert.ok(!(await page.innerText('#alSelected')).includes(group.name));
 }
 async function metrics(page,expected) {
   await page.waitForFunction(want=>!ntBusy && Array.from(document.querySelectorAll('#ntMetrics .nt-metric strong'),s=>Number(s.textContent)).join(',')===want.join(','),expected);
@@ -177,7 +187,7 @@ async function pagination(admin,member) {
     const a=await login(browser,A,1440);
     await compose(a);
     assert.equal(await a.inputValue('#alTemplate'),'custom');
-    assert.equal(await a.inputValue('input[name=alScope]:checked'),'selected');
+    await individual(a);
     assert.equal(await a.getAttribute('#alTitle','maxlength'),'100');
     assert.equal(await a.getAttribute('#alBody','maxlength'),'1000');
     await a.click('#alExample');
@@ -234,6 +244,8 @@ async function pagination(admin,member) {
     assert.equal(published.length,1);
     assert.equal(await a.inputValue('#alTitle'),'');
     assert.equal(await a.inputValue('#alBody'),'');
+    assert.equal(await a.inputValue('input[name=alScope]:checked'),'selected');
+    await a.waitForSelector('#alChoices input[value="'+B+'"]');
     assert.equal(await a.locator('#alChoices input:checked').count(),0);
     assert.deepEqual(published[0],{
       p_id:alerts[0].id,p_title:title,p_body:body,p_priority:'important',p_scope:'selected',p_users:[B],p_group:null,
@@ -343,6 +355,7 @@ async function pagination(admin,member) {
     // O histórico 8.6.0 omite custom_enabled e não oferece a RPC de texto livre.
     const legacy=await login(browser,A,1440,false);
     await compose(legacy);
+    await individual(legacy);
     assert.ok(await legacy.isVisible('#alSetup'));
     assert.ok(await legacy.isDisabled('#alReview'));
     if (await legacy.isEditable('#alTitle') && await legacy.isEditable('#alBody')) {

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 8.7.0 MultiGroup</title>
-<meta name="megasena-version" content="8.7.0">
+<title>MegaSena Lab 8.7.1 MultiGroup</title>
+<meta name="megasena-version" content="8.7.1">
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1196,6 +1196,24 @@ body:has(#notifications.active) .data-controls{display:none!important}
  #alHistory td:last-child{grid-column:1/-1;text-align:left}
  #alHistory td:last-child:empty{display:none}
 }
+.al-target{display:flex;align-items:center;gap:12px;margin:4px 0 18px;padding:14px 16px;border:1px solid #bfdfd3;background:#f2faf6;border-radius:14px}
+.al-target>div{min-width:0;flex:1}
+#alTargetName{display:block;overflow-wrap:anywhere;color:#0b5142;font-size:18px;line-height:1.35}
+#alTargetLabel{display:block;font-size:12px;font-weight:600;margin-bottom:2px}
+#alPreviewTarget{margin:0 0 10px;font-size:14px;font-weight:650;color:#176655;overflow-wrap:anywhere}
+#alEditTarget{flex:none;padding:9px 13px;font-size:13px}
+.al-target.al-broadcast{background:#fffaed;border-color:#ebd5a0}
+#alRecipients{scroll-margin-top:24px}
+#alRecipients:focus-within{border-color:#268c70}
+#alChoices input[type=radio]{flex-shrink:0}
+#alChoices .al-choice:has(input[type=radio]:checked){font-weight:700}
+@media(max-width:720px){
+ #alRecipients{scroll-margin-top:155px}
+ .al-target{padding:12px;gap:10px}
+ #alTargetName{font-size:16px}
+ .al-target>.ops-icon{display:none}
+ #alEditTarget{padding:8px 10px}
+}
 
 </style>
 </head>
@@ -1227,7 +1245,7 @@ body:has(#notifications.active) .data-controls{display:none!important}
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 8.7.0 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 8.7.1 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -1260,10 +1278,10 @@ body:has(#notifications.active) .data-controls{display:none!important}
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.7.0 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.7.1 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 8.7.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 8.7.1 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section" id="central">
  <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="layout-dashboard"></span><div><p class="ops-overline">Central de gerenciamento</p><h2 id="opsWelcome">Seu painel de operações</h2><p id="opsRole">Selecione um grupo autorizado.</p></div></div><button class="btn secondary ops-refresh" id="opsRefresh" data-icon="refresh-cw">Atualizar painel</button></div>
  <div class="card al-dashboard" id="alDashboard" hidden><div class="ops-heading"><span class="ops-icon" data-icon="bell"></span><div><h2>Comunicados administrativos</h2><p id="alDashboardText"></p></div></div><button class="btn secondary" id="alDashboardOpen" data-icon="arrow-right">Abrir notificações</button></div>
@@ -1310,7 +1328,7 @@ body:has(#notifications.active) .data-controls{display:none!important}
   <div class="field"><label for="ntCategory">Categoria</label><select id="ntCategory"><option value="all">Todas</option><option value="alerts">Comunicados</option><option value="events">Avisos de grupos</option><option value="pools">Bolões</option><option value="finance">Cotas e pagamentos</option><option value="results">Resultados</option><option value="access">Acessos</option></select></div>
   <div class="field"><label for="ntState">Situação</label><select id="ntState"><option value="all">Todas</option><option value="unread">Não lidas</option><option value="read">Lidas</option></select></div>
  </div>
- <p class="hint" id="ntFilterTip" hidden>O filtro de grupo mostra apenas eventos do grupo. Para ver comunicados, escolha “Todos os meus grupos”.</p>
+ <p class="hint" id="ntFilterTip" hidden>A consulta atual ainda não identifica o grupo dos comunicados. Para vê-los, escolha “Todos os meus grupos”.</p>
  <div class="nt-toolbar"><span class="hint" id="ntScope"></span><button class="btn secondary" id="ntMarkAll" data-icon="check-circle" disabled>Marcar todas como lidas</button></div>
  <p id="ntStatus" role="status" class="hint"></p>
  <div id="ntList" aria-live="polite"></div>
@@ -1331,6 +1349,11 @@ body:has(#notifications.active) .data-controls{display:none!important}
  </div>
   <div class="card al-compose" id="ntComposePanel" aria-labelledby="alComposeTitle" hidden>
   <div class="ops-heading"><span class="ops-icon" data-icon="send"></span><div><h2 id="alComposeTitle">Nova mensagem</h2><p class="hint">Escolha os destinatários e publique agora ou agende para mais tarde.</p></div></div>
+  <div class="al-target">
+   <span class="ops-icon" data-icon="users-round" aria-hidden="true"></span>
+   <div aria-live="polite"><span class="hint" id="alTargetLabel">Enviar para</span><strong id="alTargetName"></strong></div>
+   <button class="btn secondary" type="button" id="alEditTarget" aria-controls="alRecipients" data-icon="pencil">Alterar</button>
+  </div>
   <div class="al-grid al-options">
    <div class="field"><label for="alTemplate">Modelo</label><select id="alTemplate">
     <option value="custom">Alerta personalizado</option>
@@ -1349,14 +1372,15 @@ body:has(#notifications.active) .data-controls{display:none!important}
    </div>
    <aside class="al-preview" id="alPreview" aria-label="Prévia do alerta">
     <div class="al-preview-head"><span data-icon="bell" aria-hidden="true"></span> Prévia do alerta <span class="nt-badge" id="alBadge">Normal</span></div>
+    <div id="alPreviewTarget"></div>
     <strong id="alPreviewTitle"></strong><p id="alPreviewBody" class="al-message"></p>
     <button type="button" id="alCustomize" class="al-link" data-icon="pencil" hidden>Personalizar este modelo</button>
    </aside>
   </div>
-  <fieldset class="al-scope"><legend>Destinatários</legend>
+  <fieldset class="al-scope" id="alRecipients"><legend>Destinatários</legend>
+   <label><input type="radio" name="alScope" value="group" checked> Grupo específico</label>
+   <label><input type="radio" name="alScope" value="selected"> Usuários selecionados</label>
    <label><input type="radio" name="alScope" value="all"> Todos os usuários ativos</label>
-   <label><input type="radio" name="alScope" value="group"> Grupo específico</label>
-   <label><input type="radio" name="alScope" value="selected" checked> Usuários selecionados</label>
   </fieldset>
   <div id="alDirectory" hidden>
    <div class="controls"><div class="field"><label for="alSearch">Pesquisar</label><input id="alSearch" type="search" maxlength="254" placeholder="Pesquisar por e-mail" autocomplete="off"></div><button class="btn secondary" id="alFind" data-icon="search">Buscar</button></div>
@@ -6007,7 +6031,7 @@ function captureCriteriaAudit(cfg,provenance){
  const c=Lab.generationCriteria(cfg.r,cfg.options),uses=Array(61).fill(0);
  games.forEach(g=>g.forEach(n=>uses[n]++));
  // Historical summary is already calculated against this same selected dataset.
- criteriaAudit={version:'8.7.0',created:new Date().toISOString(),base:gameContext.scope,period:periodLabel(cfg.r),
+ criteriaAudit={version:'8.7.1',created:new Date().toISOString(),base:gameContext.scope,period:periodLabel(cfg.r),
   records:cfg.r.length,firstContest:cfg.r[0].contest,lastContest:cfg.r.at(-1).contest,
   settings:{...cfg.options,price:cfg.price},provenance,
   coverage:{nominal:games.length*gameContext.simple,unique:gameContext.covered,duplicates:games.length*gameContext.simple-gameContext.covered,probabilitySena:gameContext.covered/Lab.T,costEstimate:games.length*gameContext.simple*cfg.price},
@@ -8773,18 +8797,18 @@ function ntCheckCounts(d){
 // A RPC administrativa ordena por leitura e prioridade. Ordenar somente a primeira
 // página ocultaria mensagens mais recentes. Obtemos só os comunicados ativos da conta.
 async function ntReadAlerts(s,valid){
- const rows=new Map();let expected,unread,offset=0;
+ const rows=new Map();let expected,unread,context=false,offset=0;
  do{
   const a=await alRpc(s,'inbox',{p_offset:offset});
   if(!valid())throw Error('Consulta substituída.');
   ntCheckCounts(a);
-  if(!offset){expected=+a.total;unread=+a.unread;}
+  if(!offset){expected=+a.total;unread=+a.unread;context=a.group_context===true;}
   if(+a.total!==expected||+a.unread!==unread||(!a.items.length&&offset<expected))throw Error('Comunicados alterados.');
   for(const row of alRows(a))rows.set(row.id,{...row,origin:'alert',ts:ntWhen(row.starts_at)});
   offset+=a.items.length;
  }while(offset<expected);
  if(rows.size!==expected)throw Error('Comunicados alterados.');
- return {items:[...rows.values()],total:expected,unread};
+ return {items:[...rows.values()],total:expected,unread,context};
 }
 async function ntGroupPage(s,params,offset){
  const n=await ntRpc(s,'inbox',{...params,p_offset:offset});
@@ -8815,7 +8839,7 @@ async function ntLoad(quiet=false){
  const valid=()=>ntValid(s,gen);
  ntTotalsSeq++;ntBusy=true;
  if(!quiet){ntResetContents();ntStatus('Consultando notificações…');}
- $('ntFilterTip').hidden=!group;
+ $('ntFilterTip').hidden=true;
  const params={p_group:group||null,p_category:['events','alerts'].includes(category)?'all':category,p_state:state};
  try{
   const [groupResult,alertResult]=await Promise.allSettled([ntGroupPage(s,params,offset),ntReadAlerts(s,valid)]);
@@ -8830,13 +8854,15 @@ async function ntLoad(quiet=false){
    if(group&&!groups.some(g=>g.id===group)){ntOffset=ntTrackOffset=0;$('ntGroup').value='';return ntLoad();}
    $('ntGroup').value=group;
   }
-  const alerts=!group&&(category==='all'||category==='alerts')&&a?a.items.filter(x=>state==='all'||(state==='read')===!!x.seen_at):[];
+  const scoped=(a?.items||[]).filter(x=>!group||(x.scope==='group'&&x.group_id===group));
+  $('ntFilterTip').hidden=!group||!a||a.context;
+  const alerts=(category==='all'||category==='alerts')?scoped.filter(x=>state==='all'||(state==='read')===!!x.seen_at):[];
   const merged=await ntMerge(s,valid,params,offset,alerts,n,category==='alerts');
   if(!valid())return;
   if(offset&&offset>=merged.filtered){ntOffset=Math.max(0,Math.floor((merged.filtered-1)/ntPageSize)*ntPageSize);return ntLoad();}
   const partial=!n||!a;
-  ntRender({...merged,total:ntCount(n?.total)+(group?0:ntCount(a?.total)),unread:ntCount(n?.unread)+(group?0:ntCount(a?.unread)),
-   all_unread:ntCount(n?.all_unread??n?.unread)+ntCount(a?.unread),alerts:a?.items||[],partial});
+  ntRender({...merged,total:ntCount(n?.total)+scoped.length,unread:ntCount(n?.unread)+scoped.filter(x=>!x.seen_at).length,
+   all_unread:ntCount(n?.all_unread??n?.unread)+ntCount(a?.unread),alerts:scoped,partial});
   if(partial)ntStatus((!n&&!a?'Não foi possível carregar as notificações.':!n?'Avisos de grupos indisponíveis.':'Comunicados indisponíveis.')+' Clique em Atualizar para tentar novamente.','warning');
   else ntStatus('Sincronizado com a sua conta.','synced');
   const g=n&&ntGroups.find(x=>x.id===group);
@@ -8896,9 +8922,6 @@ $('ntRefresh').onclick=()=>{
  ntOffset=ntTrackOffset=0;void ntLoad();
 };
 for(const id of ['ntGroup','ntCategory','ntState'])$(id).onchange=()=>{
- if(ntGroup()&&$('ntCategory').value==='alerts'){
-  if(id==='ntGroup')$('ntCategory').value='all';else $('ntGroup').value='';
- }
  ntOffset=ntTrackOffset=0;void ntLoad();
 };
 $('ntPrev').onclick=()=>{ntOffset=Math.max(0,ntOffset-ntPageSize);void ntLoad();};
@@ -8911,11 +8934,11 @@ $('ntInboxPanel').addEventListener('click',e=>{
 $('ntMarkAll').onclick=()=>{
  const g=ntGroup(),d=ntData;
  if(ntBusy||!d||d.partial||!d.unread)return;
- const scope=g?'todos os avisos deste grupo':'todos os avisos de grupos e os comunicados ativos da sua conta';
+ const scope=g?'todos os avisos e comunicados deste grupo':'todos os avisos de grupos e os comunicados ativos da sua conta';
  if(!confirm('Marcar '+scope+' como lidos, inclusive os que estão fora do filtro?'))return;
  void ntAction(async s=>{
-  const ids=g?[]:d.alerts.filter(x=>!x.seen_at).map(x=>mgId(x.id));
-  if(g||d.unread>ids.length)await ntRpc(s,'mark_all',{p_group:g||null});
+  const ids=d.alerts.filter(x=>!x.seen_at).map(x=>mgId(x.id));
+  if(d.unread>ids.length)await ntRpc(s,'mark_all',{p_group:g||null});
   // lab86_seen é individual. Use a lista já conferida para evitar deslocar a paginação.
   for(let i=0;i<ids.length;i+=4){
    mgRequireSession(s);
@@ -8954,6 +8977,7 @@ const alScopes={all:'Todos os usuários',group:'Grupo específico',selected:'Usu
 const alStates={active:'Ativo',scheduled:'Agendado',expired:'Expirado',cancelled:'Cancelado'};
 const alRpc=(s,fn,args)=>mgFetch(s,'/rest/v1/rpc/lab86_'+fn,'POST',args);
 let alGen=0,alBusy=false,alDirOffset=0,alSelected=new Map(),alReviewed=null,alDirGen=0;
+let alStarted=false,alSuggested=null,alContextId=null;
 let alHistoryOffset=0,alHistorySeq=0,alHistoryData=null,alPanelSeq=0;
 // O aviso flutuante deve funcionar até quando a Central estiver oculta.
 document.body.append($('alSignal'));
@@ -9008,7 +9032,23 @@ function alUseText(title,body){
  alRenderPreview();
  $('alTitle').focus();
 }
+// O filtro explícito da caixa tem precedência sobre o grupo do painel.
+function alContextGroup(){
+ const group=ntGroup()?ntGroups.find(g=>g.id===ntGroup()):mgGroup();
+ return group&&isUUID(group.id)&&!group.archived_at&&!group.lifecycle_deleting?{id:group.id,label:group.name}:null;
+}
+function alTarget(){
+ const scope=alScope(),group=scope==='group',count=alSelected.size;
+ const name=scope==='all'?'Todos os usuários ativos':group?
+  (count?[...alSelected.values()][0]:alSuggested?'Verificando grupo…':'Escolha um grupo'):
+  (count===1?[...alSelected.values()][0]:count?intFmt(count)+' usuários selecionados':'Escolha os destinatários');
+ $('alTargetLabel').textContent=group?'Grupo de destino':'Enviar para';
+ $('alTargetName').textContent=name;
+ $('alPreviewTarget').textContent=(group?'Grupo · ':'Para · ')+name;
+ $('alTargetName').closest('.al-target').classList.toggle('al-broadcast',scope==='all');
+}
 function alSelection(){
+ alTarget();
  const group=alScope()==='group';
  $('alSearch').placeholder=group?'Pesquisar por nome do grupo':'Pesquisar por e-mail';
  $('alClearSelection').hidden=!alSelected.size;
@@ -9021,7 +9061,7 @@ function alHideSignal(){
  alSignalId=null;
 }
 function alReset(changingPage=false){
- alGen++;alDirGen++;alPanelSeq++;alBusy=false;alDirOffset=0;alSelected.clear();alReviewed=null;alMigrated=null;
+ alGen++;alDirGen++;alPanelSeq++;alBusy=false;alDirOffset=0;alSelected.clear();alReviewed=null;alMigrated=null;alStarted=false;alSuggested=null;alContextId=null;
  $('ntComposePanel').hidden=$('ntHistoryPanel').hidden=true;
  alHistoryClear();
  if(!changingPage)alDismissed.clear();
@@ -9030,7 +9070,7 @@ function alReset(changingPage=false){
  for(const id of ['alDirPage','alSelected'])$(id).textContent='';
  for(const id of ['alDirPrev','alDirNext','alPublish'])$(id).disabled=true;
  $('alDashboard').hidden=true;$('alDashboardText').textContent='';
- $('alDirectory').hidden=true;$('alSearch').value='';document.querySelector('input[name=alScope][value=selected]').checked=true;
+ $('alDirectory').hidden=true;$('alSearch').value='';document.querySelector('input[name=alScope][value=group]').checked=true;alTarget();
  $('alTitle').value=$('alBody').value='';
  $('alTemplate').value='custom';$('alPriority').value='normal';$('alStarts').value='';$('alEnds').value=alLocalDate(new Date(Date.now()+7*86400000));
  $('alZone').textContent='Horário deste dispositivo ('+Intl.DateTimeFormat().resolvedOptions().timeZone+'). Agende com até 90 dias de antecedência.';
@@ -9053,8 +9093,15 @@ function alPanel(tab){
   $('alChoices').replaceChildren();
  }
  if(compose){
+  const context=alContextGroup(),contextId=context?.id||null;
+  const empty=alIsCustom()&&!$('alTitle').value&&!$('alBody').value&&!$('alStarts').value;
+  if(empty&&(!alStarted||alContextId!==contextId)){
+   alStarted=true;alSuggested=context;alContextId=contextId;
+   alSelected.clear();alDirOffset=0;$('alSearch').value='';
+   document.querySelector('input[name=alScope][value=group]').checked=true;
+   alSelection();
+  }
   $('alDirectory').hidden=alScope()==='all';
-  if(!$('alSelected').textContent)alSelection();
   void alDirectoryLoad();
   void alCheckMigration();
  }else if(history){
@@ -9096,10 +9143,45 @@ async function alDirectoryLoad(){
   const result=await alRpc(s,'directory',{p_kind:scope==='group'?'groups':'users',p_search:$('alSearch').value.trim(),p_offset:alDirOffset});
   if(!alValid(s,g)||dg!==alDirGen||!alActive()||alScope()!==scope)return;
   if(!Array.isArray(result.items))throw Error('Resposta inválida.');
-  $('alChoices').innerHTML=result.items.length?result.items.filter(x=>isUUID(x.id)&&typeof x.label==='string').map(x=>'<label class="al-choice"><input type="'+(scope==='group'?'radio':'checkbox')+'" name="alChoice" value="'+esc(x.id)+'" '+(alSelected.has(x.id)?'checked':'')+'><span>'+esc(x.label)+'</span></label>').join(''):'<div class="empty">Nenhum destinatário neste filtro.</div>';
+  const rows=result.items.filter(x=>x&&isUUID(x.id)&&typeof x.label==='string');
+  // Nomes podem se repetir. Aceite somente o ID confirmado no diretório de grupos ativos.
+  if(scope==='group'&&alSuggested){
+   const want=alSuggested;
+   let match=rows.find(x=>x.id===want.id);
+   if(!match&&(result.total>50||$('alSearch').value.trim()||alDirOffset)){
+    let pos=0;
+    do{
+     const page=await alRpc(s,'directory',{p_kind:'groups',p_search:want.label,p_offset:pos});
+     if(!alValid(s,g)||dg!==alDirGen||!alActive()||alScope()!==scope||alSuggested!==want)return;
+     match=page.items.find(x=>x.id===want.id&&typeof x.label==='string');
+     pos+=page.items.length;
+     if(match||!page.items.length||pos>=page.total)break;
+    }while(true);
+   }
+   alSuggested=null;
+   if(match){
+    alSelected.set(match.id,match.label);
+    if(!rows.some(x=>x.id===match.id))rows.unshift(match);
+   }
+   alSelection();
+   if(!match)alStatus('O grupo atual não está disponível para envio. Escolha outro grupo ativo.',true);
+  }
+  if(scope==='group'&&alSelected.size){
+   const chosen=rows.find(x=>alSelected.has(x.id));
+   if(chosen&&chosen.label!==alSelected.get(chosen.id)){alSelected.set(chosen.id,chosen.label);alSelection();}
+   if(!chosen&&alDirOffset===0&&!$('alSearch').value.trim()&&result.total<=50){
+    alSelected.clear();alSelection();alStatus('O grupo selecionado não está mais disponível. Escolha outro grupo.',true);
+   }
+   rows.sort((a,b)=>Number(alSelected.has(b.id))-Number(alSelected.has(a.id)));
+  }
+  $('alChoices').innerHTML=rows.length?rows.map(x=>'<label class="al-choice"><input type="'+(scope==='group'?'radio':'checkbox')+'" name="alChoice" value="'+esc(x.id)+'" '+(alSelected.has(x.id)?'checked':'')+'><span>'+esc(x.label)+'</span></label>').join(''):'<div class="empty">Nenhum destinatário neste filtro.</div>';
   $('alDirPage').textContent=(alDirOffset+result.items.length)+' de '+result.total;
   $('alDirPrev').disabled=alDirOffset===0;$('alDirNext').disabled=alDirOffset+50>=Number(result.total);
- }catch(e){if(alValid(s,g)&&dg===alDirGen&&alActive())$('alChoices').innerHTML='<div class="empty">Diretório indisponível. Verifique a migração 8.6.</div>';}
+ }catch(e){
+  if(!alValid(s,g)||dg!==alDirGen||!alActive())return;
+  $('alChoices').innerHTML='<div class="empty">Não foi possível consultar os destinatários. Clique em Atualizar.</div>';
+  if(alSuggested){$('alTargetName').textContent='Grupo não confirmado';$('alPreviewTarget').textContent='Grupo não confirmado';}
+ }
 }
 function alPayload(){
  const scope=alScope(),users=scope==='selected'?[...alSelected.keys()].sort():[],group=scope==='group'?[...alSelected.keys()][0]||null:null;
@@ -9111,7 +9193,8 @@ function alPayload(){
   if(!alHasText(body)||body.length>1000)throw Error('Escreva a mensagem do alerta com até 1.000 caracteres.');
   text.p_title=title;text.p_body=body;
  }else text.p_template=$('alTemplate').value;
- if(scope==='group'&&!group||scope==='selected'&&!users.length)throw Error('Selecione os destinatários.');
+ if(scope==='group'&&!group)throw Error('Selecione um grupo ativo para enviar a mensagem.');
+ if(scope==='selected'&&!users.length)throw Error('Selecione os destinatários.');
  const now=Date.now(),max=90*86400000,st=$('alStarts').value?new Date($('alStarts').value):null,et=new Date($('alEnds').value);
  if($('alStarts').validity.badInput||st&&(!Number.isFinite(st.getTime())||alLocalDate(st)!==$('alStarts').value.slice(0,16)||st.getTime()<now-120000||st.getTime()>now+max))throw Error('Informe um início válido nos próximos 90 dias ou deixe em branco para publicar agora.');
  if(!Number.isFinite(et.getTime())||alLocalDate(et)!==$('alEnds').value.slice(0,16)||et.getTime()<=Math.max(now,st?.getTime()||0))throw Error('Informe uma expiração posterior ao início e ao horário atual.');
@@ -9130,7 +9213,7 @@ async function alReview(){
   if(JSON.stringify(alPayload())!==JSON.stringify(p)){alStatus('Configuração alterada. Revise novamente.');return;}
   const n=Number(r.count);
   if(!Number.isInteger(n)||n<=0||!/^([a-f0-9]{32})$/.test(r.fingerprint))throw Error('Nenhuma conta elegível.');
-  alReviewed={p,fingerprint:r.fingerprint,count:n,id:crypto.randomUUID()};
+  alReviewed={p,fingerprint:r.fingerprint,count:n,id:crypto.randomUUID(),audience:alAudience(p,n)};
   $('alPublish').hidden=false;$('alPublish').disabled=false;
   $('alReview').classList.add('secondary');
   const timing=p.p_starts?mgDate(p.p_starts):'Agora';
@@ -9142,7 +9225,7 @@ async function alPublish(){
  if(!alActive()||alBusy||!alReviewed)return;const s=cloudSession,g=alGen,rev=alReviewed;
  try{if(JSON.stringify(alPayload())!==JSON.stringify(rev.p)){alInvalidate();return;}}catch(e){alInvalidate();alStatus(e.message,true);return;}
  const when=rev.p.p_starts?'em '+mgDate(rev.p.p_starts):'agora';
- if(!confirm('Publicar “'+alTitleFor(rev.p)+'” '+when+'?\n'+alAudience(rev.p,rev.count)+'\nO aviso será exibido somente no aplicativo.'))return;
+ if(!confirm('Publicar “'+alTitleFor(rev.p)+'” '+when+'?\n'+rev.audience+'\nO aviso será exibido somente no aplicativo.'))return;
  alBusy=true;$('alReview').disabled=$('alPublish').disabled=true;
  try{
   const id=await alRpc(s,rev.p.p_template?'publish':'publish_custom',{...rev.p,p_id:rev.id,p_fingerprint:rev.fingerprint});
@@ -9155,9 +9238,10 @@ async function alPublish(){
    $('alPriority').value='normal';
    alRenderPreview();
    $('alStarts').value='';$('alEnds').value=alLocalDate(new Date(Date.now()+7*86400000));
-   document.querySelector('input[name=alScope][value=selected]').checked=true;alChangeScope();
+   if(rev.p.p_scope!=='group'){document.querySelector('input[name=alScope][value=selected]').checked=true;alChangeScope();}
+   alStarted=false;
   }
-  alStatus('Comunicado “'+alTitleFor(rev.p)+'” registrado para '+rev.count+(rev.count===1?' destinatário':' destinatários')+(rev.p.p_starts?' · Início em '+mgDate(rev.p.p_starts):'')+'.');
+  alStatus('Comunicado “'+alTitleFor(rev.p)+'” registrado para '+rev.audience+(rev.p.p_starts?' · Início em '+mgDate(rev.p.p_starts):'')+'.');
   void ntRefreshTotals();
   if(alHistoryActive())alRefreshPanel();
  }catch(e){if(alValid(s,g)&&alAdminActive()){alInvalidate();alStatus('Publicação não confirmada. Consulte Enviadas e Agendadas antes de tentar novamente. '+e.message,true);if(alHistoryActive())alRefreshPanel();}}
@@ -9238,9 +9322,13 @@ async function alHistoryLoad(){
   $('alHistory').innerHTML='<div class="empty">Histórico indisponível. Clique em Atualizar para tentar novamente.</div>';
  }
 }
+function alSource(x){
+ if(x.scope==='group'&&isUUID(x.group_id)&&typeof x.group_name==='string'&&x.group_name.trim())return 'Comunicado · '+x.group_name;
+ return x.scope==='all'?'Comunicado geral':x.scope==='selected'?'Comunicado direto':'Comunicado';
+}
 function alInboxRow(x){
  return '<article class="nt-item'+(!x.seen_at?' nt-unread':'')+'"><span class="ops-icon" data-icon="bell"></span>'+
-  '<div><p class="nt-origin">Comunicado · <time>'+esc(mgDate(x.starts_at))+'</time></p><h3>'+esc(x.copy[0])+alBadge(x.priority)+ntBadge(x.seen_at)+'</h3><p class="al-message">'+esc(x.copy[1])+
+  '<div><p class="nt-origin">'+esc(alSource(x))+' · <time>'+esc(mgDate(x.starts_at))+'</time></p><h3>'+esc(x.copy[0])+alBadge(x.priority)+ntBadge(x.seen_at)+'</h3><p class="al-message">'+esc(x.copy[1])+
   '</p><p class="hint">Disponível até '+esc(mgDate(x.ends_at))+'</p></div><div class="nt-item-actions">'+
   (!x.seen_at?'<button class="btn secondary" data-al-seen="'+esc(x.id)+'" data-icon="check-circle">Marcar como lida</button>':'')+'</div></article>';
 }
@@ -9253,7 +9341,7 @@ async function alDashboardLoad(){
   if(!alValid(s,g)||seq!==alPollSeq)return;
   const first=alRows(d).find(x=>!x.seen_at);
   $('alDashboard').hidden=!Number(d.unread);
-  $('alDashboardText').textContent=Number(d.unread)+(Number(d.unread)===1?' comunicado não lido':' comunicados não lidos')+(first?' · '+first.copy[0]:'');
+  $('alDashboardText').textContent=Number(d.unread)+(Number(d.unread)===1?' comunicado não lido':' comunicados não lidos')+(first?' · '+(first.scope==='group'&&first.group_name?first.group_name+' · ':'')+first.copy[0]:'');
  }catch(e){if(alValid(s,g)&&seq===alPollSeq)$('alDashboard').hidden=true;}
 }
 // Relógio do banco governa a visibilidade. Não há envio em segundo plano.
@@ -9269,7 +9357,7 @@ async function alPoll(){
   if(!next){alHideSignal();return;}
   if(alSignalId===next.id)return;
   alSignalId=next.id;
-  $('alSignalTitle').textContent=next.title;
+  $('alSignalTitle').textContent=(next.scope==='group'&&next.group_name?next.group_name+' · ':'')+next.title;
   $('alSignal').classList.toggle('important',next.priority==='important');
   $('alSignal').hidden=false;
  }catch(e){if(alValid(s,g)&&seq===alPollSeq)alHideSignal();}
@@ -9278,7 +9366,15 @@ setInterval(()=>void alPoll(),60000);
 document.addEventListener('visibilitychange',()=>void alPoll());
 $('alSignalOpen').onclick=()=>setPage('notifications');
 $('alDismiss').onclick=()=>{if(alSignalId)alDismissed.add(alSignalId);alHideSignal();};
+$('alEditTarget').onclick=()=>{
+ if(!alActive())return;
+ const field=$('alRecipients');
+ field.scrollIntoView({block:'start'});
+ field.querySelector('input:checked').focus({preventScroll:true});
+};
 function alChangeScope(){
+ alStarted=true;alContextId=alContextGroup()?.id||null;
+ alSuggested=alScope()==='group'?alContextGroup():null;
  alDirGen++;alSelected.clear();alDirOffset=0;$('alDirectory').hidden=alScope()==='all';$('alSearch').value='';alSelection();void alDirectoryLoad();
 }
 for(const e of document.querySelectorAll('input[name=alScope]'))e.onchange=alChangeScope;
@@ -9287,7 +9383,7 @@ $('alExample').onclick=()=>alUseText('Lembrete de prazo','Pessoal, o prazo do no
 $('alCustomize').onclick=()=>alUseText(...alModels[$('alTemplate').value]);
 $('alSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('alFind').click();}};
 $('alChoices').onchange=e=>{const b=e.target;if(!b.matches('input[name=alChoice]')||!alActive())return;if(alScope()==='group')alSelected.clear();if(b.checked){if(alSelected.size>=500){b.checked=false;alStatus('Selecione até 500 contas por vez.',true);return;}alSelected.set(b.value,b.nextElementSibling.textContent);}else alSelected.delete(b.value);alSelection();};
-$('alClearSelection').onclick=()=>{alSelected.clear();alSelection();void alDirectoryLoad();};
+$('alClearSelection').onclick=()=>{alSuggested=null;alSelected.clear();alSelection();void alDirectoryLoad();};
 $('alFind').onclick=()=>{alDirOffset=0;void alDirectoryLoad();};
 $('alDirPrev').onclick=()=>{alDirOffset=Math.max(0,alDirOffset-50);void alDirectoryLoad();};
 $('alDirNext').onclick=()=>{alDirOffset+=50;void alDirectoryLoad();};
@@ -9357,7 +9453,7 @@ function secRender(){
  const backupTotal=Object.keys(secKinds).length,backupDone=Object.values(backups).filter(Boolean).length,backupPending=backupTotal-backupDone;
  $('secMetrics').innerHTML=secTile('Banco de dados','Respondendo',secLatency+' ms · ida e volta')+secTile('Controles estruturais',passed+' / '+total,passed===total?'Itens presentes':'Requer revisão',passed!==total)+secTile('E-mails com falha',d.mail.failed,'Últimos 7 dias')+secTile('Backup · verificações declaradas',backupDone+' / '+backupTotal,backupPending?backupPending+' pendente(s) de declaração':'Todas as declarações registradas',backupPending>0);
  $('secChecks').innerHTML=secLine('Bucket de comprovantes','Configuração de acesso público',''+(d.private_bucket?'Privado':'Revisar'),d.private_bucket?'ok':'warn')+secLine('RLS do Storage','Proteção de linhas habilitada',d.storage_rls?'Ativa':'Revisar',d.storage_rls?'ok':'warn')+secLine('Políticas restritivas de arquivos','Presença de duas políticas esperadas',d.private_guards?'Presentes':'Revisar',d.private_guards?'ok':'warn')+'<details class="sec-rls" '+(d.rls.some(x=>!x.ok)?'open':'')+'><summary>RLS das tabelas · '+d.rls.filter(x=>x.ok).length+' / '+d.rls.length+' ativas</summary>'+d.rls.map(x=>secLine(x.name,'RLS no banco',x.ok?'Ativa':'Revisar',x.ok?'ok':'warn')).join('')+'</details>';
- $('secServices').innerHTML=secLine('Supabase / API','Resposta da consulta administrativa','Respondendo','ok')+secLine('Versão do aplicativo','Código carregado neste navegador','8.7.0','neutral')+secLine('Envios de e-mail · 7 dias',d.mail.accepted+' aceitos pelo provedor · '+d.mail.failed+' falhas · '+d.mail.uncertain+' incertos · '+d.mail.processing+' em processamento',d.mail.failed||d.mail.uncertain?'Revisar':'Histórico',''+(d.mail.failed||d.mail.uncertain?'warn':'neutral'))+secLine('Último envio aceito',d.mail.last_accepted?mgDate(d.mail.last_accepted):'Nenhum no período','Entrega não verificada','neutral')+'<div id="secGithubStatus">'+secLine('GitHub Actions · validação',secGithub?.detail||'Consultando última validação pública...',secGithub?.label||'Consultando',secGithub?.state||'neutral')+'</div>';
+ $('secServices').innerHTML=secLine('Supabase / API','Resposta da consulta administrativa','Respondendo','ok')+secLine('Versão do aplicativo','Código carregado neste navegador','8.7.1','neutral')+secLine('Envios de e-mail · 7 dias',d.mail.accepted+' aceitos pelo provedor · '+d.mail.failed+' falhas · '+d.mail.uncertain+' incertos · '+d.mail.processing+' em processamento',d.mail.failed||d.mail.uncertain?'Revisar':'Histórico',''+(d.mail.failed||d.mail.uncertain?'warn':'neutral'))+secLine('Último envio aceito',d.mail.last_accepted?mgDate(d.mail.last_accepted):'Nenhum no período','Entrega não verificada','neutral')+'<div id="secGithubStatus">'+secLine('GitHub Actions · validação',secGithub?.detail||'Consultando última validação pública...',secGithub?.label||'Consultando',secGithub?.state||'neutral')+'</div>';
  $('secInventory').innerHTML=Object.entries(secInventoryNames).map(([k,name])=>secTile(name,intFmt(d.inventory[k]))).join('');
  $('secBackupSummary').classList.toggle('pending',backupPending>0);
  $('secBackupSummary').innerHTML='<div><strong>'+esc(backupDone+' de '+backupTotal+' verificações declaradas')+'</strong><p class="hint">'+(backupPending?esc(backupPending+' item(ns) ainda não declarado(s). Não significa que as cópias não existam.'):'As quatro declarações estão registradas. Confira as datas e a política de retenção.')+'</p></div><span class="sec-mark '+(backupPending?'warn':'')+'">'+(backupPending?'Verificação pendente':'Declarações registradas')+'</span>';
@@ -9420,8 +9516,8 @@ $('secBackups').onclick=async e=>{
 };
 $('secExport').onclick=()=>{
  if(!secAuthorized()||!secData||!$('security').classList.contains('active'))return;
- const d=secData;const report={version:'8.7.0',description:'Diagnóstico estrutural; não é backup nem auditoria completa.',checked_at:d.checked_at,inventory:Object.fromEntries(Object.keys(secInventoryNames).map(k=>[k,d.inventory[k]])),rls:d.rls.map(x=>({name:x.name,ok:x.ok})),private_bucket:d.private_bucket,storage_rls:d.storage_rls,private_guards:d.private_guards,backups:d.backups.map(x=>({kind:x.kind,created_at:x.created_at})),mail:Object.fromEntries(['accepted','failed','uncertain','processing','last_accepted'].map(k=>[k,d.mail[k]]))};
- const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='MegaSena-diagnostico-8.7.0.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ const d=secData;const report={version:'8.7.1',description:'Diagnóstico estrutural; não é backup nem auditoria completa.',checked_at:d.checked_at,inventory:Object.fromEntries(Object.keys(secInventoryNames).map(k=>[k,d.inventory[k]])),rls:d.rls.map(x=>({name:x.name,ok:x.ok})),private_bucket:d.private_bucket,storage_rls:d.storage_rls,private_guards:d.private_guards,backups:d.backups.map(x=>({kind:x.kind,created_at:x.created_at})),mail:Object.fromEntries(['accepted','failed','uncertain','processing','last_accepted'].map(k=>[k,d.mail[k]]))};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='MegaSena-diagnostico-8.7.1.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 </script>
 <script>// 8.5: local, descriptive validation and coverage audit. No remote calls.
@@ -9518,7 +9614,7 @@ $('secExport').onclick=()=>{
  el('statRun').onclick=()=>{
   reset();try{
    const s=source(),analysis=Lab85.chronology(s.rows,{window:Number(el('statWindow').value),maxTests:Number(el('statTests').value)});
-   result={schema:1,version:'8.7.0',base:s.base,period:s.period,analysis};const d=analysis,better=d.models.slice(1).filter(m=>m.brierSkill>1e-10&&m.logSkill>1e-10).length;
+   result={schema:1,version:'8.7.1',base:s.base,period:s.period,analysis};const d=analysis,better=d.models.slice(1).filter(m=>m.brierSkill>1e-10&&m.logSkill>1e-10).length;
    el('statOutcome').innerHTML='<div class="stat-grid">'+kpi('Concursos testados',n(d.n),'Alvos '+d.first+'–'+d.last)+kpi('Treino inicial',n(d.initialTrainCount),'Até o concurso '+d.initialTrain)+kpi('Referência uniforme','10%','Por dezena em sorteio justo')+'</div><div class="stat-inline-note"><strong>Leitura:</strong> '+(better?better+' de 3 modelos tiveram erro menor nos dois indicadores neste recorte. Isso não comprova vantagem preditiva.':'Nenhum dos três modelos exploratórios reduziu simultaneamente os dois erros neste recorte.')+(d.n<30?' A amostra é pequena: interprete com cautela.':'')+' Não há recomendação de dezenas ou método de aposta.</div>';
    el('statResults').hidden=false;el('statReport').disabled=false;el('statCsv').disabled=false;renderScore();renderCalibration();
   }catch(e){el('statOutcome').textContent=e.message}
@@ -9540,7 +9636,7 @@ $('secExport').onclick=()=>{
    el('statAuditExport').disabled=false;
   }catch(e){el('statAuditOutput').textContent=e.message}
  };
- el('statAuditExport').onclick=()=>{if(audit)json('auditoria_cobertura_8_5.json',{version:'8.7.0',...audit})};
+ el('statAuditExport').onclick=()=>{if(audit)json('auditoria_cobertura_8_5.json',{version:'8.7.1',...audit})};
  // Clear on selected base/period changes (including reloading a historical base).
  const oldRender=render;render=function(){oldRender();refresh()};
  // Clear on authentication changes; the local audit must not be carried to the next account.
@@ -9554,7 +9650,7 @@ $('secExport').onclick=()=>{
  renderSimulation=function(data){oldSim(data);const rows=Lab85.monteSummary(data),model=Object.assign(document.createElement('div'),{className:'card stat-monte-card'});model.innerHTML='<div class="card-head"><div><h2>Precisão da simulação e eventos raros</h2><p class="hint">A sena por sorteio é comparada com a probabilidade exata da carteira. Valores esperados podem ser fracionários.</p></div><button id="statMonteExport" class="btn secondary">Relatório JSON</button></div>'+table(['Método','Senas observadas','Senas esperadas','Taxa observada','Taxa exata','IC 95% da taxa'],rows.map(s=>[names[s.mode],n(s.hits),f(s.expected,4),p(s.observed,6),p(s.exact,8),p(s.interval[0],6)+' – '+p(s.interval[1],6)]))+'<p class="hint">Zero ocorrência não significa chance zero. Intervalos referem-se aos sorteios fictícios e às carteiras fixas desta execução.</p><div class="stat-subhead"><div><h3>Evolução cumulativa · 4 ou mais acertos</h3><p class="hint">Dez pontos de acompanhamento, usando os mesmos sorteios e carteiras da simulação. Pontos cumulativos dependem uns dos outros.</p></div><div class="field"><label for="statMonteModel">Método</label><select id="statMonteModel">'+data.strategies.map(s=>'<option value="'+s.mode+'">'+names[s.mode]+'</option>').join('')+'</select></div></div><div id="statConvergence"></div>';
   el('simResults').append(model);
   const draw=()=>{const method=el('statMonteModel').value,points=data.checkpoints||[];const max=Math.max(.001,...points.flatMap(c=>Object.values(c.rates)));el('statConvergence').innerHTML='<div class="stat-convergence">'+points.map(c=>'<div class="stat-bar-row"><span>'+n(c.draws)+' sorteios</span>'+fill(c.rates[method]/max)+'<strong>'+p(c.rates[method],3)+'</strong></div>').join('')+'</div><p class="hint">Escala das barras: 0 a '+p(max,3)+'. Oscilações não demonstram tendência futura.</p>';};
-  el('statMonteModel').onchange=draw;draw();el('statMonteExport').onclick=()=>json('monte_carlo_precisao_8_5.json',{version:'8.7.0',draws:data.draws,count:data.count,size:data.size,seed:data.seed,period:data.period,contestPeriod:data.contestPeriod,observedOnly:data.observedOnly,summary:rows,checkpoints:data.checkpoints});
+  el('statMonteModel').onchange=draw;draw();el('statMonteExport').onclick=()=>json('monte_carlo_precisao_8_5.json',{version:'8.7.1',draws:data.draws,count:data.count,size:data.size,seed:data.seed,period:data.period,contestPeriod:data.contestPeriod,observedOnly:data.observedOnly,summary:rows,checkpoints:data.checkpoints});
  };
  refresh();
 })();

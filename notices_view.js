@@ -113,18 +113,18 @@ function ntCheckCounts(d){
 // A RPC administrativa ordena por leitura e prioridade. Ordenar somente a primeira
 // página ocultaria mensagens mais recentes. Obtemos só os comunicados ativos da conta.
 async function ntReadAlerts(s,valid){
- const rows=new Map();let expected,unread,offset=0;
+ const rows=new Map();let expected,unread,context=false,offset=0;
  do{
   const a=await alRpc(s,'inbox',{p_offset:offset});
   if(!valid())throw Error('Consulta substituída.');
   ntCheckCounts(a);
-  if(!offset){expected=+a.total;unread=+a.unread;}
+  if(!offset){expected=+a.total;unread=+a.unread;context=a.group_context===true;}
   if(+a.total!==expected||+a.unread!==unread||(!a.items.length&&offset<expected))throw Error('Comunicados alterados.');
   for(const row of alRows(a))rows.set(row.id,{...row,origin:'alert',ts:ntWhen(row.starts_at)});
   offset+=a.items.length;
  }while(offset<expected);
  if(rows.size!==expected)throw Error('Comunicados alterados.');
- return {items:[...rows.values()],total:expected,unread};
+ return {items:[...rows.values()],total:expected,unread,context};
 }
 async function ntGroupPage(s,params,offset){
  const n=await ntRpc(s,'inbox',{...params,p_offset:offset});
@@ -155,7 +155,7 @@ async function ntLoad(quiet=false){
  const valid=()=>ntValid(s,gen);
  ntTotalsSeq++;ntBusy=true;
  if(!quiet){ntResetContents();ntStatus('Consultando notificações…');}
- $('ntFilterTip').hidden=!group;
+ $('ntFilterTip').hidden=true;
  const params={p_group:group||null,p_category:['events','alerts'].includes(category)?'all':category,p_state:state};
  try{
   const [groupResult,alertResult]=await Promise.allSettled([ntGroupPage(s,params,offset),ntReadAlerts(s,valid)]);
@@ -170,13 +170,15 @@ async function ntLoad(quiet=false){
    if(group&&!groups.some(g=>g.id===group)){ntOffset=ntTrackOffset=0;$('ntGroup').value='';return ntLoad();}
    $('ntGroup').value=group;
   }
-  const alerts=!group&&(category==='all'||category==='alerts')&&a?a.items.filter(x=>state==='all'||(state==='read')===!!x.seen_at):[];
+  const scoped=(a?.items||[]).filter(x=>!group||(x.scope==='group'&&x.group_id===group));
+  $('ntFilterTip').hidden=!group||!a||a.context;
+  const alerts=(category==='all'||category==='alerts')?scoped.filter(x=>state==='all'||(state==='read')===!!x.seen_at):[];
   const merged=await ntMerge(s,valid,params,offset,alerts,n,category==='alerts');
   if(!valid())return;
   if(offset&&offset>=merged.filtered){ntOffset=Math.max(0,Math.floor((merged.filtered-1)/ntPageSize)*ntPageSize);return ntLoad();}
   const partial=!n||!a;
-  ntRender({...merged,total:ntCount(n?.total)+(group?0:ntCount(a?.total)),unread:ntCount(n?.unread)+(group?0:ntCount(a?.unread)),
-   all_unread:ntCount(n?.all_unread??n?.unread)+ntCount(a?.unread),alerts:a?.items||[],partial});
+  ntRender({...merged,total:ntCount(n?.total)+scoped.length,unread:ntCount(n?.unread)+scoped.filter(x=>!x.seen_at).length,
+   all_unread:ntCount(n?.all_unread??n?.unread)+ntCount(a?.unread),alerts:scoped,partial});
   if(partial)ntStatus((!n&&!a?'Não foi possível carregar as notificações.':!n?'Avisos de grupos indisponíveis.':'Comunicados indisponíveis.')+' Clique em Atualizar para tentar novamente.','warning');
   else ntStatus('Sincronizado com a sua conta.','synced');
   const g=n&&ntGroups.find(x=>x.id===group);
@@ -236,9 +238,6 @@ $('ntRefresh').onclick=()=>{
  ntOffset=ntTrackOffset=0;void ntLoad();
 };
 for(const id of ['ntGroup','ntCategory','ntState'])$(id).onchange=()=>{
- if(ntGroup()&&$('ntCategory').value==='alerts'){
-  if(id==='ntGroup')$('ntCategory').value='all';else $('ntGroup').value='';
- }
  ntOffset=ntTrackOffset=0;void ntLoad();
 };
 $('ntPrev').onclick=()=>{ntOffset=Math.max(0,ntOffset-ntPageSize);void ntLoad();};
@@ -251,11 +250,11 @@ $('ntInboxPanel').addEventListener('click',e=>{
 $('ntMarkAll').onclick=()=>{
  const g=ntGroup(),d=ntData;
  if(ntBusy||!d||d.partial||!d.unread)return;
- const scope=g?'todos os avisos deste grupo':'todos os avisos de grupos e os comunicados ativos da sua conta';
+ const scope=g?'todos os avisos e comunicados deste grupo':'todos os avisos de grupos e os comunicados ativos da sua conta';
  if(!confirm('Marcar '+scope+' como lidos, inclusive os que estão fora do filtro?'))return;
  void ntAction(async s=>{
-  const ids=g?[]:d.alerts.filter(x=>!x.seen_at).map(x=>mgId(x.id));
-  if(g||d.unread>ids.length)await ntRpc(s,'mark_all',{p_group:g||null});
+  const ids=d.alerts.filter(x=>!x.seen_at).map(x=>mgId(x.id));
+  if(d.unread>ids.length)await ntRpc(s,'mark_all',{p_group:g||null});
   // lab86_seen é individual. Use a lista já conferida para evitar deslocar a paginação.
   for(let i=0;i<ids.length;i+=4){
    mgRequireSession(s);
