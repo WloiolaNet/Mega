@@ -1,0 +1,24 @@
+name: Validar MegaSena Lab
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: node test_v776_simulation.cjs && node test_v777_intelligence.cjs && node test_v778_criteria.cjs
+      - run: npm run test:rls:800
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser:800 && npm run test:browser:778
+      - name: Testes adicionais quando presentes no repositorio
+        run: if [ -d tests ]; then npm test; fi
