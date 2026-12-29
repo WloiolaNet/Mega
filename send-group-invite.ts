@@ -1,4 +1,4 @@
-// Supabase Edge Function: secrets never leave backend. No client-supplied recipient or message.
+// Supabase Edge Function: never return credentials. No client-supplied recipient or message.
 const SITE = 'https://wloiolanet.github.io';
 const APP = SITE + '/Mega/';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -63,6 +63,26 @@ async function resendSend(key:string,sender:string,to:string,subject:string,body
   return r.status>=500||r.status===408?ambiguous():fail('provider_rejected');
  }catch{return ambiguous()}
 }
+// Encryption key derived from backend-only service key; a key rotation requires re-entering the password.
+const encodedBytes=(value:Uint8Array)=>btoa(Array.from(value,b=>String.fromCharCode(b)).join(''));
+const decodedBytes=(value:string)=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
+const gmailSecretKey=async(service:string,url:string)=>{
+ const key=await crypto.subtle.importKey('raw',encoder.encode(service),'HKDF',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:encoder.encode(url),info:encoder.encode('megasena-lab/gmail/credential/v1')},key,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+};
+const gmailAad=(sender:string)=>encoder.encode('megasena-lab/gmail/v1:'+sender.toLowerCase());
+async function sealGmail(password:string,sender:string,service:string,url:string){
+ const nonce=crypto.getRandomValues(new Uint8Array(12));
+ const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv:nonce,additionalData:gmailAad(sender)},await gmailSecretKey(service,url),encoder.encode(password));
+ return {ciphertext:encodedBytes(new Uint8Array(ciphertext)),nonce:encodedBytes(nonce)};
+}
+async function openGmail(record:Record<string,unknown>,sender:string,service:string,url:string){
+ if(record.sender!==sender.toLowerCase()||typeof record.ciphertext!=='string'||typeof record.nonce!=='string')throw Error('invalid credential');
+ const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:decodedBytes(record.nonce),additionalData:gmailAad(sender)},await gmailSecretKey(service,url),decodedBytes(record.ciphertext));
+ const password=new TextDecoder().decode(bytes);
+ if(!/^[A-Za-z0-9]{16}$/.test(password))throw Error('invalid credential');
+ return password;
+}
 Deno.serve(async(req:Request):Promise<Response>=>{
  const origin=req.headers.get('origin');
  const cors={'Access-Control-Allow-Origin':SITE,'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin'};
@@ -74,18 +94,56 @@ Deno.serve(async(req:Request):Promise<Response>=>{
  if(!auth||!/^Bearer [^\s]+$/.test(auth))return out({status:'failed'},403);
  const url=Deno.env.get('SUPABASE_URL'),anon=Deno.env.get('SUPABASE_ANON_KEY'),service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
  if(!url||!anon||!service)return out({status:'not_configured'});
- const gmailUser=Deno.env.get('MEGA_GMAIL_USER'),gmailPass=Deno.env.get('MEGA_GMAIL_APP_PASSWORD'),resendKey=Deno.env.get('RESEND_API_KEY'),sender=Deno.env.get('MEGA_INVITE_FROM');
- const configured=(provider:string)=>provider==='gmail'?!!(validAddress(gmailUser)&&gmailPass):provider==='resend'?!!(resendKey&&sender):false;
- const rpc=(name:string,payload:Record<string,unknown>,token:string,apikey:string)=>fetch(url+'/rest/v1/rpc/lab771_'+name,{method:'POST',headers:{Authorization:token,apikey,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)});
- let kind:string,target:string|null,user:string|null;
+ const gmailUser=Deno.env.get('MEGA_GMAIL_USER'),envGmailPass=Deno.env.get('MEGA_GMAIL_APP_PASSWORD'),resendKey=Deno.env.get('RESEND_API_KEY'),sender=Deno.env.get('MEGA_INVITE_FROM');
+
+ const versionRpc=(version:string,name:string,payload:Record<string,unknown>,token:string,apikey:string)=>fetch(url+'/rest/v1/rpc/lab'+version+'_'+name,{method:'POST',headers:{Authorization:token,apikey,'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)});
+ const rpc=(name:string,payload:Record<string,unknown>,token:string,apikey:string)=>versionRpc('771',name,payload,token,apikey);
+ const newRpc=(name:string,payload:Record<string,unknown>,token:string,apikey:string)=>versionRpc('772',name,payload,token,apikey);
+ const readGmail=async():Promise<{password?:string;source:string;updated_at?:string;ready:boolean}>=>{
+  if(!validAddress(gmailUser))return {source:'none',ready:false};
+  try{
+   const r=await newRpc('credential_read',{},'Bearer '+service,service);
+   if(r.status===404)return {source:envGmailPass?'environment':'none',password:envGmailPass,ready:false};
+   if(!r.ok)return {source:'unavailable',ready:false};
+   const record=await r.json();
+   if(!record.ciphertext)return {source:envGmailPass?'environment':'none',password:envGmailPass,ready:true};
+   try{return {source:'platform',password:await openGmail(record,gmailUser,service,url),updated_at:record.updated_at,ready:true}}
+   catch{return {source:'invalid',ready:true}}
+  }catch{return {source:'unavailable',ready:false}}
+ };
+ const access=async()=>{
+  const r=await newRpc('credential_access',{},auth,anon);
+  if(!r.ok)return null;
+  const a=await r.json();
+  return a&&UUID.test(a.id)&&validAddress(gmailUser)&&validAddress(a.email)&&a.email.toLowerCase()===gmailUser.toLowerCase()?a:null;
+ };
+ let kind:string,target:string|null,user:string|null,password:unknown;
  try{
   const raw=await req.text();if(raw.length>512)return out({status:'failed'},400);
-  const input=JSON.parse(raw);kind=input.kind??'invite';target=input.code??input.target??null;user=input.user??null;
-  if(!['invite','test','pool','receipt','status'].includes(kind)||(['invite','pool','receipt'].includes(kind)&&!(typeof target==='string'&&UUID.test(target)))||(kind==='pool'&&!(typeof user==='string'&&UUID.test(user))))return out({status:'failed'},400);
-  if(kind!=='pool')user=null;if(kind==='test'||kind==='status')target=null;
+  const input=JSON.parse(raw);kind=input.kind??'invite';password=input.password;target=input.code??input.target??null;user=input.user??null;
+  if(!['invite','test','pool','receipt','status','save_gmail'].includes(kind)||(['invite','pool','receipt'].includes(kind)&&!(typeof target==='string'&&UUID.test(target)))||(kind==='pool'&&!(typeof user==='string'&&UUID.test(user))))return out({status:'failed'},400);
+  if(kind!=='pool')user=null;if(kind==='test'||kind==='status'||kind==='save_gmail')target=null;
  }catch{return out({status:'failed'},400)}
+ if(kind==='save_gmail'){
+  if(origin!==SITE)return out({status:'failed'},403);
+  if(typeof password!=='string'||! /^[A-Za-z0-9]{16}$/.test(password.replace(/ /g,'')))return out({status:'invalid_password'},400);
+  try{
+   const a=await access();if(!a||!gmailUser)return out({status:'forbidden'},403);
+   const encrypted=await sealGmail(password.replace(/ /g,''),gmailUser,service,url);
+   password=undefined;
+   const r=await newRpc('credential_write',{p_actor:a.id,p_sender:gmailUser,p_ciphertext:encrypted.ciphertext,p_nonce:encrypted.nonce},'Bearer '+service,service);
+   if(!r.ok)return out({status:'unavailable'},503);
+   return out({status:'saved'});
+  }catch{return out({status:'unavailable'},503)}
+ }
  if(kind==='status'){
-  try{const r=await rpc('config',{},auth,anon);if(!r.ok)return out({status:'unavailable'});const d=await r.json();return out({status:configured(d.provider)?'configured':'not_configured',provider:d.provider})}catch{return out({status:'unavailable'})}
+  try{
+   const r=await rpc('config',{},auth,anon);if(!r.ok)return out({status:'unavailable'});
+   const d=await r.json(),g=await readGmail();
+   let canEdit=false;try{canEdit=g.ready&&!!await access()}catch{}
+   const configured=d.provider==='gmail'?!!g.password:d.provider==='resend'?!!(resendKey&&sender):false;
+   return out({status:configured?'configured':'not_configured',provider:d.provider,gmail_editable:canEdit,gmail_source:canEdit?g.source:'none',gmail_sender:canEdit?gmailUser:null,gmail_updated_at:canEdit?g.updated_at:null});
+  }catch{return out({status:'unavailable'})}
  }
  let job;try{
   const r=await rpc('prepare',{p_kind:kind,p_target:target,p_user:user},auth,anon);if(!r.ok)return out({status:'unavailable'});
@@ -93,7 +151,8 @@ Deno.serve(async(req:Request):Promise<Response>=>{
   if(!UUID.test(job.id)||!['gmail','resend'].includes(job.provider))return out({status:'unavailable'});
  }catch{return out({status:'unavailable'})}
  let delivery:Delivery=fail('not_configured');
- if(configured(job.provider)){
+ const gmailPass=job.provider==='gmail'?(await readGmail()).password:undefined;
+ if(job.provider==='gmail'?!!(validAddress(gmailUser)&&gmailPass):!!(resendKey&&sender)){
   try{
    const r=await rpc('payload',{p_id:job.id},'Bearer '+service,service);
    if(!r.ok){delivery=fail('invalid_address')}else{

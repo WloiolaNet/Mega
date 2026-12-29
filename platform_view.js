@@ -1,11 +1,14 @@
 'use strict';
-let paUsers=[],paGroups=[],paId='',paOffset=0,paGroupOffset=0,paTotal=0,paGroupTotal=0,paSearch='',paGroupQuery='',paBusy=false,paMailReady=false,paMailConfigured=false,paMailEmail='';
+let paUsers=[],paGroups=[],paId='',paOffset=0,paGroupOffset=0,paTotal=0,paGroupTotal=0,paSearch='',paGroupQuery='',paBusy=false,paMailReady=false,paMailConfigured=false,paMailEmail='',paGmailEditable=false;
 const paRpc=(s,fn,body={})=>mgFetch(s,'/rest/v1/rpc/lab770_'+fn,'POST',body);
 const paStatus=t=>status5('paStatus',t);
 const paUser=()=>paUsers.find(u=>u.id===paId);
-function paClear(){paMailReady=false;paMailConfigured=false;paMailEmail='';$('paMailHistory').replaceChildren();$('paMailBadge').textContent='Não verificado';$('paMailAccount').textContent='Teste para a conta confirmada.';$('paMailStatus').textContent='Acesso exclusivo da administração central.';paUsers=[];paGroups=[];paId='';paOffset=0;paGroupOffset=0;paTotal=0;paGroupTotal=0;paSearch='';paGroupQuery='';for(const id of ['paUsers','paMemberships','paEvents','paGroup'])$(id).replaceChildren();$('paDetail').hidden=true;for(const id of ['paSearch','paGroupSearch','paNick','paEmail']){if($(id).tagName==='INPUT')$(id).value='';else $(id).textContent='';}paStatus('Acesso exclusivo da administração central.')}
-function paRun(fn){if(paBusy||!cloudSession||!mgPlatformAdmin)return Promise.resolve();const s=cloudSession;paBusy=true;const buttons=[...$('platformadmin').querySelectorAll('button,select')];buttons.forEach(b=>b.disabled=true);paStatus('Consultando o banco...');return Promise.resolve().then(()=>fn(s)).catch(e=>{if(cloudSession===s)paStatus(e.message)}).finally(()=>{paBusy=false;if(cloudSession===s){buttons.forEach(b=>b.disabled=false);paControls()}})}
-function paControls(){ $('paMailSave').disabled=!paMailReady;$('paMailTest').disabled=!paMailReady||!paMailConfigured;const u=paUser();$('paPrev').disabled=paOffset===0;$('paNext').disabled=paOffset+100>=paTotal;$('paGroupPrev').disabled=paGroupOffset===0;$('paGroupNext').disabled=paGroupOffset+100>=paGroupTotal;$('paCreation').disabled=!u?.email_confirmed_at;$('paSuspension').disabled=!u||u.is_admin||Number(u.owns_count)>0;$('paAssociate').disabled=!u?.email_confirmed_at||u.suspended||!$('paGroup').value}
+function paClearGmail(){paGmailEditable=false;$('paGmailPanel').hidden=true;$('paGmailPassword').value='';$('paGmailSender').value='';$('paGmailSavedAt').textContent='';$('paGmailSave').disabled=true}
+function paClear(){paClearGmail();paMailReady=false;paMailConfigured=false;paMailEmail='';$('paMailHistory').replaceChildren();$('paMailBadge').textContent='Não verificado';$('paMailAccount').textContent='Teste para a conta confirmada.';$('paMailStatus').textContent='Acesso exclusivo da administração central.';paUsers=[];paGroups=[];paId='';paOffset=0;paGroupOffset=0;paTotal=0;paGroupTotal=0;paSearch='';paGroupQuery='';for(const id of ['paUsers','paMemberships','paEvents','paGroup'])$(id).replaceChildren();$('paDetail').hidden=true;for(const id of ['paSearch','paGroupSearch','paNick','paEmail']){if($(id).tagName==='INPUT')$(id).value='';else $(id).textContent='';}paStatus('Acesso exclusivo da administração central.')}
+function paRun(fn){if(paBusy||!cloudSession||!mgPlatformAdmin)return Promise.resolve();const s=cloudSession;paBusy=true;const buttons=[...$('platformadmin').querySelectorAll('button,select,input')];buttons.forEach(b=>b.disabled=true);paStatus('Consultando o banco...');return Promise.resolve().then(()=>fn(s)).catch(e=>{if(cloudSession===s)paStatus(e.message)}).finally(()=>{paBusy=false;if(cloudSession===s){buttons.forEach(b=>b.disabled=false);paControls()}})}
+function paCredentialTrusted(){return officialCloud&&cloudConfig?.url===JSON.parse($('deploymentCloud').textContent)?.url.replace(/\/$/,'')}
+function paCredentialControls(){$('paGmailSave').disabled=paBusy||!paGmailEditable||!paCredentialTrusted()||!/^[A-Za-z0-9]{16}$/.test($('paGmailPassword').value.replace(/ /g,''))}
+function paControls(){ paCredentialControls(); $('paMailSave').disabled=!paMailReady;$('paMailTest').disabled=!paMailReady||!paMailConfigured;const u=paUser();$('paPrev').disabled=paOffset===0;$('paNext').disabled=paOffset+100>=paTotal;$('paGroupPrev').disabled=paGroupOffset===0;$('paGroupNext').disabled=paGroupOffset+100>=paGroupTotal;$('paCreation').disabled=!u?.email_confirmed_at;$('paSuspension').disabled=!u||u.is_admin||Number(u.owns_count)>0;$('paAssociate').disabled=!u?.email_confirmed_at||u.suspended||!$('paGroup').value}
 const paBadge=u=>u.suspended?'Acesso aos grupos suspenso':!u.email_confirmed_at?'Aguardando confirmação':u.is_admin?'Admin central':'Confirmado';
 async function paLoad(s){
  const data=await paRpc(s,'directory',{p_search:paSearch,p_offset:paOffset});mgRequireSession(s);
@@ -49,15 +52,33 @@ const paMailMessage=t=>$('paMailStatus').textContent=t;
 const paMailState={accepted:'Aceito pelo provedor',failed:'Falhou',processing:'Processando',uncertain:'Envio não confirmado',rate_limited:'Limite temporário',not_configured:'Não configurado',unavailable:'Indisponível'};
 const paMailReason={not_configured:'Credenciais ausentes',provider_rejected:'Provedor recusou',connection:'Falha de conexão',delivery_ambiguous:'Entrega incerta',invalid_address:'Destino indisponível'};
 async function paMailLoad(s){
- paMailReady=false;paMailConfigured=false;paMailEmail='';$('paMailHistory').replaceChildren();$('paMailBadge').textContent='Verificando...';
+ paClearGmail();paMailReady=false;paMailConfigured=false;paMailEmail='';$('paMailHistory').replaceChildren();$('paMailBadge').textContent='Verificando...';
  try{
   const c=await paMailRpc(s,'config');mgRequireSession(s);if(!['gmail','resend'].includes(c.provider))throw Error('Configuração inválida.');
   paMailReady=true;paMailEmail=c.email||'';$('paMailProvider').value=c.provider;$('paMailAccount').textContent='Destinatário do teste: '+(paMailEmail||'conta confirmada');
   const logs=await paMailRpc(s,'history');mgRequireSession(s);
   $('paMailHistory').innerHTML=logs.length?logs.map(l=>'<tr><td>'+esc(mgDate(l.created_at))+'</td><td>'+esc(({invite:'Convite',test:'Teste',pool:'Publicação',receipt:'Comprovante'})[l.kind]||l.kind)+'</td><td>'+esc(l.recipient_mask)+'</td><td>'+esc(l.group_name||'—')+'</td><td>'+esc(l.provider==='gmail'?'Gmail':'Resend')+'</td><td><span class="pro-tag">'+esc(paMailState[l.status]||l.status)+'</span>'+(l.reason?'<div class="hint">'+esc(paMailReason[l.reason]||'Falha não detalhada')+'</div>':'')+'</td></tr>').join(''):'<tr><td colspan="6">Nenhum envio registrado nesta versão.</td></tr>';
-  try{const e=await mgFetch(s,'/functions/v1/send-group-invite','POST',{kind:'status'});mgRequireSession(s);paMailConfigured=e?.status==='configured'&&e.provider===c.provider;$('paMailBadge').textContent=paMailConfigured?'Credenciais cadastradas':e?.status==='not_configured'?'Credenciais pendentes':'Serviço indisponível';paMailMessage(paMailConfigured?'Pronto para teste. A conexão com o provedor ainda precisa ser validada.':'Configure os segredos do provedor no Supabase para habilitar envios.')}catch(e){mgRequireSession(s);$('paMailBadge').textContent='Serviço indisponível';paMailMessage('Função de e-mail ainda não disponível.')}
+  try{const e=await mgFetch(s,'/functions/v1/send-group-invite','POST',{kind:'status'});mgRequireSession(s);paMailConfigured=e?.status==='configured'&&e.provider===c.provider;$('paMailBadge').textContent=paMailConfigured?'Credenciais cadastradas':e?.status==='not_configured'?'Credenciais pendentes':'Serviço indisponível';paGmailEditable=e?.gmail_editable===true&&c.provider==='gmail'&&paCredentialTrusted();$('paGmailPanel').hidden=!paGmailEditable;
+  if(paGmailEditable){$('paGmailSender').value=e.gmail_sender||'';$('paGmailBadge').textContent=({platform:'Cadastrada na plataforma',environment:'Cadastrada no servidor',invalid:'Substituir credencial',none:'Não cadastrada'})[e.gmail_source]||'Não verificada';$('paGmailSavedAt').textContent=e.gmail_updated_at?'Última alteração: '+mgDate(e.gmail_updated_at):''}
+  paMailMessage(paMailConfigured?'Pronto para teste. A conexão com o provedor ainda precisa ser validada.':paGmailEditable?'Cadastre a senha de aplicativo do Gmail abaixo.':'Configure as credenciais do provedor no Supabase para habilitar envios.')}catch(e){mgRequireSession(s);$('paMailBadge').textContent='Serviço indisponível';paMailMessage('Função de e-mail ainda não disponível.')}
  }catch(e){mgRequireSession(s);$('paMailBadge').textContent='Indisponível';$('paMailAccount').textContent='Teste não habilitado.';paMailMessage('Configuração de e-mail indisponível. Verifique a migração 7.7.1.')}
 }
 $('paMailRefresh').onclick=()=>paRun(paMailLoad);
 $('paMailSave').onclick=()=>paRun(async s=>{if(!paMailReady)return;const p=$('paMailProvider').value;if(!confirm('Alterar o provedor para todos os convites e avisos do aplicativo?'))return;await paMailRpc(s,'set_provider',{p_provider:p});await paMailLoad(s);paStatus('Provedor atualizado.')});
 $('paMailTest').onclick=()=>paRun(async s=>{if(!paMailReady||!paMailConfigured||!confirm('Enviar um e-mail de teste para '+paMailEmail+'?'))return;paMailMessage('Enviando teste...');const data=await mgFetch(s,'/functions/v1/send-group-invite','POST',{kind:'test'});await paMailLoad(s);paMailMessage((paMailState[data?.status]||'Envio não confirmado')+(data?.reason?' · '+(paMailReason[data.reason]||''):'')+'. Consulte também sua caixa de entrada e spam.')});
+
+$('paGmailPassword').oninput=paCredentialControls;
+$('paGmailSave').onclick=()=>paRun(async s=>{
+ if(!paGmailEditable||!paCredentialTrusted())return;
+ let password=$('paGmailPassword').value.replace(/ /g,'');
+ if(!/^[A-Za-z0-9]{16}$/.test(password)){paMailMessage('Informe os 16 caracteres da senha de aplicativo.');return}
+ if(!confirm('Salvar ou substituir a senha de aplicativo do Gmail para os convites e avisos da plataforma?'))return;
+ $('paGmailPassword').value='';paMailMessage('Salvando credencial por conexão segura...');
+ try{
+  const data=await mgFetch(s,'/functions/v1/send-group-invite','POST',{kind:'save_gmail',password});
+  if(data?.status!=='saved')throw Error('Falha');
+  await paMailLoad(s);await paAudit(s);paMailMessage('Credencial salva com segurança. Envie um e-mail de teste para verificar a conexão.');paStatus('Credencial do Gmail atualizada.');
+ }catch{if(cloudSession===s)paMailMessage('Não foi possível salvar a credencial. Verifique seu acesso e tente novamente.')}
+ finally{password='';$('paGmailPassword').value=''}
+});
+window.addEventListener('pagehide',()=>{$('paGmailPassword').value=''});

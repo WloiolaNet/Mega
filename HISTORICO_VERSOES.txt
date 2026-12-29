@@ -100,3 +100,5 @@ VERSÃO 6.0 EXPERT - 28/12/2026
 - Suporte à configuração pública Supabase no build; não inclui credenciais ou projeto real.
 
 7.7.1 — Configuração central Gmail/Resend, teste, auditoria e avisos autorizados; SMTP Auth requer configuração independente.
+
+7.7.2 - Credencial Gmail cadastrada na Administração da plataforma, criptografada no backend; auditoria e preservação dos dados existentes.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 7.7.1 MultiGroup</title>
+<title>MegaSena Lab 7.7.2 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -143,6 +143,17 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 #platformadmin .pa-mail-grid .card-head{margin:0}
 #paMailStatus{margin-top:12px}
 @media(max-width:820px){#platformadmin .pa-mail-grid{grid-template-columns:1fr}}
+
+#platformadmin .pa-credential{background:#f3f8f5;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+#platformadmin .pa-credential[hidden]{display:none}
+#platformadmin .pa-credential h3{margin:0 0 4px}
+#platformadmin .pa-credential-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:12px;margin:16px 0 10px}
+#platformadmin .pa-credential-fields .field{min-width:0}
+#platformadmin .pa-credential-fields input{width:100%;min-width:0}
+#platformadmin .pa-credential-fields input[readonly]{background:#e8efeb;color:#36584d}
+#platformadmin .pa-credential a{color:#076b54;font-weight:650}
+@media(max-width:1050px){#platformadmin .pa-credential-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#platformadmin .pa-credential-fields .btn{justify-self:start}}
+@media(max-width:620px){#platformadmin .pa-credential-fields{grid-template-columns:1fr}#platformadmin .pa-credential-fields .btn{width:100%}}
 
 
 .auth-gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:28px 16px;background:radial-gradient(ellipse at 15% 5%,#1b6050 0%,#113b33 36%,#092c27 75%)}
@@ -759,7 +770,7 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 7.7.1 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 7.7.2 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -790,10 +801,10 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.7.1 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.7.2 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 7.7.1 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 7.7.2 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -1133,8 +1144,13 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
  <div class="card" id="paMail">
   <div class="card-head"><div><h2><span data-icon="mail" aria-hidden="true"></span> Configuração de e-mail</h2><p class="hint">Convites e avisos do aplicativo. Somente administradores centrais alteram o provedor.</p></div><button type="button" class="btn secondary" id="paMailRefresh" data-icon="refresh-cw">Atualizar e-mail</button></div>
   <div class="pa-mail-grid">
-   <div class="pa-mail-settings"><label for="paMailProvider">Provedor de envio</label><select id="paMailProvider"><option value="gmail">Gmail · SMTP seguro</option><option value="resend">Resend · API de e-mail</option></select><button class="btn" id="paMailSave" data-icon="save">Salvar provedor</button><p class="hint">As credenciais ficam exclusivamente nos segredos do Supabase.</p></div>
+   <div class="pa-mail-settings"><label for="paMailProvider">Provedor de envio</label><select id="paMailProvider"><option value="gmail">Gmail · SMTP seguro</option><option value="resend">Resend · API de e-mail</option></select><button class="btn" id="paMailSave" data-icon="save">Salvar provedor</button><p class="hint">Credenciais protegidas no servidor. Resend continua configurado nos segredos do Supabase.</p></div>
    <div class="pa-mail-test"><div class="card-head"><strong>Diagnóstico do serviço</strong><span id="paMailBadge" class="pro-tag">Não verificado</span></div><p id="paMailAccount" class="hint">O teste será enviado somente à sua conta confirmada.</p><button class="btn secondary" id="paMailTest" data-icon="send">Enviar e-mail de teste</button><p class="hint">Aceitação pelo provedor não confirma entrega na caixa de entrada.</p></div>
+  </div>
+  <div id="paGmailPanel" class="pa-credential" hidden>
+   <div class="card-head"><div><h3><span data-icon="lock" aria-hidden="true"></span> Credencial do Gmail</h3><p class="hint">Somente o administrador central que usa o e-mail remetente pode cadastrar ou substituir a senha.</p></div><span class="pro-tag" id="paGmailBadge">Não cadastrada</span></div>
+   <div class="pa-credential-fields"><div class="field"><label for="paGmailSender">E-mail remetente</label><input id="paGmailSender" type="email" readonly autocomplete="off"></div><div class="field"><label for="paGmailPassword">Senha de aplicativo do Gmail</label><input id="paGmailPassword" type="password" maxlength="24" autocomplete="new-password" spellcheck="false" autocapitalize="none" placeholder="16 caracteres"></div><button type="button" class="btn" id="paGmailSave" data-icon="shield-check" disabled>Salvar credencial</button></div>
+   <p class="hint" id="paGmailSavedAt"></p><p class="hint"><a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">Gerar senha de aplicativo no Google</a> · Não utilize sua senha normal. A nova credencial é enviada por HTTPS, criptografada no servidor e nunca devolvida à tela. Faça um teste após salvar.</p>
   </div>
   <details class="mg-details"><summary>Configuração da autenticação</summary><p class="hint">Confirmação de conta e recuperação de senha utilizam o SMTP próprio do Supabase Auth. Configure-o separadamente, mantenha a confirmação de e-mail ativa e autorize a URL do aplicativo. O seletor acima controla apenas convites e avisos.</p></details>
   <div id="paMailStatus" class="notice" role="status" aria-live="polite">Consultando configuração...</div>
@@ -6039,7 +6055,7 @@ function refreshMultiAuth(){
  $('mgAuth').hidden=!!cloudSession;$('mgArea').hidden=!cloudSession;
  if(changed){if(typeof resAuthRefresh==='function')resAuthRefresh(cloudSession);mgApplyMenus();if(cloudSession)setPage('multigroup')}
 }
-function onMultiPage(page){if(page!=='multigroup'){mgCloseReceipt();if(typeof mgCloseDelete==='function')mgCloseDelete();}if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups)}else if(page==='platformadmin'&&typeof paOpen==='function')paOpen();else if(page==='access'&&typeof pgOpen==='function')pgOpen();else if(page==='officialresults'&&typeof resSync==='function'&&cloudSession){resStatus('Sincronizando base central...');void resSync(cloudSession).then(ok=>{if(cloudSession&&resCanEdit){resStatus(ok?'Base central atualizada.':'Base central indisponível.');resFormState()}})}}
+function onMultiPage(page){if(page!=='platformadmin'&&typeof paClearGmail==='function')paClearGmail();if(page!=='multigroup'){mgCloseReceipt();if(typeof mgCloseDelete==='function')mgCloseDelete();}if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups)}else if(page==='platformadmin'&&typeof paOpen==='function')paOpen();else if(page==='access'&&typeof pgOpen==='function')pgOpen();else if(page==='officialresults'&&typeof resSync==='function'&&cloudSession){resStatus('Sincronizando base central...');void resSync(cloudSession).then(ok=>{if(cloudSession&&resCanEdit){resStatus(ok?'Base central atualizada.':'Base central indisponível.');resFormState()}})}}
 $('mgLogin').onclick=goCloudLogin;
 $('mgLogout').onclick=()=>{$('cloudLogout').click()};
 async function mgFetch(session,path,method='GET',body,contentType='application/json',binary=false){
@@ -6549,13 +6565,16 @@ $('pgRevoke').onclick=()=>{const u=pgUser();if(!u||!confirm('Revogar o acesso de
 pgClear();
 </script>
 <script>'use strict';
-let paUsers=[],paGroups=[],paId='',paOffset=0,paGroupOffset=0,paTotal=0,paGroupTotal=0,paSearch='',paGroupQuery='',paBusy=false,paMailReady=false,paMailConfigured=false,paMailEmail='';
+let paUsers=[],paGroups=[],paId='',paOffset=0,paGroupOffset=0,paTotal=0,paGroupTotal=0,paSearch='',paGroupQuery='',paBusy=false,paMailReady=false,paMailConfigured=false,paMailEmail='',paGmailEditable=false;
 const paRpc=(s,fn,body={})=>mgFetch(s,'/rest/v1/rpc/lab770_'+fn,'POST',body);
 const paStatus=t=>status5('paStatus',t);
 const paUser=()=>paUsers.find(u=>u.id===paId);
-function paClear(){paMailReady=false;paMailConfigured=false;paMailEmail='';$('paMailHistory').replaceChildren();$('paMailBadge').textContent='Não verificado';$('paMailAccount').textContent='Teste para a conta confirmada.';$('paMailStatus').textContent='Acesso exclusivo da administração central.';paUsers=[];paGroups=[];paId='';paOffset=0;paGroupOffset=0;paTotal=0;paGroupTotal=0;paSearch='';paGroupQuery='';for(const id of ['paUsers','paMemberships','paEvents','paGroup'])$(id).replaceChildren();$('paDetail').hidden=true;for(const id of ['paSearch','paGroupSearch','paNick','paEmail']){if($(id).tagName==='INPUT')$(id).value='';else $(id).textContent='';}paStatus('Acesso exclusivo da administração central.')}
-function paRun(fn){if(paBusy||!cloudSession||!mgPlatformAdmin)return Promise.resolve();const s=cloudSession;paBusy=true;const buttons=[...$('platformadmin').querySelectorAll('button,select')];buttons.forEach(b=>b.disabled=true);paStatus('Consultando o banco...');return Promise.resolve().then(()=>fn(s)).catch(e=>{if(cloudSession===s)paStatus(e.message)}).finally(()=>{paBusy=false;if(cloudSession===s){buttons.forEach(b=>b.disabled=false);paControls()}})}
-function paControls(){ $('paMailSave').disabled=!paMailReady;$('paMailTest').disabled=!paMailReady||!paMailConfigured;const u=paUser();$('paPrev').disabled=paOffset===0;$('paNext').disabled=paOffset+100>=paTotal;$('paGroupPrev').disabled=paGroupOffset===0;$('paGroupNext').disabled=paGroupOffset+100>=paGroupTotal;$('paCreation').disabled=!u?.email_confirmed_at;$('paSuspension').disabled=!u||u.is_admin||Number(u.owns_count)>0;$('paAssociate').disabled=!u?.email_confirmed_at||u.suspended||!$('paGroup').value}
+function paClearGmail(){paGmailEditable=false;$('paGmailPanel').hidden=true;$('paGmailPassword').value='';$('paGmailSender').value='';$('paGmailSavedAt').textContent='';$('paGmailSave').disabled=true}
+function paClear(){paClearGmail();paMailReady=false;paMailConfigured=false;paMailEmail='';$('paMailHistory').replaceChildren();$('paMailBadge').textContent='Não verificado';$('paMailAccount').textContent='Teste para a conta confirmada.';$('paMailStatus').textContent='Acesso exclusivo da administração central.';paUsers=[];paGroups=[];paId='';paOffset=0;paGroupOffset=0;paTotal=0;paGroupTotal=0;paSearch='';paGroupQuery='';for(const id of ['paUsers','paMemberships','paEvents','paGroup'])$(id).replaceChildren();$('paDetail').hidden=true;for(const id of ['paSearch','paGroupSearch','paNick','paEmail']){if($(id).tagName==='INPUT')$(id).value='';else $(id).textContent='';}paStatus('Acesso exclusivo da administração central.')}
+function paRun(fn){if(paBusy||!cloudSession||!mgPlatformAdmin)return Promise.resolve();const s=cloudSession;paBusy=true;const buttons=[...$('platformadmin').querySelectorAll('button,select,input')];buttons.forEach(b=>b.disabled=true);paStatus('Consultando o banco...');return Promise.resolve().then(()=>fn(s)).catch(e=>{if(cloudSession===s)paStatus(e.message)}).finally(()=>{paBusy=false;if(cloudSession===s){buttons.forEach(b=>b.disabled=false);paControls()}})}
+function paCredentialTrusted(){return officialCloud&&cloudConfig?.url===JSON.parse($('deploymentCloud').textContent)?.url.replace(/\/$/,'')}
+function paCredentialControls(){$('paGmailSave').disabled=paBusy||!paGmailEditable||!paCredentialTrusted()||!/^[A-Za-z0-9]{16}$/.test($('paGmailPassword').value.replace(/ /g,''))}
+function paControls(){ paCredentialControls(); $('paMailSave').disabled=!paMailReady;$('paMailTest').disabled=!paMailReady||!paMailConfigured;const u=paUser();$('paPrev').disabled=paOffset===0;$('paNext').disabled=paOffset+100>=paTotal;$('paGroupPrev').disabled=paGroupOffset===0;$('paGroupNext').disabled=paGroupOffset+100>=paGroupTotal;$('paCreation').disabled=!u?.email_confirmed_at;$('paSuspension').disabled=!u||u.is_admin||Number(u.owns_count)>0;$('paAssociate').disabled=!u?.email_confirmed_at||u.suspended||!$('paGroup').value}
 const paBadge=u=>u.suspended?'Acesso aos grupos suspenso':!u.email_confirmed_at?'Aguardando confirmação':u.is_admin?'Admin central':'Confirmado';
 async function paLoad(s){
  const data=await paRpc(s,'directory',{p_search:paSearch,p_offset:paOffset});mgRequireSession(s);
@@ -6599,18 +6618,36 @@ const paMailMessage=t=>$('paMailStatus').textContent=t;
 const paMailState={accepted:'Aceito pelo provedor',failed:'Falhou',processing:'Processando',uncertain:'Envio não confirmado',rate_limited:'Limite temporário',not_configured:'Não configurado',unavailable:'Indisponível'};
 const paMailReason={not_configured:'Credenciais ausentes',provider_rejected:'Provedor recusou',connection:'Falha de conexão',delivery_ambiguous:'Entrega incerta',invalid_address:'Destino indisponível'};
 async function paMailLoad(s){
- paMailReady=false;paMailConfigured=false;paMailEmail='';$('paMailHistory').replaceChildren();$('paMailBadge').textContent='Verificando...';
+ paClearGmail();paMailReady=false;paMailConfigured=false;paMailEmail='';$('paMailHistory').replaceChildren();$('paMailBadge').textContent='Verificando...';
  try{
   const c=await paMailRpc(s,'config');mgRequireSession(s);if(!['gmail','resend'].includes(c.provider))throw Error('Configuração inválida.');
   paMailReady=true;paMailEmail=c.email||'';$('paMailProvider').value=c.provider;$('paMailAccount').textContent='Destinatário do teste: '+(paMailEmail||'conta confirmada');
   const logs=await paMailRpc(s,'history');mgRequireSession(s);
   $('paMailHistory').innerHTML=logs.length?logs.map(l=>'<tr><td>'+esc(mgDate(l.created_at))+'</td><td>'+esc(({invite:'Convite',test:'Teste',pool:'Publicação',receipt:'Comprovante'})[l.kind]||l.kind)+'</td><td>'+esc(l.recipient_mask)+'</td><td>'+esc(l.group_name||'—')+'</td><td>'+esc(l.provider==='gmail'?'Gmail':'Resend')+'</td><td><span class="pro-tag">'+esc(paMailState[l.status]||l.status)+'</span>'+(l.reason?'<div class="hint">'+esc(paMailReason[l.reason]||'Falha não detalhada')+'</div>':'')+'</td></tr>').join(''):'<tr><td colspan="6">Nenhum envio registrado nesta versão.</td></tr>';
-  try{const e=await mgFetch(s,'/functions/v1/send-group-invite','POST',{kind:'status'});mgRequireSession(s);paMailConfigured=e?.status==='configured'&&e.provider===c.provider;$('paMailBadge').textContent=paMailConfigured?'Credenciais cadastradas':e?.status==='not_configured'?'Credenciais pendentes':'Serviço indisponível';paMailMessage(paMailConfigured?'Pronto para teste. A conexão com o provedor ainda precisa ser validada.':'Configure os segredos do provedor no Supabase para habilitar envios.')}catch(e){mgRequireSession(s);$('paMailBadge').textContent='Serviço indisponível';paMailMessage('Função de e-mail ainda não disponível.')}
+  try{const e=await mgFetch(s,'/functions/v1/send-group-invite','POST',{kind:'status'});mgRequireSession(s);paMailConfigured=e?.status==='configured'&&e.provider===c.provider;$('paMailBadge').textContent=paMailConfigured?'Credenciais cadastradas':e?.status==='not_configured'?'Credenciais pendentes':'Serviço indisponível';paGmailEditable=e?.gmail_editable===true&&c.provider==='gmail'&&paCredentialTrusted();$('paGmailPanel').hidden=!paGmailEditable;
+  if(paGmailEditable){$('paGmailSender').value=e.gmail_sender||'';$('paGmailBadge').textContent=({platform:'Cadastrada na plataforma',environment:'Cadastrada no servidor',invalid:'Substituir credencial',none:'Não cadastrada'})[e.gmail_source]||'Não verificada';$('paGmailSavedAt').textContent=e.gmail_updated_at?'Última alteração: '+mgDate(e.gmail_updated_at):''}
+  paMailMessage(paMailConfigured?'Pronto para teste. A conexão com o provedor ainda precisa ser validada.':paGmailEditable?'Cadastre a senha de aplicativo do Gmail abaixo.':'Configure as credenciais do provedor no Supabase para habilitar envios.')}catch(e){mgRequireSession(s);$('paMailBadge').textContent='Serviço indisponível';paMailMessage('Função de e-mail ainda não disponível.')}
  }catch(e){mgRequireSession(s);$('paMailBadge').textContent='Indisponível';$('paMailAccount').textContent='Teste não habilitado.';paMailMessage('Configuração de e-mail indisponível. Verifique a migração 7.7.1.')}
 }
 $('paMailRefresh').onclick=()=>paRun(paMailLoad);
 $('paMailSave').onclick=()=>paRun(async s=>{if(!paMailReady)return;const p=$('paMailProvider').value;if(!confirm('Alterar o provedor para todos os convites e avisos do aplicativo?'))return;await paMailRpc(s,'set_provider',{p_provider:p});await paMailLoad(s);paStatus('Provedor atualizado.')});
 $('paMailTest').onclick=()=>paRun(async s=>{if(!paMailReady||!paMailConfigured||!confirm('Enviar um e-mail de teste para '+paMailEmail+'?'))return;paMailMessage('Enviando teste...');const data=await mgFetch(s,'/functions/v1/send-group-invite','POST',{kind:'test'});await paMailLoad(s);paMailMessage((paMailState[data?.status]||'Envio não confirmado')+(data?.reason?' · '+(paMailReason[data.reason]||''):'')+'. Consulte também sua caixa de entrada e spam.')});
+
+$('paGmailPassword').oninput=paCredentialControls;
+$('paGmailSave').onclick=()=>paRun(async s=>{
+ if(!paGmailEditable||!paCredentialTrusted())return;
+ let password=$('paGmailPassword').value.replace(/ /g,'');
+ if(!/^[A-Za-z0-9]{16}$/.test(password)){paMailMessage('Informe os 16 caracteres da senha de aplicativo.');return}
+ if(!confirm('Salvar ou substituir a senha de aplicativo do Gmail para os convites e avisos da plataforma?'))return;
+ $('paGmailPassword').value='';paMailMessage('Salvando credencial por conexão segura...');
+ try{
+  const data=await mgFetch(s,'/functions/v1/send-group-invite','POST',{kind:'save_gmail',password});
+  if(data?.status!=='saved')throw Error('Falha');
+  await paMailLoad(s);await paAudit(s);paMailMessage('Credencial salva com segurança. Envie um e-mail de teste para verificar a conexão.');paStatus('Credencial do Gmail atualizada.');
+ }catch{if(cloudSession===s)paMailMessage('Não foi possível salvar a credencial. Verifique seu acesso e tente novamente.')}
+ finally{password='';$('paGmailPassword').value=''}
+});
+window.addEventListener('pagehide',()=>{$('paGmailPassword').value=''});
 </script>
 <script>'use strict';
 // Central results are an authenticated overlay, not a replacement for the complete local historical dataset.

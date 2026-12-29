@@ -1,3 +1,11 @@
+# MegaSena Lab 7.7.2
+- Administração da plataforma > Configuração de e-mail > Credencial do Gmail: disponível no site oficial ao administrador central com e-mail confirmado correspondente a MEGA_GMAIL_USER.
+- Utilize somente a senha de aplicativo do Google de 16 caracteres. O campo não é pré-preenchido nem persistido no dispositivo. O servidor recebe a senha por HTTPS, criptografa com AES-256-GCM e chave derivada via HKDF da credencial de serviço do backend. A tabela armazena somente ciphertext, nonce e metadados; nenhum usuário autenticado ou anônimo pode consultá-la ou alterá-la. O endpoint de gravação verifica o administrador, o remetente configurado e a origem, e a RPC verifica novamente a identidade e o perfil. A auditoria registra somente o evento.
+- A senha cadastrada no aplicativo prevalece sobre a variável antiga MEGA_GMAIL_APP_PASSWORD. Se a chave de serviço for rotacionada, recadastre a senha no aplicativo. Mantenha a chave de serviço apenas no servidor.
+- Confirmação de conta e recuperação de senha ainda usam o SMTP separado do Supabase Auth. Resend permanece configurado via segredos do servidor.
+- Instalação: execute migration_7_7_2.sql; implante send-group-invite.ts na Edge Function existente; publique o HTML e os demais arquivos do site. O remetente precisa estar cadastrado em MEGA_GMAIL_USER. Faça teste real após o cadastro; a aceitação do provedor não comprova entrega.
+
+## Administração central anterior
 # MegaSena Lab 7.7.1 — Administração central e convites
 
 ## Atualização
