@@ -47,14 +47,31 @@ function closure(games,pool){
 
 const uuid=()=>globalThis.crypto?.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.floor(Math.random()*16);return (c==='x'?r:(r&3)|8).toString(16)});
 const validId=s=>typeof s==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(s);
+// Compact, bounded audit. The full historical dataset stays in the independent JSON export.
+function normalizeAudit(a,games){
+ if(!a||typeof a!=='object'||!Array.isArray(a.games)||a.games.length!==games.length||!Array.isArray(a.weights)||a.weights.length!==60||!a.settings||!a.coverage)return undefined;
+ const n=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+ const str=(v,max)=>typeof v==='string'?v.slice(0,max):'';
+ const settings=a.settings,rows=a.records;
+ if(!n(rows,1,100000)||!n(a.firstContest,1,100000)||!n(a.lastContest,a.firstContest,100000)||!['random','frequent','rare','balanced'].includes(settings.mode)||!n(settings.size,6,20)||!n(settings.count,1,200)||settings.count!==games.length||games.some(g=>g.length!==settings.size)||!Number.isFinite(settings.price)||settings.price<.01||settings.price>100000||!n(settings.maxLast,0,6)||!Number.isFinite(Date.parse(a.created)))return undefined;
+ const weights=a.weights.map((x,i)=>{if(!x||x.number!==i+1||!n(x.count,0,rows)||!n(x.weight,0,rows+1)||typeof x.eligible!=='boolean'||!x.weights||!['random','frequent','rare','balanced'].every(k=>n(x.weights[k],1,rows+1))||x.weight!==(x.eligible?x.weights[settings.mode]:0))return null;return {number:i+1,count:x.count,frequency:x.count/rows,eligible:x.eligible,weight:x.weight,weights:{random:x.weights.random,frequent:x.weights.frequent,rare:x.weights.rare,balanced:x.weights.balanced},usedInGames:games.filter(g=>g.includes(i+1)).length}});
+ if(weights.some(x=>!x))return undefined;
+ const details=a.games.map((x,i)=>{if(!x||x.index!==i+1||!Array.isArray(x.numbers)||JSON.stringify(sorted(x.numbers))!==JSON.stringify(games[i])||!n(x.maxHistorical,0,6)||!n(x.last,0,6)||!Array.isArray(x.counts)||x.counts.length!==7||!x.counts.every(y=>n(y,0,rows))||x.counts.reduce((t,y)=>t+y,0)!==rows)return null;return {index:i+1,numbers:[...games[i]],maxHistorical:x.maxHistorical,bestContest:n(x.bestContest,1,100000)?x.bestContest:null,counts:[...x.counts],last:x.last}});
+ if(details.some(x=>!x))return undefined;
+ const nominal=games.reduce((t,g)=>t+Lab.comb(g.length,6),0),unique=a.coverage.unique;
+ if(!n(unique,1,Math.min(nominal,Lab.T)))return undefined;
+ const p=a.provenance||{};
+ return {schema:1,version:str(a.version,20),created:new Date(a.created).toISOString(),base:str(a.base,120),period:str(a.period,120),records:rows,firstContest:a.firstContest,lastContest:a.lastContest,settings:{mode:settings.mode,size:settings.size,count:settings.count,price:settings.price,observedOnly:!!settings.observedOnly,even:!!settings.even,bands:!!settings.bands,exclude:!!settings.exclude,maxLast:settings.maxLast},provenance:{kind:str(p.kind,40),seed:n(p.seed,0,4294967295)?p.seed:null,objective:str(p.objective,80)},coverage:{nominal,unique,duplicates:nominal-unique,probabilitySena:unique/Lab.T,costEstimate:nominal*settings.price},weights,games:details,note:'Resumo auditável da geração. A cópia histórica integral está no relatório JSON original; pesos e coincidências não são previsão nem comprovante de aposta.'};
+}
 function normalizeRecord(x){
  if(!x||!validId(x.id)||typeof x.name!=='string'||!x.name.trim()||x.name.length>100||!['virada','all'].includes(x.kind)||!Number.isInteger(x.target)||x.target<1||(x.kind==='virada'&&(x.target<2009||x.target>2100))||(x.kind==='all'&&x.target>100000)||!safeGames(x.games)||!Number.isFinite(x.price)||x.price<0||x.price>100000||!Number.isFinite(Date.parse(x.created)))throw Error('Registro de palpite inválido.');
  const group=Array.isArray(x.group)?x.group.map(p=>({name:String(p.name??'').trim().slice(0,80),shares:Number(p.shares)})):[];
  if(group.length>100||group.some(p=>!p.name||!Number.isInteger(p.shares)||p.shares<1||p.shares>10000))throw Error('Cotas de bolão inválidas.');
  const r={id:x.id.toLowerCase(),name:x.name.trim(),kind:x.kind,target:x.target,games:x.games.map(sorted),price:x.price,created:new Date(x.created).toISOString(),group,confirmed:x.confirmed===true};
  if(x.generation&&typeof x.generation==='object'){const g=x.generation;if(typeof g.method==='string'&&g.method.length<=80){r.generation={method:g.method,objective:String(g.objective??'').slice(0,80),seed:Number.isInteger(g.seed)&&g.seed>=0&&g.seed<=4294967295?g.seed:null,base:String(g.base??'').slice(0,120)}}}
+ const compact=normalizeAudit(x.criteriaReport,r.games);if(compact)r.criteriaReport=compact;
  return r;
 }
 function makeRecord(input){return normalizeRecord({...input,id:uuid(),created:new Date().toISOString()})}
-return {objectives,coverage,metrics,createOptimizer,historical,against,targetResult,budgetPlan,simulate,closure,normalizeRecord,makeRecord,safeGames,vector,compareVec};
+return {objectives,coverage,metrics,createOptimizer,historical,against,targetResult,budgetPlan,simulate,closure,normalizeAudit,normalizeRecord,makeRecord,safeGames,vector,compareVec};
 });

@@ -17,6 +17,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 */
 const uiIconMarkup: Readonly<Record<string,string>> = {
+  "bell": '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+  "arrow-right": '<path d="M5 12h14m-6-6 6 6-6 6"/>',
   "calculator": "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"2\"/><path d=\"M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01\"/>",
   "receipt": "<path d=\"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z\"/><path d=\"M8 8h6M8 12h8M8 16h5\"/>",
   "share-2": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"m8.7 10.5 6.6-4m-6.6 7 6.6 4\"/>",
@@ -96,12 +98,12 @@ const uiIconMarkup: Readonly<Record<string,string>> = {
   "file": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" />\n  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />"
 };
 (() => {
- const pageIcons: Readonly<Record<string,string>> = {overview:'layout-dashboard',dashboard:'chart-no-axes-combined',intelligence:'chart-bar',generator:'sparkles',conference:'list-checks',mygames:'bookmark',budget:'wallet',expert:'layers',models:'flask-conical',multigroup:'users-round',access:'shield-check',platformadmin:'shield-check',officialresults:'clipboard-check',groups:'folder-clock',backtest:'history',simulation:'dice-5',history:'database',settings:'settings'};
+ const pageIcons: Readonly<Record<string,string>> = {central:'layout-dashboard',overview:'layout-dashboard',dashboard:'chart-no-axes-combined',intelligence:'chart-bar',generator:'sparkles',conference:'list-checks',mygames:'bookmark',budget:'wallet',expert:'layers',models:'flask-conical',multigroup:'users-round',access:'shield-check',platformadmin:'shield-check',officialresults:'clipboard-check',groups:'folder-clock',backtest:'history',simulation:'dice-5',history:'database',settings:'settings'};
  const idIcons: Readonly<Record<string,string>> = {cloudLogin:'log-in',cloudLogout:'log-out',cloudSignup:'user-plus',cloudRecover:'key-round',cloudConfig:'save',localLogin:'log-in',recoverySave:'save',recoveryCancel:'x',pgRefresh:'refresh-cw',pgManage:'users-round',pgTabRoles:'shield-check',pgTabUsers:'users-round',pgNew:'plus',pgDuplicate:'copy',pgSave:'save',pgReset:'x',pgDelete:'trash-2',pgAssign:'shield-check',pgRevoke:'user-round-x',mgSharePool:'message-circle',mgAllocSave:'save',mgPaySubmit:'upload',mgAdminPaySubmit:'upload',mgAck:'check-circle',generateBtn:'sparkles',optimizeBtn:'layers',gotoConference:'list-checks',gotoSave:'save',checkBtn:'check-circle',runHyp:'flask-conical',criteriaIntel:'chart-bar',criteriaExport:'download',criteriaTest:'play',criteriaCancel:'x',criteriaReportExport:'download',runForecast:'chart-line',btBtn:'play',simStart:'play',confRun:'list-checks',confCurrent:'folder-open',confSaved:'bookmark',confPrint:'printer',savedPrint:'printer',dashPrint:'printer',groupPrint:'printer',backupBtn:'download',budgetRun:'chart-bar',coverMeasure:'layers',coverSim:'play',closureRun:'clipboard-check',exactRun:'target',exactCompare:'layers',evoRun:'play',evoApply:'check-circle',mlRun:'flask-conical',dashUpdate:'refresh-cw',dashHistory:'database',gotoHistory:'database',settingsRestore:'folder-open',settingsLogin:'log-in',historyPrev:'chevron-left',historyNext:'chevron-right'};
  const attrIcons: Readonly<Record<string,string>> = {'data-mg-copy':'copy','data-mg-share':'message-circle','data-mg-invrevoke':'x','data-mg-revoke':'user-round-x','data-mg-preview':'eye','data-mg-download':'download','data-mg-confirm':'check-circle','data-mg-reject':'x','data-mg-retry':'upload','data-mg-finalize':'check','data-mg-cancel':'x','data-pg-user':'settings-2'};
  const nameOf = (el: HTMLElement): string | undefined => {
   if(el.dataset.icon) return el.dataset.icon;
-  if(el.matches('h2,h3')&&el.closest('.mg-section-heading,.tp-heading')) return undefined;
+  if(el.matches('h2,h3')&&el.closest('.mg-section-heading,.tp-heading,.ops-heading')) return undefined;
   if(el.id&&idIcons[el.id]) return idIcons[el.id];
   for(const [attribute,name] of Object.entries(attrIcons)) if(el.hasAttribute(attribute)) return name;
   const text=(el.textContent||'').trim().toLocaleLowerCase('pt-BR');

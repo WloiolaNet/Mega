@@ -113,3 +113,5 @@ VERSÃO 6.0 EXPERT - 28/12/2026
 7.7.7 — Inteligência estatística: interpretação da amostra, mapa interativo, gráficos e interpretação da validação cronológica.
 
 7.7.8 — Critérios de geração: pesos reais dos quatro métodos, comparativo cronológico e relatório local da carteira.
+
+8.0.0 — Central de gerenciamento, atalhos por perfil, fluxo operacional, notificações privadas persistentes (migração opcional), diagnóstico e relatório de critérios vinculado à carteira.

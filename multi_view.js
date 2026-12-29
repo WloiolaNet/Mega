@@ -17,7 +17,7 @@ function multiCanPage(page){
  if(page==='officialresults')return !!cloudSession&&typeof resCanEdit!=='undefined'&&resCanEdit;
  if(page==='access')return !!cloudSession&&mgGroups.some(g=>g.owner_id===mgMe()&&!g.archived_at);
  if(!cloudSession)return true;
- if(page==='multigroup')return true;
+ if(page==='multigroup'||page==='central')return true;
  if(mgOwner()||mgCanCreate&&!mgGroupId)return true;
  return mgProfile()==='administrator'&&!!mgPerson()?.menus?.includes(page);
 }
@@ -62,6 +62,7 @@ const mgState=s=>({uploading:'Envio incompleto',submitted:'Aguardando conferênc
 const mgDate=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
 function mgRequireSession(session){if(!session||cloudSession!==session)throw Error('Sessão alterada. Entre novamente.')}
 function mgClear(){
+ if(typeof opsClear==='function')opsClear();
  mgCloseReceipt();if(typeof tpReset==='function')tpReset();if(typeof mgCloseDelete==='function')mgCloseDelete();if(typeof pgClear==='function')pgClear();
  if(typeof lcReset==='function')lcReset();$('mgPaneLifecycle').hidden=true;$('mgArchivedBadge').hidden=true;
  mgPlatformAdmin=false;mgSuspended=false;mgDelivery={};if(typeof paClear==='function')paClear();
@@ -75,9 +76,9 @@ function refreshMultiAuth(){
  const changed=cloudSession!==mgSession;
  if(changed){if(mgSession&&!cloudSession){$('mgInviteCode').value='';mgPendingCode=null;mgPendingGroup=null;mgPendingPool=null;mgQueuedRefresh=false;}mgSession=cloudSession;mgClear();mgStatus(cloudSession?'Conta conectada. Selecione ou crie um grupo.':'Entre para acessar seus grupos privados.')}
  $('mgAuth').hidden=!!cloudSession;$('mgArea').hidden=!cloudSession;
- if(changed){if(typeof resAuthRefresh==='function')resAuthRefresh(cloudSession);mgApplyMenus();if(cloudSession)setPage('multigroup')}
+ if(changed){if(typeof resAuthRefresh==='function')resAuthRefresh(cloudSession);mgApplyMenus();if(cloudSession)setPage(mgPendingCode||mgPendingGroup?'multigroup':'central')}
 }
-function onMultiPage(page){if(page!=='platformadmin'&&typeof paClearGmail==='function')paClearGmail();if(page!=='multigroup'){mgCloseReceipt();if(typeof mgCloseDelete==='function')mgCloseDelete();}if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups)}else if(page==='platformadmin'&&typeof paOpen==='function')paOpen();else if(page==='access'&&typeof pgOpen==='function')pgOpen();else if(page==='officialresults'&&typeof resSync==='function'&&cloudSession){resStatus('Sincronizando base central...');void resSync(cloudSession).then(ok=>{if(cloudSession&&resCanEdit){resStatus(ok?'Base central atualizada.':'Base central indisponível.');resFormState()}})}}
+function onMultiPage(page){if(page!=='platformadmin'&&typeof paClearGmail==='function')paClearGmail();if(page!=='multigroup'){mgCloseReceipt();if(typeof mgCloseDelete==='function')mgCloseDelete();}if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups);else if(cloudSession&&mgBusy)mgQueuedRefresh=true}else if(page==='central'&&typeof opsOpen==='function')opsOpen();else if(page==='platformadmin'&&typeof paOpen==='function')paOpen();else if(page==='access'&&typeof pgOpen==='function')pgOpen();else if(page==='officialresults'&&typeof resSync==='function'&&cloudSession){resStatus('Sincronizando base central...');void resSync(cloudSession).then(ok=>{if(cloudSession&&resCanEdit){resStatus(ok?'Base central atualizada.':'Base central indisponível.');resFormState()}})}}
 $('mgLogin').onclick=goCloudLogin;
 $('mgLogout').onclick=()=>{$('cloudLogout').click()};
 async function mgFetch(session,path,method='GET',body,contentType='application/json',binary=false){
@@ -104,7 +105,7 @@ function mgAct(action){
  if(mgBusy)return Promise.resolve();
  if(!cloudSession){goCloudLogin();return Promise.resolve()}
  const session=cloudSession;mgBusy=true;const disabled=[...$('mgArea').querySelectorAll('button,select')].filter(b=>b.id!=='mgLogout').map(b=>[b,b.disabled]);disabled.forEach(([b])=>b.disabled=true);
- return Promise.resolve().then(()=>{mgRequireSession(session);mgStatus('Consultando o banco...');return action(session)}).catch(e=>{if(cloudSession===session)mgStatus(e.message)}).finally(()=>{for(const [b,was] of disabled)if(b.isConnected)b.disabled=was;mgBusy=false;if(typeof lcCheck==='function')lcCheck();if(typeof mgReceiptRefreshControls==='function')mgReceiptRefreshControls();if(cloudSession&&$('multigroup').classList.contains('active')&&(cloudSession!==session||mgQueuedRefresh)){mgQueuedRefresh=false;mgAct(mgLoadGroups)}});
+ return Promise.resolve().then(()=>{mgRequireSession(session);mgStatus('Consultando o banco...');return action(session)}).catch(e=>{if(cloudSession===session)mgStatus(e.message)}).finally(()=>{for(const [b,was] of disabled)if(b.isConnected)b.disabled=was;mgBusy=false;if(typeof lcCheck==='function')lcCheck();if(typeof mgReceiptRefreshControls==='function')mgReceiptRefreshControls();if(cloudSession&&($('multigroup').classList.contains('active')||$('central').classList.contains('active'))&&(cloudSession!==session||mgQueuedRefresh)){mgQueuedRefresh=false;if($('central').classList.contains('active'))opsOpen();else mgAct(mgLoadGroups)}});
 }
 function mgOptions(values,placeholder,selected,fn){return '<option value="">'+esc(placeholder)+'</option>'+values.map(v=>'<option value="'+esc(mgId(v.id))+'"'+(v.id===selected?' selected':'')+'>'+esc(fn(v))+'</option>').join('')}
 function mgBind(id,action){const b=$(id);if(b)b.onclick=()=>mgAct(action)}

@@ -1,4 +1,4 @@
-# MegaSena Lab 7.7.8
+# MegaSena Lab 8.0.0
 
 - [Novidades da versão 7.7.8](README_7_7_8.md) — critérios auditáveis de geração e comparação cronológica.
 - [Novidades da versão 7.7.7](README_7_7_7.md) — interpretação automática, mapa interativo e leitura dos testes de inteligência estatística.
@@ -41,3 +41,6 @@ Para uma conta recém-criada, a confirmação do endereço continua pelo Supabas
 `NODE_PATH=/caminho/playwright CHROMIUM_PATH=/caminho/chromium node test_v770_browser.cjs`
 
 - [Novidades da versão 7.7.4](README_7_7_4.md) — situação financeira, recuperação administrativa e histórico.
+
+## Versão 8.0
+Consulte [README_8_0.md](README_8_0.md) para as mudanças, testes e migração de avisos privados.

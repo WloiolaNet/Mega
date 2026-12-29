@@ -136,7 +136,7 @@ function captureCriteriaAudit(cfg,provenance){
  const c=Lab.generationCriteria(cfg.r,cfg.options),uses=Array(61).fill(0);
  games.forEach(g=>g.forEach(n=>uses[n]++));
  // Historical summary is already calculated against this same selected dataset.
- criteriaAudit={version:'7.7.8',created:new Date().toISOString(),base:gameContext.scope,period:periodLabel(cfg.r),
+ criteriaAudit={version:'8.0.0',created:new Date().toISOString(),base:gameContext.scope,period:periodLabel(cfg.r),
   records:cfg.r.length,firstContest:cfg.r[0].contest,lastContest:cfg.r.at(-1).contest,
   settings:{...cfg.options,price:cfg.price},provenance,
   coverage:{nominal:games.length*gameContext.simple,unique:gameContext.covered,duplicates:games.length*gameContext.simple-gameContext.covered,probabilitySena:gameContext.covered/Lab.T,costEstimate:games.length*gameContext.simple*cfg.price},
@@ -320,7 +320,7 @@ function backtest(){
   }catch(e){msg($('btResults'),e.message)}
 }
 function download(filename,content){const blob=new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}), url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
-const pages={overview:'Visão geral',intelligence:'Inteligência estatística',generator:'Gerar palpites',backtest:'Teste retrospectivo',simulation:'Monte Carlo',history:'Base histórica',conference:'Conferência de palpites',mygames:'Meus palpites',budget:'Cobertura e orçamento',settings:'Configurações',dashboard:'Painel de desempenho',expert:'Laboratório de cobertura',models:'Laboratório de modelos',groups:'Bolões locais / legados',multigroup:'Meus grupos',access:'Administração de acessos',platformadmin:'Administração da plataforma',officialresults:'Resultados oficiais'};
+const pages={central:'Dashboard',overview:'Visão geral',intelligence:'Inteligência estatística',generator:'Gerar palpites',backtest:'Teste retrospectivo',simulation:'Monte Carlo',history:'Base histórica',conference:'Conferência de palpites',mygames:'Meus palpites',budget:'Cobertura e orçamento',settings:'Configurações',dashboard:'Painel de desempenho',expert:'Laboratório de cobertura',models:'Laboratório de modelos',groups:'Bolões locais / legados',multigroup:'Meus grupos',access:'Administração de acessos',platformadmin:'Administração da plataforma',officialresults:'Resultados oficiais'};
 function setPage(page){if(typeof multiCanPage==='function'&&!multiCanPage(page))page='multigroup';document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===page));$('pageTitle').textContent=pages[page];$('mobilePage').value=page;if(typeof onExpertPage==='function')onExpertPage(page);if(typeof onMultiPage==='function')onMultiPage(page);window.scrollTo(0,0)}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
 $('mobilePage').onchange=()=>setPage($('mobilePage').value);

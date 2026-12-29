@@ -1,0 +1,23 @@
+<section class="section" id="central">
+ <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="layout-dashboard"></span><div><p class="ops-overline">Central de gerenciamento</p><h2 id="opsWelcome">Seu painel de operações</h2><p id="opsRole">Selecione um grupo autorizado.</p></div></div><button class="btn secondary ops-refresh" id="opsRefresh" data-icon="refresh-cw">Atualizar painel</button></div>
+ <div class="card ops-selector">
+  <div class="field"><label for="opsGroup">Grupo privado</label><select id="opsGroup" disabled><option value="">Selecione um grupo</option></select></div>
+  <div class="field"><label for="opsPool">Bolão para acompanhar</label><select id="opsPool" disabled><option value="">Selecione um bolão</option></select></div>
+  <div class="ops-sync"><span data-icon="clock"></span><span id="opsSync" role="status">Aguardando sincronização.</span></div>
+ </div>
+ <div id="opsEmpty" class="card empty">Selecione um grupo para consultar seus registros.</div>
+ <div id="opsWorkspace" hidden>
+ <div id="opsMetrics" class="ops-metrics"></div>
+ <div class="ops-shortcuts" id="opsShortcuts"></div>
+ <div class="ops-columns">
+  <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="clipboard-list"></span><div><h2>Acompanhamento do bolão</h2><p class="hint" id="opsWorkflowSub"></p></div></div><div id="opsWorkflow"></div></div>
+  <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="bell"></span><div><h2>Central de notificações</h2><p class="hint">Pendências e atualizações apuradas no banco. Não é uma confirmação de entrega de e-mail.</p></div><span class="ops-count" id="opsNoticeCount">—</span></div><div id="opsNotices"></div><details class="ops-history"><summary>Histórico privado de notificações <span class="ops-count" id="opsUnread">—</span></summary><div id="opsInbox" aria-live="polite"></div></details></div>
+ </div>
+ <div class="ops-columns">
+  <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="wallet"></span><div><h2>Resumo financeiro</h2><p class="hint">Valores registrados no grupo selecionado.</p></div></div><div id="opsFinance"></div><div class="ops-actions"><button class="btn secondary" data-ops-pane="transparency" data-icon="shield-check">Portal da transparência</button><button class="btn secondary" id="opsExport" data-icon="download" disabled>Exportar resumo CSV</button></div></div>
+  <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="user-round"></span><div><h2>Minhas cotas e pagamentos</h2><p class="hint">Somente registros de sua conta no bolão selecionado.</p></div></div><div id="opsMine"></div><div class="ops-actions"><button class="btn secondary" data-ops-pane="finance" data-icon="receipt">Consultar minhas cotas</button></div></div>
+ </div>
+ <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="ticket"></span><div><h2>Bolões do grupo</h2><p class="hint">Selecione um bolão para consultar seus detalhes.</p></div></div><div id="opsPools"></div></div>
+ </div>
+ <div class="card" id="opsDiagnostics"><div class="ops-heading"><span class="ops-icon" data-icon="shield-check"></span><div><h2>Diagnóstico da plataforma</h2><p class="hint">Estado observado nesta sessão, sem movimentação e sem credenciais expostas.</p></div></div><div class="ops-diagnostics" id="opsHealth"></div><div class="ops-actions"><button class="btn secondary" id="opsMail" data-icon="mail" hidden>Configurar / testar e-mail</button><button class="btn secondary" id="opsAccess" data-icon="shield-check" hidden>Gerenciar permissões</button><button class="btn secondary" id="opsBackup" data-icon="download" hidden>Backup de carteiras</button><button class="btn secondary" id="opsLifecycle" data-icon="archive" hidden>Arquivamento do grupo</button></div></div>
+</section>

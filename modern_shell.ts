@@ -16,17 +16,16 @@
   const buttons = Array.from(nav.querySelectorAll<PageButton>('button[data-page]'));
   const norm = (value: string): string => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
   const categories: ReadonlyArray<{label: string; pages: readonly string[]}> = [
-    {label:'Análises',pages:['overview','dashboard','officialresults','intelligence']},
-    {label:'Palpites e cobertura',pages:['generator','conference','mygames','budget','expert','models']},
-    {label:'Gestão de grupos',pages:['multigroup','access','platformadmin','groups']},
-    {label:'Ferramentas',pages:['backtest','simulation','history','settings']}
+    {label:'Gestão de bolões',pages:['central','multigroup','groups']},
+    {label:'Inteligência e análises',pages:['overview','dashboard','officialresults','intelligence','generator','conference','mygames','budget','expert','models','backtest','simulation','history']},
+    {label:'Administração do sistema',pages:['access','platformadmin','settings']}
   ];
   const labels = categories.map(({label,pages}) => {
     const heading = document.createElement('div');
     heading.className='nav-category';
     heading.textContent=label;
-    const items=buttons.filter(button=>pages.includes(button.dataset.page || ''));
-    if(items.length) nav.insertBefore(heading,items[0]);
+    const items=pages.map(page=>buttons.find(button=>button.dataset.page===page)).filter((button): button is PageButton=>!!button);
+    if(items.length){nav.appendChild(heading);for(const item of items)nav.appendChild(item);}
     return {heading,items};
   });
   function updateFilter(): void {
