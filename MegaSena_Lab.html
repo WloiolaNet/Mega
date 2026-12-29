@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 8.2.0 MultiGroup</title>
+<title>MegaSena Lab 8.3.0 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -768,6 +768,32 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
 #tpBudgetNotice{margin-top:14px}
 @media(max-width:600px){.tp-expense-suggestion{flex-direction:column;align-items:stretch}.tp-expense-suggestion button{width:100%}.tp-private{white-space:normal}}
 
+/* 8.3: financial reporting, in the existing green design system. */
+.fr-group{margin-top:22px;padding-top:19px;border-top:1px solid #e1e9e4;min-width:0}
+.fr-section-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:13px}
+.fr-section-head h3{font-size:17px;margin:0!important}.fr-section-head p{margin:4px 0 0}
+.fr-group-table table{min-width:760px}.fr-group-table button{font-size:13px;text-align:left;white-space:normal}
+.fr-filter{display:grid;grid-template-columns:minmax(160px,1.5fr) repeat(3,minmax(110px,1fr)) auto;gap:10px;align-items:end;padding:14px;border:1px solid #e1ebe5;background:#f5f9f7;border-radius:12px}
+.fr-filter .field,.fr-roster-filter .field{min-width:0;margin:0}.fr-filter input,.fr-filter select,.fr-roster-filter input,.fr-roster-filter select{width:100%;min-width:0}
+.fr-summary{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.fr-summary .tp-metric{flex:1 1 155px;padding:12px}.fr-summary .tp-metric strong{font-size:21px}
+.fr-footer,.fr-pagination,.fr-export{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fr-footer{justify-content:space-between;margin-top:14px}
+.fr-pagination .btn{min-height:38px;padding:8px 11px}.fr-roster-filter{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px}
+.fr-badge{display:inline-flex;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:650;white-space:nowrap;background:#eff4f1;color:#476258}
+.fr-badge.fr-paid{background:#e0f4e8;color:#126045}.fr-badge.fr-pending,.fr-badge.fr-review{background:#fff4db;color:#785711}.fr-badge.fr-excess{background:#e7eefc;color:#28578b}.fr-amount-pending{color:#916017;font-weight:700}
+.fr-report-table table{min-width:620px}.fr-report-table td{white-space:normal}.fr-report-table td:last-child{white-space:nowrap}.fr-context{font-size:12px;color:#526d62}
+#frGroup[hidden],#frCard[hidden]{display:none!important}
+@media(max-width:1150px){.fr-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.fr-filter button{width:100%}}
+@media(max-width:600px){.fr-section-head{flex-direction:column;align-items:stretch}.fr-filter,.fr-roster-filter{grid-template-columns:1fr}.fr-footer,.fr-export{width:100%}.fr-export button{flex:1 1 150px}.fr-summary .tp-metric{flex-basis:125px}.fr-group-table table{min-width:720px}}
+@media screen and (max-width:600px){
+ .fr-statement-table table,.fr-statement-table tbody,.fr-statement-table tr,.fr-statement-table td{display:block;width:100%;min-width:0}
+ .fr-statement-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .fr-statement-table tr{padding:9px 11px;margin-bottom:8px;border:1px solid #dce9e2;border-radius:12px;background:#f9fcfa}
+ .fr-statement-table td{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;justify-content:space-between;border:0!important;text-align:left!important}
+ .fr-statement-table td:before{content:attr(data-label);font-weight:700;font-size:12px;color:#476258}
+ .fr-statement-table td .hint{width:100%;text-align:left}
+}
+
 /* Monte Carlo interpretation: readable per-method summaries and explicit denominators. */
 #simResults .sim-analysis{margin-bottom:18px}
 .sim-export-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -962,7 +988,7 @@ body:has(#notifications.active) .data-controls{display:none!important}
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 8.2.0 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 8.3.0 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -995,10 +1021,10 @@ body:has(#notifications.active) .data-controls{display:none!important}
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.2.0 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.3.0 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 8.2.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 8.3.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section" id="central">
  <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="layout-dashboard"></span><div><p class="ops-overline">Central de gerenciamento</p><h2 id="opsWelcome">Seu painel de operações</h2><p id="opsRole">Selecione um grupo autorizado.</p></div></div><button class="btn secondary ops-refresh" id="opsRefresh" data-icon="refresh-cw">Atualizar painel</button></div>
  <div class="card ops-selector">
@@ -1282,6 +1308,10 @@ body:has(#notifications.active) .data-controls{display:none!important}
  <div class="card tp-card">
   <div class="tp-heading"><div class="mg-section-icon" data-icon="chart-bar"></div><div><h3>Resumo financeiro do grupo</h3><p class="hint">Consolidação dos bolões disponíveis. Valores declarados e conferidos manualmente.</p></div></div>
   <div id="tpGroupMetrics" class="tp-metrics"><div class="empty">Selecione o portal para consultar a prestação de contas.</div></div>
+  <div id="frGroup" hidden class="fr-group">
+   <div class="fr-section-head"><div><h3>Conciliação por bolão</h3><p class="hint">Pendências e excedentes são calculados individualmente. O excedente de um integrante não reduz a pendência de outro.</p></div><button id="frGroupCSV" class="btn secondary" data-icon="download">Exportar consolidação</button></div>
+   <div id="frGroupTable"></div>
+  </div>
  </div>
  <div class="card tp-card">
   <div class="mg-toolbar"><div class="field"><label for="tpPool">Bolão para detalhar</label><select id="tpPool"><option value="">Selecione</option></select></div><button id="tpRefresh" class="btn secondary" data-icon="refresh-cw">Atualizar portal</button></div>
@@ -1293,6 +1323,23 @@ body:has(#notifications.active) .data-controls{display:none!important}
    <div id="tpPoolMetrics" class="tp-metrics"></div>
    <div id="tpProgress"></div><div id="tpBudgetNotice" class="notice" hidden></div>
    <div class="tp-actions"><button id="tpPrint" class="btn secondary" data-icon="printer">Imprimir / salvar PDF</button><button id="tpCopy" class="btn secondary" data-icon="copy">Copiar resumo</button><button id="tpWhatsApp" class="btn secondary" data-icon="share-2">Compartilhar no WhatsApp</button></div>
+  </div>
+  <div id="frCard" class="card tp-card" hidden>
+   <div class="tp-heading"><div class="mg-section-icon" data-icon="file-text"></div><div><h3>Extratos e relatórios</h3><p class="hint">Consulta ao histórico do bolão selecionado. Valores conferidos manualmente, sem validação bancária.</p></div></div>
+   <div class="fr-filter">
+    <div class="field"><label for="frScope">Relatório</label><select id="frScope"><option value="mine">Meus pagamentos</option><option value="payments" hidden disabled>Pagamentos do grupo</option><option value="expenses">Despesas ativas</option></select></div>
+    <div class="field"><label for="frFrom">Data inicial</label><input type="date" id="frFrom"></div>
+    <div class="field"><label for="frTo">Data final</label><input type="date" id="frTo"></div>
+    <div class="field" id="frStateField"><label for="frState">Situação</label><select id="frState"><option value="all">Todas</option><option value="confirmed">Confirmado</option><option value="submitted">Em conferência</option><option value="rejected">Recusado</option><option value="uploading">Envio incompleto</option><option value="cancelled">Cancelado</option></select></div>
+    <button id="frApply" class="btn" data-icon="filter">Aplicar filtros</button>
+   </div>
+   <div id="frSummary" class="fr-summary"></div>
+   <p id="frStatus" class="hint" role="status" aria-live="polite">Aguardando consulta.</p>
+   <div id="frRows"></div>
+   <div class="fr-footer">
+    <div class="fr-pagination"><button id="frPrev" class="btn secondary" data-icon="chevron-left">Anterior</button><span id="frPage" class="hint"></span><button id="frNext" class="btn secondary" data-icon="chevron-right">Próxima</button></div>
+    <div class="fr-export"><button id="frCSV" class="btn secondary" data-icon="download">Exportar CSV</button><button id="frPrint" class="btn secondary" data-icon="printer">Imprimir / PDF</button></div>
+   </div>
   </div>
   <div class="card tp-card">
    <div class="tp-heading"><div class="mg-section-icon" data-icon="receipt"></div><div><h3>Detalhamento do custo dos jogos</h3><p class="hint">Cálculo combinatório pelo preço de referência. Não comprova gasto nem aposta registrada.</p></div></div>
@@ -1345,7 +1392,7 @@ body:has(#notifications.active) .data-controls{display:none!important}
    </div>
    <div id="awEntries"></div>
   </div>
-  <div class="card tp-card" id="tpFinancePanel" hidden><div class="tp-heading"><div class="mg-section-icon" data-icon="users-round"></div><div><h3>Arrecadação por integrante</h3><p class="hint">Visível exclusivamente à gestão financeira autorizada.</p></div></div><div id="tpParticipants"></div></div>
+  <div class="card tp-card" id="tpFinancePanel" hidden><div class="tp-heading"><div class="mg-section-icon" data-icon="users-round"></div><div><h3>Arrecadação por integrante</h3><p class="hint">Visível exclusivamente à gestão financeira autorizada.</p></div></div><div class="fr-roster-filter"><div class="field"><label for="frMemberSearch">Buscar integrante</label><input id="frMemberSearch" type="search" placeholder="Nome do integrante"></div><div class="field"><label for="frMemberStatus">Situação financeira</label><select id="frMemberStatus"><option value="all">Todos</option><option value="paid">Quitado</option><option value="pending">Pendente</option><option value="review">Em conferência</option><option value="excess">Excedente</option></select></div></div><div id="tpParticipants"></div></div>
  </div>
 </div>
 
@@ -7457,6 +7504,10 @@ $('mgDeleteConfirm').onclick=()=>{
 let tpGroupId='',tpPoolId='',tpData=null,tpPrivate=[],tpSession=null;
 let tpDraftPool='',tpAmountDirty=false,tpDescDirty=false,tpPriceDirty=false,tpPriceOrigin='';
 const tpRPC=(s,name,body)=>mgFetch(s,'/rest/v1/rpc/lab76_'+name,'POST',body);
+async function tpSummaryRPC(s,args){
+ try{return await mgFetch(s,'/rest/v1/rpc/lab83_transparency','POST',args)}
+ catch(e){mgRequireSession(s);if(!String(e.message).includes('HTTP 404'))throw e;return tpRPC(s,'transparency',args)}
+}
 const tpStatus=t=>status5('tpStatus',t);
 const tpFmt=c=>mgMoney(Number(c||0));
 const tpNum=v=>intFmt(Number(v||0));
@@ -7502,6 +7553,7 @@ function tpUpdateExpenseDraft(force=false){
  }
 }
 function tpReset(){
+ if(window.frInitialized)frReset();
  tpGroupId='';tpPoolId='';tpSession=null;tpData=null;tpPrivate=[];tpDraftPool='';tpPriceDirty=false;tpPriceOrigin='';
  if(!$('tpPane'))return;
  $('tpPool').innerHTML='<option value="">Selecione um bolão</option>';
@@ -7522,8 +7574,8 @@ async function tpGroupLoaded(s){
  if($('mgTabTransparency').getAttribute('aria-selected')==='true')await tpLoad(s);
 }
 function tpMetric(label,val,detail='',ico='wallet',negative=false){return '<div class="tp-metric'+(negative?' tp-negative':'')+'"><span class="tp-metric-label"><span data-icon="'+esc(ico)+'" aria-hidden="true"></span>'+esc(label)+'</span><strong>'+esc(val)+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div>'}
-function tpMetricGroup(g){return tpMetric('Arrecadado confirmado',tpFmt(g.confirmed),'Conferência manual','wallet')+tpMetric('Total atribuído',tpFmt(g.due),'Cotas atribuídas','users-round')+tpMetric('Saldo a arrecadar',tpFmt(Math.max(0,g.due-g.confirmed)),tpFmt(g.submitted)+' em conferência','clock')+tpMetric('Custo estimado',g.missing_price?'Parcial · '+tpFmt(g.known_estimated_cost):tpFmt(g.known_estimated_cost),g.missing_price?g.missing_price+' bolão(ões) sem referência':'Combinações nominais','calculator')+tpMetric('Despesas declaradas',tpFmt(g.expenses),'Registros ativos','receipt')+tpMetric('Saldo de caixa registrado',tpFmt(g.confirmed-g.expenses),g.pools+' bolão(ões) · '+tpNum(g.games)+' jogos','chart-bar',g.confirmed<g.expenses)}
-function tpMetricPool(p){return tpMetric('Arrecadado confirmado',tpFmt(p.confirmed),'Pagamentos conferidos manualmente','wallet')+tpMetric('Total atribuído',tpFmt(p.due),tpNum(p.shares)+' cotas atribuídas','users-round')+tpMetric('Saldo a arrecadar',tpFmt(Math.max(0,p.due-p.confirmed)),tpFmt(p.submitted)+' em conferência','clock')+tpMetric('Custo estimado',p.estimated_cost===null?'Não configurado':tpFmt(p.estimated_cost),tpNum(p.combinations)+' combinações nominais','calculator')+tpMetric('Despesas declaradas',tpFmt(p.expenses),tpNum(p.expense_proof_count)+' com comprovante de '+tpNum(p.expense_count),'receipt')+tpMetric('Saldo de caixa registrado',tpFmt(p.confirmed-p.expenses),'Arrecadação confirmada menos despesas','chart-bar',p.confirmed<p.expenses)}
+function tpMetricGroup(g){return tpMetric('Arrecadado confirmado',tpFmt(g.confirmed),'Conferência manual','wallet')+tpMetric('Total atribuído',tpFmt(g.due),'Cotas atribuídas','users-round')+tpMetric('Saldo a arrecadar',tpFmt(g.balance??Math.max(0,g.due-g.confirmed)),tpFmt(g.submitted)+' em conferência','clock')+tpMetric('Custo estimado',g.missing_price?'Parcial · '+tpFmt(g.known_estimated_cost):tpFmt(g.known_estimated_cost),g.missing_price?g.missing_price+' bolão(ões) sem referência':'Combinações nominais','calculator')+tpMetric('Despesas declaradas',tpFmt(g.expenses),'Registros ativos','receipt')+tpMetric('Saldo de caixa registrado',tpFmt(g.confirmed-g.expenses),g.pools+' bolão(ões) · '+tpNum(g.games)+' jogos','chart-bar',g.confirmed<g.expenses)+(g.excess>0?tpMetric('Excedentes confirmados',tpFmt(g.excess),'Não compensam pendências de outros integrantes','wallet'): '')}
+function tpMetricPool(p){return tpMetric('Arrecadado confirmado',tpFmt(p.confirmed),'Pagamentos conferidos manualmente','wallet')+tpMetric('Total atribuído',tpFmt(p.due),tpNum(p.shares)+' cotas atribuídas','users-round')+tpMetric('Saldo a arrecadar',tpFmt(p.balance??Math.max(0,p.due-p.confirmed)),tpFmt(p.submitted)+' em conferência','clock')+tpMetric('Custo estimado',p.estimated_cost===null?'Não configurado':tpFmt(p.estimated_cost),tpNum(p.combinations)+' combinações nominais','calculator')+tpMetric('Despesas declaradas',tpFmt(p.expenses),tpNum(p.expense_proof_count)+' com comprovante de '+tpNum(p.expense_count),'receipt')+tpMetric('Saldo de caixa registrado',tpFmt(p.confirmed-p.expenses),'Arrecadação confirmada menos despesas','chart-bar',p.confirmed<p.expenses)+(p.excess>0?tpMetric('Excedentes confirmados',tpFmt(p.excess),'Separados do saldo a arrecadar','wallet'): '')}
 function tpCostHTML(p,actual,print=false,previewPrice=null){
  const price=previewPrice??p.reference_price_cents,provisional=previewPrice!==null&&previewPrice!==p.reference_price_cents;
  if(!actual||!Lab5.safeGames(actual.games))return '<div class="empty">Jogos indisponíveis.</div>';
@@ -7543,7 +7595,7 @@ function tpRender(){
  if(!p||!actual){tpStatus('Selecione um bolão para consultar o detalhamento.');return}
  $('tpPoolTitle').textContent=p.name;$('tpPoolSub').textContent=(p.kind==='virada'?'Mega da Virada '+p.target:'Concurso '+p.target)+' · '+p.games+' jogo(s) · '+tpNum(p.combinations)+' combinações simples';
  $('tpPoolMetrics').innerHTML=tpMetricPool(p);
- const progress=p.due>0?Math.max(0,Math.min(100,100*p.confirmed/p.due)):0;
+ const progress=p.due>0?Math.max(0,Math.min(100,100*(p.credited??p.confirmed)/p.due)):0;
  $('tpProgress').innerHTML='<div class="tp-progress"><div class="tp-progress-head"><span>Progresso da arrecadação</span><strong>'+(p.due>0?progress.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'Sem cotas atribuídas')+'</strong></div><div class="tp-progress-track"><span style="width:'+progress+'%"></span></div><p class="hint">'+p.paid_members+' de '+p.allocated_members+' integrantes com o valor atribuído integralmente confirmado.</p></div>';
  const different=tpDraftPool!==p.id;
  if(different){tpDraftPool=p.id;tpClearExpenseDraft();tpPriceDirty=false;$('tpPriceSource').hidden=true;}
@@ -7560,6 +7612,7 @@ function tpRender(){
  if(tpFinance()){
   const a=tpData.participants||[];
   $('tpParticipants').innerHTML=a.length?'<div class="tablewrap tp-table"><table><thead><tr><th>Integrante</th><th>Cotas</th><th>Atribuído</th><th>Confirmado</th><th>Em conferência</th><th>Saldo</th></tr></thead><tbody>'+a.map(m=>'<tr><td><strong>'+esc(m.nickname)+'</strong>'+(!m.active?' <span class="hint">(acesso revogado)</span>':'')+'</td><td>'+tpNum(m.shares)+'</td><td>'+tpFmt(m.due)+'</td><td>'+tpFmt(m.confirmed)+'</td><td>'+tpFmt(m.submitted)+'</td><td>'+tpFmt(Math.max(0,m.due-m.confirmed))+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhuma cota atribuída neste bolão.</div>';
+  if(window.frInitialized)frRenderRoster();
   tpRenderAdmin();
 
  }
@@ -7568,10 +7621,11 @@ function tpRender(){
 async function tpLoad(s){
  const group=mgGroupId,pool=tpPoolId;mgRequireSession(s);
  if(!group)return;
+ if(window.frInitialized)frInvalidate();
  tpData=null;tpPrivate=[];$('tpContent').hidden=true;$('tpParticipants').replaceChildren();$('tpExpenseAdmin').replaceChildren();$('tpPrintReport')?.replaceChildren();document.body.classList.remove('tp-printing');$('tpGroupMetrics').innerHTML='<div class="empty">Sincronizando...</div>';
  tpStatus('Consultando prestação de contas...');
  try{
-  const data=await tpRPC(s,'transparency',{p_group:mgId(group),p_pool:pool?mgId(pool):null});mgRequireSession(s);
+  const data=await tpSummaryRPC(s,{p_group:mgId(group),p_pool:pool?mgId(pool):null});mgRequireSession(s);
   if(mgGroupId!==group||tpPoolId!==pool)return;
   if(!data||typeof data.can_finance!=='boolean'||!data.group||!Array.isArray(data.pools)||!Array.isArray(data.expense_list)||!Array.isArray(data.participants))throw Error('Resposta do portal inválida.');
   tpData=data;
@@ -7579,8 +7633,9 @@ async function tpLoad(s){
    const priv=await tpRPC(s,'expenses_private',{p_pool:pool});mgRequireSession(s);if(mgGroupId!==group||tpPoolId!==pool)return;
    if(!Array.isArray(priv))throw Error('Registros financeiros indisponíveis.');tpPrivate=priv;
   }
-  tpRender();if(window.awLedgerInitialized)void awLoad(s);
- }catch(e){if(cloudSession===s&&mgGroupId===group&&tpPoolId===pool){tpData=null;tpPrivate=[];$('tpContent').hidden=true;$('tpGroupMetrics').innerHTML='<div class="empty">Não foi possível consultar a prestação de contas.</div>';tpStatus(e.message)}}
+  tpRender();if(window.frInitialized)await frActivate(s);if(window.awLedgerInitialized)void awLoad(s);
+ }catch(e){if(cloudSession===s&&mgGroupId===group&&tpPoolId===pool){if(window.frInitialized)frInvalidate();
+ tpData=null;tpPrivate=[];$('tpContent').hidden=true;$('tpGroupMetrics').innerHTML='<div class="empty">Não foi possível consultar a prestação de contas.</div>';tpStatus(e.message)}}
 }
 function tpAction(fn){return mgAct(async s=>{try{await fn(s)}catch(e){if(cloudSession===s)tpStatus(e.message)}})}
 function tpCheckFinance(){if(!tpWritable()||!tpActual())throw Error('Operação financeira não autorizada. Atualize o portal.');return tpPoolId}
@@ -7650,7 +7705,7 @@ $('tpRefresh').onclick=()=>tpAction(async s=>{await mgLoadGroup(s)});
 document.addEventListener('mega-group-pane',e=>{if(e.detail==='transparency'&&cloudSession&&mgGroupId){tpPopulate();void tpAction(s=>tpLoad(s))}});
 function tpReportText(){
  const p=tpSelected();if(!p||!tpActual()||!mgGroup())throw Error('Selecione um bolão sincronizado.');
- return 'Portal da Transparência · '+mgGroup().name+'\n'+p.name+'\nJogos: '+tpNum(p.games)+' · combinações: '+tpNum(p.combinations)+'\nArrecadado confirmado: '+tpFmt(p.confirmed)+'\nTotal atribuído: '+tpFmt(p.due)+'\nEm conferência: '+tpFmt(p.submitted)+'\nCusto estimado: '+(p.estimated_cost===null?'Não configurado':tpFmt(p.estimated_cost))+'\nDespesas declaradas: '+tpFmt(p.expenses)+'\nSaldo de caixa registrado: '+tpFmt(p.confirmed-p.expenses)+(window.awLedgerInitialized?awPublicSummaryText():'')+'\nValores declarados, sem validação bancária.\nhttps://wloiolanet.github.io/Mega/#grupo='+mgId(mgGroupId)+'&bolao='+mgId(p.id);
+ return 'Portal da Transparência · '+mgGroup().name+'\n'+p.name+'\nJogos: '+tpNum(p.games)+' · combinações: '+tpNum(p.combinations)+'\nArrecadado confirmado: '+tpFmt(p.confirmed)+'\nTotal atribuído: '+tpFmt(p.due)+'\nSaldo a arrecadar: '+tpFmt(p.balance??Math.max(0,p.due-p.confirmed))+(p.excess>0?'\nExcedentes: '+tpFmt(p.excess):'')+'\nEm conferência: '+tpFmt(p.submitted)+'\nCusto estimado: '+(p.estimated_cost===null?'Não configurado':tpFmt(p.estimated_cost))+'\nDespesas declaradas: '+tpFmt(p.expenses)+'\nSaldo de caixa registrado: '+tpFmt(p.confirmed-p.expenses)+(window.awLedgerInitialized?awPublicSummaryText():'')+'\nValores declarados, sem validação bancária.\nhttps://wloiolanet.github.io/Mega/#grupo='+mgId(mgGroupId)+'&bolao='+mgId(p.id);
 }
 $('tpCopy').onclick=async()=>{try{if(!confirm('Copiar resumo financeiro agregado? Compartilhe somente com integrantes autorizados.'))return;await navigator.clipboard.writeText(tpReportText());tpStatus('Resumo copiado.')}catch(e){tpStatus('Não foi possível copiar o resumo: '+e.message)}};
 $('tpWhatsApp').onclick=()=>{try{if(!confirm('Abrir o WhatsApp com o resumo agregado? Envie somente ao seu grupo autorizado.'))return;window.open('https://wa.me/?text='+encodeURIComponent(tpReportText()),'_blank','noopener,noreferrer')}catch(e){tpStatus(e.message)}};
@@ -7809,6 +7864,124 @@ $('awEntries').addEventListener('click',e=>{
 function awPublicSummaryText(){return awData&&awScope===awScopeKey()?'\nPrêmio recebido (declarado): '+tpFmt(awData.received)+'\nDistribuído (declarado): '+tpFmt(awData.distributed)+'\nSaldo da premiação: '+tpFmt(awData.received-awData.distributed):''}
 function awPublicSummaryHTML(){return awData&&awScope===awScopeKey()?'<h2>Premiação · valores declarados</h2><div class="tp-metrics">'+tpMetric('Recebido',tpFmt(awData.received))+tpMetric('Distribuído',tpFmt(awData.distributed))+tpMetric('Saldo de premiação',tpFmt(awData.received-awData.distributed))+'</div>':''}
 window.awLedgerInitialized=true;awReset();
+
+'use strict';
+// Financial reports use only server-scoped, session-bound data. Never persist report data.
+let frKey='',frData=null,frOffset=0,frQuery=null,frGeneration=0;
+const frPageSize=25,frExportLimit=1000;
+const frReady=()=>!!cloudSession&&tpSession===cloudSession&&tpGroupId===mgGroupId&&!!tpData&&Number.isSafeInteger(tpData.group?.balance);
+const frScopeKey=()=>mgGroupId+'|'+tpPoolId+'|'+mgMe();
+const frCanFinance=()=>frReady()&&tpFinance();
+function frInvalidate(){
+ frGeneration++;frData=null;frQuery=null;frOffset=0;
+ $('frGroup').hidden=true;$('frGroupTable').replaceChildren();$('frCard').hidden=true;
+ $('frRows').replaceChildren();$('frSummary').replaceChildren();$('frPage').textContent='';
+ $('frStatus').textContent='Aguardando consulta.';for(const id of ['frCSV','frPrint','frPrev','frNext'])$(id).hidden=true;
+}
+function frReset(){
+ frInvalidate();frKey='';
+ $('frScope').value='mine';$('frState').value='all';$('frFrom').value='';$('frTo').value='';
+ $('frMemberSearch').value='';$('frMemberStatus').value='all';
+}
+const frPoolState=id=>{const p=mgPools.find(q=>q.id===id);return !p?'Não carregado':p.lab81_archived_at?'Arquivado':p?.lab81_closed_at?'Encerrado':'Publicado'};
+function frGroupRows(){return tpData.pools.map(p=>[p.name,frPoolState(p.id),p.games,p.shares,p.due,p.confirmed,p.balance,p.excess,p.expenses,p.confirmed-p.expenses])}
+function frRenderGroup(){
+ $('frGroup').hidden=false;
+ const items=tpData.pools;
+ $('frGroupTable').innerHTML=items.length?'<div class="tablewrap tp-table fr-group-table"><table><thead><tr><th>Bolão</th><th>Situação</th><th>Cotas</th><th>Atribuído</th><th>Confirmado</th><th>A receber</th><th>Excedente</th><th>Despesas</th><th>Caixa registrado</th></tr></thead><tbody>'+items.map(p=>'<tr><td><button type="button" class="btn secondary" data-fr-pool="'+esc(mgId(p.id))+'">'+esc(p.name)+'</button></td><td><span class="fr-badge">'+esc(frPoolState(p.id))+'</span></td><td>'+tpNum(p.shares)+'</td><td>'+tpFmt(p.due)+'</td><td>'+tpFmt(p.confirmed)+'</td><td class="'+(p.balance?'fr-amount-pending':'')+'">'+tpFmt(p.balance)+'</td><td>'+tpFmt(p.excess)+'</td><td>'+tpFmt(p.expenses)+'</td><td>'+tpFmt(p.confirmed-p.expenses)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhum bolão publicado neste grupo.</div>';
+}
+function frSyncScope(){
+ const op=$('frScope').querySelector('option[value=payments]');op.hidden=op.disabled=!frCanFinance();
+ if(!frCanFinance()&&$('frScope').value==='payments')$('frScope').value='mine';
+ $('frStateField').hidden=$('frScope').value==='expenses';
+ if($('frStateField').hidden)$('frState').value='all';
+}
+function frParams(){
+ if(!frReady()||!tpActual())throw Error('Selecione um bolão sincronizado.');
+ const scope=$('frScope').value,from=$('frFrom').value||null,to=$('frTo').value||null;
+ if(!['mine','payments','expenses'].includes(scope)||scope==='payments'&&!frCanFinance())throw Error('Relatório não autorizado.');
+ if(from&&to&&from>to)throw Error('A data inicial deve ser anterior ou igual à data final.');
+ return {p_group:mgId(mgGroupId),p_pool:mgId(tpPoolId),p_scope:scope,p_from:from,p_to:to,p_status:scope==='expenses'?'all':$('frState').value};
+}
+const frScopeLabel=scope=>({mine:'Meus pagamentos',payments:'Pagamentos do grupo',expenses:'Despesas ativas'})[scope]||'Relatório';
+const frRowLabel=(r,q)=>q.p_scope==='expenses'?tpCategoryLabel(r.label):r.label;
+const frRowState=(r,q)=>q.p_scope==='expenses'?tpProofLabel(r.status):mgState(r.status);
+const frRowClass=r=>({confirmed:'fr-paid',submitted:'fr-review',rejected:'fr-pending'})[r.status]||'';
+function frTable(rows,q){
+ const expense=q.p_scope==='expenses';
+ return rows.length?'<div class="tablewrap tp-table fr-report-table fr-statement-table"><table><thead><tr><th>'+ (expense?'Data declarada':'Data do registro')+'</th><th>'+(expense?'Categoria / descrição':'Integrante')+'</th><th>'+(expense?'Comprovante':'Situação')+'</th>'+(!expense?'<th>Conferência</th>':'')+'<th>Valor</th></tr></thead><tbody>'+rows.map(r=>'<tr><td data-label="Data">'+esc(dateFmt(r.record_date))+'</td><td data-label="'+(expense?'Categoria':'Integrante')+'"><strong>'+esc(frRowLabel(r,q))+'</strong>'+(expense?'<div class="hint">'+esc(r.description)+'</div>':'')+'</td><td data-label="'+(expense?'Comprovante':'Situação')+'"><span class="fr-badge '+frRowClass(r)+'">'+esc(frRowState(r,q))+'</span></td>'+(!expense?'<td data-label="Conferência">'+esc(r.reviewed_at?new Date(r.reviewed_at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'—')+'</td>':'')+'<td data-label="Valor">'+tpFmt(r.amount_cents)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhum registro corresponde aos filtros.</div>';
+}
+function frValidResponse(d){
+ if(!d||!Number.isSafeInteger(d.total)||d.total<0||!Number.isSafeInteger(d.amount)||!Number.isSafeInteger(d.confirmed)||!Array.isArray(d.items)||d.items.some(r=>!Number.isSafeInteger(r.amount_cents)))throw Error('Resposta financeira inválida.');
+ return d;
+}
+function frRenderStatement(d,q){
+ $('frSummary').innerHTML=tpMetric('Registros do período',tpNum(d.total),'Todos os resultados dos filtros','file-text')+tpMetric(q.p_scope==='expenses'?'Despesas declaradas':'Total dos registros',tpFmt(d.amount),q.p_scope==='expenses'?'Despesas ativas':'Inclui situações selecionadas, não é arrecadação','wallet')+(q.p_scope!=='expenses'?tpMetric('Confirmado',tpFmt(d.confirmed),'Conferência manual','check-circle'):'');
+ $('frRows').innerHTML=frTable(d.items,q);
+ $('frStatus').textContent=q.p_scope==='expenses'?'Período pela data da despesa declarada.':'Período pela data de registro no aplicativo (horário de São Paulo), não pela data da transação bancária.';
+ $('frPage').textContent=d.total?'Página '+(Math.floor(frOffset/frPageSize)+1)+' de '+Math.ceil(d.total/frPageSize):'0 registros';
+ $('frPrev').hidden=frOffset===0;$('frNext').hidden=frOffset+frPageSize>=d.total;$('frCSV').hidden=$('frPrint').hidden=d.total===0;
+}
+async function frLoad(s,offset=0,query=null){
+ const gen=++frGeneration;let q=query;
+ frData=null;frQuery=null;frOffset=0;$('frSummary').replaceChildren();$('frRows').replaceChildren();$('frPage').textContent='';for(const id of ['frCSV','frPrint','frPrev','frNext'])$(id).hidden=true;
+ $('frStatus').textContent='Consultando relatório...';
+ try{
+  q=q||frParams();
+  const d=frValidResponse(await mgFetch(s,'/rest/v1/rpc/lab83_statement','POST',{...q,p_offset:offset,p_limit:frPageSize}));
+  mgRequireSession(s);
+  if(gen!==frGeneration||!frReady()||q.p_group!==mgGroupId||q.p_pool!==tpPoolId||q.p_scope==='payments'&&!frCanFinance())return;
+  frData=d;frQuery=q;frOffset=offset;frRenderStatement(d,q);
+ }catch(e){if(cloudSession===s&&gen===frGeneration)$('frStatus').textContent='Não foi possível consultar: '+e.message}
+}
+async function frActivate(s){
+ if(!frReady()){ $('frGroup').hidden=$('frCard').hidden=true;tpStatus('Dados sincronizados. Instale a migração 8.3 para habilitar os novos relatórios e a conciliação individual.');return}
+ frRenderGroup();if(!tpSelected()||!tpActual())return;
+ if(frKey!==frScopeKey()){frKey=frScopeKey();$('frScope').value=frCanFinance()?'payments':'mine';$('frState').value='all';$('frFrom').value=$('frTo').value='';$('frMemberSearch').value='';$('frMemberStatus').value='all';}
+ frSyncScope();$('frCard').hidden=false;frRenderRoster();await frLoad(s);
+}
+function frMemberState(m){return m.confirmed>m.due?'excess':m.confirmed>=m.due?'paid':m.submitted>0?'review':'pending'}
+const frMemberLabel=s=>({excess:'Excedente',paid:'Quitado',review:'Em conferência',pending:'Pendente'})[s];
+function frRenderRoster(){
+ if(!tpFinance()){$('tpParticipants').replaceChildren();return}
+ const a=tpData?.participants||[],search=$('frMemberSearch').value.trim().toLocaleLowerCase('pt-BR'),state=$('frMemberStatus').value;
+ const shown=a.filter(m=>(!search||String(m.nickname).toLocaleLowerCase('pt-BR').includes(search))&&(state==='all'||frMemberState(m)===state));
+ $('tpParticipants').innerHTML='<p class="hint">'+shown.length+' de '+a.length+' integrantes com cotas atribuídas.</p>'+(shown.length?'<div class="tablewrap tp-table fr-report-table"><table><thead><tr><th>Integrante</th><th>Cotas</th><th>Atribuído</th><th>Confirmado</th><th>Em conferência</th><th>Saldo</th><th>Situação</th></tr></thead><tbody>'+shown.map(m=>'<tr><td><strong>'+esc(m.nickname)+'</strong>'+(!m.active?' <small>(revogado)</small>':'')+'</td><td>'+tpNum(m.shares)+'</td><td>'+tpFmt(m.due)+'</td><td>'+tpFmt(m.confirmed)+'</td><td>'+tpFmt(m.submitted)+'</td><td>'+tpFmt(Math.max(0,m.due-m.confirmed))+'</td><td><span class="fr-badge fr-'+frMemberState(m)+'">'+frMemberLabel(frMemberState(m))+'</span>'+(m.confirmed>m.due?'<div class="hint">'+tpFmt(m.confirmed-m.due)+' excedente</div>':'')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhum integrante corresponde aos filtros.</div>');
+}
+// All text cells are protected against CSV spreadsheet formula injection; numeric values are typed explicitly.
+function frCSVCell(v){let s=typeof v==='number'?String(v).replace('.',','):String(v??'');if(typeof v!=='number'&&/^[\s\uFEFF]*[=+\-@\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
+function frCSVText(rows){return '\uFEFF'+rows.map(r=>r.map(frCSVCell).join(';')).join('\r\n')}
+function frSaveCSV(rows,name){
+ const url=URL.createObjectURL(new Blob([frCSVText(rows)],{type:'text/csv;charset=utf-8;'}));
+ const link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const frReal=c=>Number(c)/100;
+function frStatementCSV(d,q){
+ const expense=q.p_scope==='expenses';
+ return [[expense?'Data declarada':'Data do registro',expense?'Categoria':'Integrante',expense?'Descrição':'Data de conferência (SP)',expense?'Comprovante':'Situação','Valor (R$)'],...d.items.map(r=>[r.record_date,frRowLabel(r,q),expense?r.description:r.reviewed_at?new Date(r.reviewed_at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'',frRowState(r,q),frReal(r.amount_cents)])];
+}
+function frCanExport(q){return frReady()&&tpPoolId===q.p_pool&&mgGroupId===q.p_group&&(q.p_scope!=='payments'||frCanFinance())}
+async function frExport(s,format){
+ const q=frQuery;if(!q||!frData||!frCanExport(q))throw Error('Atualize o relatório antes de exportar.');
+ if(frData.total>frExportLimit)throw Error('Há mais de 1.000 registros. Refine o período ou situação para exportar.');
+ if(!confirm('Exportar '+frScopeLabel(q.p_scope).toLowerCase()+'? O arquivo contém informações privadas do grupo. Guarde-o em local seguro.'))return;
+ const gen=frGeneration,d=frValidResponse(await mgFetch(s,'/rest/v1/rpc/lab83_statement','POST',{...q,p_offset:0,p_limit:frExportLimit}));mgRequireSession(s);
+ if(gen!==frGeneration||!frCanExport(q))throw Error('O contexto foi alterado. Atualize o relatório.');
+ if(d.total>d.items.length)throw Error('O relatório excede 1.000 registros. Refine os filtros.');
+ if(format==='csv'){frSaveCSV(frStatementCSV(d,q),'MegaSena-extrato-'+q.p_scope+'.csv');$('frStatus').textContent='CSV gerado ('+d.items.length+' registros).';return}
+ let el=$('tpPrintReport');if(!el){el=document.createElement('div');el.id='tpPrintReport';document.body.append(el)}
+ el.innerHTML='<h1>'+esc(frScopeLabel(q.p_scope))+'</h1><p>'+esc(mgGroup().name)+' · '+esc(tpSelected().name)+' · '+esc(new Date().toLocaleString('pt-BR'))+'</p><p>Período: '+esc(q.p_from||'início')+' até '+esc(q.p_to||'presente')+' · Situação: '+esc(q.p_status==='all'?'Todas':mgState(q.p_status))+'</p><p>'+d.total+' registros · Total dos registros: '+tpFmt(d.amount)+(q.p_scope==='expenses'?'':' · Confirmado: '+tpFmt(d.confirmed))+'</p>'+frTable(d.items,q)+'<p>Relatório privado. Valores declarados ou conferidos manualmente. Não representa extrato bancário.</p>';
+ document.body.classList.add('tp-printing');window.print();
+}
+$('frGroupTable').onclick=e=>{const b=e.target.closest('[data-fr-pool]');if(!b||!frReady()||mgBusy)return;const id=b.dataset.frPool;if(!mgPools.some(p=>p.id===id&&!p.deleting_at))return;$('tpPool').value=id;$('tpPool').dispatchEvent(new Event('change'))};
+$('frGroupCSV').onclick=()=>{if(!frReady()||!confirm('Exportar resumo agregado privado dos bolões deste grupo?'))return;frSaveCSV([['Bolão','Situação','Jogos','Cotas','Atribuído (R$)','Confirmado (R$)','A receber (R$)','Excedente (R$)','Despesas (R$)','Caixa registrado (R$)'],...frGroupRows().map(r=>r.map((v,i)=>i>=4?frReal(v):v))],'MegaSena-consolidacao.csv')};
+$('frScope').onchange=()=>{frSyncScope();void tpAction(s=>frLoad(s))};$('frApply').onclick=()=>tpAction(s=>frLoad(s));
+$('frPrev').onclick=()=>{if(frQuery&&frOffset>=frPageSize)void tpAction(s=>frLoad(s,Math.max(0,frOffset-frPageSize),frQuery))};
+$('frNext').onclick=()=>{if(frQuery&&frData&&frOffset+frPageSize<frData.total)void tpAction(s=>frLoad(s,frOffset+frPageSize,frQuery))};
+for(const field of ['frFrom','frTo','frState'])$(field).onchange=()=>{frGeneration++;frData=null;frQuery=null;$('frSummary').replaceChildren();$('frRows').replaceChildren();$('frPage').textContent='';for(const id of ['frCSV','frPrint','frPrev','frNext'])$(id).hidden=true;$('frStatus').textContent='Filtros alterados. Clique em Aplicar filtros.'};
+$('frCSV').onclick=()=>tpAction(s=>frExport(s,'csv'));$('frPrint').onclick=()=>tpAction(s=>frExport(s,'print'));
+$('frMemberSearch').oninput=$('frMemberStatus').onchange=frRenderRoster;
+window.frInitialized=true;frReset();
 </script>
 <script>'use strict';
 let lcState=null,lcBackupDone=false;
@@ -7896,7 +8069,7 @@ function opsNotice(label,desc,pane,info=false){
 function opsSafe(data){
  if(!data||!data.group||!Array.isArray(data.pools)||typeof data.can_finance!=='boolean')throw Error('Resposta do portal inválida.');
  for(const x of [data.group,...data.pools,...(data.my?[data.my]:[])]){
-  for(const k of ['due','confirmed','submitted','expenses'])if(x[k]!==undefined&&(!Number.isSafeInteger(Number(x[k]))||Number(x[k])<0))throw Error('Total financeiro inválido.');
+  for(const k of ['due','confirmed','submitted','expenses','balance','excess','credited'])if(x[k]!==undefined&&(!Number.isSafeInteger(Number(x[k]))||Number(x[k])<0))throw Error('Total financeiro inválido.');
  }
  return data;
 }
@@ -7924,7 +8097,7 @@ function opsRender(){
  const notices=[];
  if(manages){const pending=mgInvites.filter(i=>!i.used_at&&!i.revoked_at&&new Date(i.expires_at)>new Date());if(pending.length)notices.push(opsNotice(pending.length+' convite(s) aguardando cadastro','Convites válidos ainda não utilizados.','members'))}
  if(finance&&g&&Number(g.submitted)>0)notices.push(opsNotice('Pagamentos em conferência',opsMoney(g.submitted)+' registrados e ainda não confirmados no grupo.','finance'));
- if(finance&&p&&p.due>p.confirmed)notices.push(opsNotice('Saldo a receber neste bolão',opsMoney(Math.max(0,p.due-p.confirmed))+' ainda não confirmado.','finance'));
+ if(finance&&p&&(p.balance??Math.max(0,p.due-p.confirmed))>0)notices.push(opsNotice('Saldo a receber neste bolão',opsMoney(p.balance??Math.max(0,p.due-p.confirmed))+' ainda não confirmado.','finance'));
  if(me&&me.due>me.confirmed)notices.push(opsNotice('Meu pagamento pendente',opsMoney(Math.max(0,me.due-me.confirmed))+' de saldo registrado.','finance'));
  if(me&&me.submitted>0)notices.push(opsNotice('Meu comprovante em conferência',opsMoney(me.submitted)+' aguardando conferência manual.','finance'));
  if(me&&me.due>0&&me.confirmed>=me.due)notices.push(opsNotice('Minhas cotas confirmadas','Valor atribuído integralmente confirmado.','finance',true));
@@ -7938,7 +8111,7 @@ function opsRender(){
   if(finance&&p&&p.expense_count>p.expense_proof_count)notices.push(opsNotice('Despesas sem comprovante',String(p.expense_count-p.expense_proof_count)+' registro(s) sem arquivo privado armazenado.','transparency'));
   const steps=[opsStep('Criação e publicação',pool.games.length+' jogo(s) publicados no grupo.','done','pools'),
    opsStep(finance?'Cotas atribuídas':'Minhas cotas',p?(finance?p.shares>0?intFmt(p.shares)+' cotas atribuídas.':'Nenhuma cota atribuída.':me?intFmt(me.shares)+' cota(s) atribuída(s) à sua conta.':'Nenhuma cota atribuída à sua conta.'):'Dados financeiros indisponíveis.',p?(finance?p.shares>0:!!me)?'done':'pending':'info','finance'),
-   opsStep('Conferência financeira',p?(finance?(p.due>0&&p.confirmed>=p.due&&Number(p.submitted)===0?'Total atribuído confirmado.':opsMoney(p.confirmed)+' confirmado de '+opsMoney(p.due)+'.'):me?opsMoney(me.confirmed)+' confirmado de '+opsMoney(me.due)+'.':'Não há cotas atribuídas.'):'Não verificada.',p&&(finance?p.due>0&&p.confirmed>=p.due&&Number(p.submitted)===0:me&&me.confirmed>=me.due)?'done':p?'pending':'info','finance'),
+   opsStep('Conferência financeira',p?(finance?(p.due>0&&(p.balance??Math.max(0,p.due-p.confirmed))===0&&Number(p.submitted)===0?'Total atribuído confirmado.':opsMoney(p.confirmed)+' confirmado de '+opsMoney(p.due)+'.'):me?opsMoney(me.confirmed)+' confirmado de '+opsMoney(me.due)+'.':'Não há cotas atribuídas.'):'Não verificada.',p&&(finance?p.due>0&&(p.balance??Math.max(0,p.due-p.confirmed))===0&&Number(p.submitted)===0:me&&me.confirmed>=me.due)?'done':p?'pending':'info','finance'),
    opsStep('Comprovantes das despesas',data?(realProof||proofs?'Existe comprovante de aposta declarado.':p?.expense_proof_count?intFmt(p.expense_proof_count)+' comprovante(s) de despesas; confira a categoria.':'Nenhum comprovante de aposta registrado.'): 'Não verificado.',realProof||proofs?'done':data?'pending':'info','transparency'),
    opsStep('Conferência do resultado',result?'Resultado disponível na base.':'Aguardando resultado registrado.',result?'done':'pending','pools'),
    opsStep('Prestação de contas e encerramento','Confira despesas, pagamentos e premiações; arquivar o grupo preserva o histórico.','info','transparency')];
@@ -7946,7 +8119,7 @@ function opsRender(){
  }else opsHTML('opsWorkflow',opsEmpty('Nenhum bolão selecionado.')+(publishes?opsButton('publish','Abrir criação de bolão','plus-circle'):''));
  $('opsNoticeCount').textContent=String(notices.length);opsHTML('opsNotices',notices.length?notices.join(''):opsEmpty(opsError?'Dados parciais. Atualize para consultar pendências.':'Nenhuma pendência identificada nos dados carregados.'));
  if(g){
-  const progress=g.due>0?Math.max(0,Math.min(100,g.confirmed/g.due*100)):0;
+  const progress=g.due>0?Math.max(0,Math.min(100,(g.credited??g.confirmed)/g.due*100)):0;
   opsHTML('opsFinance','<div class="ops-finance-grid">'+opsMini('Total atribuído',opsMoney(g.due))+opsMini('Confirmado',opsMoney(g.confirmed))+opsMini('Despesas declaradas',opsMoney(g.expenses))+opsMini('Saldo de caixa registrado',opsMoney(g.confirmed-g.expenses),g.confirmed<g.expenses)+'</div><div class="ops-progress" role="progressbar" aria-label="Progresso da arrecadação" aria-valuenow="'+Math.round(progress)+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+progress+'%"></span></div><p class="hint">'+(g.due>0?progress.toLocaleString('pt-BR',{maximumFractionDigits:1})+'% do total atribuído confirmado.':'Sem cotas atribuídas.')+'</p>');
  }else opsHTML('opsFinance',opsEmpty('Dados financeiros indisponíveis. Atualize o painel.'));
  opsHTML('opsMine',me?'<div class="ops-finance-grid">'+opsMini('Cotas',intFmt(me.shares))+opsMini('Atribuído',opsMoney(me.due))+opsMini('Confirmado',opsMoney(me.confirmed))+opsMini('Saldo',opsMoney(Math.max(0,me.due-me.confirmed)))+'</div>':opsEmpty(data&&pool?'Nenhuma cota atribuída à sua conta.':'Selecione um bolão e sincronize.'));
@@ -7960,7 +8133,7 @@ async function opsLoad(s){
  if(!group){opsRender();return}
  $('opsSync').textContent='Consultando dados autorizados…';
  try{
-  const d=opsSafe(await tpRPC(s,'transparency',{p_group:mgId(group),p_pool:pool?mgId(pool):null}));
+  const d=opsSafe(await tpSummaryRPC(s,{p_group:mgId(group),p_pool:pool?mgId(pool):null}));
   mgRequireSession(s);if(nonce!==opsVersion||group!==mgGroupId||pool!==(mgPools.some(p=>p.id===mgPoolId&&!p.deleting_at)?mgPoolId:null))return;
   opsData=d;opsStamp=new Date();opsReady=true;
  }catch(e){if(nonce!==opsVersion||cloudSession!==s||group!==mgGroupId)return;opsError='Consulta financeira indisponível. Atualize o painel.'}
@@ -7988,7 +8161,7 @@ $('opsMail').onclick=()=>{if(multiCanPage('platformadmin'))setPage('platformadmi
 $('opsAccess').onclick=()=>{if(multiCanPage('access'))setPage('access')};
 $('opsBackup').onclick=()=>{if(multiCanPage('mygames')){setPage('mygames');$('backupBtn').click()}};
 $('opsLifecycle').onclick=()=>{if(mgOwner())opsGo('lifecycle')};
-$('opsExport').onclick=()=>{if(!opsReady||!opsData?.group||!cloudSession||!mgGroup())return;const g=opsData.group;const rows=[['Indicador','Valor em centavos'],['Total atribuído',g.due],['Confirmado',g.confirmed],['Em conferência',g.submitted],['Despesas declaradas',g.expenses],['Saldo de caixa registrado',g.confirmed-g.expenses]];download('megasena-resumo-financeiro.csv',rows.map(r=>r.join(';')).join('\n'))};
+$('opsExport').onclick=()=>{if(!opsReady||!opsData?.group||!cloudSession||!mgGroup())return;const g=opsData.group;const rows=[['Indicador','Valor em centavos'],['Total atribuído',g.due],['Confirmado',g.confirmed],['Em conferência',g.submitted],['Saldo a receber',g.balance??Math.max(0,g.due-g.confirmed)],['Excedentes',g.excess??0],['Despesas declaradas',g.expenses],['Saldo de caixa registrado',g.confirmed-g.expenses]];download('megasena-resumo-financeiro.csv',rows.map(r=>r.join(';')).join('\n'))};
 window.addEventListener('online',()=>{if(opsActive())opsHealth()});window.addEventListener('offline',()=>{if(opsActive())opsHealth()});
 </script>
 <script>'use strict';

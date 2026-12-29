@@ -119,3 +119,7 @@ VERSÃO 6.0 EXPERT - 28/12/2026
 8.1.0 — Rascunhos privados, publicação idempotente, filtros e ciclo de vida de bolões, renomear, duplicar jogos em rascunho, encerramento e arquivo sem excluir dados.
 
 8.2.0 — Central privada de notificações por grupo, filtros e leitura individual/em massa, avisos de pagamento, resultado e ciclo; acompanhamento por permissão e lembretes internos.
+
+8.3.0
+- Portal da Transparência: conciliação por cota, saldo pendente sem compensação indevida, excedentes separados, visão consolidada dos bolões e extratos filtráveis.
+- Relatórios CSV e impressão; dados individuais restritos ao titular e à gestão financeira autorizada.

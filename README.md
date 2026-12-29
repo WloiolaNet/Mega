@@ -1,5 +1,6 @@
-# MegaSena Lab 8.2.0
+# MegaSena Lab 8.3.0
 
+- [Relatórios financeiros e conciliação](README_8_3.md) — saldos individuais, visão consolidada e extratos com exportação.
 - [Central de notificações](README_8_2.md) — histórico privado, filtros, leitura e lembretes internos.
 
 - [Novidades da versão 7.7.8](README_7_7_8.md) — critérios auditáveis de geração e comparação cronológica.

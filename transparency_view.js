@@ -3,6 +3,10 @@
 let tpGroupId='',tpPoolId='',tpData=null,tpPrivate=[],tpSession=null;
 let tpDraftPool='',tpAmountDirty=false,tpDescDirty=false,tpPriceDirty=false,tpPriceOrigin='';
 const tpRPC=(s,name,body)=>mgFetch(s,'/rest/v1/rpc/lab76_'+name,'POST',body);
+async function tpSummaryRPC(s,args){
+ try{return await mgFetch(s,'/rest/v1/rpc/lab83_transparency','POST',args)}
+ catch(e){mgRequireSession(s);if(!String(e.message).includes('HTTP 404'))throw e;return tpRPC(s,'transparency',args)}
+}
 const tpStatus=t=>status5('tpStatus',t);
 const tpFmt=c=>mgMoney(Number(c||0));
 const tpNum=v=>intFmt(Number(v||0));
@@ -48,6 +52,7 @@ function tpUpdateExpenseDraft(force=false){
  }
 }
 function tpReset(){
+ if(window.frInitialized)frReset();
  tpGroupId='';tpPoolId='';tpSession=null;tpData=null;tpPrivate=[];tpDraftPool='';tpPriceDirty=false;tpPriceOrigin='';
  if(!$('tpPane'))return;
  $('tpPool').innerHTML='<option value="">Selecione um bolão</option>';
@@ -68,8 +73,8 @@ async function tpGroupLoaded(s){
  if($('mgTabTransparency').getAttribute('aria-selected')==='true')await tpLoad(s);
 }
 function tpMetric(label,val,detail='',ico='wallet',negative=false){return '<div class="tp-metric'+(negative?' tp-negative':'')+'"><span class="tp-metric-label"><span data-icon="'+esc(ico)+'" aria-hidden="true"></span>'+esc(label)+'</span><strong>'+esc(val)+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div>'}
-function tpMetricGroup(g){return tpMetric('Arrecadado confirmado',tpFmt(g.confirmed),'Conferência manual','wallet')+tpMetric('Total atribuído',tpFmt(g.due),'Cotas atribuídas','users-round')+tpMetric('Saldo a arrecadar',tpFmt(Math.max(0,g.due-g.confirmed)),tpFmt(g.submitted)+' em conferência','clock')+tpMetric('Custo estimado',g.missing_price?'Parcial · '+tpFmt(g.known_estimated_cost):tpFmt(g.known_estimated_cost),g.missing_price?g.missing_price+' bolão(ões) sem referência':'Combinações nominais','calculator')+tpMetric('Despesas declaradas',tpFmt(g.expenses),'Registros ativos','receipt')+tpMetric('Saldo de caixa registrado',tpFmt(g.confirmed-g.expenses),g.pools+' bolão(ões) · '+tpNum(g.games)+' jogos','chart-bar',g.confirmed<g.expenses)}
-function tpMetricPool(p){return tpMetric('Arrecadado confirmado',tpFmt(p.confirmed),'Pagamentos conferidos manualmente','wallet')+tpMetric('Total atribuído',tpFmt(p.due),tpNum(p.shares)+' cotas atribuídas','users-round')+tpMetric('Saldo a arrecadar',tpFmt(Math.max(0,p.due-p.confirmed)),tpFmt(p.submitted)+' em conferência','clock')+tpMetric('Custo estimado',p.estimated_cost===null?'Não configurado':tpFmt(p.estimated_cost),tpNum(p.combinations)+' combinações nominais','calculator')+tpMetric('Despesas declaradas',tpFmt(p.expenses),tpNum(p.expense_proof_count)+' com comprovante de '+tpNum(p.expense_count),'receipt')+tpMetric('Saldo de caixa registrado',tpFmt(p.confirmed-p.expenses),'Arrecadação confirmada menos despesas','chart-bar',p.confirmed<p.expenses)}
+function tpMetricGroup(g){return tpMetric('Arrecadado confirmado',tpFmt(g.confirmed),'Conferência manual','wallet')+tpMetric('Total atribuído',tpFmt(g.due),'Cotas atribuídas','users-round')+tpMetric('Saldo a arrecadar',tpFmt(g.balance??Math.max(0,g.due-g.confirmed)),tpFmt(g.submitted)+' em conferência','clock')+tpMetric('Custo estimado',g.missing_price?'Parcial · '+tpFmt(g.known_estimated_cost):tpFmt(g.known_estimated_cost),g.missing_price?g.missing_price+' bolão(ões) sem referência':'Combinações nominais','calculator')+tpMetric('Despesas declaradas',tpFmt(g.expenses),'Registros ativos','receipt')+tpMetric('Saldo de caixa registrado',tpFmt(g.confirmed-g.expenses),g.pools+' bolão(ões) · '+tpNum(g.games)+' jogos','chart-bar',g.confirmed<g.expenses)+(g.excess>0?tpMetric('Excedentes confirmados',tpFmt(g.excess),'Não compensam pendências de outros integrantes','wallet'): '')}
+function tpMetricPool(p){return tpMetric('Arrecadado confirmado',tpFmt(p.confirmed),'Pagamentos conferidos manualmente','wallet')+tpMetric('Total atribuído',tpFmt(p.due),tpNum(p.shares)+' cotas atribuídas','users-round')+tpMetric('Saldo a arrecadar',tpFmt(p.balance??Math.max(0,p.due-p.confirmed)),tpFmt(p.submitted)+' em conferência','clock')+tpMetric('Custo estimado',p.estimated_cost===null?'Não configurado':tpFmt(p.estimated_cost),tpNum(p.combinations)+' combinações nominais','calculator')+tpMetric('Despesas declaradas',tpFmt(p.expenses),tpNum(p.expense_proof_count)+' com comprovante de '+tpNum(p.expense_count),'receipt')+tpMetric('Saldo de caixa registrado',tpFmt(p.confirmed-p.expenses),'Arrecadação confirmada menos despesas','chart-bar',p.confirmed<p.expenses)+(p.excess>0?tpMetric('Excedentes confirmados',tpFmt(p.excess),'Separados do saldo a arrecadar','wallet'): '')}
 function tpCostHTML(p,actual,print=false,previewPrice=null){
  const price=previewPrice??p.reference_price_cents,provisional=previewPrice!==null&&previewPrice!==p.reference_price_cents;
  if(!actual||!Lab5.safeGames(actual.games))return '<div class="empty">Jogos indisponíveis.</div>';
@@ -89,7 +94,7 @@ function tpRender(){
  if(!p||!actual){tpStatus('Selecione um bolão para consultar o detalhamento.');return}
  $('tpPoolTitle').textContent=p.name;$('tpPoolSub').textContent=(p.kind==='virada'?'Mega da Virada '+p.target:'Concurso '+p.target)+' · '+p.games+' jogo(s) · '+tpNum(p.combinations)+' combinações simples';
  $('tpPoolMetrics').innerHTML=tpMetricPool(p);
- const progress=p.due>0?Math.max(0,Math.min(100,100*p.confirmed/p.due)):0;
+ const progress=p.due>0?Math.max(0,Math.min(100,100*(p.credited??p.confirmed)/p.due)):0;
  $('tpProgress').innerHTML='<div class="tp-progress"><div class="tp-progress-head"><span>Progresso da arrecadação</span><strong>'+(p.due>0?progress.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'Sem cotas atribuídas')+'</strong></div><div class="tp-progress-track"><span style="width:'+progress+'%"></span></div><p class="hint">'+p.paid_members+' de '+p.allocated_members+' integrantes com o valor atribuído integralmente confirmado.</p></div>';
  const different=tpDraftPool!==p.id;
  if(different){tpDraftPool=p.id;tpClearExpenseDraft();tpPriceDirty=false;$('tpPriceSource').hidden=true;}
@@ -106,6 +111,7 @@ function tpRender(){
  if(tpFinance()){
   const a=tpData.participants||[];
   $('tpParticipants').innerHTML=a.length?'<div class="tablewrap tp-table"><table><thead><tr><th>Integrante</th><th>Cotas</th><th>Atribuído</th><th>Confirmado</th><th>Em conferência</th><th>Saldo</th></tr></thead><tbody>'+a.map(m=>'<tr><td><strong>'+esc(m.nickname)+'</strong>'+(!m.active?' <span class="hint">(acesso revogado)</span>':'')+'</td><td>'+tpNum(m.shares)+'</td><td>'+tpFmt(m.due)+'</td><td>'+tpFmt(m.confirmed)+'</td><td>'+tpFmt(m.submitted)+'</td><td>'+tpFmt(Math.max(0,m.due-m.confirmed))+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhuma cota atribuída neste bolão.</div>';
+  if(window.frInitialized)frRenderRoster();
   tpRenderAdmin();
 
  }
@@ -114,10 +120,11 @@ function tpRender(){
 async function tpLoad(s){
  const group=mgGroupId,pool=tpPoolId;mgRequireSession(s);
  if(!group)return;
+ if(window.frInitialized)frInvalidate();
  tpData=null;tpPrivate=[];$('tpContent').hidden=true;$('tpParticipants').replaceChildren();$('tpExpenseAdmin').replaceChildren();$('tpPrintReport')?.replaceChildren();document.body.classList.remove('tp-printing');$('tpGroupMetrics').innerHTML='<div class="empty">Sincronizando...</div>';
  tpStatus('Consultando prestação de contas...');
  try{
-  const data=await tpRPC(s,'transparency',{p_group:mgId(group),p_pool:pool?mgId(pool):null});mgRequireSession(s);
+  const data=await tpSummaryRPC(s,{p_group:mgId(group),p_pool:pool?mgId(pool):null});mgRequireSession(s);
   if(mgGroupId!==group||tpPoolId!==pool)return;
   if(!data||typeof data.can_finance!=='boolean'||!data.group||!Array.isArray(data.pools)||!Array.isArray(data.expense_list)||!Array.isArray(data.participants))throw Error('Resposta do portal inválida.');
   tpData=data;
@@ -125,8 +132,9 @@ async function tpLoad(s){
    const priv=await tpRPC(s,'expenses_private',{p_pool:pool});mgRequireSession(s);if(mgGroupId!==group||tpPoolId!==pool)return;
    if(!Array.isArray(priv))throw Error('Registros financeiros indisponíveis.');tpPrivate=priv;
   }
-  tpRender();if(window.awLedgerInitialized)void awLoad(s);
- }catch(e){if(cloudSession===s&&mgGroupId===group&&tpPoolId===pool){tpData=null;tpPrivate=[];$('tpContent').hidden=true;$('tpGroupMetrics').innerHTML='<div class="empty">Não foi possível consultar a prestação de contas.</div>';tpStatus(e.message)}}
+  tpRender();if(window.frInitialized)await frActivate(s);if(window.awLedgerInitialized)void awLoad(s);
+ }catch(e){if(cloudSession===s&&mgGroupId===group&&tpPoolId===pool){if(window.frInitialized)frInvalidate();
+ tpData=null;tpPrivate=[];$('tpContent').hidden=true;$('tpGroupMetrics').innerHTML='<div class="empty">Não foi possível consultar a prestação de contas.</div>';tpStatus(e.message)}}
 }
 function tpAction(fn){return mgAct(async s=>{try{await fn(s)}catch(e){if(cloudSession===s)tpStatus(e.message)}})}
 function tpCheckFinance(){if(!tpWritable()||!tpActual())throw Error('Operação financeira não autorizada. Atualize o portal.');return tpPoolId}
@@ -196,7 +204,7 @@ $('tpRefresh').onclick=()=>tpAction(async s=>{await mgLoadGroup(s)});
 document.addEventListener('mega-group-pane',e=>{if(e.detail==='transparency'&&cloudSession&&mgGroupId){tpPopulate();void tpAction(s=>tpLoad(s))}});
 function tpReportText(){
  const p=tpSelected();if(!p||!tpActual()||!mgGroup())throw Error('Selecione um bolão sincronizado.');
- return 'Portal da Transparência · '+mgGroup().name+'\n'+p.name+'\nJogos: '+tpNum(p.games)+' · combinações: '+tpNum(p.combinations)+'\nArrecadado confirmado: '+tpFmt(p.confirmed)+'\nTotal atribuído: '+tpFmt(p.due)+'\nEm conferência: '+tpFmt(p.submitted)+'\nCusto estimado: '+(p.estimated_cost===null?'Não configurado':tpFmt(p.estimated_cost))+'\nDespesas declaradas: '+tpFmt(p.expenses)+'\nSaldo de caixa registrado: '+tpFmt(p.confirmed-p.expenses)+(window.awLedgerInitialized?awPublicSummaryText():'')+'\nValores declarados, sem validação bancária.\nhttps://wloiolanet.github.io/Mega/#grupo='+mgId(mgGroupId)+'&bolao='+mgId(p.id);
+ return 'Portal da Transparência · '+mgGroup().name+'\n'+p.name+'\nJogos: '+tpNum(p.games)+' · combinações: '+tpNum(p.combinations)+'\nArrecadado confirmado: '+tpFmt(p.confirmed)+'\nTotal atribuído: '+tpFmt(p.due)+'\nSaldo a arrecadar: '+tpFmt(p.balance??Math.max(0,p.due-p.confirmed))+(p.excess>0?'\nExcedentes: '+tpFmt(p.excess):'')+'\nEm conferência: '+tpFmt(p.submitted)+'\nCusto estimado: '+(p.estimated_cost===null?'Não configurado':tpFmt(p.estimated_cost))+'\nDespesas declaradas: '+tpFmt(p.expenses)+'\nSaldo de caixa registrado: '+tpFmt(p.confirmed-p.expenses)+(window.awLedgerInitialized?awPublicSummaryText():'')+'\nValores declarados, sem validação bancária.\nhttps://wloiolanet.github.io/Mega/#grupo='+mgId(mgGroupId)+'&bolao='+mgId(p.id);
 }
 $('tpCopy').onclick=async()=>{try{if(!confirm('Copiar resumo financeiro agregado? Compartilhe somente com integrantes autorizados.'))return;await navigator.clipboard.writeText(tpReportText());tpStatus('Resumo copiado.')}catch(e){tpStatus('Não foi possível copiar o resumo: '+e.message)}};
 $('tpWhatsApp').onclick=()=>{try{if(!confirm('Abrir o WhatsApp com o resumo agregado? Envie somente ao seu grupo autorizado.'))return;window.open('https://wa.me/?text='+encodeURIComponent(tpReportText()),'_blank','noopener,noreferrer')}catch(e){tpStatus(e.message)}};

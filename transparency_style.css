@@ -25,3 +25,29 @@
 #tpPriceSource{margin:0 0 14px}
 #tpBudgetNotice{margin-top:14px}
 @media(max-width:600px){.tp-expense-suggestion{flex-direction:column;align-items:stretch}.tp-expense-suggestion button{width:100%}.tp-private{white-space:normal}}
+
+/* 8.3: financial reporting, in the existing green design system. */
+.fr-group{margin-top:22px;padding-top:19px;border-top:1px solid #e1e9e4;min-width:0}
+.fr-section-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:13px}
+.fr-section-head h3{font-size:17px;margin:0!important}.fr-section-head p{margin:4px 0 0}
+.fr-group-table table{min-width:760px}.fr-group-table button{font-size:13px;text-align:left;white-space:normal}
+.fr-filter{display:grid;grid-template-columns:minmax(160px,1.5fr) repeat(3,minmax(110px,1fr)) auto;gap:10px;align-items:end;padding:14px;border:1px solid #e1ebe5;background:#f5f9f7;border-radius:12px}
+.fr-filter .field,.fr-roster-filter .field{min-width:0;margin:0}.fr-filter input,.fr-filter select,.fr-roster-filter input,.fr-roster-filter select{width:100%;min-width:0}
+.fr-summary{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.fr-summary .tp-metric{flex:1 1 155px;padding:12px}.fr-summary .tp-metric strong{font-size:21px}
+.fr-footer,.fr-pagination,.fr-export{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fr-footer{justify-content:space-between;margin-top:14px}
+.fr-pagination .btn{min-height:38px;padding:8px 11px}.fr-roster-filter{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px}
+.fr-badge{display:inline-flex;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:650;white-space:nowrap;background:#eff4f1;color:#476258}
+.fr-badge.fr-paid{background:#e0f4e8;color:#126045}.fr-badge.fr-pending,.fr-badge.fr-review{background:#fff4db;color:#785711}.fr-badge.fr-excess{background:#e7eefc;color:#28578b}.fr-amount-pending{color:#916017;font-weight:700}
+.fr-report-table table{min-width:620px}.fr-report-table td{white-space:normal}.fr-report-table td:last-child{white-space:nowrap}.fr-context{font-size:12px;color:#526d62}
+#frGroup[hidden],#frCard[hidden]{display:none!important}
+@media(max-width:1150px){.fr-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.fr-filter button{width:100%}}
+@media(max-width:600px){.fr-section-head{flex-direction:column;align-items:stretch}.fr-filter,.fr-roster-filter{grid-template-columns:1fr}.fr-footer,.fr-export{width:100%}.fr-export button{flex:1 1 150px}.fr-summary .tp-metric{flex-basis:125px}.fr-group-table table{min-width:720px}}
+@media screen and (max-width:600px){
+ .fr-statement-table table,.fr-statement-table tbody,.fr-statement-table tr,.fr-statement-table td{display:block;width:100%;min-width:0}
+ .fr-statement-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .fr-statement-table tr{padding:9px 11px;margin-bottom:8px;border:1px solid #dce9e2;border-radius:12px;background:#f9fcfa}
+ .fr-statement-table td{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;justify-content:space-between;border:0!important;text-align:left!important}
+ .fr-statement-table td:before{content:attr(data-label);font-weight:700;font-size:12px;color:#476258}
+ .fr-statement-table td .hint{width:100%;text-align:left}
+}

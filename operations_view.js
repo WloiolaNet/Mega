@@ -33,7 +33,7 @@ function opsNotice(label,desc,pane,info=false){
 function opsSafe(data){
  if(!data||!data.group||!Array.isArray(data.pools)||typeof data.can_finance!=='boolean')throw Error('Resposta do portal inválida.');
  for(const x of [data.group,...data.pools,...(data.my?[data.my]:[])]){
-  for(const k of ['due','confirmed','submitted','expenses'])if(x[k]!==undefined&&(!Number.isSafeInteger(Number(x[k]))||Number(x[k])<0))throw Error('Total financeiro inválido.');
+  for(const k of ['due','confirmed','submitted','expenses','balance','excess','credited'])if(x[k]!==undefined&&(!Number.isSafeInteger(Number(x[k]))||Number(x[k])<0))throw Error('Total financeiro inválido.');
  }
  return data;
 }
@@ -61,7 +61,7 @@ function opsRender(){
  const notices=[];
  if(manages){const pending=mgInvites.filter(i=>!i.used_at&&!i.revoked_at&&new Date(i.expires_at)>new Date());if(pending.length)notices.push(opsNotice(pending.length+' convite(s) aguardando cadastro','Convites válidos ainda não utilizados.','members'))}
  if(finance&&g&&Number(g.submitted)>0)notices.push(opsNotice('Pagamentos em conferência',opsMoney(g.submitted)+' registrados e ainda não confirmados no grupo.','finance'));
- if(finance&&p&&p.due>p.confirmed)notices.push(opsNotice('Saldo a receber neste bolão',opsMoney(Math.max(0,p.due-p.confirmed))+' ainda não confirmado.','finance'));
+ if(finance&&p&&(p.balance??Math.max(0,p.due-p.confirmed))>0)notices.push(opsNotice('Saldo a receber neste bolão',opsMoney(p.balance??Math.max(0,p.due-p.confirmed))+' ainda não confirmado.','finance'));
  if(me&&me.due>me.confirmed)notices.push(opsNotice('Meu pagamento pendente',opsMoney(Math.max(0,me.due-me.confirmed))+' de saldo registrado.','finance'));
  if(me&&me.submitted>0)notices.push(opsNotice('Meu comprovante em conferência',opsMoney(me.submitted)+' aguardando conferência manual.','finance'));
  if(me&&me.due>0&&me.confirmed>=me.due)notices.push(opsNotice('Minhas cotas confirmadas','Valor atribuído integralmente confirmado.','finance',true));
@@ -75,7 +75,7 @@ function opsRender(){
   if(finance&&p&&p.expense_count>p.expense_proof_count)notices.push(opsNotice('Despesas sem comprovante',String(p.expense_count-p.expense_proof_count)+' registro(s) sem arquivo privado armazenado.','transparency'));
   const steps=[opsStep('Criação e publicação',pool.games.length+' jogo(s) publicados no grupo.','done','pools'),
    opsStep(finance?'Cotas atribuídas':'Minhas cotas',p?(finance?p.shares>0?intFmt(p.shares)+' cotas atribuídas.':'Nenhuma cota atribuída.':me?intFmt(me.shares)+' cota(s) atribuída(s) à sua conta.':'Nenhuma cota atribuída à sua conta.'):'Dados financeiros indisponíveis.',p?(finance?p.shares>0:!!me)?'done':'pending':'info','finance'),
-   opsStep('Conferência financeira',p?(finance?(p.due>0&&p.confirmed>=p.due&&Number(p.submitted)===0?'Total atribuído confirmado.':opsMoney(p.confirmed)+' confirmado de '+opsMoney(p.due)+'.'):me?opsMoney(me.confirmed)+' confirmado de '+opsMoney(me.due)+'.':'Não há cotas atribuídas.'):'Não verificada.',p&&(finance?p.due>0&&p.confirmed>=p.due&&Number(p.submitted)===0:me&&me.confirmed>=me.due)?'done':p?'pending':'info','finance'),
+   opsStep('Conferência financeira',p?(finance?(p.due>0&&(p.balance??Math.max(0,p.due-p.confirmed))===0&&Number(p.submitted)===0?'Total atribuído confirmado.':opsMoney(p.confirmed)+' confirmado de '+opsMoney(p.due)+'.'):me?opsMoney(me.confirmed)+' confirmado de '+opsMoney(me.due)+'.':'Não há cotas atribuídas.'):'Não verificada.',p&&(finance?p.due>0&&(p.balance??Math.max(0,p.due-p.confirmed))===0&&Number(p.submitted)===0:me&&me.confirmed>=me.due)?'done':p?'pending':'info','finance'),
    opsStep('Comprovantes das despesas',data?(realProof||proofs?'Existe comprovante de aposta declarado.':p?.expense_proof_count?intFmt(p.expense_proof_count)+' comprovante(s) de despesas; confira a categoria.':'Nenhum comprovante de aposta registrado.'): 'Não verificado.',realProof||proofs?'done':data?'pending':'info','transparency'),
    opsStep('Conferência do resultado',result?'Resultado disponível na base.':'Aguardando resultado registrado.',result?'done':'pending','pools'),
    opsStep('Prestação de contas e encerramento','Confira despesas, pagamentos e premiações; arquivar o grupo preserva o histórico.','info','transparency')];
@@ -83,7 +83,7 @@ function opsRender(){
  }else opsHTML('opsWorkflow',opsEmpty('Nenhum bolão selecionado.')+(publishes?opsButton('publish','Abrir criação de bolão','plus-circle'):''));
  $('opsNoticeCount').textContent=String(notices.length);opsHTML('opsNotices',notices.length?notices.join(''):opsEmpty(opsError?'Dados parciais. Atualize para consultar pendências.':'Nenhuma pendência identificada nos dados carregados.'));
  if(g){
-  const progress=g.due>0?Math.max(0,Math.min(100,g.confirmed/g.due*100)):0;
+  const progress=g.due>0?Math.max(0,Math.min(100,(g.credited??g.confirmed)/g.due*100)):0;
   opsHTML('opsFinance','<div class="ops-finance-grid">'+opsMini('Total atribuído',opsMoney(g.due))+opsMini('Confirmado',opsMoney(g.confirmed))+opsMini('Despesas declaradas',opsMoney(g.expenses))+opsMini('Saldo de caixa registrado',opsMoney(g.confirmed-g.expenses),g.confirmed<g.expenses)+'</div><div class="ops-progress" role="progressbar" aria-label="Progresso da arrecadação" aria-valuenow="'+Math.round(progress)+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+progress+'%"></span></div><p class="hint">'+(g.due>0?progress.toLocaleString('pt-BR',{maximumFractionDigits:1})+'% do total atribuído confirmado.':'Sem cotas atribuídas.')+'</p>');
  }else opsHTML('opsFinance',opsEmpty('Dados financeiros indisponíveis. Atualize o painel.'));
  opsHTML('opsMine',me?'<div class="ops-finance-grid">'+opsMini('Cotas',intFmt(me.shares))+opsMini('Atribuído',opsMoney(me.due))+opsMini('Confirmado',opsMoney(me.confirmed))+opsMini('Saldo',opsMoney(Math.max(0,me.due-me.confirmed)))+'</div>':opsEmpty(data&&pool?'Nenhuma cota atribuída à sua conta.':'Selecione um bolão e sincronize.'));
@@ -97,7 +97,7 @@ async function opsLoad(s){
  if(!group){opsRender();return}
  $('opsSync').textContent='Consultando dados autorizados…';
  try{
-  const d=opsSafe(await tpRPC(s,'transparency',{p_group:mgId(group),p_pool:pool?mgId(pool):null}));
+  const d=opsSafe(await tpSummaryRPC(s,{p_group:mgId(group),p_pool:pool?mgId(pool):null}));
   mgRequireSession(s);if(nonce!==opsVersion||group!==mgGroupId||pool!==(mgPools.some(p=>p.id===mgPoolId&&!p.deleting_at)?mgPoolId:null))return;
   opsData=d;opsStamp=new Date();opsReady=true;
  }catch(e){if(nonce!==opsVersion||cloudSession!==s||group!==mgGroupId)return;opsError='Consulta financeira indisponível. Atualize o painel.'}
@@ -125,5 +125,5 @@ $('opsMail').onclick=()=>{if(multiCanPage('platformadmin'))setPage('platformadmi
 $('opsAccess').onclick=()=>{if(multiCanPage('access'))setPage('access')};
 $('opsBackup').onclick=()=>{if(multiCanPage('mygames')){setPage('mygames');$('backupBtn').click()}};
 $('opsLifecycle').onclick=()=>{if(mgOwner())opsGo('lifecycle')};
-$('opsExport').onclick=()=>{if(!opsReady||!opsData?.group||!cloudSession||!mgGroup())return;const g=opsData.group;const rows=[['Indicador','Valor em centavos'],['Total atribuído',g.due],['Confirmado',g.confirmed],['Em conferência',g.submitted],['Despesas declaradas',g.expenses],['Saldo de caixa registrado',g.confirmed-g.expenses]];download('megasena-resumo-financeiro.csv',rows.map(r=>r.join(';')).join('\n'))};
+$('opsExport').onclick=()=>{if(!opsReady||!opsData?.group||!cloudSession||!mgGroup())return;const g=opsData.group;const rows=[['Indicador','Valor em centavos'],['Total atribuído',g.due],['Confirmado',g.confirmed],['Em conferência',g.submitted],['Saldo a receber',g.balance??Math.max(0,g.due-g.confirmed)],['Excedentes',g.excess??0],['Despesas declaradas',g.expenses],['Saldo de caixa registrado',g.confirmed-g.expenses]];download('megasena-resumo-financeiro.csv',rows.map(r=>r.join(';')).join('\n'))};
 window.addEventListener('online',()=>{if(opsActive())opsHealth()});window.addEventListener('offline',()=>{if(opsActive())opsHealth()});

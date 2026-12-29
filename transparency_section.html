@@ -3,6 +3,10 @@
  <div class="card tp-card">
   <div class="tp-heading"><div class="mg-section-icon" data-icon="chart-bar"></div><div><h3>Resumo financeiro do grupo</h3><p class="hint">Consolidação dos bolões disponíveis. Valores declarados e conferidos manualmente.</p></div></div>
   <div id="tpGroupMetrics" class="tp-metrics"><div class="empty">Selecione o portal para consultar a prestação de contas.</div></div>
+  <div id="frGroup" hidden class="fr-group">
+   <div class="fr-section-head"><div><h3>Conciliação por bolão</h3><p class="hint">Pendências e excedentes são calculados individualmente. O excedente de um integrante não reduz a pendência de outro.</p></div><button id="frGroupCSV" class="btn secondary" data-icon="download">Exportar consolidação</button></div>
+   <div id="frGroupTable"></div>
+  </div>
  </div>
  <div class="card tp-card">
   <div class="mg-toolbar"><div class="field"><label for="tpPool">Bolão para detalhar</label><select id="tpPool"><option value="">Selecione</option></select></div><button id="tpRefresh" class="btn secondary" data-icon="refresh-cw">Atualizar portal</button></div>
@@ -14,6 +18,23 @@
    <div id="tpPoolMetrics" class="tp-metrics"></div>
    <div id="tpProgress"></div><div id="tpBudgetNotice" class="notice" hidden></div>
    <div class="tp-actions"><button id="tpPrint" class="btn secondary" data-icon="printer">Imprimir / salvar PDF</button><button id="tpCopy" class="btn secondary" data-icon="copy">Copiar resumo</button><button id="tpWhatsApp" class="btn secondary" data-icon="share-2">Compartilhar no WhatsApp</button></div>
+  </div>
+  <div id="frCard" class="card tp-card" hidden>
+   <div class="tp-heading"><div class="mg-section-icon" data-icon="file-text"></div><div><h3>Extratos e relatórios</h3><p class="hint">Consulta ao histórico do bolão selecionado. Valores conferidos manualmente, sem validação bancária.</p></div></div>
+   <div class="fr-filter">
+    <div class="field"><label for="frScope">Relatório</label><select id="frScope"><option value="mine">Meus pagamentos</option><option value="payments" hidden disabled>Pagamentos do grupo</option><option value="expenses">Despesas ativas</option></select></div>
+    <div class="field"><label for="frFrom">Data inicial</label><input type="date" id="frFrom"></div>
+    <div class="field"><label for="frTo">Data final</label><input type="date" id="frTo"></div>
+    <div class="field" id="frStateField"><label for="frState">Situação</label><select id="frState"><option value="all">Todas</option><option value="confirmed">Confirmado</option><option value="submitted">Em conferência</option><option value="rejected">Recusado</option><option value="uploading">Envio incompleto</option><option value="cancelled">Cancelado</option></select></div>
+    <button id="frApply" class="btn" data-icon="filter">Aplicar filtros</button>
+   </div>
+   <div id="frSummary" class="fr-summary"></div>
+   <p id="frStatus" class="hint" role="status" aria-live="polite">Aguardando consulta.</p>
+   <div id="frRows"></div>
+   <div class="fr-footer">
+    <div class="fr-pagination"><button id="frPrev" class="btn secondary" data-icon="chevron-left">Anterior</button><span id="frPage" class="hint"></span><button id="frNext" class="btn secondary" data-icon="chevron-right">Próxima</button></div>
+    <div class="fr-export"><button id="frCSV" class="btn secondary" data-icon="download">Exportar CSV</button><button id="frPrint" class="btn secondary" data-icon="printer">Imprimir / PDF</button></div>
+   </div>
   </div>
   <div class="card tp-card">
    <div class="tp-heading"><div class="mg-section-icon" data-icon="receipt"></div><div><h3>Detalhamento do custo dos jogos</h3><p class="hint">Cálculo combinatório pelo preço de referência. Não comprova gasto nem aposta registrada.</p></div></div>
@@ -66,6 +87,6 @@
    </div>
    <div id="awEntries"></div>
   </div>
-  <div class="card tp-card" id="tpFinancePanel" hidden><div class="tp-heading"><div class="mg-section-icon" data-icon="users-round"></div><div><h3>Arrecadação por integrante</h3><p class="hint">Visível exclusivamente à gestão financeira autorizada.</p></div></div><div id="tpParticipants"></div></div>
+  <div class="card tp-card" id="tpFinancePanel" hidden><div class="tp-heading"><div class="mg-section-icon" data-icon="users-round"></div><div><h3>Arrecadação por integrante</h3><p class="hint">Visível exclusivamente à gestão financeira autorizada.</p></div></div><div class="fr-roster-filter"><div class="field"><label for="frMemberSearch">Buscar integrante</label><input id="frMemberSearch" type="search" placeholder="Nome do integrante"></div><div class="field"><label for="frMemberStatus">Situação financeira</label><select id="frMemberStatus"><option value="all">Todos</option><option value="paid">Quitado</option><option value="pending">Pendente</option><option value="review">Em conferência</option><option value="excess">Excedente</option></select></div></div><div id="tpParticipants"></div></div>
  </div>
 </div>
