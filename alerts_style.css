@@ -1,5 +1,3 @@
-body:has(#alertsadmin.active) .data-controls{display:none!important}
-.al-compose{margin-top:18px}
 .al-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
 .al-preview{display:flex;align-items:center;gap:14px;background:#eef7f2;border:1px solid #d7e8df;border-radius:14px;padding:16px;margin:14px 0}
 .al-preview p{margin:4px 0 0;color:#46665c;line-height:1.5}
@@ -9,27 +7,24 @@ body:has(#alertsadmin.active) .data-controls{display:none!important}
 .al-scope input,.al-choice input{width:auto;min-width:18px;min-height:18px;accent-color:#0b8068}
 .al-choices{display:grid;gap:6px;margin-top:12px;max-height:310px;overflow:auto}
 .al-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
-.al-inbox{margin:18px 0}
 .al-important{background:#fff2d8!important;color:#79520a!important}
 .al-dashboard{margin:16px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-left:4px solid #0b8068}
 .al-dashboard p{margin:0}
-@media(max-width:720px){.al-grid{grid-template-columns:1fr}.al-scope{display:grid}.al-actions button{flex:1}.al-inbox .card-head{align-items:flex-start;flex-wrap:wrap}}
+@media(max-width:720px){.al-grid{grid-template-columns:1fr}.al-scope{display:grid}.al-actions button{flex:1}}
 
-/* Keep the notices and administrative inbox inside the mobile viewport,
-   including browsers whose system fonts have wider metrics. */
+/* Caixa e editor em telas pequenas. */
 @media(max-width:720px){
- #notifications,#alertsadmin,#notifications .card,#alertsadmin .card,
+ #notifications,#notifications .card,
  #notifications .ops-hero-main>div,#notifications .ops-heading>div,
- #notifications .nt-item>div,#notifications .nt-metric,#alertsadmin .field,
- #alertsadmin .al-preview>div,#alertsadmin .al-scope{min-width:0;max-width:100%;overflow-wrap:anywhere}
- #notifications .nt-filters{grid-template-columns:minmax(0,1fr)}
+ #notifications .nt-item>div,#notifications .nt-metric,#ntComposePanel .field,
+ #ntComposePanel .al-preview>div,#ntComposePanel .al-scope{min-width:0;max-width:100%;overflow-wrap:anywhere}
  #notifications .nt-filters .field,#notifications .nt-filters select{min-width:0;max-width:100%;width:100%}
  #notifications .nt-item-actions,#notifications .nt-toolbar,#notifications .nt-pagination{min-width:0;max-width:100%}
- #notifications .btn,#alertsadmin .btn{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
- #notifications .nt-badge,#alertsadmin .nt-badge{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ #notifications .btn{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ #notifications .nt-badge{max-width:100%;white-space:normal;overflow-wrap:anywhere}
  #notifications .nt-metric{overflow-wrap:anywhere}
- #alertsadmin .al-grid{grid-template-columns:minmax(0,1fr)}
- #alertsadmin .al-scope{grid-template-columns:minmax(0,1fr)}
+ #ntComposePanel .al-grid{grid-template-columns:minmax(0,1fr)}
+ #ntComposePanel .al-scope{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:420px){
  #notifications .nt-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -39,14 +34,14 @@ body:has(#alertsadmin.active) .data-controls{display:none!important}
 }
 
 /* Composição e leitura dos alertas personalizados. */
-#alertsadmin .al-options,.al-editor{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:20px}
-#alertsadmin .al-grid .field,#alertsadmin .al-editor>*{min-width:0}
+#ntComposePanel .al-options,.al-editor{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:20px}
+#ntComposePanel .al-grid .field,#ntComposePanel .al-editor>*{min-width:0}
 .al-editor .field+.field{margin-top:14px}
-#alertsadmin .al-grid input,#alertsadmin .al-grid select,#alCustom input,#alCustom textarea,#alSearch{
+#ntComposePanel .al-grid input,#ntComposePanel .al-grid select,#alCustom input,#alCustom textarea,#alSearch{
  font:inherit;width:100%;max-width:100%;min-width:0;min-height:44px;border:1px solid #cfe0d9;border-radius:10px;padding:11px 13px;margin:0;color:#183e36;background:white
 }
 #alCustom textarea{line-height:1.5;resize:vertical}
-#alertsadmin :is(input,textarea,select):focus-visible{outline:3px solid #087b6730;outline-offset:1px;border-color:#087b67}
+#ntComposePanel :is(input,textarea,select):focus-visible{outline:3px solid #087b6730;outline-offset:1px;border-color:#087b67}
 #alCustom label{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .al-counter,.al-note{font-size:12px;font-weight:400;color:#567269;font-variant-numeric:tabular-nums}
 .al-note{margin-left:6px}
@@ -66,8 +61,8 @@ body:has(#alertsadmin.active) .data-controls{display:none!important}
 #alHistory td:first-child{min-width:160px;max-width:330px;white-space:normal;text-align:left}
 #alHistory details,#alHistory summary{background:none;border:0;padding:0;text-align:left;color:#126853;font-size:13px;margin:6px 0}
 #alHistory summary{cursor:pointer}#alHistory details p{color:#22433b;max-height:200px;overflow:auto}
-#alInboxList h3,#alDashboard .ops-heading,#alSelected{overflow-wrap:anywhere;min-width:0;max-width:100%}
-#alInboxList .al-message{margin:6px 0;line-height:1.5}
+#ntList h3,#alDashboard .ops-heading,#alSelected{overflow-wrap:anywhere;min-width:0;max-width:100%}
+#ntList .al-message{margin:6px 0;line-height:1.5}
 #alDashboard .ops-heading{margin:0;flex:1 1 260px}#alDashboard .ops-heading>div{min-width:0}
 .al-selection{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:10px 0 0}
 .al-selection p{margin:0}
@@ -80,18 +75,43 @@ body:has(#alertsadmin.active) .data-controls{display:none!important}
 #alSignalTitle{display:block;overflow-wrap:anywhere}
 #alDismiss{padding:6px}
 @media(max-width:850px){
- #alertsadmin .al-options,.al-editor{grid-template-columns:minmax(0,1fr);gap:14px}
+ #ntComposePanel .al-options,.al-editor{grid-template-columns:minmax(0,1fr);gap:14px}
  #alPreview{padding:15px}.al-preview-head{margin-bottom:12px}
- #alertsadmin .al-grid{grid-template-columns:minmax(0,1fr)}
+ #ntComposePanel .al-grid{grid-template-columns:minmax(0,1fr)}
  #alSignal{right:16px;bottom:16px}
- #alertsadmin .al-scope{min-inline-size:0}
+ #ntComposePanel .al-scope{min-inline-size:0}
 }
 @media print{#alSignal{display:none!important}}
-body:has(#alertsadmin.active) .top{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0}
-#alertsadmin .al-compose{margin-bottom:18px}
-#alertsadmin .nt-pagination:has(button:first-child:disabled):has(button:last-child:disabled),
-#alInbox .nt-pagination:has(button:first-child:disabled):has(button:last-child:disabled){display:none}
+#ntComposePanel .nt-pagination:has(button:first-child:disabled):has(button:last-child:disabled){display:none}
 #alStatus:not(.al-error){background:#f0f7f4;color:#20493e;border-color:#d1e5dc;font-size:14px}
 #alStatus:not(.al-error):has(+.al-actions #alPublish:not([hidden])){border-left:4px solid #087b67}
 #alDirectory .controls{align-items:end}
 #alTitle,#alBody,#alSearch,#alStarts,#alEnds{scroll-margin-top:150px}
+
+#alHistStatus{margin:0 0 14px}
+#alHistStatus.al-error{background:#fff4e4;color:#834117;border-color:#f1d7b1}
+#alHistory table{min-width:0;line-height:1.5}
+#alHistory :is(td,th){text-align:left;vertical-align:middle;white-space:normal}
+#alHistory td .hint{margin:4px 0 0}
+#alHistory .al-reading{font-variant-numeric:tabular-nums;white-space:nowrap}
+#alHistory [data-al-cancel]{font-size:13px;padding:8px 12px;min-height:36px}
+.al-state{display:inline-block;border-radius:12px;padding:3px 9px;background:#edf2f0;color:#435f56;font-size:12px;font-weight:650}
+.al-state.active{color:#09664f;background:#e2f5ec}
+.al-state.scheduled{color:#215e8f;background:#eaf4ff}
+.al-state.cancelled{color:#883e34;background:#fff0ec}
+@media(max-width:1090px){
+ #alHistory :is(table,tbody,tr){display:block;width:100%}
+ #alHistory thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #alHistory tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:1px solid #dbe6df;padding:15px 0}
+ #alHistory tbody tr td{display:block;min-width:0;max-width:none;border:0;padding:0;text-align:left}
+ #alHistory td:first-child{grid-column:1/-1}
+ #alHistory td::before{display:block;content:attr(data-label);color:#567269;font-size:12px;margin-bottom:3px}
+ #alHistory td:last-child{align-self:end;text-align:right}
+ #alHistory td:nth-child(5){align-self:center}
+}
+@media(max-width:480px){
+ #alHistory tr{grid-template-columns:minmax(0,1fr) auto}
+ #alHistory td:nth-child(2),#alHistory td:nth-child(3){grid-column:1/-1}
+ #alHistory td:last-child{grid-column:1/-1;text-align:left}
+ #alHistory td:last-child:empty{display:none}
+}

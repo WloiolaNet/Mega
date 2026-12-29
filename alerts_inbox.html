@@ -1,1 +1,12 @@
-<div class="card al-inbox" id="alInbox"><div class="card-head"><div class="ops-heading"><span class="ops-icon" data-icon="bell"></span><div><h2>Comunicados administrativos</h2><p id="alInboxCount" class="hint">Avisos da administração destinados à sua conta.</p></div></div><button id="alInboxRefresh" class="btn secondary" data-icon="refresh-cw">Atualizar</button></div><div id="alInboxList" aria-live="polite"></div><div class="nt-pagination"><button id="alInboxPrev" class="btn secondary">Anterior</button><span id="alInboxPage" class="hint"></span><button id="alInboxNext" class="btn secondary">Próxima</button></div></div>
+<div class="card nt-inbox">
+ <div class="nt-filters">
+  <div class="field"><label for="ntGroup">Grupo</label><select id="ntGroup"><option value="">Todos os meus grupos</option></select></div>
+  <div class="field"><label for="ntCategory">Categoria</label><select id="ntCategory"><option value="all">Todas</option><option value="alerts">Comunicados</option><option value="events">Avisos de grupos</option><option value="pools">Bolões</option><option value="finance">Cotas e pagamentos</option><option value="results">Resultados</option><option value="access">Acessos</option></select></div>
+  <div class="field"><label for="ntState">Situação</label><select id="ntState"><option value="all">Todas</option><option value="unread">Não lidas</option><option value="read">Lidas</option></select></div>
+ </div>
+ <p class="hint" id="ntFilterTip" hidden>O filtro de grupo mostra apenas eventos do grupo. Para ver comunicados, escolha “Todos os meus grupos”.</p>
+ <div class="nt-toolbar"><span class="hint" id="ntScope"></span><button class="btn secondary" id="ntMarkAll" data-icon="check-circle" disabled>Marcar todas como lidas</button></div>
+ <p id="ntStatus" role="status" class="hint"></p>
+ <div id="ntList" aria-live="polite"></div>
+ <div class="nt-pagination" id="ntPager"><button class="btn secondary" id="ntPrev" disabled>Anterior</button><span id="ntPage" class="hint"></span><button class="btn secondary" id="ntNext" disabled>Próxima</button></div>
+</div>

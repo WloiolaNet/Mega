@@ -1,4 +1,6 @@
-# MegaSena Lab 8.6.1
+# MegaSena Lab 8.7.0
+
+- [Central de notificações unificada](README_8_7.md) — mensagens administrativas e avisos de grupos em uma caixa, com envio e agendamento para a administração central.
 
 - [Alertas personalizados 8.6.1](README_8_6_1.md) — texto livre, prévia e avisos automáticos dentro do aplicativo.
 

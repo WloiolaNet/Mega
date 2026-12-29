@@ -18,7 +18,7 @@
   const categories: ReadonlyArray<{label: string; pages: readonly string[]}> = [
     {label:'Gestão de bolões',pages:['central','notifications','multigroup','groups']},
     {label:'Inteligência e análises',pages:['overview','dashboard','officialresults','intelligence','generator','conference','mygames','budget','expert','models','backtest','simulation','history']},
-    {label:'Administração do sistema',pages:['access','platformadmin','alertsadmin','security','settings']}
+    {label:'Administração do sistema',pages:['access','platformadmin','security','settings']}
   ];
   const labels = categories.map(({label,pages}) => {
     const heading = document.createElement('div');
@@ -32,7 +32,8 @@
     const query = norm(filter!.value.trim());
     let visible = 0;
     for (const button of buttons) {
-      const matches = !query || norm(button.textContent || '').includes(query);
+      const aliases = button.dataset.page==='notifications' ? ' central de notificações comunicados e alertas alarmes mensagens nova mensagem' : '';
+      const matches = !query || norm((button.textContent || '')+aliases).includes(query);
       button.classList.toggle('nav-filtered',!matches);
       if (!button.hidden && matches) visible++;
       if (button.classList.contains('active')) button.setAttribute('aria-current','page');

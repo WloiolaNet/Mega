@@ -12,7 +12,7 @@ const mgPerson=()=>mgMembers.find(m=>m.user_id===mgMe()&&m.group_id===mgGroupId&
 const mgProfile=()=>mgOwner()?'owner':mgPerson()?.access_role||'viewer';
 const mgCan=a=>mgOwner()||mgProfile()==='administrator'&&mgPerson()?.permissions?.includes(a)||mgProfile()==='participant'&&['receipt','ack'].includes(a);
 function multiCanPage(page){
- if(page==='platformadmin'||page==='security'||page==='alertsadmin')return !!cloudSession&&mgPlatformAdmin&&!mgSuspended;
+ if(page==='platformadmin'||page==='security')return !!cloudSession&&mgPlatformAdmin&&!mgSuspended;
  if(mgSuspended)return page==='multigroup';
  if(page==='notifications')return !!cloudSession;
  if(page==='officialresults')return !!cloudSession&&typeof resCanEdit!=='undefined'&&resCanEdit;
@@ -23,6 +23,7 @@ function multiCanPage(page){
  return mgProfile()==='administrator'&&!!mgPerson()?.menus?.includes(page);
 }
 function mgApplyMenus(){
+ if(typeof ntSyncRole==='function'&&$('notifications').classList.contains('active'))ntSyncRole();
  for(const b of document.querySelectorAll('.nav button[data-page]'))b.hidden=!multiCanPage(b.dataset.page);
  for(const o of $('mobilePage').options){o.hidden=!multiCanPage(o.value);o.disabled=o.hidden}
  const current=document.querySelector('.section.active')?.id;

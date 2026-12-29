@@ -27,7 +27,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  
  let recoverySent=0;let provider='gmail',configured=false,testsSent=0,credentialSaves=0,mailLogs=[],emailState='not_configured',inviteRows=[],deliveries={},sendCalls=0; const users=[{id:A,email:'dono@example.com',email_confirmed_at:'2026-01-01',is_admin:true,can_create:true,groups_count:1,owns_count:1},{id:B,email:'membro@example.com',email_confirmed_at:'2026-01-01',is_admin:false,can_create:false,groups_count:1,owns_count:0},{id:C,email:'outro@example.com',email_confirmed_at:'2026-01-01',is_admin:false,can_create:true,groups_count:2,owns_count:1}];let num=10;const central=[{contest:9999,draw_date:'2025-12-01',nums:[1,2,3,4,5,6],virada_year:null,rates:[100,200,10000],source:'caixa',revision:1,updated_at:'2025-12-02T00:00:00Z'}],logs=[];
  async function login(user,width=1440){
-  const ctx=await br.newContext({viewport:{width,height:900},serviceWorkers:'block'});await ctx.route('https://wloiolanet.github.io/Mega/',route=>route.fulfill({path:path.resolve(__dirname,'index.html'),contentType:'text/html'}));await ctx.route('https://api.github.com/repos/WloiolaNet/Mega/actions/workflows/validate.yml/runs?**',async route=>{assert.equal(route.request().headers().authorization,undefined);return route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},json:{workflow_runs:[{run_number:8,status:'completed',conclusion:'failure',updated_at:secTime}]}})});await ctx.route('https://servicebus2.caixa.gov.br/**',async route=>{
+  const ctx=await br.newContext({viewport:{width,height:900},serviceWorkers:'block',offline:true});await ctx.route('https://wloiolanet.github.io/Mega/',route=>route.fulfill({path:path.resolve(__dirname,'index.html'),contentType:'text/html'}));await ctx.route('https://api.github.com/repos/WloiolaNet/Mega/actions/workflows/validate.yml/runs?**',async route=>{assert.equal(route.request().headers().authorization,undefined);return route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},json:{workflow_runs:[{run_number:8,status:'completed',conclusion:'failure',updated_at:secTime}]}})});await ctx.route('https://servicebus2.caixa.gov.br/**',async route=>{
    onlineCalls++;
    assert.match(route.request().url(),/megasena\/9999$/);
    assert.equal(route.request().headers().authorization,undefined);
@@ -57,6 +57,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
      if(fn==='transition'){assert.ok(own(user,g));if(d.p_action==='close'){p.lab81_closed_at='2026-12-29T12:00:00Z';p.lab81_result_contest=p.target;p.lab81_result_revision=1}else if(d.p_action==='archive')p.lab81_archived_at='2026-12-29T12:00:00Z';else if(d.p_action==='restore')p.lab81_archived_at=null;else if(d.p_action==='reopen')p.lab81_closed_at=null;p.lab81_revision++;return empty()}
      return bad()
    }
+   if(url.pathname==='/rest/v1/rpc/lab86_inbox')return ok({items:[],total:0,unread:0});
    if(url.pathname.startsWith('/rest/v1/rpc/lab82_')){
     const fn=url.pathname.split('lab82_')[1],d=r.postDataJSON(),g=d.p_group;
     const mine=notices.filter(n=>n.user_id===user&&member(user,n.group_id));

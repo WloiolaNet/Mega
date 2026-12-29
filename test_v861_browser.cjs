@@ -36,8 +36,11 @@ async function login(browser, user, width, migrated = true) {
     const d = r.postDataJSON();
     if (fn === 'lab86_inbox') {
       const items = alerts.filter(x=>x.targets.includes(user) && x.state==='active')
+        .sort((a,b)=>Number(!!a.seen_at)-Number(!!b.seen_at) ||
+          Number(b.priority==='important')-Number(a.priority==='important') ||
+          b.starts_at.localeCompare(a.starts_at) || a.id.localeCompare(b.id))
         .map(({id,template,title,body,priority,starts_at,ends_at,seen_at})=>({id,template,title,body,priority,starts_at,ends_at,seen_at}));
-      return ok({items,total:items.length,unread:items.filter(x=>!x.seen_at).length});
+      return ok({items:items.slice(d.p_offset,d.p_offset+25),total:items.length,unread:items.filter(x=>!x.seen_at).length});
     }
     if (fn === 'lab86_seen') {
       const row=alerts.find(x=>x.id===d.p_id && x.targets.includes(user));
@@ -47,7 +50,7 @@ async function login(browser, user, width, migrated = true) {
     if (user!==A) { errors.push('RPC administrativo fora do perfil'); return route.abort(); }
     if (fn === 'lab86_history') return ok({
       ...(migrated?{custom_enabled:true}:{}), total:alerts.length,
-      items:alerts.map(x=>({...x,seen:Number(!!x.seen_at)})).reverse()
+      items:alerts.map(x=>({...x,seen:Number(!!x.seen_at)})).reverse().slice(d.p_offset,d.p_offset+25)
     });
     if (fn === 'lab86_directory') {
       const items = d.p_kind === 'groups' ? [{id:G,label:group.name}] : accounts;
@@ -85,9 +88,16 @@ async function login(browser, user, width, migrated = true) {
 }
 
 async function compose(page) {
-  await page.click('[data-page=alertsadmin]');
+  await page.click('[data-page=notifications]');
+  await page.click('#ntCompose');
   await page.waitForSelector('#alChoices input');
-  await page.waitForFunction(()=>document.querySelector('#alHistory').textContent.trim().length>0);
+  await page.waitForFunction(()=>alMigrated!==null);
+}
+async function metrics(page,expected) {
+  await page.waitForFunction(want=>!ntBusy && Array.from(document.querySelectorAll('#ntMetrics .nt-metric strong'),s=>Number(s.textContent)).join(',')===want.join(','),expected);
+}
+async function afterPublish(page) {
+  await page.waitForFunction(()=>!alBusy && document.querySelector('#alStatus').textContent.includes('registrado'));
 }
 async function invalid(page) {
   const count = previews.length;
@@ -113,6 +123,51 @@ async function plainText(page, selector, title, body) {
   assert.ok(text.includes(title),'Título literal ausente em '+selector);
   assert.ok(text.includes(body),'Mensagem literal ausente em '+selector);
   assert.equal(await el.locator('[data-test-markup]').count(),0);
+}
+
+// As duas RPCs retornam no máximo 25 mensagens. Intercalar estados obriga o histórico
+// a encontrar as agendadas além da primeira página, mesmo quando há mais enviadas.
+async function pagination(admin,member) {
+  const now=Date.now();
+  for(let i=0;i<52;i++) {
+    const scheduled=i%2===1;
+    alerts.push({
+      id:'cccccccc-cccc-4ccc-8ccc-'+String(i).padStart(12,'0'), template:'custom', priority:'normal',
+      title:(scheduled?'Agendamento ':'Publicação ')+i, body:'Teste de paginação '+i,
+      scope:'selected', targets:[B], recipients:1, seen_at:null, state:scheduled?'scheduled':'active',
+      starts_at:new Date(now+(scheduled?86400000:-86400000)+i*1000).toISOString(),
+      ends_at:new Date(now+3*86400000).toISOString()
+    });
+  }
+  await admin.click('#ntScheduled');
+  await admin.waitForSelector('#alHistNext:enabled');
+  const scheduled=new Set(await admin.locator('#alHistory [data-al-cancel]').evaluateAll(els=>els.map(e=>e.dataset.alCancel)));
+  assert.equal(scheduled.size,25);
+  assert.doesNotMatch(await admin.innerText('#alHistory'),/Publicação/);
+  await admin.click('#alHistNext');
+  await admin.waitForFunction(()=>document.querySelectorAll('#alHistory [data-al-cancel]').length===1);
+  assert.ok(await admin.isDisabled('#alHistNext'));
+  scheduled.add(await admin.getAttribute('#alHistory [data-al-cancel]','data-al-cancel'));
+  assert.deepEqual(scheduled,new Set(alerts.filter(x=>x.state==='scheduled').map(x=>x.id)));
+  await admin.click('#ntSent');
+  await admin.waitForSelector('#alHistNext:enabled');
+  assert.doesNotMatch(await admin.innerText('#alHistory'),/Agendamento/);
+  await admin.click('#alHistNext');
+  await admin.waitForFunction(()=>document.querySelector('#alHistory').textContent.includes('Cancelado'));
+  assert.ok(await admin.isDisabled('#alHistNext'));
+
+  await member.click('#ntRefresh');
+  await metrics(member,[27,26,1]);
+  const first=await member.locator('#ntList .al-message').allTextContents();
+  assert.equal(first.length,25);
+  await member.click('#ntNext');
+  await member.waitForFunction(()=>!ntBusy && document.querySelectorAll('#ntList .al-message').length===2);
+  const last=await member.locator('#ntList .al-message').allTextContents();
+  assert.deepEqual(new Set([...first,...last]),new Set(alerts.filter(x=>x.state==='active').map(x=>x.body)));
+  assert.ok(await member.isDisabled('#ntNext'));
+  await member.selectOption('#ntState','read');
+  await member.waitForFunction(()=>!ntBusy && document.querySelectorAll('#ntList .al-message').length===1);
+  assert.equal(await member.textContent('#ntList .al-message'),alerts[0].body);
 }
 
 (async()=>{
@@ -175,7 +230,7 @@ async function plainText(page, selector, title, body) {
     assert.equal(published.length,0,'Confirmar é obrigatório');
     a.on('dialog',d=>d.accept());
     await a.click('#alPublish');
-    await a.waitForFunction(t=>document.querySelector('#alHistory').textContent.includes(t),title);
+    await afterPublish(a);
     assert.equal(published.length,1);
     assert.equal(await a.inputValue('#alTitle'),'');
     assert.equal(await a.inputValue('#alBody'),'');
@@ -184,10 +239,12 @@ async function plainText(page, selector, title, body) {
       p_id:alerts[0].id,p_title:title,p_body:body,p_priority:'important',p_scope:'selected',p_users:[B],p_group:null,
       p_starts:null,p_ends:alerts[0].ends_at,p_fingerprint:fingerprint
     });
+    await a.click('#ntSent');
+    await a.waitForFunction(t=>document.querySelector('#alHistory').textContent.includes(t),title);
     await a.click('#alHistory details summary');
     await plainText(a,'#alHistory',title,body);
     const b=await login(browser,B,390);
-    assert.ok(await b.isHidden('[data-page=alertsadmin]'));
+    assert.equal(await b.locator('[data-page=alertsadmin]').count(),0);
     await b.evaluate(()=>setPage('central'));
     await b.waitForFunction(t=>document.querySelector('#alDashboardText').textContent.includes(t),title);
     assert.equal(await b.locator('#alDashboardText [data-test-markup]').count(),0);
@@ -202,14 +259,19 @@ async function plainText(page, selector, title, body) {
     await b.evaluate(()=>alPoll());
     assert.ok(await b.isHidden('#alSignal'),'Não repetir o alerta dispensado na mesma sessão');
     await b.evaluate(()=>setPage('notifications'));
-    await b.waitForSelector('#alInboxList [data-al-seen]');
-    await plainText(b,'#alInboxList',title,body);
-    assert.equal(await b.innerText('#alInboxList .al-message'),body);
+    await b.waitForSelector('#ntList [data-al-seen]');
+    await metrics(b,[1,1,0]);
+    for (const id of ['#ntCompose','#ntSent','#ntScheduled','#ntComposePanel','#ntHistoryPanel']) assert.ok(await b.isHidden(id),id);
+    await plainText(b,'#ntList',title,body);
+    assert.equal(await b.innerText('#ntList .al-message'),body);
     await mobile(b);
-    await b.click('#alInboxList [data-al-seen]');
-    await b.waitForFunction(()=>document.querySelector('#alInboxCount').textContent.includes('0 não lido'));
+    await b.click('#ntList [data-al-seen]');
+    await metrics(b,[1,0,1]);
+    assert.ok(alerts[0].seen_at);
+    assert.equal(await b.locator('#ntList [data-al-seen]').count(),0);
 
     // Agendar pelo fuso do navegador, sem depender do horário de execução dos testes.
+    await a.click('#ntCompose');
     await a.check('input[name=alScope][value=group]');
     await a.check('#alChoices input[value="'+G+'"]');
     await a.fill('#alTitle','Encontro de amanhã');
@@ -224,11 +286,16 @@ async function plainText(page, selector, title, body) {
     await a.fill('#alEnds',end.local);
     await review(a);
     await a.click('#alPublish');
+    await afterPublish(a);
+    await a.click('#ntScheduled');
     await a.waitForFunction(()=>document.querySelector('#alHistory').textContent.includes('Agendado'));
+    assert.match(await a.textContent('#alHistory'),/Encontro de amanhã/);
+    assert.ok(!(await a.textContent('#alHistory')).includes(title));
     assert.equal(published.length,2);
     assert.deepEqual([published[1].p_scope,published[1].p_group,published[1].p_users,published[1].p_starts,published[1].p_ends],
                      ['group',G,[],start.utc,end.utc]);
     // Os dois comprimentos máximos ainda podem ser revisados, inclusive para todos.
+    await a.click('#ntCompose');
     await a.check('input[name=alScope][value=all]');
     await a.fill('#alStarts','');
     await a.fill('#alTitle','T'.repeat(100));
@@ -239,14 +306,23 @@ async function plainText(page, selector, title, body) {
     await a.fill('#alTitle','Rascunho particular');
     await a.fill('#alBody','Rascunho particular');
     assert.ok(await a.isHidden('#alPublish'));
-    await a.evaluate(()=>setPage('notifications'));
+    // Um rascunho permanece entre as abas. Ao sair da Central os dados privados são removidos.
+    await a.click('#ntInbox');
+    await metrics(a,[0,0,0]);
+    assert.ok(await a.isHidden('#ntComposePanel'));
+    await a.click('#ntCompose');
+    assert.equal(await a.inputValue('#alTitle'),'Rascunho particular');
+    assert.equal(await a.inputValue('#alBody'),'Rascunho particular');
+    await a.evaluate(()=>setPage('central'));
     assert.equal(await a.inputValue('#alTitle'),'');
     assert.equal(await a.inputValue('#alBody'),'');
     assert.equal(await a.textContent('#alHistory'),'');
     assert.equal(await a.textContent('#alChoices'),'');
-    await a.waitForFunction(()=>document.querySelector('#alInboxList').textContent.trim().length>0);
-    assert.ok(!(await a.textContent('#alInboxList')).includes(title));
-    assert.ok(!(await a.textContent('#alInboxList')).includes('Encontro de amanhã'));
+    await a.evaluate(()=>setPage('notifications'));
+    await metrics(a,[0,0,0]);
+    await a.waitForFunction(()=>document.querySelector('#ntList').textContent.trim().length>0);
+    assert.ok(!(await a.textContent('#ntList')).includes(title));
+    assert.ok(!(await a.textContent('#ntList')).includes('Encontro de amanhã'));
     // O banco simulado libera o agendamento. Avançar o relógio dispara o intervalo real da tela.
     await b.evaluate(()=>setPage('multigroup'));
     await b.evaluate(()=>alPoll());
@@ -256,11 +332,14 @@ async function plainText(page, selector, title, body) {
     await b.waitForSelector('#alSignal');
     assert.equal(await b.textContent('#alSignalTitle'),'Encontro de amanhã');
     await b.click('#alSignalOpen');
-    await b.waitForFunction(()=>document.querySelector('#alInboxList').textContent.includes('Tragam as sugestões.'));
+    await b.waitForFunction(()=>document.querySelector('#ntList').textContent.includes('Tragam as sugestões.'));
+    await metrics(b,[2,1,1]);
     alerts[1].state='cancelled';
     await b.clock.fastForward(61000);
-    await b.waitForFunction(()=>!document.querySelector('#alInboxList').textContent.includes('Encontro de amanhã'));
-    assert.ok((await b.textContent('#alInboxList')).includes(title));
+    await metrics(b,[1,0,1]);
+    assert.ok(!(await b.textContent('#ntList')).includes('Encontro de amanhã'));
+    assert.ok((await b.textContent('#ntList')).includes(title));
+    await pagination(a,b);
     // O histórico 8.6.0 omite custom_enabled e não oferece a RPC de texto livre.
     const legacy=await login(browser,A,1440,false);
     await compose(legacy);
@@ -278,6 +357,6 @@ async function plainText(page, selector, title, body) {
     await review(legacy);
     assert.equal(published.length,2);
     assert.deepEqual(errors,[]);
-    console.log('OK 8.6.1 — texto livre, prévia, revisão, escopo, agendamento, histórico, caixa privada e telas móveis.');
+    console.log('OK 8.6.1/8.7 — texto livre, prévia, revisão, escopo, agendamento, histórico, caixa privada e telas móveis.');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

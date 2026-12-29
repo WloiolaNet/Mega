@@ -29,7 +29,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  const alerts=[],fingerprint='abcd'.repeat(8);
  const eligible=(d)=>d.p_scope==='all'?[A,B,C]:d.p_scope==='selected'?[...new Set(d.p_users)]:members.filter(m=>m.group_id===d.p_group&&m.active).map(m=>m.user_id);
  async function login(user,width=1440){
-  const ctx=await br.newContext({viewport:{width,height:900},serviceWorkers:'block'});await ctx.route('https://wloiolanet.github.io/Mega/',route=>route.fulfill({path:path.resolve(__dirname,'index.html'),contentType:'text/html'}));await ctx.route('https://api.github.com/repos/WloiolaNet/Mega/actions/workflows/validate.yml/runs?**',async route=>{assert.equal(route.request().headers().authorization,undefined);return route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},json:{workflow_runs:[{run_number:8,status:'completed',conclusion:'failure',updated_at:secTime}]}})});await ctx.route('https://servicebus2.caixa.gov.br/**',async route=>{
+  const ctx=await br.newContext({viewport:{width,height:900},serviceWorkers:'block',offline:true});await ctx.route('https://wloiolanet.github.io/Mega/',route=>route.fulfill({path:path.resolve(__dirname,'index.html'),contentType:'text/html'}));await ctx.route('https://api.github.com/repos/WloiolaNet/Mega/actions/workflows/validate.yml/runs?**',async route=>{assert.equal(route.request().headers().authorization,undefined);return route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},json:{workflow_runs:[{run_number:8,status:'completed',conclusion:'failure',updated_at:secTime}]}})});await ctx.route('https://servicebus2.caixa.gov.br/**',async route=>{
    onlineCalls++;
    assert.match(route.request().url(),/megasena\/9999$/);
    assert.equal(route.request().headers().authorization,undefined);
@@ -40,7 +40,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    if(method==='OPTIONS')return empty();
    if(url.pathname.startsWith('/rest/v1/rpc/lab86_')){
     const fn=url.pathname.split('lab86_')[1],d=r.postDataJSON();
-    if(fn==='inbox'){const items=alerts.filter(x=>x.targets.includes(user)&&x.state==='active').map(x=>({...x,seen_at:x.seenUsers.includes(user)?new Date().toISOString():null}));return ok({items:items.slice(d.p_offset,d.p_offset+25),total:items.length,unread:items.filter(x=>!x.seen_at).length});}
+    if(fn==='inbox'){const items=alerts.filter(x=>x.targets.includes(user)&&x.state==='active').map(x=>({id:x.id,template:x.template,priority:x.priority,starts_at:x.starts_at,ends_at:x.ends_at,seen_at:x.seenUsers.includes(user)?new Date().toISOString():null}));return ok({items:items.slice(d.p_offset,d.p_offset+25),total:items.length,unread:items.filter(x=>!x.seen_at).length});}
     if(fn==='seen'){const x=alerts.find(x=>x.id===d.p_id&&x.targets.includes(user));if(x&&!x.seenUsers.includes(user))x.seenUsers.push(user);return ok(!!x)}
     if(user!==A)return bad();
     if(fn==='directory'){const rows=(d.p_kind==='users'?users.map(x=>({id:x.id,label:x.email})):groups.map(x=>({id:x.id,label:x.name}))).filter(x=>x.label.toLowerCase().includes(d.p_search.toLowerCase()));return ok({items:rows.slice(d.p_offset,d.p_offset+50),total:rows.length})}
@@ -200,10 +200,24 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
 
 
 
+ async function assertMetrics(page, expected) {
+  await page.waitForFunction(want=>!ntBusy && Array.from(document.querySelectorAll('#ntMetrics .nt-metric strong'),s=>Number(s.textContent)).join(',')===want.join(','),expected);
+ }
+ async function afterPublish(page, tab) {
+  await page.waitForFunction(()=>!alBusy && document.querySelector('#alStatus').textContent.includes('registrado'));
+  await page.click(tab);
+  await page.waitForSelector('#ntHistoryPanel');
+ }
  const a=await login(A), b=await login(B,390);
- assert.equal(await b.locator('[data-page=alertsadmin]').isHidden(),true);
- await a.locator('[data-page=alertsadmin]').click();
+ for(const page of [a,b]) {
+  assert.equal(await page.title(),'MegaSena Lab '+release+' MultiGroup');
+  assert.equal(await page.locator('[data-page=alertsadmin], #mobilePage option[value=alertsadmin]').count(),0);
+  assert.equal(await page.locator('#mobilePage option[value=notifications]').count(),1);
+ }
+ await a.locator('[data-page=notifications]').click();
+ await a.click('#ntCompose');
  await a.waitForSelector('#alChoices input');
+ await a.waitForFunction(()=>alMigrated!==null);
  assert.equal(await a.locator('input[name=alScope]:checked').inputValue(),'selected');
  assert.equal(await a.locator('#alChoices input').count(),3);
  await a.locator('#alChoices input[value="'+B+'"]').check();
@@ -212,29 +226,55 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert.match(await a.locator('#alStatus').innerText(),/1 destinatário/);
  await a.selectOption('#alPriority','normal');assert.equal(await a.locator('#alPublish').isHidden(),true);
  await a.selectOption('#alPriority','important');await a.click('#alReview');await a.waitForSelector('#alPublish');await a.click('#alPublish');
- await a.waitForFunction(()=>document.querySelector('#alStatus').textContent.includes('registrado'));
+ await a.waitForFunction(()=>!alBusy && document.querySelector('#alStatus').textContent.includes('registrado'));
  assert.deepEqual(alerts[0].targets,[B]);assert.equal(alerts[0].template,'security');
  await b.evaluate(()=>setPage('central'));await b.waitForSelector('#alDashboard');assert.match(await b.locator('#alDashboardText').innerText(),/1 comunicado/);
- await b.click('#alDashboardOpen');await b.waitForSelector('#alInboxList [data-al-seen]');
- assert.match(await b.locator('#alInboxList').innerText(),/Orientação de segurança/);
+ await b.click('#alDashboardOpen');await b.waitForSelector('#ntList [data-al-seen]');
+ for(const id of ['#ntCompose','#ntSent','#ntScheduled','#ntHistoryPanel','#ntComposePanel'])assert.ok(await b.isHidden(id),id);
+ assert.match(await b.locator('#ntList').innerText(),/Orientação de segurança/);
+ assert.match(await b.locator('#ntList').innerText(),/Cotas atribuídas/);
+ assert.equal(await b.locator('#ntList .nt-item').count(),2);
+ await assertMetrics(b,[2,2,0]);
  for(const width of [390,320]){await b.setViewportSize({width,height:900});await b.evaluate(()=>document.fonts.ready);const layout=await b.evaluate(()=>({viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth}));assert.ok(layout.scrollWidth<=layout.viewport+2,'Mobile inbox overflow: '+JSON.stringify(layout));}
  await b.setViewportSize({width:390,height:900});
- await b.click('#alInboxList [data-al-seen]');await b.waitForFunction(()=>document.querySelector('#alInboxCount').textContent.includes('0 não lido'));
- await a.click('#alRefresh');await a.waitForFunction(()=>document.querySelector('#alHistory').textContent.includes('1 / 1'));
+ await b.click('#ntList [data-al-seen]');
+ await assertMetrics(b,[2,1,1]);
+ assert.deepEqual(alerts[0].seenUsers,[B]);
+ assert.equal(notices[1].seen_at,null);
+ await b.selectOption('#ntCategory','alerts');
+ await b.waitForFunction(()=>!ntBusy && document.querySelectorAll('#ntList .nt-item').length===1);
+ assert.match(await b.innerText('#ntList'),/Orientação de segurança/);
+ await b.selectOption('#ntCategory','finance');
+ await b.waitForFunction(()=>!ntBusy && document.querySelector('#ntList').textContent.includes('Cotas atribuídas'));
+ assert.doesNotMatch(await b.innerText('#ntList'),/Orientação de segurança/);
+ await b.selectOption('#ntCategory','all');
+ await b.waitForFunction(()=>!ntBusy && document.querySelectorAll('#ntList .nt-item').length===2);
+ await a.click('#ntSent');await a.waitForFunction(()=>document.querySelector('#alHistory').textContent.includes('1 / 1'));
+ await a.click('#ntCompose');
  await a.locator('input[name=alScope][value=group]').check();await a.waitForSelector('#alChoices input');
  await a.locator('#alChoices input[value="'+H+'"]').check();await a.selectOption('#alTemplate','maintenance');
  await a.fill('#alStarts',await a.evaluate(()=>alLocalDate(new Date(Date.now()+3600000))));await a.click('#alReview');await a.waitForSelector('#alPublish');await a.click('#alPublish');
+ await afterPublish(a,'#ntScheduled');
  await a.waitForFunction(()=>document.querySelector('#alHistory').textContent.includes('Agendado'));
+ assert.doesNotMatch(await a.innerText('#alHistory'),/Orientação de segurança/);
  assert.deepEqual(alerts[1].targets,[C]);assert.equal(alerts[1].state,'scheduled');
+ await a.click('#ntCompose');
  await a.locator('input[name=alScope][value=all]').check();await a.fill('#alStarts','');await a.selectOption('#alTemplate','restored');
  await a.click('#alReview');await a.waitForSelector('#alPublish');assert.match(await a.locator('#alStatus').innerText(),/3 destinatário/);await a.click('#alPublish');
+ await afterPublish(a,'#ntSent');
  await a.waitForFunction(()=>document.querySelector('#alHistory').textContent.includes('Serviço restabelecido'));
+ assert.doesNotMatch(await a.innerText('#alHistory'),/Manutenção programada/);
  assert.equal(alerts[2].targets.length,3);
+ await b.click('#ntRefresh');
+ await assertMetrics(b,[3,2,1]);
+ assert.match(await b.innerText('#ntList'),/Serviço restabelecido/);
  await a.locator('[data-al-cancel="'+alerts[2].id+'"]').click();await a.waitForFunction(()=>document.querySelector('#alHistory').textContent.includes('Cancelado'));
- await b.click('#alInboxRefresh');await b.waitForFunction(()=>document.querySelector('#alInboxCount').textContent.includes('1 comunicado'));
- assert.doesNotMatch(await b.locator('#alInboxList').innerText(),/Serviço restabelecido|Manutenção/);
+ await b.click('#ntRefresh');
+ await assertMetrics(b,[2,1,1]);
+ assert.doesNotMatch(await b.locator('#ntList').innerText(),/Serviço restabelecido|Manutenção/);
+ assert.match(await b.innerText('#ntList'),/Orientação de segurança/);
  await a.setViewportSize({width:390,height:900});assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true);
  await a.evaluate(()=>setPage('central'));assert.equal(await a.locator('#alChoices').innerText(),'');
  assert.deepEqual(errors,[]);await br.close();
- console.log('OK 8.6 browser: publicação selecionada, agendamento por grupo, todos, cancelamento, leitura, painel, perfil e layout móvel.');
+ console.log('OK 8.6/8.7 browser: publicação selecionada, agendamento por grupo, todos, cancelamento, leitura, contagens unificadas, filtros, painel, perfil e layout móvel.');
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -135,3 +135,8 @@ VERSÃO 6.0 EXPERT - 28/12/2026
 8.6.1
 - Alertas personalizados com título, mensagem, prévia, exemplo de lembrete e edição de cópias dos modelos.
 - Consulta automática de avisos internos, histórico com texto e conservação das regras de destinatários e leitura.
+
+8.7.0
+- Central de notificações unificada com recebidas, leitura individual e em massa, filtros, paginação cronológica e contagem conjunta.
+- Nova mensagem, Enviadas e Agendadas para administradores centrais. Mantidos os lembretes e o acompanhamento dos grupos autorizados.
+- Busca pelo nome do módulo antigo e tratamento de indisponibilidade parcial. Sem nova migração de banco.

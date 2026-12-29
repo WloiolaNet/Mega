@@ -1,7 +1,5 @@
-<section class="section" id="alertsadmin">
- <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="bell"></span><div><h2>Comunicados e alertas</h2><p>Publique agora ou programe um aviso para aparecer no aplicativo.</p></div></div><button class="btn secondary ops-refresh" id="alRefresh" data-icon="refresh-cw">Atualizar</button></div>
- <div class="card al-compose">
-  <div class="ops-heading"><span class="ops-icon" data-icon="send"></span><div><h2>Novo comunicado</h2><p class="hint">Escreva uma mensagem ou escolha um modelo pronto.</p></div></div>
+ <div class="card al-compose" id="ntComposePanel" aria-labelledby="alComposeTitle" hidden>
+  <div class="ops-heading"><span class="ops-icon" data-icon="send"></span><div><h2 id="alComposeTitle">Nova mensagem</h2><p class="hint">Escolha os destinatários e publique agora ou agende para mais tarde.</p></div></div>
   <div class="al-grid al-options">
    <div class="field"><label for="alTemplate">Modelo</label><select id="alTemplate">
     <option value="custom">Alerta personalizado</option>
@@ -46,8 +44,19 @@
   <div id="alStatus" role="status" class="notice">Preencha e revise antes de publicar.</div>
   <div class="al-actions"><button class="btn" id="alReview" data-icon="clipboard-check">Revisar destinatários</button><button class="btn" id="alPublish" data-icon="send" hidden>Confirmar publicação</button></div>
  </div>
- <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="clipboard-list"></span><div><h2>Histórico de comunicados</h2><p class="hint">Consulte o texto e as marcações de leitura ou cancele um aviso.</p></div></div><div id="alHistory"></div><div class="nt-pagination"><button id="alHistPrev" class="btn secondary">Anterior</button><span id="alHistPage" class="hint"></span><button id="alHistNext" class="btn secondary">Próxima</button></div></div>
-</section>
+ <div class="card" id="ntHistoryPanel" aria-labelledby="alHistTitle" hidden>
+  <div class="ops-heading">
+   <span class="ops-icon" data-icon="clipboard-list"></span>
+   <div><h2 id="alHistTitle">Mensagens enviadas</h2><p class="hint" id="alHistHint"></p></div>
+  </div>
+  <p class="notice" id="alHistStatus" role="status" hidden></p>
+  <div id="alHistory" aria-live="polite"></div>
+  <div class="nt-pagination" id="alHistoryNav" hidden>
+   <button id="alHistPrev" class="btn secondary">Anterior</button>
+   <span id="alHistPage" class="hint"></span>
+   <button id="alHistNext" class="btn secondary">Próxima</button>
+  </div>
+ </div>
 <aside id="alSignal" aria-label="Alerta do aplicativo" hidden>
  <span class="ops-icon" data-icon="bell"></span>
  <div role="status"><strong id="alSignalTitle"></strong><button class="al-link" id="alSignalOpen">Abrir notificações</button></div>
