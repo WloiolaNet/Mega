@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 8.5.0 MultiGroup</title>
+<title>MegaSena Lab 8.5.1 MultiGroup</title>
+<meta name="megasena-version" content="8.5.1">
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -173,6 +174,8 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 .sec-rls{margin-top:12px;padding:12px;background:#f4f8f6;border:1px solid #dce9e2;border-radius:10px}.sec-rls summary{font-weight:700;color:#23594a;cursor:pointer}.sec-rls .sec-line{padding-left:5px;padding-right:5px}#secServices>#secGithubStatus .sec-line{border-top:1px solid #e2ebe5}
 @media(min-width:851px){.sec-inventory{grid-template-columns:repeat(4,minmax(0,1fr))}}
 body:has(#security.active) .data-controls{display:none!important}
+
+.sec-tile.sec-tile-warn{background:#fffaf0;border-color:#efd8a8}.sec-tile-warn strong{color:#875700}.sec-backup-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0;padding:14px 16px;border:1px solid #cde5d8;border-radius:12px;background:#f0f8f3}.sec-backup-summary.pending{background:#fffaf0;border-color:#efd8a8}.sec-backup-summary p{margin:4px 0 0}.sec-backup-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.sec-backup-actions button{flex-shrink:0}@media(max-width:850px){.sec-backup-summary{align-items:flex-start;flex-wrap:wrap}.sec-backup-actions{width:100%;justify-content:flex-start}}
 
 /* Visual system for the statistical laboratory; reuse the existing tokens. */
 .stat-lab-card{margin-bottom:18px;min-width:0}
@@ -1046,7 +1049,7 @@ body:has(#notifications.active) .data-controls{display:none!important}
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 8.5.0 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 8.5.1 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -1079,10 +1082,10 @@ body:has(#notifications.active) .data-controls{display:none!important}
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.5.0 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.5.1 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 8.5.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 8.5.1 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section" id="central">
  <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="layout-dashboard"></span><div><p class="ops-overline">Central de gerenciamento</p><h2 id="opsWelcome">Seu painel de operações</h2><p id="opsRole">Selecione um grupo autorizado.</p></div></div><button class="btn secondary ops-refresh" id="opsRefresh" data-icon="refresh-cw">Atualizar painel</button></div>
  <div class="card ops-selector">
@@ -1595,6 +1598,7 @@ body:has(#notifications.active) .data-controls{display:none!important}
   <div id="secTabBackup" hidden>
    <div class="card">
     <div class="ops-heading"><span class="ops-icon" data-icon="database"></span><div><h2>Controle de backups</h2><p class="hint">Registre a data em que verificou uma cópia externa. O aplicativo não realiza nem confirma a execução do backup.</p></div></div>
+    <div id="secBackupSummary" class="sec-backup-summary" role="status"></div>
     <div id="secBackups"></div>
     <div class="sec-link-list"><a class="btn secondary" href="https://supabase.com/docs/guides/platform/backups" target="_blank" rel="noopener noreferrer">Procedimento oficial de backup</a><a class="btn secondary" href="https://supabase.com/docs/guides/platform/migrating-within-supabase/dashboard-restore" target="_blank" rel="noopener noreferrer">Procedimento de restauração</a></div>
    </div>
@@ -5745,7 +5749,7 @@ function captureCriteriaAudit(cfg,provenance){
  const c=Lab.generationCriteria(cfg.r,cfg.options),uses=Array(61).fill(0);
  games.forEach(g=>g.forEach(n=>uses[n]++));
  // Historical summary is already calculated against this same selected dataset.
- criteriaAudit={version:'8.0.0',created:new Date().toISOString(),base:gameContext.scope,period:periodLabel(cfg.r),
+ criteriaAudit={version:'8.5.1',created:new Date().toISOString(),base:gameContext.scope,period:periodLabel(cfg.r),
   records:cfg.r.length,firstContest:cfg.r[0].contest,lastContest:cfg.r.at(-1).contest,
   settings:{...cfg.options,price:cfg.price},provenance,
   coverage:{nominal:games.length*gameContext.simple,unique:gameContext.covered,duplicates:games.length*gameContext.simple-gameContext.covered,probabilitySena:gameContext.covered/Lab.T,costEstimate:games.length*gameContext.simple*cfg.price},
@@ -8492,7 +8496,7 @@ const secCurrent=(s,n)=>secAuthorized()&&cloudSession===s&&secNonce===n&&$('secu
 function secClear(){
  secNonce++;secHistoryNonce++;if(secGitAbort)secGitAbort.abort();secGitAbort=null;secGithub=null;secData=null;secOffset=0;secLatency=null;secTab='diagnostic';
  $('secWorkspace').hidden=true;$('secRefresh').disabled=false;$('secStatus').textContent='Aguardando consulta autorizada.';
- for(const id of ['secMetrics','secChecks','secServices','secInventory','secHistoryRows','secHistoryStatus','secPage','secBackups'])$(id).replaceChildren();
+ for(const id of ['secMetrics','secChecks','secServices','secInventory','secHistoryRows','secHistoryStatus','secPage','secBackupSummary','secBackups'])$(id).replaceChildren();
  $('secHistoryKind').value='access';$('secPrev').disabled=true;$('secNext').disabled=true;
 }
 function secSessionClear(){secClear();secRecorded=null;secRecording=null}
@@ -8500,17 +8504,21 @@ function secRecordAccess(s){
  if(!s||mgSuspended||secRecorded===s||secRecording===s)return;
  secRecording=s;void secRpc(s,'record_access').then(ok=>{if(cloudSession===s&&ok===true)secRecorded=s}).catch(()=>{}).finally(()=>{if(secRecording===s)secRecording=null});
 }
-function secTile(label,value,detail=''){return '<div class="sec-tile"><p class="hint">'+esc(label)+'</p><strong>'+esc(String(value))+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div>'}
+function secTile(label,value,detail='',warn=false){return '<div class="sec-tile'+(warn?' sec-tile-warn':'')+'"><p class="hint">'+esc(label)+'</p><strong>'+esc(String(value))+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div>'}
 function secLine(label,detail,labelStatus,state){return '<div class="sec-line"><div><strong>'+esc(label)+'</strong>'+(detail?'<p class="hint">'+esc(detail)+'</p>':'')+'</div><span class="sec-mark '+(state==='warn'?'warn':state==='neutral'?'neutral':'')+'">'+esc(labelStatus)+'</span></div>'}
 function secValid(data){return data&&typeof data.checked_at==='string'&&Number.isFinite(Date.parse(data.checked_at))&&data.inventory&&Object.keys(secInventoryNames).every(k=>Number.isSafeInteger(data.inventory[k])&&data.inventory[k]>=0)&&Array.isArray(data.rls)&&data.rls.length>0&&data.rls.every(x=>typeof x.name==='string'&&typeof x.ok==='boolean')&&['private_bucket','storage_rls','private_guards'].every(k=>typeof data[k]==='boolean')&&Array.isArray(data.backups)&&data.backups.every(x=>Object.hasOwn(secKinds,x.kind)&&Number.isFinite(Date.parse(x.created_at)))&&data.mail&&['accepted','failed','uncertain','processing'].every(k=>Number.isSafeInteger(data.mail[k])&&data.mail[k]>=0)}
 function secRender(){
  const d=secData;if(!d||!secAuthorized())return;
  const total=d.rls.length+3,passed=d.rls.filter(x=>x.ok).length+Number(d.private_bucket)+Number(d.storage_rls)+Number(d.private_guards);
- $('secMetrics').innerHTML=secTile('Banco de dados','Respondendo',secLatency+' ms · ida e volta')+secTile('Controles estruturais',passed+' / '+total,passed===total?'Itens presentes':'Requer revisão')+secTile('E-mails com falha',d.mail.failed,'Últimos 7 dias')+secTile('Backups declarados',d.backups.length+' / 4','Verificações manuais registradas');
+ const backups=Object.fromEntries(Object.keys(secKinds).map(kind=>[kind,d.backups.filter(x=>x.kind===kind).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at))[0]]));
+ const backupTotal=Object.keys(secKinds).length,backupDone=Object.values(backups).filter(Boolean).length,backupPending=backupTotal-backupDone;
+ $('secMetrics').innerHTML=secTile('Banco de dados','Respondendo',secLatency+' ms · ida e volta')+secTile('Controles estruturais',passed+' / '+total,passed===total?'Itens presentes':'Requer revisão',passed!==total)+secTile('E-mails com falha',d.mail.failed,'Últimos 7 dias')+secTile('Backup · verificações declaradas',backupDone+' / '+backupTotal,backupPending?backupPending+' pendente(s) de declaração':'Todas as declarações registradas',backupPending>0);
  $('secChecks').innerHTML=secLine('Bucket de comprovantes','Configuração de acesso público',''+(d.private_bucket?'Privado':'Revisar'),d.private_bucket?'ok':'warn')+secLine('RLS do Storage','Proteção de linhas habilitada',d.storage_rls?'Ativa':'Revisar',d.storage_rls?'ok':'warn')+secLine('Políticas restritivas de arquivos','Presença de duas políticas esperadas',d.private_guards?'Presentes':'Revisar',d.private_guards?'ok':'warn')+'<details class="sec-rls" '+(d.rls.some(x=>!x.ok)?'open':'')+'><summary>RLS das tabelas · '+d.rls.filter(x=>x.ok).length+' / '+d.rls.length+' ativas</summary>'+d.rls.map(x=>secLine(x.name,'RLS no banco',x.ok?'Ativa':'Revisar',x.ok?'ok':'warn')).join('')+'</details>';
- $('secServices').innerHTML=secLine('Supabase / API','Resposta da consulta administrativa','Respondendo','ok')+secLine('Versão do aplicativo','Código carregado neste navegador','8.4.0','neutral')+secLine('Envios de e-mail · 7 dias',d.mail.accepted+' aceitos pelo provedor · '+d.mail.failed+' falhas · '+d.mail.uncertain+' incertos · '+d.mail.processing+' em processamento',d.mail.failed||d.mail.uncertain?'Revisar':'Histórico',''+(d.mail.failed||d.mail.uncertain?'warn':'neutral'))+secLine('Último envio aceito',d.mail.last_accepted?mgDate(d.mail.last_accepted):'Nenhum no período','Entrega não verificada','neutral')+'<div id="secGithubStatus">'+secLine('GitHub Actions · validação',secGithub?.detail||'Consultando última validação pública...',secGithub?.label||'Consultando',secGithub?.state||'neutral')+'</div>';
+ $('secServices').innerHTML=secLine('Supabase / API','Resposta da consulta administrativa','Respondendo','ok')+secLine('Versão do aplicativo','Código carregado neste navegador','8.5.1','neutral')+secLine('Envios de e-mail · 7 dias',d.mail.accepted+' aceitos pelo provedor · '+d.mail.failed+' falhas · '+d.mail.uncertain+' incertos · '+d.mail.processing+' em processamento',d.mail.failed||d.mail.uncertain?'Revisar':'Histórico',''+(d.mail.failed||d.mail.uncertain?'warn':'neutral'))+secLine('Último envio aceito',d.mail.last_accepted?mgDate(d.mail.last_accepted):'Nenhum no período','Entrega não verificada','neutral')+'<div id="secGithubStatus">'+secLine('GitHub Actions · validação',secGithub?.detail||'Consultando última validação pública...',secGithub?.label||'Consultando',secGithub?.state||'neutral')+'</div>';
  $('secInventory').innerHTML=Object.entries(secInventoryNames).map(([k,name])=>secTile(name,intFmt(d.inventory[k]))).join('');
- $('secBackups').innerHTML=Object.entries(secKinds).map(([kind,[label,desc]])=>{const record=d.backups.find(x=>x.kind===kind);return '<div class="sec-line"><div><strong>'+esc(label)+'</strong><p class="hint">'+esc(desc)+'</p><p class="hint">'+(record?'Última declaração: '+esc(mgDate(record.created_at)):'Nenhuma verificação declarada')+'</p></div><button class="btn secondary" data-sec-backup="'+kind+'">Registrar verificação</button></div>'}).join('');
+ $('secBackupSummary').classList.toggle('pending',backupPending>0);
+ $('secBackupSummary').innerHTML='<div><strong>'+esc(backupDone+' de '+backupTotal+' verificações declaradas')+'</strong><p class="hint">'+(backupPending?esc(backupPending+' item(ns) ainda não declarado(s). Não significa que as cópias não existam.'):'As quatro declarações estão registradas. Confira as datas e a política de retenção.')+'</p></div><span class="sec-mark '+(backupPending?'warn':'')+'">'+(backupPending?'Verificação pendente':'Declarações registradas')+'</span>';
+ $('secBackups').innerHTML=Object.entries(secKinds).map(([kind,[label,desc]])=>{const record=backups[kind];return '<div class="sec-line"><div><strong>'+esc(label)+'</strong><p class="hint">'+esc(desc)+'</p><p class="hint">'+(record?'Última declaração: '+esc(mgDate(record.created_at)):'Nenhuma verificação declarada')+'</p></div><div class="sec-backup-actions"><span class="sec-mark '+(record?'':'warn')+'">'+(record?'Declarada':'Pendente')+'</span><button class="btn secondary" data-sec-backup="'+kind+'">'+(record?'Registrar nova verificação':'Registrar verificação')+'</button></div></div>'}).join('');
  $('secWorkspace').hidden=false;
  $('secStatus').textContent='Consulta concluída em '+mgDate(d.checked_at)+'. '+(passed===total?'Os controles estruturais consultados estão presentes.':'Há controles que requerem revisão.');
 }
@@ -8569,8 +8577,8 @@ $('secBackups').onclick=async e=>{
 };
 $('secExport').onclick=()=>{
  if(!secAuthorized()||!secData||!$('security').classList.contains('active'))return;
- const d=secData;const report={version:'8.4.0',description:'Diagnóstico estrutural; não é backup nem auditoria completa.',checked_at:d.checked_at,inventory:Object.fromEntries(Object.keys(secInventoryNames).map(k=>[k,d.inventory[k]])),rls:d.rls.map(x=>({name:x.name,ok:x.ok})),private_bucket:d.private_bucket,storage_rls:d.storage_rls,private_guards:d.private_guards,backups:d.backups.map(x=>({kind:x.kind,created_at:x.created_at})),mail:Object.fromEntries(['accepted','failed','uncertain','processing','last_accepted'].map(k=>[k,d.mail[k]]))};
- const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='MegaSena-diagnostico-8.4.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ const d=secData;const report={version:'8.5.1',description:'Diagnóstico estrutural; não é backup nem auditoria completa.',checked_at:d.checked_at,inventory:Object.fromEntries(Object.keys(secInventoryNames).map(k=>[k,d.inventory[k]])),rls:d.rls.map(x=>({name:x.name,ok:x.ok})),private_bucket:d.private_bucket,storage_rls:d.storage_rls,private_guards:d.private_guards,backups:d.backups.map(x=>({kind:x.kind,created_at:x.created_at})),mail:Object.fromEntries(['accepted','failed','uncertain','processing','last_accepted'].map(k=>[k,d.mail[k]]))};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='MegaSena-diagnostico-8.5.1.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 </script>
 <script>// 8.5: local, descriptive validation and coverage audit. No remote calls.
@@ -8667,7 +8675,7 @@ $('secExport').onclick=()=>{
  el('statRun').onclick=()=>{
   reset();try{
    const s=source(),analysis=Lab85.chronology(s.rows,{window:Number(el('statWindow').value),maxTests:Number(el('statTests').value)});
-   result={schema:1,version:'8.5.0',base:s.base,period:s.period,analysis};const d=analysis,better=d.models.slice(1).filter(m=>m.brierSkill>1e-10&&m.logSkill>1e-10).length;
+   result={schema:1,version:'8.5.1',base:s.base,period:s.period,analysis};const d=analysis,better=d.models.slice(1).filter(m=>m.brierSkill>1e-10&&m.logSkill>1e-10).length;
    el('statOutcome').innerHTML='<div class="stat-grid">'+kpi('Concursos testados',n(d.n),'Alvos '+d.first+'–'+d.last)+kpi('Treino inicial',n(d.initialTrainCount),'Até o concurso '+d.initialTrain)+kpi('Referência uniforme','10%','Por dezena em sorteio justo')+'</div><div class="stat-inline-note"><strong>Leitura:</strong> '+(better?better+' de 3 modelos tiveram erro menor nos dois indicadores neste recorte. Isso não comprova vantagem preditiva.':'Nenhum dos três modelos exploratórios reduziu simultaneamente os dois erros neste recorte.')+(d.n<30?' A amostra é pequena: interprete com cautela.':'')+' Não há recomendação de dezenas ou método de aposta.</div>';
    el('statResults').hidden=false;el('statReport').disabled=false;el('statCsv').disabled=false;renderScore();renderCalibration();
   }catch(e){el('statOutcome').textContent=e.message}
@@ -8689,7 +8697,7 @@ $('secExport').onclick=()=>{
    el('statAuditExport').disabled=false;
   }catch(e){el('statAuditOutput').textContent=e.message}
  };
- el('statAuditExport').onclick=()=>{if(audit)json('auditoria_cobertura_8_5.json',{version:'8.5.0',...audit})};
+ el('statAuditExport').onclick=()=>{if(audit)json('auditoria_cobertura_8_5.json',{version:'8.5.1',...audit})};
  // Clear on selected base/period changes (including reloading a historical base).
  const oldRender=render;render=function(){oldRender();refresh()};
  // Clear on authentication changes; the local audit must not be carried to the next account.
@@ -8703,7 +8711,7 @@ $('secExport').onclick=()=>{
  renderSimulation=function(data){oldSim(data);const rows=Lab85.monteSummary(data),model=Object.assign(document.createElement('div'),{className:'card stat-monte-card'});model.innerHTML='<div class="card-head"><div><h2>Precisão da simulação e eventos raros</h2><p class="hint">A sena por sorteio é comparada com a probabilidade exata da carteira. Valores esperados podem ser fracionários.</p></div><button id="statMonteExport" class="btn secondary">Relatório JSON</button></div>'+table(['Método','Senas observadas','Senas esperadas','Taxa observada','Taxa exata','IC 95% da taxa'],rows.map(s=>[names[s.mode],n(s.hits),f(s.expected,4),p(s.observed,6),p(s.exact,8),p(s.interval[0],6)+' – '+p(s.interval[1],6)]))+'<p class="hint">Zero ocorrência não significa chance zero. Intervalos referem-se aos sorteios fictícios e às carteiras fixas desta execução.</p><div class="stat-subhead"><div><h3>Evolução cumulativa · 4 ou mais acertos</h3><p class="hint">Dez pontos de acompanhamento, usando os mesmos sorteios e carteiras da simulação. Pontos cumulativos dependem uns dos outros.</p></div><div class="field"><label for="statMonteModel">Método</label><select id="statMonteModel">'+data.strategies.map(s=>'<option value="'+s.mode+'">'+names[s.mode]+'</option>').join('')+'</select></div></div><div id="statConvergence"></div>';
   el('simResults').append(model);
   const draw=()=>{const method=el('statMonteModel').value,points=data.checkpoints||[];const max=Math.max(.001,...points.flatMap(c=>Object.values(c.rates)));el('statConvergence').innerHTML='<div class="stat-convergence">'+points.map(c=>'<div class="stat-bar-row"><span>'+n(c.draws)+' sorteios</span>'+fill(c.rates[method]/max)+'<strong>'+p(c.rates[method],3)+'</strong></div>').join('')+'</div><p class="hint">Escala das barras: 0 a '+p(max,3)+'. Oscilações não demonstram tendência futura.</p>';};
-  el('statMonteModel').onchange=draw;draw();el('statMonteExport').onclick=()=>json('monte_carlo_precisao_8_5.json',{version:'8.5.0',draws:data.draws,count:data.count,size:data.size,seed:data.seed,period:data.period,contestPeriod:data.contestPeriod,observedOnly:data.observedOnly,summary:rows,checkpoints:data.checkpoints});
+  el('statMonteModel').onchange=draw;draw();el('statMonteExport').onclick=()=>json('monte_carlo_precisao_8_5.json',{version:'8.5.1',draws:data.draws,count:data.count,size:data.size,seed:data.seed,period:data.period,contestPeriod:data.contestPeriod,observedOnly:data.observedOnly,summary:rows,checkpoints:data.checkpoints});
  };
  refresh();
 })();

@@ -26,7 +26,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    await page.selectOption('#mode','random');assert.match(await page.locator('#generationReport').innerText(),/configuração atual foi alterada/);
    const dl2=page.waitForEvent('download');await page.click('#criteriaReportExport');const js=await dl2;
    const r=JSON.parse(fs.readFileSync(await js.path(),'utf8'));
-   assert.equal(r.settings.mode,'frequent');assert.equal(r.weights[9].weight,6);assert.equal(r.weights[6].weight,0);
+   assert.equal(r.version,require('./package.json').version);assert.equal(r.settings.mode,'frequent');assert.equal(r.weights[9].weight,6);assert.equal(r.weights[6].weight,0);
    assert.equal(r.historicalRecords.length,17);assert.equal(r.games.length,10);assert.equal(r.weights.reduce((s,x)=>s+x.usedInGames,0),60);
    await page.uncheck('#observedOnly');await page.click('#criteriaTest');
    await page.waitForSelector('.criteria-result-table');

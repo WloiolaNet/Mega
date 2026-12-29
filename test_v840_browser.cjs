@@ -1,4 +1,4 @@
-const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path');
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path'),release=require('./package.json').version;
 (async()=>{
  const br=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox']});
  const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',C='33333333-3333-4333-8333-333333333333',G='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',H='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
@@ -287,15 +287,32 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await b.selectOption('#tpPool',Q);await b.waitForFunction(pid=>!mgBusy&&frData&&tpPoolId===pid,Q);assert.match(await b.locator('#frRows').innerText(),/Nenhum registro/);
  // 8.4: role-scoped menu, diagnostic, audit, manual external verification, no data leak.
  await a.locator('[data-page="security"]').click();await a.waitForFunction(()=>!!secData&&!document.getElementById('secWorkspace').hidden);
- assert.match(await a.locator('#secMetrics').innerText(),/Respondendo/);assert.match(await a.locator('#secChecks').innerText(),/Privado/);await a.waitForFunction(()=>document.getElementById('secGithubStatus')?.innerText.includes('Falhou'));
+ assert.match(await a.locator('#secMetrics').innerText(),/Respondendo/);assert.equal(await a.locator('#secServices .sec-line').filter({hasText:'Versão do aplicativo'}).locator('.sec-mark').innerText(),release);assert.match(await a.locator('#secMetrics').innerText(),/0 \/ 4/);assert.equal(await a.locator('#secMetrics .sec-tile-warn').count(),1);assert.match(await a.locator('#secChecks').innerText(),/Privado/);await a.waitForFunction(()=>document.getElementById('secGithubStatus')?.innerText.includes('Falhou'));
  assert.equal(await b.locator('[data-page="security"]').isHidden(),true);
  await b.evaluate(()=>setPage('security'));assert.equal(await b.locator('#security').isVisible(),false);
  await a.click('[data-sec-tab="history"]');await a.waitForFunction(()=>document.getElementById('secHistoryRows').innerText.includes('dono@example.com'));
  await a.selectOption('#secHistoryKind','audit');await a.waitForFunction(()=>document.getElementById('secHistoryRows').innerText.includes('Suspensão'));
- await a.click('[data-sec-tab="backup"]');await a.click('[data-sec-backup="database"]');
+ await a.click('[data-sec-tab="backup"]');
+ assert.match(await a.locator('#secBackupSummary').innerText(),/0 de 4 verificações declaradas/);
+ assert.match(await a.locator('#secBackupSummary').innerText(),/Não significa que as cópias não existam/);
+ assert.deepEqual(await a.locator('#secBackups .sec-mark').allTextContents(),['Pendente','Pendente','Pendente','Pendente']);
+ if(process.env.MEGA_SCREENSHOTS){await a.locator('#secBackupSummary').scrollIntoViewIfNeeded();await a.screenshot({path:'/tmp/mega851-backup-desktop.png',fullPage:true});}
+ await a.setViewportSize({width:390,height:844});assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),true);
+ if(process.env.MEGA_SCREENSHOTS){await a.locator('#secBackupSummary').scrollIntoViewIfNeeded();await a.screenshot({path:'/tmp/mega851-backup-mobile.png',fullPage:true});}
+ await a.setViewportSize({width:1440,height:900});
+
+ await a.click('[data-sec-backup="database"]');
  await a.waitForFunction(()=>secData?.backups.length===1);assert.match(await a.locator('#secBackups').innerText(),/Última declaração/);
+ assert.match(await a.locator('#secBackupSummary').innerText(),/1 de 4/);
+ assert.deepEqual(await a.locator('#secBackups .sec-mark').allTextContents(),['Declarada','Pendente','Pendente','Pendente']);
+ for(const [i,kind] of ['storage','source','restore'].entries()){
+  await a.click('[data-sec-backup="'+kind+'"]'); await a.waitForFunction(n=>secData?.backups.length===n,i+2);
+ }
+ assert.match(await a.locator('#secBackupSummary').innerText(),/4 de 4/);
+ assert.equal(await a.locator('#secBackupSummary.pending').count(),0);
+ assert.equal(await a.locator('#secMetrics .sec-tile-warn').count(),0);
  await a.click('[data-sec-tab="diagnostic"]');const [secDownload]=await Promise.all([a.waitForEvent('download'),a.click('#secExport')]);
- const report84=JSON.parse(require('fs').readFileSync(await secDownload.path(),'utf8'));assert.equal(report84.version,'8.4.0');assert.equal(report84.inventory.files,2);assert.doesNotMatch(JSON.stringify(report84),/example.com|receipt_path|password/);
+ const report84=JSON.parse(require('fs').readFileSync(await secDownload.path(),'utf8'));assert.equal(report84.version,release);assert.equal(secDownload.suggestedFilename(),'MegaSena-diagnostico-'+release+'.json');assert.equal(report84.backups.length,4);assert.equal(report84.inventory.files,2);assert.doesNotMatch(JSON.stringify(report84),/example.com|receipt_path|password/);
  await a.setViewportSize({width:390,height:844});assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),true);
  if(process.env.MEGA_SCREENSHOTS)await a.screenshot({path:'/tmp/mega840-mobile.png',fullPage:true});
  await a.setViewportSize({width:1440,height:900});if(process.env.MEGA_SCREENSHOTS)await a.screenshot({path:'/tmp/mega840-admin.png',fullPage:true});
@@ -303,6 +320,6 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert.equal(await a.locator('#secWorkspace').isHidden(),true);secAvailable=true;await a.click('#secRefresh');await a.waitForFunction(()=>!!secData);
  await a.evaluate(()=>setPage('central'));assert.equal(await a.evaluate(()=>secData),null);assert.equal(await a.locator('#secHistoryRows').innerText(),'');
  assert.deepEqual(errors,[]);
- console.log('8.4: central privada, diagnóstico, eventos, backup declarado, indisponibilidade e mobile + regressões 8.0–8.3. OK');
+ console.log('8.5.1: versão sincronizada, declarações de backup 0–4, central privada, diagnóstico, eventos, backup declarado, indisponibilidade e mobile + regressões 8.0–8.3. OK');
  await br.close();
 })().catch(e=>{console.error(e);process.exit(1)});

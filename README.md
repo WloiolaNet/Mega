@@ -1,5 +1,6 @@
-# MegaSena Lab 8.5.0
+# MegaSena Lab 8.5.1
 
+- [Correções de homologação 8.5.1](README_8_5_1.md) — versão consistente e estado das verificações de backup.
 - [Laboratório estatístico 8.5](README_8_5.md) — validação cronológica comparativa, calibração, auditoria de cobertura e precisão Monte Carlo.
 - [Central de segurança e monitoramento](README_8_4.md) — diagnóstico estrutural, acessos, auditoria e controle de verificações de backup.
 

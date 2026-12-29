@@ -14,3 +14,5 @@
 .sec-rls{margin-top:12px;padding:12px;background:#f4f8f6;border:1px solid #dce9e2;border-radius:10px}.sec-rls summary{font-weight:700;color:#23594a;cursor:pointer}.sec-rls .sec-line{padding-left:5px;padding-right:5px}#secServices>#secGithubStatus .sec-line{border-top:1px solid #e2ebe5}
 @media(min-width:851px){.sec-inventory{grid-template-columns:repeat(4,minmax(0,1fr))}}
 body:has(#security.active) .data-controls{display:none!important}
+
+.sec-tile.sec-tile-warn{background:#fffaf0;border-color:#efd8a8}.sec-tile-warn strong{color:#875700}.sec-backup-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0;padding:14px 16px;border:1px solid #cde5d8;border-radius:12px;background:#f0f8f3}.sec-backup-summary.pending{background:#fffaf0;border-color:#efd8a8}.sec-backup-summary p{margin:4px 0 0}.sec-backup-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.sec-backup-actions button{flex-shrink:0}@media(max-width:850px){.sec-backup-summary{align-items:flex-start;flex-wrap:wrap}.sec-backup-actions{width:100%;justify-content:flex-start}}
