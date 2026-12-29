@@ -1,4 +1,6 @@
-# MegaSena Lab 8.3.0
+# MegaSena Lab 8.4.0
+
+- [Central de segurança e monitoramento](README_8_4.md) — diagnóstico estrutural, acessos, auditoria e controle de verificações de backup.
 
 - [Relatórios financeiros e conciliação](README_8_3.md) — saldos individuais, visão consolidada e extratos com exportação.
 - [Central de notificações](README_8_2.md) — histórico privado, filtros, leitura e lembretes internos.

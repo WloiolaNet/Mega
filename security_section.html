@@ -1,0 +1,39 @@
+<section class="section" id="security">
+ <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="shield-check"></span><div><h2>Central de segurança e monitoramento</h2><p>Diagnóstico, auditoria e continuidade operacional.</p></div></div><button class="btn secondary ops-refresh" id="secRefresh" data-icon="refresh-cw">Atualizar diagnóstico</button></div>
+ <div class="sec-status" role="status" id="secStatus">Aguardando consulta autorizada.</div>
+ <div id="secMetrics" class="sec-metrics"></div>
+ <div id="secWorkspace" hidden>
+  <div class="sec-tabs card" aria-label="Seções de segurança">
+   <button type="button" data-sec-tab="diagnostic" class="active" data-icon="shield-check">Diagnóstico</button>
+   <button type="button" data-sec-tab="history" data-icon="history">Histórico de acessos</button>
+   <button type="button" data-sec-tab="backup" data-icon="database">Backup e recuperação</button>
+  </div>
+  <div id="secTabDiagnostic">
+   <div class="sec-columns">
+    <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="shield-check"></span><div><h2>Controles de segurança</h2><p class="hint">Checagem estrutural no momento da consulta. Não substitui uma auditoria de segurança.</p></div></div><div id="secChecks"></div></div>
+    <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="mail"></span><div><h2>Monitoramento de serviços</h2><p class="hint">Verificação pontual. Não mede disponibilidade contínua.</p></div></div><div id="secServices"></div><div class="sec-link-list"><button class="btn secondary" id="secMail" data-icon="mail">Configurar e testar e-mail</button><a class="btn secondary" href="https://github.com/WloiolaNet/Mega/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a><a class="btn secondary" href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">Painel do Supabase</a></div></div>
+   </div>
+   <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="database"></span><div><h2>Inventário do ambiente</h2><p class="hint">Totais da plataforma. Não contém dados pessoais, valores financeiros ou cópias de arquivos.</p></div></div><div id="secInventory" class="sec-inventory"></div><button class="btn secondary" id="secExport" data-icon="download">Exportar diagnóstico (JSON)</button></div>
+  </div>
+  <div id="secTabHistory" hidden>
+   <div class="card">
+    <div class="ops-heading"><span class="ops-icon" data-icon="history"></span><div><h2>Histórico administrativo</h2><p class="hint">Registros protegidos, disponíveis exclusivamente ao administrador central.</p></div></div>
+    <label for="secHistoryKind">Tipo de registro</label><select id="secHistoryKind"><option value="access">Acessos autenticados</option><option value="audit">Auditoria administrativa</option><option value="backup">Verificações de backup</option></select>
+    <p class="hint" id="secHistoryHint"></p><div id="secHistoryStatus" role="status" class="hint"></div>
+    <div class="table-wrap"><table><thead><tr><th>Data e hora</th><th>Conta</th><th>Evento</th></tr></thead><tbody id="secHistoryRows"></tbody></table></div>
+    <div class="nt-pagination"><button class="btn secondary" id="secPrev" disabled>Anterior</button><span class="hint" id="secPage"></span><button class="btn secondary" id="secNext" disabled>Próxima</button></div>
+   </div>
+  </div>
+  <div id="secTabBackup" hidden>
+   <div class="card">
+    <div class="ops-heading"><span class="ops-icon" data-icon="database"></span><div><h2>Controle de backups</h2><p class="hint">Registre a data em que verificou uma cópia externa. O aplicativo não realiza nem confirma a execução do backup.</p></div></div>
+    <div id="secBackups"></div>
+    <div class="sec-link-list"><a class="btn secondary" href="https://supabase.com/docs/guides/platform/backups" target="_blank" rel="noopener noreferrer">Procedimento oficial de backup</a><a class="btn secondary" href="https://supabase.com/docs/guides/platform/migrating-within-supabase/dashboard-restore" target="_blank" rel="noopener noreferrer">Procedimento de restauração</a></div>
+   </div>
+   <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="clipboard-list"></span><div><h2>Plano de recuperação</h2><p class="hint">Execute em ambiente separado antes de qualquer recuperação em produção.</p></div></div>
+    <ol class="sec-recovery"><li>Verifique a cópia do banco de dados, a data e a versão do esquema.</li><li>Faça uma cópia separada dos arquivos privados do Storage, mantendo permissões e proteção.</li><li>Preserve o código, migrations e configurações protegidas em repositório seguro; nunca exporte segredos para o navegador.</li><li>Restaure em um ambiente de homologação isolado. Verifique autenticação, grupos, cotas, pagamentos e arquivos.</li><li>Compare o inventário com os dados esperados e registre a verificação somente após o teste.</li></ol>
+    <p class="hint">O inventário JSON é apenas uma referência de diagnóstico. Não contém os registros necessários para recuperar o banco. A restauração real não é acionada por este painel.</p>
+   </div>
+  </div>
+ </div>
+</section>

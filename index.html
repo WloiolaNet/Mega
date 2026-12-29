@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 8.3.0 MultiGroup</title>
+<title>MegaSena Lab 8.4.0 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -156,6 +156,23 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 @media(max-width:620px){#platformadmin .pa-credential-fields{grid-template-columns:1fr}#platformadmin .pa-credential-fields .btn{width:100%}}
 
 .pa-account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}.pa-account-card{background:#f5faf7;border:1px solid #dce7e0;border-radius:14px;padding:18px;min-width:0}.pa-account-card h3{margin:0 0 6px}.pa-account-card .hint{margin:6px 0 14px}.pa-account-card .controls{gap:9px;flex-wrap:wrap}.pa-account-card .btn{white-space:normal}.pa-account-card #paRecoveryStatus:empty{display:none}@media(max-width:760px){.pa-account-actions{grid-template-columns:1fr}}
+
+.sec-status{margin:14px 0;padding:12px 16px;background:#f0f7f4;border:1px solid #d7e7df;border-radius:12px;color:#285b4f;overflow-wrap:anywhere}
+.sec-metrics,.sec-inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:0 0 18px}
+.sec-tile{background:var(--card,#fff);border:1px solid #dfe8e3;border-radius:16px;padding:18px;min-width:0;box-shadow:0 4px 16px #163f2b06}
+.sec-tile .hint{margin:0 0 8px}.sec-tile strong{display:block;font-size:clamp(20px,2vw,29px);color:#124b3f;overflow-wrap:anywhere}.sec-tile small{display:block;margin-top:5px;color:#567269}
+.sec-inventory .sec-tile{background:#f4f8f6;padding:14px;box-shadow:none}
+.sec-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px!important;margin-bottom:18px}
+.sec-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 8px;border:1px solid transparent;border-radius:10px;color:#416258;font-weight:700;background:transparent;cursor:pointer}
+.sec-tabs button.active{background:#e2f2e9;border-color:#cce4d6;color:#075c47}
+.sec-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.sec-columns .card{min-width:0}
+.sec-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e2ebe5;min-width:0}.sec-line:last-child{border-bottom:0}.sec-line strong{display:block;overflow-wrap:anywhere}.sec-line p{margin:4px 0 0}.sec-mark{display:inline-flex;align-items:center;flex:none;gap:5px;border-radius:7px;background:#e2f3e9;color:#116144;font-size:12px;font-weight:700;padding:5px 8px}.sec-mark.warn{background:#fff0d4;color:#865600}.sec-mark.neutral{background:#eef2f0;color:#536c63}.sec-link-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.sec-link-list a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.sec-recovery{padding-left:24px;line-height:1.6}.sec-recovery li{padding:5px 0}#secHistoryRows td{overflow-wrap:anywhere}#secHistoryKind{max-width:450px}#secBackups .sec-line button{flex-shrink:0}
+@media(max-width:850px){.sec-columns{grid-template-columns:1fr}.sec-tabs button{font-size:12px}.sec-metrics,.sec-inventory{grid-template-columns:repeat(2,minmax(0,1fr))}.sec-tile{padding:12px}#secBackups .sec-line{flex-wrap:wrap}#secBackups .sec-line button{width:100%}}
+@media(max-width:420px){.sec-tabs button{flex-direction:column;gap:4px;padding:9px 4px}.sec-mark{white-space:normal}.sec-line{gap:6px}.sec-tile strong{font-size:20px}}
+
+.sec-rls{margin-top:12px;padding:12px;background:#f4f8f6;border:1px solid #dce9e2;border-radius:10px}.sec-rls summary{font-weight:700;color:#23594a;cursor:pointer}.sec-rls .sec-line{padding-left:5px;padding-right:5px}#secServices>#secGithubStatus .sec-line{border-top:1px solid #e2ebe5}
+@media(min-width:851px){.sec-inventory{grid-template-columns:repeat(4,minmax(0,1fr))}}
+body:has(#security.active) .data-controls{display:none!important}
 
 
 .auth-gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:28px 16px;background:radial-gradient(ellipse at 15% 5%,#1b6050 0%,#113b33 36%,#092c27 75%)}
@@ -988,7 +1005,7 @@ body:has(#notifications.active) .data-controls{display:none!important}
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 8.3.0 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 8.4.0 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -999,7 +1016,7 @@ body:has(#notifications.active) .data-controls{display:none!important}
 <div class="session-identity"><div class="session-avatar" id="sessionInitial" aria-hidden="true">—</div><div class="session-text"><div class="session-label" id="sessionLabel">Conta conectada</div><strong id="sessionEmail">—</strong></div></div>
 <button type="button" class="session-logout" id="cloudLogout" disabled>Sair</button><button class="session-logout" id="localLogin" type="button" hidden>Entrar</button>
 </div>
-<div class="mobile-menu"><label for="mobilePage">Módulo</label><select id="mobilePage" aria-label="Módulo do aplicativo"><option value="central">Dashboard</option><option value="notifications">Notificações</option><option value="overview">Visão geral</option><option value="dashboard">Painel de desempenho</option><option value="officialresults" hidden>Resultados oficiais</option><option value="intelligence">Inteligência estatística</option><option value="generator">Gerar palpites</option><option value="conference">Conferência de palpites</option><option value="mygames">Meus palpites</option><option value="budget">Cobertura e orçamento</option><option value="expert">Laboratório de cobertura</option><option value="models">Laboratório de modelos</option><option value="multigroup">Meus grupos</option><option value="access" hidden>Administração de acessos</option><option value="platformadmin" hidden>Administração da plataforma</option><option value="groups">Bolões locais / legados</option><option value="backtest">Teste retrospectivo</option><option value="simulation">Monte Carlo</option><option value="history">Base histórica</option><option value="settings">Configurações</option></select></div>
+<div class="mobile-menu"><label for="mobilePage">Módulo</label><select id="mobilePage" aria-label="Módulo do aplicativo"><option value="central">Dashboard</option><option value="notifications">Notificações</option><option value="overview">Visão geral</option><option value="dashboard">Painel de desempenho</option><option value="officialresults" hidden>Resultados oficiais</option><option value="intelligence">Inteligência estatística</option><option value="generator">Gerar palpites</option><option value="conference">Conferência de palpites</option><option value="mygames">Meus palpites</option><option value="budget">Cobertura e orçamento</option><option value="expert">Laboratório de cobertura</option><option value="models">Laboratório de modelos</option><option value="multigroup">Meus grupos</option><option value="access" hidden>Administração de acessos</option><option value="platformadmin" hidden>Administração da plataforma</option><option value="security" hidden>Segurança e monitoramento</option><option value="groups">Bolões locais / legados</option><option value="backtest">Teste retrospectivo</option><option value="simulation">Monte Carlo</option><option value="history">Base histórica</option><option value="settings">Configurações</option></select></div>
 <div id="modernSearch" class="modern-search"><label class="sr-only" for="modernNavFilter">Buscar módulo</label><span aria-hidden="true" class="search-icon"></span><input id="modernNavFilter" type="search" placeholder="Buscar módulo" autocomplete="off"><button id="modernSearchClear" type="button" aria-label="Limpar busca" hidden>×</button></div>
 <nav class="nav" id="modernNav" aria-label="Menu principal">
 <button data-page="central"><span>▥</span>Dashboard</button>
@@ -1014,17 +1031,17 @@ body:has(#notifications.active) .data-controls{display:none!important}
 <button data-page="budget"><span>∑</span>Cobertura e orçamento</button>
 <button data-page="expert"><span>✳</span>Laboratório de cobertura</button>
 <button data-page="models"><span>✧</span>Laboratório de modelos</button>
-<button data-page="multigroup"><span>▣</span>Meus grupos</button><button data-page="access" hidden><span>⚿</span>Administração de acessos</button><button data-page="platformadmin" hidden><span>⚿</span>Administração da plataforma</button><button data-page="groups"><span>▣</span>Bolões locais / legados</button>
+<button data-page="multigroup"><span>▣</span>Meus grupos</button><button data-page="access" hidden><span>⚿</span>Administração de acessos</button><button data-page="platformadmin" hidden><span>⚿</span>Administração da plataforma</button><button data-page="security" hidden><span>⚿</span>Segurança e monitoramento</button><button data-page="groups"><span>▣</span>Bolões locais / legados</button>
 <button data-page="backtest"><span>▥</span>Teste retrospectivo</button>
 <button data-page="simulation"><span>◉</span>Monte Carlo</button>
 <button data-page="history"><span>▤</span>Base histórica</button>
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.3.0 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.4.0 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 8.3.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 8.4.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section" id="central">
  <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="layout-dashboard"></span><div><p class="ops-overline">Central de gerenciamento</p><h2 id="opsWelcome">Seu painel de operações</h2><p id="opsRole">Selecione um grupo autorizado.</p></div></div><button class="btn secondary ops-refresh" id="opsRefresh" data-icon="refresh-cw">Atualizar painel</button></div>
  <div class="card ops-selector">
@@ -1480,6 +1497,46 @@ body:has(#notifications.active) .data-controls{display:none!important}
  <div class="controls pa-pager"><button class="btn secondary" id="paGroupPrev">Anterior</button><span id="paGroupPage" class="hint"></span><button class="btn secondary" id="paGroupNext">Próxima</button></div></div>
  <div class="card"><div class="card-head"><div><h2>Auditoria da plataforma</h2><p class="hint">Últimas 100 alterações administrativas.</p></div><button class="btn secondary" id="paAudit" data-icon="refresh-cw">Consultar</button></div><div class="tablewrap"><table><thead><tr><th>Data</th><th>Administrador</th><th>Usuário</th><th>Grupo</th><th>Ação</th></tr></thead><tbody id="paEvents"></tbody></table></div></div>
  <div class="notice" id="paStatus" role="status" aria-live="polite">Acesso exclusivo da administração central.</div>
+</section>
+
+<section class="section" id="security">
+ <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="shield-check"></span><div><h2>Central de segurança e monitoramento</h2><p>Diagnóstico, auditoria e continuidade operacional.</p></div></div><button class="btn secondary ops-refresh" id="secRefresh" data-icon="refresh-cw">Atualizar diagnóstico</button></div>
+ <div class="sec-status" role="status" id="secStatus">Aguardando consulta autorizada.</div>
+ <div id="secMetrics" class="sec-metrics"></div>
+ <div id="secWorkspace" hidden>
+  <div class="sec-tabs card" aria-label="Seções de segurança">
+   <button type="button" data-sec-tab="diagnostic" class="active" data-icon="shield-check">Diagnóstico</button>
+   <button type="button" data-sec-tab="history" data-icon="history">Histórico de acessos</button>
+   <button type="button" data-sec-tab="backup" data-icon="database">Backup e recuperação</button>
+  </div>
+  <div id="secTabDiagnostic">
+   <div class="sec-columns">
+    <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="shield-check"></span><div><h2>Controles de segurança</h2><p class="hint">Checagem estrutural no momento da consulta. Não substitui uma auditoria de segurança.</p></div></div><div id="secChecks"></div></div>
+    <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="mail"></span><div><h2>Monitoramento de serviços</h2><p class="hint">Verificação pontual. Não mede disponibilidade contínua.</p></div></div><div id="secServices"></div><div class="sec-link-list"><button class="btn secondary" id="secMail" data-icon="mail">Configurar e testar e-mail</button><a class="btn secondary" href="https://github.com/WloiolaNet/Mega/actions" target="_blank" rel="noopener noreferrer">GitHub Actions</a><a class="btn secondary" href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">Painel do Supabase</a></div></div>
+   </div>
+   <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="database"></span><div><h2>Inventário do ambiente</h2><p class="hint">Totais da plataforma. Não contém dados pessoais, valores financeiros ou cópias de arquivos.</p></div></div><div id="secInventory" class="sec-inventory"></div><button class="btn secondary" id="secExport" data-icon="download">Exportar diagnóstico (JSON)</button></div>
+  </div>
+  <div id="secTabHistory" hidden>
+   <div class="card">
+    <div class="ops-heading"><span class="ops-icon" data-icon="history"></span><div><h2>Histórico administrativo</h2><p class="hint">Registros protegidos, disponíveis exclusivamente ao administrador central.</p></div></div>
+    <label for="secHistoryKind">Tipo de registro</label><select id="secHistoryKind"><option value="access">Acessos autenticados</option><option value="audit">Auditoria administrativa</option><option value="backup">Verificações de backup</option></select>
+    <p class="hint" id="secHistoryHint"></p><div id="secHistoryStatus" role="status" class="hint"></div>
+    <div class="table-wrap"><table><thead><tr><th>Data e hora</th><th>Conta</th><th>Evento</th></tr></thead><tbody id="secHistoryRows"></tbody></table></div>
+    <div class="nt-pagination"><button class="btn secondary" id="secPrev" disabled>Anterior</button><span class="hint" id="secPage"></span><button class="btn secondary" id="secNext" disabled>Próxima</button></div>
+   </div>
+  </div>
+  <div id="secTabBackup" hidden>
+   <div class="card">
+    <div class="ops-heading"><span class="ops-icon" data-icon="database"></span><div><h2>Controle de backups</h2><p class="hint">Registre a data em que verificou uma cópia externa. O aplicativo não realiza nem confirma a execução do backup.</p></div></div>
+    <div id="secBackups"></div>
+    <div class="sec-link-list"><a class="btn secondary" href="https://supabase.com/docs/guides/platform/backups" target="_blank" rel="noopener noreferrer">Procedimento oficial de backup</a><a class="btn secondary" href="https://supabase.com/docs/guides/platform/migrating-within-supabase/dashboard-restore" target="_blank" rel="noopener noreferrer">Procedimento de restauração</a></div>
+   </div>
+   <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="clipboard-list"></span><div><h2>Plano de recuperação</h2><p class="hint">Execute em ambiente separado antes de qualquer recuperação em produção.</p></div></div>
+    <ol class="sec-recovery"><li>Verifique a cópia do banco de dados, a data e a versão do esquema.</li><li>Faça uma cópia separada dos arquivos privados do Storage, mantendo permissões e proteção.</li><li>Preserve o código, migrations e configurações protegidas em repositório seguro; nunca exporte segredos para o navegador.</li><li>Restaure em um ambiente de homologação isolado. Verifique autenticação, grupos, cotas, pagamentos e arquivos.</li><li>Compare o inventário com os dados esperados e registre a verificação somente após o teste.</li></ol>
+    <p class="hint">O inventário JSON é apenas uma referência de diagnóstico. Não contém os registros necessários para recuperar o banco. A restauração real não é acionada por este painel.</p>
+   </div>
+  </div>
+ </div>
 </section>
 
 <section class="section" id="officialresults">
@@ -5804,7 +5861,7 @@ function backtest(){
   }catch(e){msg($('btResults'),e.message)}
 }
 function download(filename,content){const blob=new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}), url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
-const pages={central:'Dashboard',notifications:'Notificações',overview:'Visão geral',intelligence:'Inteligência estatística',generator:'Gerar palpites',backtest:'Teste retrospectivo',simulation:'Monte Carlo',history:'Base histórica',conference:'Conferência de palpites',mygames:'Meus palpites',budget:'Cobertura e orçamento',settings:'Configurações',dashboard:'Painel de desempenho',expert:'Laboratório de cobertura',models:'Laboratório de modelos',groups:'Bolões locais / legados',multigroup:'Meus grupos',access:'Administração de acessos',platformadmin:'Administração da plataforma',officialresults:'Resultados oficiais'};
+const pages={central:'Dashboard',notifications:'Notificações',overview:'Visão geral',intelligence:'Inteligência estatística',generator:'Gerar palpites',backtest:'Teste retrospectivo',simulation:'Monte Carlo',history:'Base histórica',conference:'Conferência de palpites',mygames:'Meus palpites',budget:'Cobertura e orçamento',settings:'Configurações',dashboard:'Painel de desempenho',expert:'Laboratório de cobertura',models:'Laboratório de modelos',groups:'Bolões locais / legados',multigroup:'Meus grupos',access:'Administração de acessos',platformadmin:'Administração da plataforma',security:'Segurança e monitoramento',officialresults:'Resultados oficiais'};
 function setPage(page){if(typeof multiCanPage==='function'&&!multiCanPage(page))page='multigroup';document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===page));$('pageTitle').textContent=pages[page];$('mobilePage').value=page;if(typeof onExpertPage==='function')onExpertPage(page);if(typeof onMultiPage==='function')onMultiPage(page);window.scrollTo(0,0)}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
 $('mobilePage').onchange=()=>setPage($('mobilePage').value);
@@ -6567,7 +6624,7 @@ const mgPerson=()=>mgMembers.find(m=>m.user_id===mgMe()&&m.group_id===mgGroupId&
 const mgProfile=()=>mgOwner()?'owner':mgPerson()?.access_role||'viewer';
 const mgCan=a=>mgOwner()||mgProfile()==='administrator'&&mgPerson()?.permissions?.includes(a)||mgProfile()==='participant'&&['receipt','ack'].includes(a);
 function multiCanPage(page){
- if(page==='platformadmin')return !!cloudSession&&mgPlatformAdmin;
+ if(page==='platformadmin'||page==='security')return !!cloudSession&&mgPlatformAdmin&&!mgSuspended;
  if(mgSuspended)return page==='multigroup';
  if(page==='notifications')return !!cloudSession;
  if(page==='officialresults')return !!cloudSession&&typeof resCanEdit!=='undefined'&&resCanEdit;
@@ -6619,6 +6676,7 @@ const mgState=s=>({uploading:'Envio incompleto',submitted:'Aguardando conferênc
 const mgDate=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
 function mgRequireSession(session){if(!session||cloudSession!==session)throw Error('Sessão alterada. Entre novamente.')}
 function mgClear(){
+ if(typeof secSessionClear==='function')secSessionClear();
  if(typeof ntClear==='function')ntClear();if(typeof opsClear==='function')opsClear();if(typeof wfClear==='function')wfClear();
  mgCloseReceipt();if(typeof tpReset==='function')tpReset();if(typeof mgCloseDelete==='function')mgCloseDelete();if(typeof pgClear==='function')pgClear();
  if(typeof lcReset==='function')lcReset();$('mgPaneLifecycle').hidden=true;$('mgArchivedBadge').hidden=true;
@@ -6635,7 +6693,7 @@ function refreshMultiAuth(){
  $('mgAuth').hidden=!!cloudSession;$('mgArea').hidden=!cloudSession;
  if(changed){if(typeof resAuthRefresh==='function')resAuthRefresh(cloudSession);mgApplyMenus();if(cloudSession)setPage(mgPendingCode||mgPendingGroup?'multigroup':'central')}
 }
-function onMultiPage(page){if(page!=='notifications'&&typeof ntLeave==='function')ntLeave();if(page!=='platformadmin'&&typeof paClearGmail==='function')paClearGmail();if(page!=='multigroup'){mgCloseReceipt();if(typeof mgCloseDelete==='function')mgCloseDelete();}if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups);else if(cloudSession&&mgBusy)mgQueuedRefresh=true}else if(page==='notifications'&&typeof ntOpen==='function')ntOpen();else if(page==='central'&&typeof opsOpen==='function')opsOpen();else if(page==='platformadmin'&&typeof paOpen==='function')paOpen();else if(page==='access'&&typeof pgOpen==='function')pgOpen();else if(page==='officialresults'&&typeof resSync==='function'&&cloudSession){resStatus('Sincronizando base central...');void resSync(cloudSession).then(ok=>{if(cloudSession&&resCanEdit){resStatus(ok?'Base central atualizada.':'Base central indisponível.');resFormState()}})}}
+function onMultiPage(page){if(page!=='security'&&typeof secClear==='function')secClear();if(page!=='notifications'&&typeof ntLeave==='function')ntLeave();if(page!=='platformadmin'&&typeof paClearGmail==='function')paClearGmail();if(page!=='multigroup'){mgCloseReceipt();if(typeof mgCloseDelete==='function')mgCloseDelete();}if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups);else if(cloudSession&&mgBusy)mgQueuedRefresh=true}else if(page==='notifications'&&typeof ntOpen==='function')ntOpen();else if(page==='central'&&typeof opsOpen==='function')opsOpen();else if(page==='platformadmin'&&typeof paOpen==='function')paOpen();else if(page==='security'&&typeof secLoad==='function')void secLoad();else if(page==='access'&&typeof pgOpen==='function')pgOpen();else if(page==='officialresults'&&typeof resSync==='function'&&cloudSession){resStatus('Sincronizando base central...');void resSync(cloudSession).then(ok=>{if(cloudSession&&resCanEdit){resStatus(ok?'Base central atualizada.':'Base central indisponível.');resFormState()}})}}
 $('mgLogin').onclick=goCloudLogin;
 $('mgLogout').onclick=()=>{$('cloudLogout').click()};
 async function mgFetch(session,path,method='GET',body,contentType='application/json',binary=false){
@@ -6675,6 +6733,7 @@ async function mgLoadGroups(s){
  try{mgPlatformAdmin=(await mgFetch(s,'/rest/v1/rpc/lab770_is_admin','POST',{}))===true;mgRequireSession(s)}catch(e){mgRequireSession(s);mgPlatformAdmin=false}
  try{mgSuspended=(await mgFetch(s,'/rest/v1/rpc/lab770_allowed','POST',{}))===false;mgRequireSession(s)}catch(e){mgRequireSession(s);mgSuspended=false}
  if(mgSuspended){mgClear();mgSuspended=true;mgApplyMenus();mgStatus('Acesso aos grupos suspenso pela administração. Entre em contato com o administrador.');return}
+ if(typeof secRecordAccess==='function')secRecordAccess(s);
  try{mgCanCreate=(await mgRpc(s,'can_create_group',{}))===true;mgRequireSession(s)}catch(e){mgRequireSession(s);mgCanCreate=false}
  try{const accepted=await mgRpc(s,'claim_email_invites',{});mgRequireSession(s);if(Array.isArray(accepted)&&accepted.every(isUUID)){claimed=accepted;if(claimed.length){mgGroupId=claimed[0];mgPoolId='';notice='Convite por e-mail aceito. Grupo aberto automaticamente.'}}else throw Error('Resposta de convites inválida.')}
  catch(e){mgRequireSession(s);notice='Não foi possível verificar convites automáticos. '+e.message}
@@ -8354,6 +8413,98 @@ $('ntList').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||nt
 $('ntReminders').onclick=e=>{const b=e.target.closest('[data-nt-remind]');if(!b||b.disabled||ntBusy||!ntGroup()||!confirm('Registrar um lembrete interno para este integrante? Nenhum e-mail será enviado.'))return;const group=ntGroup(),pool=mgId(b.dataset.ntPool),user=mgId(b.dataset.ntRemind);void ntAction(async s=>{const ok=await ntRpc(s,'remind',{p_group:mgId(group),p_pool:pool,p_user:user});return ok?'Lembrete interno registrado.':'Lembrete já registrado ou saldo não elegível.';},b);};
 $('opsOpenNotices').onclick=()=>setPage('notifications');
 </script>
+<script>'use strict';
+// 8.4 | Private on-demand diagnostics. No credentials or private document payloads.
+let secData=null,secNonce=0,secHistoryNonce=0,secTab='diagnostic',secOffset=0,secRecorded=null,secRecording=null,secLatency=null,secGithub=null,secGitAbort=null;
+const secKinds={database:['Banco de dados','Cópia externa do banco verificada.'],storage:['Arquivos privados','Cópia externa dos comprovantes verificada.'],source:['Código e configuração','Versão do código e configuração de recuperação preservadas.'],restore:['Teste de recuperação','Restauração validada em ambiente separado.']};
+const secInventoryNames={accounts:'Contas',groups:'Grupos',pools:'Bolões',allocations:'Cotas',payments:'Pagamentos',expenses:'Despesas',files:'Arquivos privados'};
+const secRpc=(s,name,body={})=>mgFetch(s,'/rest/v1/rpc/lab84_'+name,'POST',body);
+const secAuthorized=()=>!!cloudSession&&mgPlatformAdmin&&!mgSuspended;
+const secCurrent=(s,n)=>secAuthorized()&&cloudSession===s&&secNonce===n&&$('security').classList.contains('active');
+function secClear(){
+ secNonce++;secHistoryNonce++;if(secGitAbort)secGitAbort.abort();secGitAbort=null;secGithub=null;secData=null;secOffset=0;secLatency=null;secTab='diagnostic';
+ $('secWorkspace').hidden=true;$('secRefresh').disabled=false;$('secStatus').textContent='Aguardando consulta autorizada.';
+ for(const id of ['secMetrics','secChecks','secServices','secInventory','secHistoryRows','secHistoryStatus','secPage','secBackups'])$(id).replaceChildren();
+ $('secHistoryKind').value='access';$('secPrev').disabled=true;$('secNext').disabled=true;
+}
+function secSessionClear(){secClear();secRecorded=null;secRecording=null}
+function secRecordAccess(s){
+ if(!s||mgSuspended||secRecorded===s||secRecording===s)return;
+ secRecording=s;void secRpc(s,'record_access').then(ok=>{if(cloudSession===s&&ok===true)secRecorded=s}).catch(()=>{}).finally(()=>{if(secRecording===s)secRecording=null});
+}
+function secTile(label,value,detail=''){return '<div class="sec-tile"><p class="hint">'+esc(label)+'</p><strong>'+esc(String(value))+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div>'}
+function secLine(label,detail,labelStatus,state){return '<div class="sec-line"><div><strong>'+esc(label)+'</strong>'+(detail?'<p class="hint">'+esc(detail)+'</p>':'')+'</div><span class="sec-mark '+(state==='warn'?'warn':state==='neutral'?'neutral':'')+'">'+esc(labelStatus)+'</span></div>'}
+function secValid(data){return data&&typeof data.checked_at==='string'&&Number.isFinite(Date.parse(data.checked_at))&&data.inventory&&Object.keys(secInventoryNames).every(k=>Number.isSafeInteger(data.inventory[k])&&data.inventory[k]>=0)&&Array.isArray(data.rls)&&data.rls.length>0&&data.rls.every(x=>typeof x.name==='string'&&typeof x.ok==='boolean')&&['private_bucket','storage_rls','private_guards'].every(k=>typeof data[k]==='boolean')&&Array.isArray(data.backups)&&data.backups.every(x=>Object.hasOwn(secKinds,x.kind)&&Number.isFinite(Date.parse(x.created_at)))&&data.mail&&['accepted','failed','uncertain','processing'].every(k=>Number.isSafeInteger(data.mail[k])&&data.mail[k]>=0)}
+function secRender(){
+ const d=secData;if(!d||!secAuthorized())return;
+ const total=d.rls.length+3,passed=d.rls.filter(x=>x.ok).length+Number(d.private_bucket)+Number(d.storage_rls)+Number(d.private_guards);
+ $('secMetrics').innerHTML=secTile('Banco de dados','Respondendo',secLatency+' ms · ida e volta')+secTile('Controles estruturais',passed+' / '+total,passed===total?'Itens presentes':'Requer revisão')+secTile('E-mails com falha',d.mail.failed,'Últimos 7 dias')+secTile('Backups declarados',d.backups.length+' / 4','Verificações manuais registradas');
+ $('secChecks').innerHTML=secLine('Bucket de comprovantes','Configuração de acesso público',''+(d.private_bucket?'Privado':'Revisar'),d.private_bucket?'ok':'warn')+secLine('RLS do Storage','Proteção de linhas habilitada',d.storage_rls?'Ativa':'Revisar',d.storage_rls?'ok':'warn')+secLine('Políticas restritivas de arquivos','Presença de duas políticas esperadas',d.private_guards?'Presentes':'Revisar',d.private_guards?'ok':'warn')+'<details class="sec-rls" '+(d.rls.some(x=>!x.ok)?'open':'')+'><summary>RLS das tabelas · '+d.rls.filter(x=>x.ok).length+' / '+d.rls.length+' ativas</summary>'+d.rls.map(x=>secLine(x.name,'RLS no banco',x.ok?'Ativa':'Revisar',x.ok?'ok':'warn')).join('')+'</details>';
+ $('secServices').innerHTML=secLine('Supabase / API','Resposta da consulta administrativa','Respondendo','ok')+secLine('Versão do aplicativo','Código carregado neste navegador','8.4.0','neutral')+secLine('Envios de e-mail · 7 dias',d.mail.accepted+' aceitos pelo provedor · '+d.mail.failed+' falhas · '+d.mail.uncertain+' incertos · '+d.mail.processing+' em processamento',d.mail.failed||d.mail.uncertain?'Revisar':'Histórico',''+(d.mail.failed||d.mail.uncertain?'warn':'neutral'))+secLine('Último envio aceito',d.mail.last_accepted?mgDate(d.mail.last_accepted):'Nenhum no período','Entrega não verificada','neutral')+'<div id="secGithubStatus">'+secLine('GitHub Actions · validação',secGithub?.detail||'Consultando última validação pública...',secGithub?.label||'Consultando',secGithub?.state||'neutral')+'</div>';
+ $('secInventory').innerHTML=Object.entries(secInventoryNames).map(([k,name])=>secTile(name,intFmt(d.inventory[k]))).join('');
+ $('secBackups').innerHTML=Object.entries(secKinds).map(([kind,[label,desc]])=>{const record=d.backups.find(x=>x.kind===kind);return '<div class="sec-line"><div><strong>'+esc(label)+'</strong><p class="hint">'+esc(desc)+'</p><p class="hint">'+(record?'Última declaração: '+esc(mgDate(record.created_at)):'Nenhuma verificação declarada')+'</p></div><button class="btn secondary" data-sec-backup="'+kind+'">Registrar verificação</button></div>'}).join('');
+ $('secWorkspace').hidden=false;
+ $('secStatus').textContent='Consulta concluída em '+mgDate(d.checked_at)+'. '+(passed===total?'Os controles estruturais consultados estão presentes.':'Há controles que requerem revisão.');
+}
+async function secLoad(){
+ if(!secAuthorized())return;const s=cloudSession,n=++secNonce,t=performance.now();
+ if(secGitAbort)secGitAbort.abort();secGitAbort=null;secGithub=null;secData=null;$('secWorkspace').hidden=true;$('secMetrics').replaceChildren();$('secRefresh').disabled=true;$('secStatus').textContent='Consultando o servidor...';
+ try{const d=await secRpc(s,'health');if(!secCurrent(s,n))return;if(!secValid(d))throw Error('Resposta inválida.');secLatency=Math.round(performance.now()-t);secData=d;secRender();secSelect(secTab);void secCheckGithub(s,n)}
+ catch(_){if(secCurrent(s,n)){secData=null;$('secWorkspace').hidden=true;$('secStatus').textContent='Diagnóstico indisponível. Verifique a sessão, a conexão e a migração 8.4.'}}
+ finally{if(secCurrent(s,n))$('secRefresh').disabled=false}
+}
+async function secCheckGithub(s,n){
+ const controller=new AbortController();secGitAbort=controller;const timeout=setTimeout(()=>controller.abort(),6500);
+ try{
+  const response=await fetch('https://api.github.com/repos/WloiolaNet/Mega/actions/workflows/validate.yml/runs?branch=main&per_page=1',{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal});
+  if(!response.ok)throw Error('Indisponível');const result=await response.json();if(!secCurrent(s,n))return;
+  const run=result.workflow_runs?.[0];if(!run){secGithub={label:'Sem registro',detail:'Nenhuma validação retornada.',state:'neutral'}}
+  else{const good=run.status==='completed'&&run.conclusion==='success',bad=run.status==='completed'&&!good,num=Number.isSafeInteger(run.run_number)?'Execução #'+run.run_number+' · ':'',date=Number.isFinite(Date.parse(run.updated_at))?mgDate(run.updated_at):'';
+   secGithub={label:good?'Aprovada':bad?(run.conclusion==='failure'?'Falhou':'Não aprovada'):'Em andamento',detail:num+date,state:good?'ok':bad?'warn':'neutral'};
+  }
+ }catch(_){if(secCurrent(s,n))secGithub={label:'Indisponível',detail:'Não foi possível consultar a API pública. Abra o GitHub Actions.',state:'neutral'}}
+ finally{clearTimeout(timeout);if(secGitAbort===controller)secGitAbort=null;if(secCurrent(s,n)&&secData&&$('secGithubStatus'))$('secGithubStatus').innerHTML=secLine('GitHub Actions · validação',secGithub?.detail||'',secGithub?.label||'Indisponível',secGithub?.state||'neutral')}
+}
+function secSelect(tab){
+ if(!secAuthorized()||!secData||!['diagnostic','history','backup'].includes(tab))return;
+ secTab=tab;secHistoryNonce++;for(const b of document.querySelectorAll('[data-sec-tab]')){const active=b.dataset.secTab===tab;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))}
+ for(const [k,id] of Object.entries({diagnostic:'secTabDiagnostic',history:'secTabHistory',backup:'secTabBackup'}))$(id).hidden=k!==tab;
+ if(tab==='history')void secLoadHistory();
+}
+const secAuditActions={vinculo_criado:'Associação ao grupo',vinculo_revogado:'Remoção do grupo',acesso_grupos_suspenso:'Suspensão de acesso',acesso_grupos_reativado:'Reativação de acesso',criacao_autorizada:'Autorização para criar grupo',criacao_revogada:'Revogação para criar grupo',recuperacao_solicitada:'Recuperação de senha solicitada',credencial_gmail_atualizada:'Credencial Gmail atualizada',email_provedor_gmail:'Provedor Gmail selecionado',email_provedor_resend:'Provedor Resend selecionado'};
+async function secLoadHistory(){
+ if(!secAuthorized()||!secData||secTab!=='history')return;
+ const s=cloudSession,n=secNonce,h=++secHistoryNonce,kind=$('secHistoryKind').value,offset=secOffset;
+ $('secHistoryRows').replaceChildren();$('secPage').textContent='';$('secPrev').disabled=true;$('secNext').disabled=true;
+ $('secHistoryHint').textContent=kind==='access'?'Primeiro acesso observado por conta a cada dia, desde a versão 8.4. Exibe os últimos 90 dias; não é o histórico completo de autenticação.':kind==='audit'?'Ações da administração central registradas no banco.':'Declarações de verificação de cópias externas ou restauração de teste.';
+ $('secHistoryStatus').textContent='Consultando registros...';
+ const current=()=>secCurrent(s,n)&&secHistoryNonce===h&&secTab==='history';
+ try{const d=await secRpc(s,'history',{p_kind:kind,p_offset:offset});if(!current())return;if(!d||!Array.isArray(d.items)||!Number.isSafeInteger(d.total)||d.total<0)throw Error('Resposta inválida');
+ $('secHistoryRows').innerHTML=d.items.length?d.items.map(i=>'<tr><td>'+esc(mgDate(i.created_at))+'</td><td>'+esc(i.account||'Conta removida')+'</td><td>'+esc(kind==='access'?'Acesso observado':kind==='backup'?(secKinds[i.action]?.[0]||'Verificação'):(secAuditActions[i.action]||String(i.action||'Evento')))+(i.subject?' · '+esc(i.subject):'')+'</td></tr>').join(''):'<tr><td colspan="3">Nenhum registro disponível.</td></tr>';
+ $('secHistoryStatus').textContent=intFmt(d.total)+' registro(s)';$('secPage').textContent=d.total?'Página '+(Math.floor(offset/25)+1)+' de '+Math.ceil(d.total/25):'';
+ $('secPrev').disabled=offset===0;$('secNext').disabled=offset+25>=d.total||offset>=100000;
+ }catch(_){if(current())$('secHistoryStatus').textContent='Histórico indisponível. Atualize e tente novamente.'}
+}
+$('secRefresh').onclick=secLoad;
+$('secMail').onclick=()=>{if(secAuthorized())setPage('platformadmin')};
+document.querySelectorAll('[data-sec-tab]').forEach(b=>b.onclick=()=>{secOffset=0;secSelect(b.dataset.secTab)});
+$('secHistoryKind').onchange=()=>{secOffset=0;void secLoadHistory()};
+$('secPrev').onclick=()=>{secOffset=Math.max(0,secOffset-25);void secLoadHistory()};
+$('secNext').onclick=()=>{secOffset+=25;void secLoadHistory()};
+$('secBackups').onclick=async e=>{
+ const b=e.target.closest('[data-sec-backup]');if(!b||!secAuthorized()||!secData)return;const kind=b.dataset.secBackup;if(!Object.hasOwn(secKinds,kind))return;
+ if(!confirm('Você verificou externamente este item: '+secKinds[kind][0]+'? O registro é uma declaração manual e não executa backup ou restauração.'))return;
+ const s=cloudSession,n=secNonce;b.disabled=true;
+ try{const ok=await secRpc(s,'record_backup',{p_kind:kind});if(!secCurrent(s,n))return;if(ok!==true)throw Error('Não confirmado');await secLoad()}
+ catch(_){if(secCurrent(s,n))$('secStatus').textContent='Não foi possível registrar a verificação. Tente novamente.'}
+ finally{if(secCurrent(s,n))b.disabled=false}
+};
+$('secExport').onclick=()=>{
+ if(!secAuthorized()||!secData||!$('security').classList.contains('active'))return;
+ const d=secData;const report={version:'8.4.0',description:'Diagnóstico estrutural; não é backup nem auditoria completa.',checked_at:d.checked_at,inventory:Object.fromEntries(Object.keys(secInventoryNames).map(k=>[k,d.inventory[k]])),rls:d.rls.map(x=>({name:x.name,ok:x.ok})),private_bucket:d.private_bucket,storage_rls:d.storage_rls,private_guards:d.private_guards,backups:d.backups.map(x=>({kind:x.kind,created_at:x.created_at})),mail:Object.fromEntries(['accepted','failed','uncertain','processing','last_accepted'].map(k=>[k,d.mail[k]]))};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='MegaSena-diagnostico-8.4.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+</script>
 <script>"use strict";
 // Camada de interface 7.2. Não concede acesso nem altera a autenticação.
 (() => {
@@ -8374,7 +8525,7 @@ $('opsOpenNotices').onclick=()=>setPage('notifications');
     const categories = [
         { label: 'Gestão de bolões', pages: ['central', 'notifications', 'multigroup', 'groups'] },
         { label: 'Inteligência e análises', pages: ['overview', 'dashboard', 'officialresults', 'intelligence', 'generator', 'conference', 'mygames', 'budget', 'expert', 'models', 'backtest', 'simulation', 'history'] },
-        { label: 'Administração do sistema', pages: ['access', 'platformadmin', 'settings'] }
+        { label: 'Administração do sistema', pages: ['access', 'platformadmin', 'security', 'settings'] }
     ];
     const labels = categories.map(({ label, pages }) => {
         const heading = document.createElement('div');
@@ -8724,7 +8875,7 @@ const uiIconMarkup = {
     "file": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" />\n  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />"
 };
 (() => {
-    const pageIcons = { central: 'layout-dashboard', notifications: 'bell', overview: 'layout-dashboard', dashboard: 'chart-no-axes-combined', intelligence: 'chart-bar', generator: 'sparkles', conference: 'list-checks', mygames: 'bookmark', budget: 'wallet', expert: 'layers', models: 'flask-conical', multigroup: 'users-round', access: 'shield-check', platformadmin: 'shield-check', officialresults: 'clipboard-check', groups: 'folder-clock', backtest: 'history', simulation: 'dice-5', history: 'database', settings: 'settings' };
+    const pageIcons = { central: 'layout-dashboard', notifications: 'bell', overview: 'layout-dashboard', dashboard: 'chart-no-axes-combined', intelligence: 'chart-bar', generator: 'sparkles', conference: 'list-checks', mygames: 'bookmark', budget: 'wallet', expert: 'layers', models: 'flask-conical', multigroup: 'users-round', access: 'shield-check', platformadmin: 'shield-check', security: 'shield-check', officialresults: 'clipboard-check', groups: 'folder-clock', backtest: 'history', simulation: 'dice-5', history: 'database', settings: 'settings' };
     const idIcons = { cloudLogin: 'log-in', cloudLogout: 'log-out', cloudSignup: 'user-plus', cloudRecover: 'key-round', cloudConfig: 'save', localLogin: 'log-in', recoverySave: 'save', recoveryCancel: 'x', pgRefresh: 'refresh-cw', pgManage: 'users-round', pgTabRoles: 'shield-check', pgTabUsers: 'users-round', pgNew: 'plus', pgDuplicate: 'copy', pgSave: 'save', pgReset: 'x', pgDelete: 'trash-2', pgAssign: 'shield-check', pgRevoke: 'user-round-x', mgSharePool: 'message-circle', mgAllocSave: 'save', mgPaySubmit: 'upload', mgAdminPaySubmit: 'upload', mgAck: 'check-circle', generateBtn: 'sparkles', optimizeBtn: 'layers', gotoConference: 'list-checks', gotoSave: 'save', checkBtn: 'check-circle', runHyp: 'flask-conical', criteriaIntel: 'chart-bar', criteriaExport: 'download', criteriaTest: 'play', criteriaCancel: 'x', criteriaReportExport: 'download', runForecast: 'chart-line', btBtn: 'play', simStart: 'play', confRun: 'list-checks', confCurrent: 'folder-open', confSaved: 'bookmark', confPrint: 'printer', savedPrint: 'printer', dashPrint: 'printer', groupPrint: 'printer', backupBtn: 'download', budgetRun: 'chart-bar', coverMeasure: 'layers', coverSim: 'play', closureRun: 'clipboard-check', exactRun: 'target', exactCompare: 'layers', evoRun: 'play', evoApply: 'check-circle', mlRun: 'flask-conical', dashUpdate: 'refresh-cw', dashHistory: 'database', gotoHistory: 'database', settingsRestore: 'folder-open', settingsLogin: 'log-in', historyPrev: 'chevron-left', historyNext: 'chevron-right' };
     const attrIcons = { 'data-mg-copy': 'copy', 'data-mg-share': 'message-circle', 'data-mg-invrevoke': 'x', 'data-mg-revoke': 'user-round-x', 'data-mg-preview': 'eye', 'data-mg-download': 'download', 'data-mg-confirm': 'check-circle', 'data-mg-reject': 'x', 'data-mg-retry': 'upload', 'data-mg-finalize': 'check', 'data-mg-cancel': 'x', 'data-pg-user': 'settings-2' };
     const nameOf = (el) => {

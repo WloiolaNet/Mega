@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 8.3.0 MultiGroup</title>
+<title>MegaSena Lab 8.4.0 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">__DEPLOYMENT_CLOUD__</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -75,6 +75,7 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 __MULTI_STYLE__
 __ACCESS_STYLE__
 __PLATFORM_STYLE__
+__SECURITY_STYLE__
 
 .auth-gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:28px 16px;background:radial-gradient(ellipse at 15% 5%,#1b6050 0%,#113b33 36%,#092c27 75%)}
 .auth-card{width:min(100%,440px);background:#fff;border:1px solid #dce6de;border-radius:24px;padding:32px;box-shadow:0 20px 80px #0003;min-width:0}
@@ -133,7 +134,7 @@ __NOTICES_STYLE__
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 8.3.0 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 8.4.0 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -144,7 +145,7 @@ __NOTICES_STYLE__
 <div class="session-identity"><div class="session-avatar" id="sessionInitial" aria-hidden="true">—</div><div class="session-text"><div class="session-label" id="sessionLabel">Conta conectada</div><strong id="sessionEmail">—</strong></div></div>
 <button type="button" class="session-logout" id="cloudLogout" disabled>Sair</button><button class="session-logout" id="localLogin" type="button" hidden>Entrar</button>
 </div>
-<div class="mobile-menu"><label for="mobilePage">Módulo</label><select id="mobilePage" aria-label="Módulo do aplicativo"><option value="central">Dashboard</option><option value="notifications">Notificações</option><option value="overview">Visão geral</option><option value="dashboard">Painel de desempenho</option><option value="officialresults" hidden>Resultados oficiais</option><option value="intelligence">Inteligência estatística</option><option value="generator">Gerar palpites</option><option value="conference">Conferência de palpites</option><option value="mygames">Meus palpites</option><option value="budget">Cobertura e orçamento</option><option value="expert">Laboratório de cobertura</option><option value="models">Laboratório de modelos</option><option value="multigroup">Meus grupos</option><option value="access" hidden>Administração de acessos</option><option value="platformadmin" hidden>Administração da plataforma</option><option value="groups">Bolões locais / legados</option><option value="backtest">Teste retrospectivo</option><option value="simulation">Monte Carlo</option><option value="history">Base histórica</option><option value="settings">Configurações</option></select></div>
+<div class="mobile-menu"><label for="mobilePage">Módulo</label><select id="mobilePage" aria-label="Módulo do aplicativo"><option value="central">Dashboard</option><option value="notifications">Notificações</option><option value="overview">Visão geral</option><option value="dashboard">Painel de desempenho</option><option value="officialresults" hidden>Resultados oficiais</option><option value="intelligence">Inteligência estatística</option><option value="generator">Gerar palpites</option><option value="conference">Conferência de palpites</option><option value="mygames">Meus palpites</option><option value="budget">Cobertura e orçamento</option><option value="expert">Laboratório de cobertura</option><option value="models">Laboratório de modelos</option><option value="multigroup">Meus grupos</option><option value="access" hidden>Administração de acessos</option><option value="platformadmin" hidden>Administração da plataforma</option><option value="security" hidden>Segurança e monitoramento</option><option value="groups">Bolões locais / legados</option><option value="backtest">Teste retrospectivo</option><option value="simulation">Monte Carlo</option><option value="history">Base histórica</option><option value="settings">Configurações</option></select></div>
 <div id="modernSearch" class="modern-search"><label class="sr-only" for="modernNavFilter">Buscar módulo</label><span aria-hidden="true" class="search-icon"></span><input id="modernNavFilter" type="search" placeholder="Buscar módulo" autocomplete="off"><button id="modernSearchClear" type="button" aria-label="Limpar busca" hidden>×</button></div>
 <nav class="nav" id="modernNav" aria-label="Menu principal">
 <button data-page="central"><span>▥</span>Dashboard</button>
@@ -159,17 +160,17 @@ __NOTICES_STYLE__
 <button data-page="budget"><span>∑</span>Cobertura e orçamento</button>
 <button data-page="expert"><span>✳</span>Laboratório de cobertura</button>
 <button data-page="models"><span>✧</span>Laboratório de modelos</button>
-<button data-page="multigroup"><span>▣</span>Meus grupos</button><button data-page="access" hidden><span>⚿</span>Administração de acessos</button><button data-page="platformadmin" hidden><span>⚿</span>Administração da plataforma</button><button data-page="groups"><span>▣</span>Bolões locais / legados</button>
+<button data-page="multigroup"><span>▣</span>Meus grupos</button><button data-page="access" hidden><span>⚿</span>Administração de acessos</button><button data-page="platformadmin" hidden><span>⚿</span>Administração da plataforma</button><button data-page="security" hidden><span>⚿</span>Segurança e monitoramento</button><button data-page="groups"><span>▣</span>Bolões locais / legados</button>
 <button data-page="backtest"><span>▥</span>Teste retrospectivo</button>
 <button data-page="simulation"><span>◉</span>Monte Carlo</button>
 <button data-page="history"><span>▤</span>Base histórica</button>
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.3.0 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.4.0 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 8.3.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 8.4.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 __OPERATIONS_SECTION__
 __NOTICES_SECTION__
 <section class="section active" id="overview">
@@ -340,6 +341,7 @@ __NOTICES_SECTION__
 __MULTI_SECTION__
 __ACCESS_SECTION__
 __PLATFORM_SECTION__
+__SECURITY_SECTION__
 __RESULTS_SECTION__
 <section class="section" id="groups">
  <div class="expert-hero"><div><div class="kicker">Bolão Manager</div><h2>Gestão de bolões</h2><p>Controle cotas e valores declarados localmente; compartilhe uma cópia somente com usuários autorizados.</p></div><span class="expert-hero-code">▣</span></div>
@@ -370,6 +372,7 @@ __FINANCE_REPORTS__</script>
 <script>__OPERATIONS_VIEW__</script>
 <script>__WORKFLOW_VIEW__</script>
 <script>__NOTICES_VIEW__</script>
+<script>__SECURITY_VIEW__</script>
 <script>__MODERN_SHELL__</script>
 <script>if(location.protocol==="https:" && "serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
 </body></html>
