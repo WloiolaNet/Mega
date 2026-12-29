@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 7.7.7 MultiGroup</title>
+<title>MegaSena Lab 7.7.8 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -844,6 +844,44 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
 @media(max-width:620px){.intel-map{grid-template-columns:repeat(6,minmax(0,1fr))}.intel-reading-grid{gap:6px}.intel-reading-tile{padding:10px 8px}.intel-reading-tile strong{font-size:24px}.intel-detail-data{grid-template-columns:repeat(2,minmax(0,1fr))}.intel-map-control{min-width:0;width:100%}.intel-chart-row{grid-template-columns:25px minmax(0,1fr) 62px;gap:7px}.intel-map-cell small{font-size:10px}}
 @media(max-width:620px){#intelMapCard>.card-head{display:flex;flex-direction:column;align-items:stretch;gap:12px}#intelMapCard>.card-head>.field{flex:none;width:100%;max-width:none}#intelMapCard #intelMapMode{width:100%}}
 
+/* Traceable generator criteria, separate from generated portfolio. */
+#generationCriteriaCard,#generationReportCard{margin-top:18px}
+.criteria-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.criteria-tile{padding:15px;border:1px solid #dbe7e0;border-radius:12px;background:#f3f8f5;min-width:0}
+.criteria-tile span{display:block;font-size:12px;color:var(--muted)}
+.criteria-tile strong{display:block;font-size:20px;font-weight:750;line-height:1.25;color:#075b46;margin:5px 0;overflow-wrap:anywhere}
+.criteria-tile small{color:var(--muted);font-size:11px}
+.criteria-rules{border:1px solid #dbe7e0;background:#fff;border-radius:10px;padding:12px 14px;margin:14px 0}
+.criteria-rules h3{margin:0 0 8px}
+.criteria-rule-list{display:flex;gap:8px;flex-wrap:wrap}
+.criteria-rule{display:inline-flex;gap:6px;align-items:center;padding:6px 9px;border:1px solid #d6e4dc;color:#155944;background:#edf6f1;border-radius:7px;font-size:12px}
+.criteria-rule.inactive{background:#f3f4f4;color:#5b6b67;border-color:#e2e6e4}
+.criteria-controls{margin:15px 0;display:flex;gap:12px}
+.criteria-controls .field{min-width:140px}
+.criteria-table{max-height:440px}
+.criteria-table table{min-width:690px}
+.criteria-table th,.criteria-table td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.criteria-table .criteria-active-col{background:#eaf5ee;color:#0c6349;font-weight:700}
+.criteria-weight-content{display:flex;align-items:center;gap:8px}
+.criteria-weight-track{display:inline-block;background:#d9e8df;height:7px;min-width:50px;border-radius:4px;overflow:hidden}
+.criteria-weight-track i{display:block;height:100%;background:#21836a;border-radius:4px}
+.criteria-excluded{color:#75817d}
+.criteria-subcard{border:1px solid #d9e5df;border-radius:13px;padding:17px;margin-top:20px;background:#f7faf8}
+.criteria-actions{display:flex;gap:8px;flex-wrap:wrap}
+.criteria-result-table{margin-top:12px}
+.criteria-result-table td,.criteria-result-table th{white-space:nowrap;font-variant-numeric:tabular-nums}
+.criteria-report-summary{line-height:1.6;color:var(--muted);font-size:13px}
+.criteria-report-list{margin:14px 0}
+.criteria-report-list .tablewrap{max-height:360px}
+.criteria-report-list td{vertical-align:middle}
+.criteria-report-list .balls{min-width:190px}
+@media(max-width:700px){.criteria-kpis{grid-template-columns:1fr;gap:8px}.criteria-tile{padding:12px}.criteria-controls .field{min-width:0;flex:1 0 100%}.criteria-actions{width:100%}.criteria-actions button{flex:1}.criteria-subcard{padding:12px}}
+.criteria-report-weights{border:1px solid #dbe7e0;border-radius:10px;padding:12px 14px;margin:14px 0}
+.criteria-report-weights summary{cursor:pointer;color:#075b46;font-weight:700}
+.criteria-report-weights[open] summary{margin-bottom:12px}
+.criteria-report-weights .criteria-table table{min-width:430px}
+@media(max-width:700px){#generationCriteriaCard .criteria-controls{display:flex;flex-direction:column;align-items:stretch}#generationCriteriaCard .criteria-controls .field{max-width:none;width:100%;flex:none}.criteria-weight-track{min-width:32px}.criteria-table th:first-child,.criteria-table td:first-child{position:sticky;left:0;background:#fff;z-index:1}.criteria-table th:first-child{background:#edf3ef}}
+
 </style>
 </head>
 <body>
@@ -874,7 +912,7 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 7.7.7 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 7.7.8 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -905,10 +943,10 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.7.7 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.7.8 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 7.7.7 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 7.7.8 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -961,6 +999,15 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
 </div>
 <div class="notice"><strong>Importante:</strong> Em um sorteio justo, cada uma das 50.063.860 combinações simples tem a mesma chance. Os jogos ampliados contêm várias combinações simples; jogos distintos podem compartilhar combinações. Frequência, atraso ou equilíbrio não tornam uma combinação mais provável. Os palpites são apenas uma ferramenta exploratória.</div>
 </div>
+<div class="card" id="generationCriteriaCard">
+<div class="card-head"><div><h2>Critérios de geração</h2><p class="hint">Confira as regras e os pesos reais do gerador antes de produzir uma carteira.</p></div><div class="criteria-actions"><button class="btn secondary" id="criteriaIntel">Inteligência estatística</button><button class="btn secondary" id="criteriaExport">Exportar pesos CSV</button></div></div>
+<div id="criteriaPreview"></div>
+<div class="controls criteria-controls"><div class="field"><label for="criteriaSort">Ordenar dezenas</label><select id="criteriaSort"><option value="number">Número</option><option value="weight">Maior peso ativo</option><option value="frequency">Maior frequência</option></select></div><div class="field"><label for="criteriaFilter">Exibir</label><select id="criteriaFilter"><option value="all">Todas as 60 dezenas</option><option value="eligible">Disponíveis</option><option value="excluded">Excluídas</option></select></div></div>
+<div class="tablewrap criteria-table"><table><thead><tr><th>Dezena</th><th>Peso ativo</th><th>Ocorrências</th><th>Freq. observada</th><th>Aleatório</th><th>Frequentes</th><th>Menos frequentes</th><th>Equilibrado</th></tr></thead><tbody id="criteriaRows"></tbody></table></div>
+<p class="hint">As quatro colunas de método mostram os pesos antes da aplicação do filtro; o peso ativo incorpora a disponibilidade. Pesos são relativos na seleção sem reposição. Os filtros podem rejeitar jogos inteiros; peso não é probabilidade final de inclusão nem chance de sair no sorteio. Atraso, pares e trincas e estimativas suavizadas são informações estatísticas, não entram nos pesos.</p>
+<div class="criteria-subcard"><div class="card-head"><div><h3>Comparação cronológica dos quatro métodos</h3><p class="hint">Experimento independente: até 30 concursos-alvo, treino de até 20 registros anteriores (mínimo 5), até 20 jogos por alvo, mesmos filtros atuais e mesma quantidade de dezenas. Semente fixa 2026. Sem otimização.</p></div><div class="criteria-actions"><button class="btn" id="criteriaTest">Comparar métodos</button><button class="btn secondary" id="criteriaCancel" disabled>Cancelar</button></div></div><div id="criteriaTestResults" aria-live="polite"><div class="empty">Execute a comparação para visualizar os acertos em concursos posteriores ao treino.</div></div></div>
+</div>
+<div class="card" id="generationReportCard"><div class="card-head"><div><h2>Relatório da carteira gerada</h2><p class="hint">Registro dos parâmetros efetivamente usados, separado da configuração atual.</p></div><button class="btn secondary" id="criteriaReportExport" disabled>Exportar relatório JSON</button></div><div id="generationReport"><div class="empty">Gere uma carteira para consultar seu relatório.</div></div><p class="hint">O relatório local permite auditar os parâmetros e as coincidências. Não é prova de aposta; a geração convencional não registra semente para reprodução exata.</p></div>
 <div id="optResultCard" class="card" style="margin-top:18px" hidden><div class="card-head"><div><h2>Comparativo de cobertura</h2><div class="hint" id="optMeta"></div></div><div class="controls"><button class="btn secondary" id="optExportBaseline" disabled>Exportar referência</button><button class="btn secondary" id="optExportSummary" disabled>Exportar comparativo</button></div></div><div id="optResults"></div></div>
 <div class="card" style="margin-top:18px"><div class="card-head"><div><h2>Palpites gerados</h2><div class="hint" id="gameSummary">Aguardando geração.</div></div><div class="pro-sticky"><button class="btn secondary" id="exportBtn" disabled>Exportar CSV</button><button class="btn secondary" id="shareCurrent">WhatsApp</button><button class="btn secondary" id="gotoConference">Conferir todos</button><button class="btn" id="gotoSave">Salvar carteira</button></div></div><div id="games" class="game-list"><div class="empty">Escolha o método e clique em Gerar palpites.</div></div></div>
 <div class="card hc-card" id="historicalCheck" style="margin-top:18px">
@@ -4514,16 +4561,53 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
     const excluded=NUMS.filter(n=>!eligible.includes(n));
     return {eligible,excluded,possiblePoolDraws:comb(eligible.length,6),poolDrawProbability:comb(eligible.length,6)/T};
   }
+  // Single source of truth for actual sampler weights and audit preview.
+  function generationCriteria(rows,{mode='random',observedOnly=false}={}){
+    if(!['random','frequent','rare','balanced'].includes(mode))throw Error('Método desconhecido.');
+    const f=freq(rows),max=Math.max(...f);
+    const entries=NUMS.map(number=>{
+      const count=f[number],eligible=!observedOnly||count>0;
+      const weights={random:1,frequent:1+count,rare:1+max-count,balanced:1};
+      return {number,count,frequency:rows.length?count/rows.length:0,eligible,weights,weight:eligible?weights[mode]:0};
+    });
+    return {mode,max,entries,allowed:entries.filter(x=>x.eligible).map(x=>x.number),weights:entries.filter(x=>x.eligible).map(x=>x.weight)};
+  }
+  // Chronological comparison: all methods are tested on exactly the same targets.
+  function createCriteriaBacktest(rows,opts={}){
+    const {count=20,size=6,seed=2026,window=20,maxTests=30}=opts;
+    if(!Number.isInteger(count)||count<1||count>20||!Number.isInteger(size)||size<6||size>20||!Number.isInteger(window)||window<5||window>20||!Number.isInteger(maxTests)||maxTests<1||maxTests>30||!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error('Parâmetros do teste inválidos.');
+    if(rows.length<6)throw Error('São necessários pelo menos 6 concursos para a validação cronológica.');
+    const ordered=[...rows].sort((a,b)=>a.contest-b.contest),modes=['random','frequent','rare','balanced'],skipped=[],targets=[];
+    const first=Math.max(5,ordered.length-maxTests),total=ordered.length-first;
+    let i=first;
+    const summaries=modes.map(mode=>({mode,hits:Array(7).fill(0),best:Array(7).fill(0)}));
+    function step(){
+      if(i<ordered.length){
+        const idx=i++,past=ordered.slice(Math.max(0,idx-window),idx),target=ordered[idx];
+        try{
+          const counts=modes.map(mode=>{
+            const g=generate(past,{...opts,count,size,mode},seeded((seed+Math.imul(target.contest,1009))>>>0));
+            const hist=Array(7).fill(0);g.forEach(x=>hist[hits(x,target.nums)]++);return {hist,best:hist.findLastIndex(x=>x>0)};
+          });
+          counts.forEach((x,j)=>{x.hist.forEach((n,k)=>summaries[j].hits[k]+=n);summaries[j].best[x.best]++});
+          targets.push({contest:target.contest,training:past.length});
+        }catch(e){skipped.push({contest:target.contest,reason:e.message});}
+      }
+      return {done:i-first,total,complete:i===ordered.length};
+    }
+    function result(){if(i!==ordered.length)throw Error('Teste incompleto.');return {count,size,seed,window,total,targets,skipped,models:summaries};}
+    return {step,result};
+  }
   function generate(rows,{count=10,size=6,mode='random',even=false,bands=false,exclude=false,observedOnly=false,maxLast=6}={},rng=rand){
     if(!Number.isInteger(size)||size<6||size>20)throw Error('Escolha de 6 a 20 dezenas por jogo.');
     if(!Number.isInteger(count)||count<1||count>200)throw Error('Escolha entre 1 e 200 sugestões.');
     if(!['random','frequent','rare','balanced'].includes(mode))throw Error('Método desconhecido.');
     if(!Number.isInteger(maxLast)||maxLast<0||maxLast>6)throw Error('Limite de repetidas inválido.');
     const last=rows.at(-1);
-    const allowed=universe(rows,observedOnly).eligible;
+    const criteria=generationCriteria(rows,{mode,observedOnly}),allowed=criteria.allowed;
     if(size>allowed.length)throw Error('Há somente '+allowed.length+' dezenas disponíveis após o filtro. Reduza o tamanho do jogo ou amplie o período.');
     if(comb(allowed.length,size)<count)throw Error('O universo filtrado não contém jogos distintos suficientes. Reduza a quantidade de jogos ou amplie o período.');
-    let f=freq(rows),max=Math.max(...f),weights=allowed.map(n=>mode==='frequent'?1+f[n]:mode==='rare'?1+max-f[n]:1);
+    const weights=criteria.weights;
     let seen=new Set(),games=[],minEven=Math.ceil(size/3),maxEven=Math.floor(2*size/3);
     const evenAvailable=allowed.filter(n=>n%2===0).length;
     if((even||mode==='balanced')&&(evenAvailable<minEven||allowed.length-evenAvailable<size-maxEven))throw Error('O universo não permite o equilíbrio de pares e ímpares escolhido.');
@@ -4794,7 +4878,7 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
     while(!simulation.step(1000).complete){}
     return simulation.result();
   }
-  return {NUMS,T,fmt,key,valid,validGame,hits,parseCSV,toCSV,freq,universe,stats,pairs,generate,compare,backtest,probability,seeded,comb,exactDistribution,coveredCombinations,portfolioMetrics,createOptimizer,optimize,wilson,portfolioInfo,pairedExactP,pairedComparisons,createSimulation,simulate};
+  return {NUMS,T,fmt,key,valid,validGame,hits,parseCSV,toCSV,freq,universe,stats,pairs,generationCriteria,createCriteriaBacktest,generate,compare,backtest,probability,seeded,comb,exactDistribution,coveredCombinations,portfolioMetrics,createOptimizer,optimize,wilson,portfolioInfo,pairedExactP,pairedComparisons,createSimulation,simulate};
 });
 </script>
 <script>'use strict';
@@ -5283,7 +5367,7 @@ function render(){
   renderComparison();renderPoolPreview();
   $('historyTitle').textContent=activeBase==='all'?'Resultados da Mega-Sena':'Resultados da Mega da Virada';
   historyPage=0;renderHistory();
-  renderIntel();
+  renderIntel();criteriaChanged();
 }
 function renderComparison(){
   const a=rows.find(x=>String(x.contest)===$('yearA').value),b=rows.find(x=>String(x.contest)===$('yearB').value);
@@ -5293,7 +5377,7 @@ function renderComparison(){
 }
 let optimization=null,optToken=0;
 function clearGenerated(){
-  resetOptimization();games=[];gameContext=null;$('gameSummary').textContent='Aguardando geração.';$('games').innerHTML='<div class="empty">Escolha o método e clique em Gerar palpites.</div>';$('exportBtn').disabled=true;resetHistoricalCheck();$('btResults').innerHTML='<div class="empty">Execute o teste para visualizar a comparação.</div>';resetSimulation();
+  resetOptimization();games=[];gameContext=null;clearCriteriaReport();$('gameSummary').textContent='Aguardando geração.';$('games').innerHTML='<div class="empty">Escolha o método e clique em Gerar palpites.</div>';$('exportBtn').disabled=true;resetHistoricalCheck();$('btResults').innerHTML='<div class="empty">Execute o teste para visualizar a comparação.</div>';resetSimulation();
 }
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const headers=size=>Array.from({length:size},(_,i)=>'d'+(i+1)).join(';');
@@ -5320,7 +5404,106 @@ function generatorSettings(){
   const options={mode,size,observedOnly,count:Number($('count').value),even:$('evenFilter').checked,bands:$('bandFilter').checked,exclude:$('excludeFilter').checked,maxLast:Number($('maxLast').value||6)};
   return {r,mode,size,price,observedOnly,options};
 }
-function displayGames(portfolio,settings,optimized=false){
+let criteriaAudit=null,criteriaTestToken=0,criteriaPreviewData=null;
+const criteriaFormula={random:'Peso 1 para todas as elegíveis',frequent:'Peso = 1 + ocorrências',rare:'Peso = 1 + maior frequência absoluta − ocorrências',balanced:'Peso 1; filtros de equilíbrio'};
+function criteriaRules(o){
+ const lo=Math.ceil(o.size/3),hi=Math.floor(o.size*2/3),balanced=o.mode==='balanced';
+ return [[o.observedOnly?'Somente dezenas observadas':'Todas as 60 dezenas',true],
+  [lo+' a '+hi+' pares'+(balanced?' · regra do método':''),!!o.even||balanced],
+  ['Mínimo 4 faixas de 10'+(balanced?' · regra do método':''),!!o.bands||balanced],
+  ['Máximo de repetidas do último: '+(o.maxLast===6?'sem limite':o.maxLast),o.maxLast<6],
+  ['Excluir resultados completos do histórico',!!o.exclude],
+  ['Jogos distintos',true]];
+}
+function rulesHTML(o){return '<div class="criteria-rules"><h3>Regras da carteira</h3><div class="criteria-rule-list">'+criteriaRules(o).map(([label,on])=>'<span class="criteria-rule'+(on?'':' inactive')+'">'+(on?'✓ ':'— ')+label+'</span>').join('')+'</div></div>';}
+function criterionTile(label,value,sub=''){return '<div class="criteria-tile"><span>'+label+'</span><strong>'+value+'</strong><small>'+sub+'</small></div>';}
+function invalidateCriteriaTest(message='Configuração atualizada. Execute a comparação novamente.'){
+ criteriaTestToken++;$('criteriaTest').disabled=false;$('criteriaCancel').disabled=true;
+ $('criteriaTestResults').innerHTML='<div class="empty">'+message+'</div>';
+}
+function renderGenerationCriteria(){
+ try{
+  const cfg=generatorSettings(),o=cfg.options,c=Lab.generationCriteria(cfg.r,o);
+  criteriaPreviewData={cfg,c};
+  $('criteriaPreview').innerHTML='<div class="criteria-kpis">'+criterionTile('Base e período',baseLabel(),periodLabel(cfg.r)+' · '+intFmt(cfg.r.length)+' registros')+criterionTile('Método selecionado',modes[o.mode],criteriaFormula[o.mode])+criterionTile('Universo disponível',c.allowed.length+' / 60',(60-c.allowed.length)+' excluídas pelo filtro')+'</div>'+rulesHTML(o);
+  $('criteriaExport').disabled=false;renderCriteriaTable();
+ }catch(e){criteriaPreviewData=null;$('criteriaExport').disabled=true;$('criteriaRows').innerHTML='';msg($('criteriaPreview'),e.message)}
+ renderGenerationReport();
+}
+function renderCriteriaTable(){
+ if(!criteriaPreviewData)return;
+ const {cfg,c}=criteriaPreviewData,mode=cfg.mode,filter=$('criteriaFilter').value||'all',order=$('criteriaSort').value||'number';
+ const entries=c.entries.filter(x=>filter==='eligible'?x.eligible:filter==='excluded'?!x.eligible:true);
+ if(order==='weight')entries.sort((a,b)=>b.weight-a.weight||a.number-b.number);
+ if(order==='frequency')entries.sort((a,b)=>b.count-a.count||a.number-b.number);
+ const max=Math.max(1,...c.entries.map(x=>x.weight));
+ $('criteriaRows').innerHTML=entries.length?entries.map(x=>'<tr data-criteria-number="'+x.number+'"'+(!x.eligible?' class="criteria-excluded"':'')+'><td><strong>'+fmt(x.number)+'</strong></td><td data-active-weight="'+x.weight+'">'+(x.eligible?'<div class="criteria-weight-content"><strong>'+x.weight+'</strong><span class="criteria-weight-track" aria-hidden="true"><i style="width:'+100*x.weight/max+'%"></i></span></div>':'<span class="tag gray">Excluída</span>')+'</td><td>'+x.count+'</td><td>'+percent(x.frequency,2)+'</td>'+Object.keys(modes).map(k=>'<td'+(k===mode?' class="criteria-active-col"':'')+'>'+x.weights[k]+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="8">Nenhuma dezena corresponde a esse filtro.</td></tr>';
+}
+function exportCriteriaWeights(){
+ if(!criteriaPreviewData)return;
+ const {cfg,c}=criteriaPreviewData,head='dezena;ocorrencias;frequencia_observada;peso_aleatorio;peso_frequente;peso_menos_frequente;peso_equilibrado;peso_ativo;elegivel;metodo;base;concurso_inicial;concurso_final';
+ const data=c.entries.map(x=>[fmt(x.number),x.count,String(x.frequency).replace('.',','),x.weights.random,x.weights.frequent,x.weights.rare,x.weights.balanced,x.weight,x.eligible?'sim':'nao',modes[cfg.mode],baseLabel(),cfg.r[0].contest,cfg.r.at(-1).contest].join(';'));
+ download('criterios_geracao.csv',[head,...data,''].join(String.fromCharCode(10)));
+}
+function clearCriteriaReport(){
+ criteriaAudit=null;renderGenerationReport();
+}
+function captureCriteriaAudit(cfg,provenance){
+ const c=Lab.generationCriteria(cfg.r,cfg.options),uses=Array(61).fill(0);
+ games.forEach(g=>g.forEach(n=>uses[n]++));
+ // Historical summary is already calculated against this same selected dataset.
+ criteriaAudit={version:'7.7.8',created:new Date().toISOString(),base:gameContext.scope,period:periodLabel(cfg.r),
+  records:cfg.r.length,firstContest:cfg.r[0].contest,lastContest:cfg.r.at(-1).contest,
+  settings:{...cfg.options,price:cfg.price},provenance,
+  coverage:{nominal:games.length*gameContext.simple,unique:gameContext.covered,duplicates:games.length*gameContext.simple-gameContext.covered,probabilitySena:gameContext.covered/Lab.T,costEstimate:games.length*gameContext.simple*cfg.price},
+  historicalRecords:cfg.r.map(x=>({contest:x.contest,year:x.year,date:x.date,numbers:[...x.nums]})),
+  weights:c.entries.map(x=>({...x,usedInGames:uses[x.number]})),
+  games:hcSummary.map(x=>({index:x.i+1,numbers:[...x.g],maxHistorical:x.max,bestContest:x.best?.contest??null,counts:[...x.counts],last:x.last})),
+  note:'Pesos de amostragem não são probabilidades de sorteio. Coincidências na própria base são descritivas; relatório não comprova aposta. Geração convencional sem semente registrada.'};
+ renderGenerationReport();
+}
+function renderGenerationReport(){
+ $('criteriaReportExport').disabled=!criteriaAudit;
+ if(!criteriaAudit){$('generationReport').innerHTML='<div class="empty">Gere uma carteira para consultar seu relatório.</div>';return}
+ const a=criteriaAudit,o=a.settings,v=a.coverage,p=a.provenance,h=a.games,nominal=v.nominal;
+ const method=modes[o.mode],type=p.kind==='evolutionary'?'Busca evolutiva':p.kind==='optimized'?'Busca por cobertura':'Geração convencional';
+ let differs=false;try{const cfg=generatorSettings();differs=Object.keys(cfg.options).some(k=>cfg.options[k]!==o[k])||cfg.price!==o.price||cfg.r[0].contest!==a.firstContest||cfg.r.at(-1).contest!==a.lastContest||baseLabel()!==a.base;}catch(_){differs=true}
+ const source=type+(p.seed!==undefined&&p.seed!==null?' · semente '+p.seed:' · sem semente registrada')+(p.objective?' · objetivo '+p.objective:'');
+ const maxHist=Math.max(...h.map(x=>x.maxHistorical)),count4=h.filter(x=>x.maxHistorical>=4).length;
+ const numberRows=h.map(x=>'<tr><td><strong>'+fmt(x.index)+'</strong></td><td><div class="balls">'+balls(x.numbers)+'</div></td><td>'+x.maxHistorical+'/6</td><td>'+x.counts.slice(4).join(' / ')+'</td><td>'+x.last+'/6</td></tr>').join('');
+ const used=a.weights.filter(x=>x.usedInGames>0).length;
+ $('generationReport').innerHTML=(differs?'<div class="notice">A configuração atual foi alterada. O relatório abaixo continua vinculado à carteira anterior; gere outra para atualizar.</div>':'')+
+ '<p class="criteria-report-summary"><strong>'+method+'</strong> · '+a.base+' · '+a.period+' · '+a.records+' registros<br>'+source+' · '+h.length+' jogos de '+o.size+' dezenas</p>'+
+ '<div class="criteria-kpis">'+criterionTile('Combinações simples distintas',intFmt(v.unique),intFmt(nominal)+' nominais · '+intFmt(v.duplicates)+' repetidas')+criterionTile('Chance matemática de sena',percent(v.probabilitySena,8),'Hipótese de sorteio uniforme')+criterionTile('Custo estimado',money(v.costEstimate),money(o.price)+' por combinação simples')+'</div>'+rulesHTML(o)+
+ '<div class="criteria-kpis">'+criterionTile('Dezenas usadas',used+' / 60','Distribuição real na carteira')+criterionTile('Maior coincidência histórica',maxHist+'/6','Na mesma base de geração')+criterionTile('Jogos com 4+ acertos históricos',count4+' / '+h.length,'Não é validação fora da amostra')+'</div>'+
+ '<div class="criteria-report-list"><h3>Conferência por jogo no período original</h3><div class="tablewrap"><table><thead><tr><th>Jogo</th><th>Dezenas</th><th>Maior acerto</th><th>4 / 5 / 6 ocorrências</th><th>Último</th></tr></thead><tbody>'+numberRows+'</tbody></table></div></div><details class="criteria-report-weights"><summary>Pesos e utilização das 60 dezenas na carteira</summary><div class="tablewrap criteria-table"><table><thead><tr><th>Dezena</th><th>Ocorrências</th><th>Peso utilizado</th><th>Jogos com a dezena</th></tr></thead><tbody>'+a.weights.map(x=>'<tr><td>'+fmt(x.number)+'</td><td>'+x.count+'</td><td>'+(x.eligible?x.weight:'Excluída')+'</td><td>'+x.usedInGames+'</td></tr>').join('')+'</tbody></table></div></details><p class="hint">O relatório JSON inclui as 60 dezenas, pesos, quantidade de jogos em que cada uma aparece, filtros, dados de cobertura e resultados por jogo. Os pesos não explicam individualmente cada seleção aleatória. Na otimização, o objetivo seleciona entre carteiras ou candidatos.</p>';
+}
+function exportCriteriaReport(){
+ if(!criteriaAudit)return;
+ const blob=new Blob([JSON.stringify(criteriaAudit,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='relatorio_criterios_carteira.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function runCriteriaTest(){
+ invalidateCriteriaTest('Preparando o teste cronológico…');const token=criteriaTestToken;
+ try{
+  const cfg=generatorSettings();if(!Number.isInteger(cfg.options.count)||cfg.options.count<1||cfg.options.count>200)throw Error('Escolha entre 1 e 200 jogos.');const count=Math.min(20,cfg.options.count),job=Lab.createCriteriaBacktest(cfg.r,{...cfg.options,count,seed:2026,window:20,maxTests:30});
+  $('criteriaTest').disabled=true;$('criteriaCancel').disabled=false;
+  function tick(){
+   if(token!==criteriaTestToken)return;
+   try{
+    const p=job.step();$('criteriaTestResults').textContent='Concursos processados: '+p.done+' / '+p.total;
+    if(!p.complete){setTimeout(tick,0);return}
+    const d=job.result(),n=d.targets.length;
+    const omit=d.skipped.length?'<p class="hint">'+d.skipped.length+' alvo(s) omitidos para os quatro métodos por incompatibilidade de filtros ou por não completar a amostragem.</p>':'';
+    const reasons=d.skipped.length?'<details><summary>Concursos omitidos</summary><ul>'+d.skipped.map(x=>'<li>'+x.contest+' — '+x.reason+'</li>').join('')+'</ul></details>':'';
+    $('criteriaTestResults').innerHTML=n?'<div class="intel-reading-copy"><strong>'+n+' concursos testados em comum</strong><p>'+d.count+' jogos de '+d.size+' dezenas por método em cada concurso · '+intFmt(n*d.count)+' conferências por método · alvos '+d.targets[0].contest+' a '+d.targets.at(-1).contest+'. Cada método usou somente registros anteriores. A comparação é descritiva, não comprova previsão.</p></div><div class="tablewrap criteria-result-table"><table><thead><tr><th>Método</th><th>Melhor acerto 4</th><th>Melhor acerto 5</th><th>Melhor acerto 6</th><th>Concursos 4+</th><th>% dos alvos</th></tr></thead><tbody>'+d.models.map(m=>{const good=m.best.slice(4).reduce((a,b)=>a+b,0);return '<tr><td>'+modes[m.mode]+'</td><td>'+m.best[4]+'</td><td>'+m.best[5]+'</td><td>'+m.best[6]+'</td><td>'+good+'/'+n+'</td><td>'+percent(good/n,2)+'</td></tr>'}).join('')+'</tbody></table></div><p class="hint">Cada concurso conta uma vez pelo maior acerto entre os jogos daquele método. Não simula premiação ou lucro.</p>'+omit+reasons:'<div class="notice">Nenhum alvo pôde ser testado em comum. Os filtros e a amostra limitaram a geração.</div>'+omit+reasons;
+    $('criteriaTest').disabled=false;$('criteriaCancel').disabled=true;
+   }catch(e){invalidateCriteriaTest(e.message)}
+  }
+  setTimeout(tick,0);
+ }catch(e){invalidateCriteriaTest(e.message)}
+}
+function criteriaChanged(){invalidateCriteriaTest();renderGenerationCriteria();}
+function displayGames(portfolio,settings,optimized=false,provenance={kind:optimized?'optimized':'conventional'}){
     const {r,mode,size,price,observedOnly}=settings;
     games=portfolio;
     const covered=Lab.coveredCombinations(games),simple=Lab.comb(size,6);
@@ -5330,7 +5513,7 @@ function displayGames(portfolio,settings,optimized=false){
       const s=Lab.stats(g),maxHist=r.reduce((v,x)=>Math.max(v,Lab.hits(g,x.nums)),0),common=g.filter(n=>r.at(-1).nums.includes(n));
       return '<div class="game'+(g.length>8?' wide':'')+'"><span class="game-index">'+String(i+1).padStart(2,'0')+'</span><div class="balls">'+balls(g,common)+'</div><div class="details"><span>'+s.even+'P / '+(g.length-s.even)+'Í</span><span>Soma '+s.sum+'</span><span>'+s.bands+' faixas</span><span class="tag">Máx. histórico '+maxHist+'/6</span><span>Último: '+common.length+'/6</span></div></div>';
     }).join('');
-    $('exportBtn').disabled=false;showHistoricalPortfolio();
+    $('exportBtn').disabled=false;showHistoricalPortfolio();captureCriteriaAudit(settings,provenance);
 }
 function gen(){
   resetOptimization();
@@ -5347,7 +5530,7 @@ function optimizePortfolio(){
   const token=optToken;
   $('optimizeBtn').disabled=true;$('generateBtn').disabled=true;$('optCancel').disabled=false;$('optProgressWrap').hidden=false;
   $('optProgress').value=0;$('optPercent').textContent='0%';$('optStatus').textContent='Preparando carteira de referência...';
-  games=[];gameContext=null;$('exportBtn').disabled=true;resetHistoricalCheck();
+  games=[];gameContext=null;clearCriteriaReport();$('exportBtn').disabled=true;resetHistoricalCheck();
   $('gameSummary').textContent='Otimização em andamento.';$('games').innerHTML='<div class="empty">Calculando cobertura matemática...</div>';
   function failed(e){resetOptimization();$('gameSummary').textContent='Não concluída.';msg($('games'),e.message)}
   try{
@@ -5364,7 +5547,7 @@ function optimizePortfolio(){
         optimization={...job.result(),settings:cfg};
         $('optimizeBtn').disabled=false;$('generateBtn').disabled=false;$('optCancel').disabled=true;
         $('optStatus').textContent='Comparação concluída · '+intFmt(optimization.examined)+' candidatos avaliados';
-        displayGames(optimization.games,cfg,true);renderOptimization(optimization);
+        displayGames(optimization.games,cfg,true,{kind:'optimized',seed:optimization.seed,objective:optimization.objective||'sena',effort:optimization.effort,examined:optimization.examined,keptBaseline:optimization.keptBaseline,before:optimization.before,after:optimization.after});renderOptimization(optimization);
       }catch(e){failed(e)}
     }
     setTimeout(tick,0);
@@ -5401,7 +5584,7 @@ function resetHistoricalCheck(){
  $('checkGameSelect').value='manual';$('checkNumbers').value='';$('checkResult').innerHTML='';
 }
 function showHistoricalPortfolio(){
- const history=chosen(),latest=history.at(-1);hcPage=0;
+ const history=gameContext?.rows||chosen(),latest=history.at(-1);hcPage=0;
  hcSummary=games.map((g,i)=>{
   const counts=Array(7).fill(0);let max=-1,best=null,common=[];
   for(const r of history){
@@ -5416,7 +5599,7 @@ function showHistoricalPortfolio(){
 function drawHistoricalPortfolio(){
  const total=hcSummary.length,per=20,pages=Math.max(1,Math.ceil(total/per));
  hcPage=Math.max(0,Math.min(hcPage,pages-1));
- const r=chosen(),max=hcSummary.reduce((v,x)=>Math.max(v,x.max),0),matched=hcSummary.filter(x=>x.max>=4).length;
+ const r=gameContext?.rows||chosen(),max=hcSummary.reduce((v,x)=>Math.max(v,x.max),0),matched=hcSummary.filter(x=>x.max>=4).length;
  const out=hcSummary.slice(hcPage*per,(hcPage+1)*per);
  $('hcPortfolio').innerHTML='<div class="hc-metrics"><div class="hc-metric"><span>Jogos conferidos</span><strong>'+total+'</strong></div><div class="hc-metric"><span>Concursos analisados por jogo</span><strong>'+intFmt(r.length)+'</strong></div><div class="hc-metric"><span>Maior coincidência histórica</span><strong>'+max+'/6</strong></div><div class="hc-metric"><span>Jogos com 4 ou mais acertos históricos</span><strong>'+matched+'</strong></div></div>'+
  '<div class="hc-table-header"><h3>Todos os palpites</h3><span class="hint">Exibindo '+(hcPage*per+1)+'–'+(hcPage*per+out.length)+' de '+total+' jogos'+(pages>1?' · página '+(hcPage+1)+' de '+pages:'')+'</span></div>'+
@@ -5465,7 +5648,7 @@ $('baseType').onchange=()=>activateBase($('baseType').value);
 $('historyPrev').onclick=()=>{historyPage--;renderHistory()};$('historyNext').onclick=()=>{historyPage++;renderHistory()};$('historySearch').oninput=()=>{historyPage=0;renderHistory()};
 $('window').onchange=()=>{render();clearGenerated()};
 $('yearA').onchange=$('yearB').onchange=renderComparison;
-$('mode').onchange=()=>{$('modeHelp').textContent=help[$('mode').value]};
+$('mode').onchange=()=>{$('modeHelp').textContent=help[$('mode').value];criteriaChanged()};
 $('generateBtn').onclick=gen;$('checkBtn').onclick=check;$('btBtn').onclick=backtest;
 $('checkGameSelect').onchange=()=>selectHistoricalGame($('checkGameSelect').value);
 $('checkNumbers').oninput=()=>{$('checkGameSelect').value='manual';$('checkResult').innerHTML=''};
@@ -5681,8 +5864,12 @@ $('exportAll').onclick=()=>{if(fullRows.length)download('megasena_completa.csv',
 $('simStart').onclick=runSimulation;
 $('simCancel').onclick=()=>{resetSimulation();$('simResults').innerHTML='<div class="empty">Simulação cancelada. Nenhum resultado parcial foi exibido.</div>'};
 $('simSize').onchange=()=>{resetSimulation();renderTheory()};
-$('observedOnly').onchange=renderPoolPreview;$('simObservedOnly').onchange=()=>{resetSimulation();renderPoolPreview()};
-$('gameSize').onchange=renderSizeSummary;$('count').oninput=renderSizeSummary;$('unitPrice').oninput=renderSizeSummary;
+$('observedOnly').onchange=()=>{renderPoolPreview();criteriaChanged()};$('simObservedOnly').onchange=()=>{resetSimulation();renderPoolPreview()};
+$('gameSize').onchange=()=>{renderSizeSummary();criteriaChanged()};$('count').oninput=()=>{renderSizeSummary();criteriaChanged()};$('unitPrice').oninput=()=>{renderSizeSummary();renderGenerationCriteria()};
+for(const id of ['evenFilter','bandFilter','excludeFilter','maxLast'])$(id).onchange=criteriaChanged;
+$('criteriaSort').onchange=$('criteriaFilter').onchange=renderCriteriaTable;
+$('criteriaTest').onclick=runCriteriaTest;$('criteriaCancel').onclick=()=>invalidateCriteriaTest('Comparação cancelada; nenhum resultado parcial foi exibido.');
+$('criteriaIntel').onclick=()=>setPage('intelligence');$('criteriaExport').onclick=exportCriteriaWeights;$('criteriaReportExport').onclick=exportCriteriaReport;
 renderTheory();renderSizeSummary();
 $('mode').onchange();render();
 
@@ -5810,7 +5997,7 @@ $('restoreFile').onchange=async()=>{
 };
 $('budgetRun').onclick=()=>{try{
  const plan=Lab5.budgetPlan(Number($('budgetLimit').value),Number($('budgetPrice').value));$('budgetResults').innerHTML=plan.length?'<div class="tablewrap"><table><thead><tr><th>Dezenas</th><th>Jogos (máx.)</th><th>Combinações nominais</th><th>Custo de referência</th><th>Limite sena</th><th></th></tr></thead><tbody>'+plan.map(x=>'<tr><td>'+x.size+'</td><td>'+x.count+'</td><td>'+intFmt(x.nominal)+'</td><td>'+money(x.cost)+'</td><td>'+percent(x.upper,8)+'</td><td><button class="btn secondary" data-budget="'+x.size+'">Configurar</button></td></tr>').join('')+'</tbody></table></div>':'<p class="hint">Nenhuma configuração dentro desse limite.</p>';
- document.querySelectorAll('[data-budget]').forEach(b=>b.onclick=()=>{const x=plan.find(p=>p.size===Number(b.dataset.budget));$('gameSize').value=x.size;$('count').value=x.count;$('unitPrice').value=$('budgetPrice').value;renderSizeSummary();setPage('generator')})
+ document.querySelectorAll('[data-budget]').forEach(b=>b.onclick=()=>{const x=plan.find(p=>p.size===Number(b.dataset.budget));$('gameSize').value=x.size;$('count').value=x.count;$('unitPrice').value=$('budgetPrice').value;renderSizeSummary();criteriaChanged();setPage('generator')})
  }catch(e){msg($('budgetResults'),e.message)}};
 function measureCurrent(){
  if(!games.length)throw Error('Gere uma carteira primeiro.');
@@ -6081,7 +6268,7 @@ $('evoApply').onclick=()=>{
  const e=evoResult;if(!e)return;
  // Prevent applying a stale context if history changed during experiment.
  const now=chosen();if(activeBase!==e.base||$('window').value!==e.period||now.length!==e.cfg.r.length||now.at(-1).contest!==e.cfg.r.at(-1).contest||Lab.key(now.at(-1).nums)!==Lab.key(e.cfg.r.at(-1).nums)){status5('evoStatus','A base foi alterada. Reexecute a busca.');return}
- resetOptimization();$('gameSize').value=e.size;$('count').value=e.count;$('mode').value=e.cfg.mode;$('unitPrice').value=e.cfg.price;for(const [id,key] of [['evenFilter','even'],['bandFilter','bands'],['excludeFilter','exclude'],['observedOnly','observedOnly']])$(id).checked=!!e.cfg.options[key];$('maxLast').value=e.cfg.options.maxLast;renderSizeSummary();renderPoolPreview();displayGames(e.games,e.cfg,true);gameContext.evolutionary={objective:e.objective,seed:e.seed};$('gameSummary').textContent+=' · busca evolutiva (semente '+e.seed+')';setPage('generator')
+ resetOptimization();$('gameSize').value=e.size;$('count').value=e.count;$('mode').value=e.cfg.mode;$('unitPrice').value=e.cfg.price;for(const [id,key] of [['evenFilter','even'],['bandFilter','bands'],['excludeFilter','exclude'],['observedOnly','observedOnly']])$(id).checked=!!e.cfg.options[key];$('maxLast').value=e.cfg.options.maxLast;renderSizeSummary();renderPoolPreview();displayGames(e.games,e.cfg,true,{kind:"evolutionary",objective:e.objective,seed:e.seed,generations:e.generations,population:e.population,evals:e.evals,before:e.before,after:e.after});criteriaChanged();gameContext.evolutionary={objective:e.objective,seed:e.seed};$('gameSummary').textContent+=' · busca evolutiva (semente '+e.seed+')';setPage('generator')
 };
 $('evoExport').onclick=()=>{if(evoResult)exCSV('evolucao_carteira.csv',['geracao','grupos_4','grupos_5','combinacoes_6'],evoResult.history.map(x=>[x.generation,x.c4,x.c5,x.c6]))};
 const modelName={uniform:'Uniforme (referência)',bayes:'Bayes · frequência',recent:'Bayes · recente',conditional:'Condicional suavizada',logistic:'Logística regularizada'};
@@ -7703,7 +7890,7 @@ function mgUiReset() { mgUiActive = 'pools'; mgUiPending = null; mgUiRefresh(); 
         overview: { icon: 'layout-dashboard', shortcuts: [{ label: 'Frequências', icon: 'chart-bar', target: '#heatmap' }, { label: 'Comparar resultados', icon: 'list-checks', target: '#compResult' }, { label: 'Histórico recente', icon: 'history', target: '#recentCompare' }] },
         dashboard: { icon: 'chart-no-axes-combined', shortcuts: [{ label: 'Acompanhamento', icon: 'chart-line', target: '#dashHits' }, { label: 'Atualizar base', icon: 'refresh-cw', target: '#dashBase' }, { label: 'Carteiras', icon: 'bookmark', target: '#dashTable' }] },
         intelligence: { icon: 'chart-bar', shortcuts: [{ label: 'Interpretação', icon: 'chart-line', target: '#intelInterpretation' }, { label: 'Mapa de calor', icon: 'grid-2x2', target: '#intelMapCard' }, { label: 'Frequências', icon: 'chart-bar', target: '#intelRows' }, { label: 'Pares e trincas', icon: 'layers', target: '#pairAnalysis' }, { label: 'Repetições', icon: 'refresh-cw', target: '#repeatAnalysis' }, { label: 'Hipóteses', icon: 'flask-conical', target: '#hypResults' }, { label: 'Validação', icon: 'clipboard-check', target: '#forecastResults' }] },
-        generator: { icon: 'sparkles', header: { title: 'Palpites e configuração da carteira', description: 'Jogos de 6 a 20 dezenas, com filtros e comparação de cobertura.' }, shortcuts: [{ label: 'Configuração', icon: 'settings-2', target: '#mode' }, { label: 'Otimização', icon: 'layers', target: '.opt-panel', exact: true }, { label: 'Palpites gerados', icon: 'list-checks', target: '#games' }, { label: 'Conferência histórica', icon: 'history', target: '#historicalCheck', exact: true }] },
+        generator: { icon: 'sparkles', header: { title: 'Palpites e configuração da carteira', description: 'Jogos de 6 a 20 dezenas, com filtros e comparação de cobertura.' }, shortcuts: [{ label: 'Configuração', icon: 'settings-2', target: '#mode' }, { label: 'Critérios de geração', icon: 'clipboard-check', target: '#generationCriteriaCard', exact: true }, { label: 'Relatório', icon: 'list-checks', target: '#generationReportCard', exact: true }, { label: 'Otimização', icon: 'layers', target: '.opt-panel', exact: true }, { label: 'Palpites gerados', icon: 'list-checks', target: '#games' }, { label: 'Conferência histórica', icon: 'history', target: '#historicalCheck', exact: true }] },
         conference: { icon: 'list-checks' },
         mygames: { icon: 'bookmark', shortcuts: [{ label: 'Salvar carteira', icon: 'save', target: '#saveCard', exact: true }, { label: 'Carteiras salvas', icon: 'folder-open', target: '#savedList' }] },
         budget: { icon: 'wallet', shortcuts: [{ label: 'Comparar limites', icon: 'wallet', target: '#budgetRun' }, { label: 'Medir cobertura', icon: 'layers', target: '#coverMeasure' }, { label: 'Fechamento', icon: 'check-circle', target: '#closureRun' }] },
@@ -7906,7 +8093,7 @@ const uiIconMarkup = {
 };
 (() => {
     const pageIcons = { overview: 'layout-dashboard', dashboard: 'chart-no-axes-combined', intelligence: 'chart-bar', generator: 'sparkles', conference: 'list-checks', mygames: 'bookmark', budget: 'wallet', expert: 'layers', models: 'flask-conical', multigroup: 'users-round', access: 'shield-check', platformadmin: 'shield-check', officialresults: 'clipboard-check', groups: 'folder-clock', backtest: 'history', simulation: 'dice-5', history: 'database', settings: 'settings' };
-    const idIcons = { cloudLogin: 'log-in', cloudLogout: 'log-out', cloudSignup: 'user-plus', cloudRecover: 'key-round', cloudConfig: 'save', localLogin: 'log-in', recoverySave: 'save', recoveryCancel: 'x', pgRefresh: 'refresh-cw', pgManage: 'users-round', pgTabRoles: 'shield-check', pgTabUsers: 'users-round', pgNew: 'plus', pgDuplicate: 'copy', pgSave: 'save', pgReset: 'x', pgDelete: 'trash-2', pgAssign: 'shield-check', pgRevoke: 'user-round-x', mgSharePool: 'message-circle', mgAllocSave: 'save', mgPaySubmit: 'upload', mgAdminPaySubmit: 'upload', mgAck: 'check-circle', generateBtn: 'sparkles', optimizeBtn: 'layers', gotoConference: 'list-checks', gotoSave: 'save', checkBtn: 'check-circle', runHyp: 'flask-conical', runForecast: 'chart-line', btBtn: 'play', simStart: 'play', confRun: 'list-checks', confCurrent: 'folder-open', confSaved: 'bookmark', confPrint: 'printer', savedPrint: 'printer', dashPrint: 'printer', groupPrint: 'printer', backupBtn: 'download', budgetRun: 'chart-bar', coverMeasure: 'layers', coverSim: 'play', closureRun: 'clipboard-check', exactRun: 'target', exactCompare: 'layers', evoRun: 'play', evoApply: 'check-circle', mlRun: 'flask-conical', dashUpdate: 'refresh-cw', dashHistory: 'database', gotoHistory: 'database', settingsRestore: 'folder-open', settingsLogin: 'log-in', historyPrev: 'chevron-left', historyNext: 'chevron-right' };
+    const idIcons = { cloudLogin: 'log-in', cloudLogout: 'log-out', cloudSignup: 'user-plus', cloudRecover: 'key-round', cloudConfig: 'save', localLogin: 'log-in', recoverySave: 'save', recoveryCancel: 'x', pgRefresh: 'refresh-cw', pgManage: 'users-round', pgTabRoles: 'shield-check', pgTabUsers: 'users-round', pgNew: 'plus', pgDuplicate: 'copy', pgSave: 'save', pgReset: 'x', pgDelete: 'trash-2', pgAssign: 'shield-check', pgRevoke: 'user-round-x', mgSharePool: 'message-circle', mgAllocSave: 'save', mgPaySubmit: 'upload', mgAdminPaySubmit: 'upload', mgAck: 'check-circle', generateBtn: 'sparkles', optimizeBtn: 'layers', gotoConference: 'list-checks', gotoSave: 'save', checkBtn: 'check-circle', runHyp: 'flask-conical', criteriaIntel: 'chart-bar', criteriaExport: 'download', criteriaTest: 'play', criteriaCancel: 'x', criteriaReportExport: 'download', runForecast: 'chart-line', btBtn: 'play', simStart: 'play', confRun: 'list-checks', confCurrent: 'folder-open', confSaved: 'bookmark', confPrint: 'printer', savedPrint: 'printer', dashPrint: 'printer', groupPrint: 'printer', backupBtn: 'download', budgetRun: 'chart-bar', coverMeasure: 'layers', coverSim: 'play', closureRun: 'clipboard-check', exactRun: 'target', exactCompare: 'layers', evoRun: 'play', evoApply: 'check-circle', mlRun: 'flask-conical', dashUpdate: 'refresh-cw', dashHistory: 'database', gotoHistory: 'database', settingsRestore: 'folder-open', settingsLogin: 'log-in', historyPrev: 'chevron-left', historyNext: 'chevron-right' };
     const attrIcons = { 'data-mg-copy': 'copy', 'data-mg-share': 'message-circle', 'data-mg-invrevoke': 'x', 'data-mg-revoke': 'user-round-x', 'data-mg-preview': 'eye', 'data-mg-download': 'download', 'data-mg-confirm': 'check-circle', 'data-mg-reject': 'x', 'data-mg-retry': 'upload', 'data-mg-finalize': 'check', 'data-mg-cancel': 'x', 'data-pg-user': 'settings-2' };
     const nameOf = (el) => {
         if (el.dataset.icon)

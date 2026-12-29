@@ -1,0 +1,37 @@
+/* Traceable generator criteria, separate from generated portfolio. */
+#generationCriteriaCard,#generationReportCard{margin-top:18px}
+.criteria-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.criteria-tile{padding:15px;border:1px solid #dbe7e0;border-radius:12px;background:#f3f8f5;min-width:0}
+.criteria-tile span{display:block;font-size:12px;color:var(--muted)}
+.criteria-tile strong{display:block;font-size:20px;font-weight:750;line-height:1.25;color:#075b46;margin:5px 0;overflow-wrap:anywhere}
+.criteria-tile small{color:var(--muted);font-size:11px}
+.criteria-rules{border:1px solid #dbe7e0;background:#fff;border-radius:10px;padding:12px 14px;margin:14px 0}
+.criteria-rules h3{margin:0 0 8px}
+.criteria-rule-list{display:flex;gap:8px;flex-wrap:wrap}
+.criteria-rule{display:inline-flex;gap:6px;align-items:center;padding:6px 9px;border:1px solid #d6e4dc;color:#155944;background:#edf6f1;border-radius:7px;font-size:12px}
+.criteria-rule.inactive{background:#f3f4f4;color:#5b6b67;border-color:#e2e6e4}
+.criteria-controls{margin:15px 0;display:flex;gap:12px}
+.criteria-controls .field{min-width:140px}
+.criteria-table{max-height:440px}
+.criteria-table table{min-width:690px}
+.criteria-table th,.criteria-table td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.criteria-table .criteria-active-col{background:#eaf5ee;color:#0c6349;font-weight:700}
+.criteria-weight-content{display:flex;align-items:center;gap:8px}
+.criteria-weight-track{display:inline-block;background:#d9e8df;height:7px;min-width:50px;border-radius:4px;overflow:hidden}
+.criteria-weight-track i{display:block;height:100%;background:#21836a;border-radius:4px}
+.criteria-excluded{color:#75817d}
+.criteria-subcard{border:1px solid #d9e5df;border-radius:13px;padding:17px;margin-top:20px;background:#f7faf8}
+.criteria-actions{display:flex;gap:8px;flex-wrap:wrap}
+.criteria-result-table{margin-top:12px}
+.criteria-result-table td,.criteria-result-table th{white-space:nowrap;font-variant-numeric:tabular-nums}
+.criteria-report-summary{line-height:1.6;color:var(--muted);font-size:13px}
+.criteria-report-list{margin:14px 0}
+.criteria-report-list .tablewrap{max-height:360px}
+.criteria-report-list td{vertical-align:middle}
+.criteria-report-list .balls{min-width:190px}
+@media(max-width:700px){.criteria-kpis{grid-template-columns:1fr;gap:8px}.criteria-tile{padding:12px}.criteria-controls .field{min-width:0;flex:1 0 100%}.criteria-actions{width:100%}.criteria-actions button{flex:1}.criteria-subcard{padding:12px}}
+.criteria-report-weights{border:1px solid #dbe7e0;border-radius:10px;padding:12px 14px;margin:14px 0}
+.criteria-report-weights summary{cursor:pointer;color:#075b46;font-weight:700}
+.criteria-report-weights[open] summary{margin-bottom:12px}
+.criteria-report-weights .criteria-table table{min-width:430px}
+@media(max-width:700px){#generationCriteriaCard .criteria-controls{display:flex;flex-direction:column;align-items:stretch}#generationCriteriaCard .criteria-controls .field{max-width:none;width:100%;flex:none}.criteria-weight-track{min-width:32px}.criteria-table th:first-child,.criteria-table td:first-child{position:sticky;left:0;background:#fff;z-index:1}.criteria-table th:first-child{background:#edf3ef}}

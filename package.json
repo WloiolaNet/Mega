@@ -1,10 +1,10 @@
 {
   "name": "megasena-lab-professional",
-  "version": "7.7.7",
+  "version": "7.7.8",
   "private": true,
   "description": "Ferramenta estática de análise histórica e combinatória",
   "scripts": {
-    "test": "node tests/test_expert.js && node tests/test_professional.js && node tests/test_engine.js && node tests/test_multidezenas.js && node tests/test_observed.js && node tests/test_optimization.js && node tests/test_analytics.js && node tests/test_simulation.js && node tests/test_view.js && node test_v776_simulation.cjs && node test_v777_intelligence.cjs",
+    "test": "node tests/test_expert.js && node tests/test_professional.js && node tests/test_engine.js && node tests/test_multidezenas.js && node tests/test_observed.js && node tests/test_optimization.js && node tests/test_analytics.js && node tests/test_simulation.js && node tests/test_view.js && node test_v776_simulation.cjs && node test_v777_intelligence.cjs && node test_v778_criteria.cjs",
     "test:browser": "node tests/test_browser.cjs && node tests/test_expert_browser.cjs && node tests/test_v61_browser.cjs",
     "test:rls": "node tests/test_rls.mjs",
     "test:rls:703": "node test_v703_rls.mjs",
@@ -44,7 +44,8 @@
     "test:browser:774": "node test_v774_browser.cjs",
     "test:browser:775": "node test_v775_browser.cjs",
     "test:browser:776": "node test_v776_browser.cjs",
-    "test:browser:777": "node test_v777_browser.cjs"
+    "test:browser:777": "node test_v777_browser.cjs",
+    "test:browser:778": "node test_v778_browser.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

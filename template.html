@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 7.7.7 MultiGroup</title>
+<title>MegaSena Lab 7.7.8 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">__DEPLOYMENT_CLOUD__</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -99,6 +99,7 @@ __DELETE_POOL_STYLE__
 __TRANSPARENCY_STYLE__
 __SIMULATION_STYLE__
 __INTELLIGENCE_STYLE__
+__CRITERIA_STYLE__
 </style>
 </head>
 <body>
@@ -129,7 +130,7 @@ __INTELLIGENCE_STYLE__
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 7.7.7 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 7.7.8 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -160,10 +161,10 @@ __INTELLIGENCE_STYLE__
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.7.7 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.7.8 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 7.7.7 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 7.7.8 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -216,6 +217,15 @@ __INTELLIGENCE_STYLE__
 </div>
 <div class="notice"><strong>Importante:</strong> Em um sorteio justo, cada uma das 50.063.860 combinações simples tem a mesma chance. Os jogos ampliados contêm várias combinações simples; jogos distintos podem compartilhar combinações. Frequência, atraso ou equilíbrio não tornam uma combinação mais provável. Os palpites são apenas uma ferramenta exploratória.</div>
 </div>
+<div class="card" id="generationCriteriaCard">
+<div class="card-head"><div><h2>Critérios de geração</h2><p class="hint">Confira as regras e os pesos reais do gerador antes de produzir uma carteira.</p></div><div class="criteria-actions"><button class="btn secondary" id="criteriaIntel">Inteligência estatística</button><button class="btn secondary" id="criteriaExport">Exportar pesos CSV</button></div></div>
+<div id="criteriaPreview"></div>
+<div class="controls criteria-controls"><div class="field"><label for="criteriaSort">Ordenar dezenas</label><select id="criteriaSort"><option value="number">Número</option><option value="weight">Maior peso ativo</option><option value="frequency">Maior frequência</option></select></div><div class="field"><label for="criteriaFilter">Exibir</label><select id="criteriaFilter"><option value="all">Todas as 60 dezenas</option><option value="eligible">Disponíveis</option><option value="excluded">Excluídas</option></select></div></div>
+<div class="tablewrap criteria-table"><table><thead><tr><th>Dezena</th><th>Peso ativo</th><th>Ocorrências</th><th>Freq. observada</th><th>Aleatório</th><th>Frequentes</th><th>Menos frequentes</th><th>Equilibrado</th></tr></thead><tbody id="criteriaRows"></tbody></table></div>
+<p class="hint">As quatro colunas de método mostram os pesos antes da aplicação do filtro; o peso ativo incorpora a disponibilidade. Pesos são relativos na seleção sem reposição. Os filtros podem rejeitar jogos inteiros; peso não é probabilidade final de inclusão nem chance de sair no sorteio. Atraso, pares e trincas e estimativas suavizadas são informações estatísticas, não entram nos pesos.</p>
+<div class="criteria-subcard"><div class="card-head"><div><h3>Comparação cronológica dos quatro métodos</h3><p class="hint">Experimento independente: até 30 concursos-alvo, treino de até 20 registros anteriores (mínimo 5), até 20 jogos por alvo, mesmos filtros atuais e mesma quantidade de dezenas. Semente fixa 2026. Sem otimização.</p></div><div class="criteria-actions"><button class="btn" id="criteriaTest">Comparar métodos</button><button class="btn secondary" id="criteriaCancel" disabled>Cancelar</button></div></div><div id="criteriaTestResults" aria-live="polite"><div class="empty">Execute a comparação para visualizar os acertos em concursos posteriores ao treino.</div></div></div>
+</div>
+<div class="card" id="generationReportCard"><div class="card-head"><div><h2>Relatório da carteira gerada</h2><p class="hint">Registro dos parâmetros efetivamente usados, separado da configuração atual.</p></div><button class="btn secondary" id="criteriaReportExport" disabled>Exportar relatório JSON</button></div><div id="generationReport"><div class="empty">Gere uma carteira para consultar seu relatório.</div></div><p class="hint">O relatório local permite auditar os parâmetros e as coincidências. Não é prova de aposta; a geração convencional não registra semente para reprodução exata.</p></div>
 <div id="optResultCard" class="card" style="margin-top:18px" hidden><div class="card-head"><div><h2>Comparativo de cobertura</h2><div class="hint" id="optMeta"></div></div><div class="controls"><button class="btn secondary" id="optExportBaseline" disabled>Exportar referência</button><button class="btn secondary" id="optExportSummary" disabled>Exportar comparativo</button></div></div><div id="optResults"></div></div>
 <div class="card" style="margin-top:18px"><div class="card-head"><div><h2>Palpites gerados</h2><div class="hint" id="gameSummary">Aguardando geração.</div></div><div class="pro-sticky"><button class="btn secondary" id="exportBtn" disabled>Exportar CSV</button><button class="btn secondary" id="shareCurrent">WhatsApp</button><button class="btn secondary" id="gotoConference">Conferir todos</button><button class="btn" id="gotoSave">Salvar carteira</button></div></div><div id="games" class="game-list"><div class="empty">Escolha o método e clique em Gerar palpites.</div></div></div>
 <div class="card hc-card" id="historicalCheck" style="margin-top:18px">

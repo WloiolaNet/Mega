@@ -58,16 +58,53 @@
     const excluded=NUMS.filter(n=>!eligible.includes(n));
     return {eligible,excluded,possiblePoolDraws:comb(eligible.length,6),poolDrawProbability:comb(eligible.length,6)/T};
   }
+  // Single source of truth for actual sampler weights and audit preview.
+  function generationCriteria(rows,{mode='random',observedOnly=false}={}){
+    if(!['random','frequent','rare','balanced'].includes(mode))throw Error('Método desconhecido.');
+    const f=freq(rows),max=Math.max(...f);
+    const entries=NUMS.map(number=>{
+      const count=f[number],eligible=!observedOnly||count>0;
+      const weights={random:1,frequent:1+count,rare:1+max-count,balanced:1};
+      return {number,count,frequency:rows.length?count/rows.length:0,eligible,weights,weight:eligible?weights[mode]:0};
+    });
+    return {mode,max,entries,allowed:entries.filter(x=>x.eligible).map(x=>x.number),weights:entries.filter(x=>x.eligible).map(x=>x.weight)};
+  }
+  // Chronological comparison: all methods are tested on exactly the same targets.
+  function createCriteriaBacktest(rows,opts={}){
+    const {count=20,size=6,seed=2026,window=20,maxTests=30}=opts;
+    if(!Number.isInteger(count)||count<1||count>20||!Number.isInteger(size)||size<6||size>20||!Number.isInteger(window)||window<5||window>20||!Number.isInteger(maxTests)||maxTests<1||maxTests>30||!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error('Parâmetros do teste inválidos.');
+    if(rows.length<6)throw Error('São necessários pelo menos 6 concursos para a validação cronológica.');
+    const ordered=[...rows].sort((a,b)=>a.contest-b.contest),modes=['random','frequent','rare','balanced'],skipped=[],targets=[];
+    const first=Math.max(5,ordered.length-maxTests),total=ordered.length-first;
+    let i=first;
+    const summaries=modes.map(mode=>({mode,hits:Array(7).fill(0),best:Array(7).fill(0)}));
+    function step(){
+      if(i<ordered.length){
+        const idx=i++,past=ordered.slice(Math.max(0,idx-window),idx),target=ordered[idx];
+        try{
+          const counts=modes.map(mode=>{
+            const g=generate(past,{...opts,count,size,mode},seeded((seed+Math.imul(target.contest,1009))>>>0));
+            const hist=Array(7).fill(0);g.forEach(x=>hist[hits(x,target.nums)]++);return {hist,best:hist.findLastIndex(x=>x>0)};
+          });
+          counts.forEach((x,j)=>{x.hist.forEach((n,k)=>summaries[j].hits[k]+=n);summaries[j].best[x.best]++});
+          targets.push({contest:target.contest,training:past.length});
+        }catch(e){skipped.push({contest:target.contest,reason:e.message});}
+      }
+      return {done:i-first,total,complete:i===ordered.length};
+    }
+    function result(){if(i!==ordered.length)throw Error('Teste incompleto.');return {count,size,seed,window,total,targets,skipped,models:summaries};}
+    return {step,result};
+  }
   function generate(rows,{count=10,size=6,mode='random',even=false,bands=false,exclude=false,observedOnly=false,maxLast=6}={},rng=rand){
     if(!Number.isInteger(size)||size<6||size>20)throw Error('Escolha de 6 a 20 dezenas por jogo.');
     if(!Number.isInteger(count)||count<1||count>200)throw Error('Escolha entre 1 e 200 sugestões.');
     if(!['random','frequent','rare','balanced'].includes(mode))throw Error('Método desconhecido.');
     if(!Number.isInteger(maxLast)||maxLast<0||maxLast>6)throw Error('Limite de repetidas inválido.');
     const last=rows.at(-1);
-    const allowed=universe(rows,observedOnly).eligible;
+    const criteria=generationCriteria(rows,{mode,observedOnly}),allowed=criteria.allowed;
     if(size>allowed.length)throw Error('Há somente '+allowed.length+' dezenas disponíveis após o filtro. Reduza o tamanho do jogo ou amplie o período.');
     if(comb(allowed.length,size)<count)throw Error('O universo filtrado não contém jogos distintos suficientes. Reduza a quantidade de jogos ou amplie o período.');
-    let f=freq(rows),max=Math.max(...f),weights=allowed.map(n=>mode==='frequent'?1+f[n]:mode==='rare'?1+max-f[n]:1);
+    const weights=criteria.weights;
     let seen=new Set(),games=[],minEven=Math.ceil(size/3),maxEven=Math.floor(2*size/3);
     const evenAvailable=allowed.filter(n=>n%2===0).length;
     if((even||mode==='balanced')&&(evenAvailable<minEven||allowed.length-evenAvailable<size-maxEven))throw Error('O universo não permite o equilíbrio de pares e ímpares escolhido.');
@@ -338,5 +375,5 @@
     while(!simulation.step(1000).complete){}
     return simulation.result();
   }
-  return {NUMS,T,fmt,key,valid,validGame,hits,parseCSV,toCSV,freq,universe,stats,pairs,generate,compare,backtest,probability,seeded,comb,exactDistribution,coveredCombinations,portfolioMetrics,createOptimizer,optimize,wilson,portfolioInfo,pairedExactP,pairedComparisons,createSimulation,simulate};
+  return {NUMS,T,fmt,key,valid,validGame,hits,parseCSV,toCSV,freq,universe,stats,pairs,generationCriteria,createCriteriaBacktest,generate,compare,backtest,probability,seeded,comb,exactDistribution,coveredCombinations,portfolioMetrics,createOptimizer,optimize,wilson,portfolioInfo,pairedExactP,pairedComparisons,createSimulation,simulate};
 });

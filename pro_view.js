@@ -121,7 +121,7 @@ $('restoreFile').onchange=async()=>{
 };
 $('budgetRun').onclick=()=>{try{
  const plan=Lab5.budgetPlan(Number($('budgetLimit').value),Number($('budgetPrice').value));$('budgetResults').innerHTML=plan.length?'<div class="tablewrap"><table><thead><tr><th>Dezenas</th><th>Jogos (máx.)</th><th>Combinações nominais</th><th>Custo de referência</th><th>Limite sena</th><th></th></tr></thead><tbody>'+plan.map(x=>'<tr><td>'+x.size+'</td><td>'+x.count+'</td><td>'+intFmt(x.nominal)+'</td><td>'+money(x.cost)+'</td><td>'+percent(x.upper,8)+'</td><td><button class="btn secondary" data-budget="'+x.size+'">Configurar</button></td></tr>').join('')+'</tbody></table></div>':'<p class="hint">Nenhuma configuração dentro desse limite.</p>';
- document.querySelectorAll('[data-budget]').forEach(b=>b.onclick=()=>{const x=plan.find(p=>p.size===Number(b.dataset.budget));$('gameSize').value=x.size;$('count').value=x.count;$('unitPrice').value=$('budgetPrice').value;renderSizeSummary();setPage('generator')})
+ document.querySelectorAll('[data-budget]').forEach(b=>b.onclick=()=>{const x=plan.find(p=>p.size===Number(b.dataset.budget));$('gameSize').value=x.size;$('count').value=x.count;$('unitPrice').value=$('budgetPrice').value;renderSizeSummary();criteriaChanged();setPage('generator')})
  }catch(e){msg($('budgetResults'),e.message)}};
 function measureCurrent(){
  if(!games.length)throw Error('Gere uma carteira primeiro.');

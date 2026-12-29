@@ -1,5 +1,6 @@
-# MegaSena Lab 7.7.7
+# MegaSena Lab 7.7.8
 
+- [Novidades da versão 7.7.8](README_7_7_8.md) — critérios auditáveis de geração e comparação cronológica.
 - [Novidades da versão 7.7.7](README_7_7_7.md) — interpretação automática, mapa interativo e leitura dos testes de inteligência estatística.
 - [Novidades da versão 7.7.6](README_7_7_6.md) — interpretação e comparação pareada das simulações Monte Carlo.
 - [Novidades da versão 7.7.5](README_7_7_5.md) — aba Cotas e pagamentos, gestão por integrante e filtros.

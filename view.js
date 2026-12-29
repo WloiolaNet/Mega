@@ -51,7 +51,7 @@ function render(){
   renderComparison();renderPoolPreview();
   $('historyTitle').textContent=activeBase==='all'?'Resultados da Mega-Sena':'Resultados da Mega da Virada';
   historyPage=0;renderHistory();
-  renderIntel();
+  renderIntel();criteriaChanged();
 }
 function renderComparison(){
   const a=rows.find(x=>String(x.contest)===$('yearA').value),b=rows.find(x=>String(x.contest)===$('yearB').value);
@@ -61,7 +61,7 @@ function renderComparison(){
 }
 let optimization=null,optToken=0;
 function clearGenerated(){
-  resetOptimization();games=[];gameContext=null;$('gameSummary').textContent='Aguardando geração.';$('games').innerHTML='<div class="empty">Escolha o método e clique em Gerar palpites.</div>';$('exportBtn').disabled=true;resetHistoricalCheck();$('btResults').innerHTML='<div class="empty">Execute o teste para visualizar a comparação.</div>';resetSimulation();
+  resetOptimization();games=[];gameContext=null;clearCriteriaReport();$('gameSummary').textContent='Aguardando geração.';$('games').innerHTML='<div class="empty">Escolha o método e clique em Gerar palpites.</div>';$('exportBtn').disabled=true;resetHistoricalCheck();$('btResults').innerHTML='<div class="empty">Execute o teste para visualizar a comparação.</div>';resetSimulation();
 }
 const money=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const headers=size=>Array.from({length:size},(_,i)=>'d'+(i+1)).join(';');
@@ -88,7 +88,106 @@ function generatorSettings(){
   const options={mode,size,observedOnly,count:Number($('count').value),even:$('evenFilter').checked,bands:$('bandFilter').checked,exclude:$('excludeFilter').checked,maxLast:Number($('maxLast').value||6)};
   return {r,mode,size,price,observedOnly,options};
 }
-function displayGames(portfolio,settings,optimized=false){
+let criteriaAudit=null,criteriaTestToken=0,criteriaPreviewData=null;
+const criteriaFormula={random:'Peso 1 para todas as elegíveis',frequent:'Peso = 1 + ocorrências',rare:'Peso = 1 + maior frequência absoluta − ocorrências',balanced:'Peso 1; filtros de equilíbrio'};
+function criteriaRules(o){
+ const lo=Math.ceil(o.size/3),hi=Math.floor(o.size*2/3),balanced=o.mode==='balanced';
+ return [[o.observedOnly?'Somente dezenas observadas':'Todas as 60 dezenas',true],
+  [lo+' a '+hi+' pares'+(balanced?' · regra do método':''),!!o.even||balanced],
+  ['Mínimo 4 faixas de 10'+(balanced?' · regra do método':''),!!o.bands||balanced],
+  ['Máximo de repetidas do último: '+(o.maxLast===6?'sem limite':o.maxLast),o.maxLast<6],
+  ['Excluir resultados completos do histórico',!!o.exclude],
+  ['Jogos distintos',true]];
+}
+function rulesHTML(o){return '<div class="criteria-rules"><h3>Regras da carteira</h3><div class="criteria-rule-list">'+criteriaRules(o).map(([label,on])=>'<span class="criteria-rule'+(on?'':' inactive')+'">'+(on?'✓ ':'— ')+label+'</span>').join('')+'</div></div>';}
+function criterionTile(label,value,sub=''){return '<div class="criteria-tile"><span>'+label+'</span><strong>'+value+'</strong><small>'+sub+'</small></div>';}
+function invalidateCriteriaTest(message='Configuração atualizada. Execute a comparação novamente.'){
+ criteriaTestToken++;$('criteriaTest').disabled=false;$('criteriaCancel').disabled=true;
+ $('criteriaTestResults').innerHTML='<div class="empty">'+message+'</div>';
+}
+function renderGenerationCriteria(){
+ try{
+  const cfg=generatorSettings(),o=cfg.options,c=Lab.generationCriteria(cfg.r,o);
+  criteriaPreviewData={cfg,c};
+  $('criteriaPreview').innerHTML='<div class="criteria-kpis">'+criterionTile('Base e período',baseLabel(),periodLabel(cfg.r)+' · '+intFmt(cfg.r.length)+' registros')+criterionTile('Método selecionado',modes[o.mode],criteriaFormula[o.mode])+criterionTile('Universo disponível',c.allowed.length+' / 60',(60-c.allowed.length)+' excluídas pelo filtro')+'</div>'+rulesHTML(o);
+  $('criteriaExport').disabled=false;renderCriteriaTable();
+ }catch(e){criteriaPreviewData=null;$('criteriaExport').disabled=true;$('criteriaRows').innerHTML='';msg($('criteriaPreview'),e.message)}
+ renderGenerationReport();
+}
+function renderCriteriaTable(){
+ if(!criteriaPreviewData)return;
+ const {cfg,c}=criteriaPreviewData,mode=cfg.mode,filter=$('criteriaFilter').value||'all',order=$('criteriaSort').value||'number';
+ const entries=c.entries.filter(x=>filter==='eligible'?x.eligible:filter==='excluded'?!x.eligible:true);
+ if(order==='weight')entries.sort((a,b)=>b.weight-a.weight||a.number-b.number);
+ if(order==='frequency')entries.sort((a,b)=>b.count-a.count||a.number-b.number);
+ const max=Math.max(1,...c.entries.map(x=>x.weight));
+ $('criteriaRows').innerHTML=entries.length?entries.map(x=>'<tr data-criteria-number="'+x.number+'"'+(!x.eligible?' class="criteria-excluded"':'')+'><td><strong>'+fmt(x.number)+'</strong></td><td data-active-weight="'+x.weight+'">'+(x.eligible?'<div class="criteria-weight-content"><strong>'+x.weight+'</strong><span class="criteria-weight-track" aria-hidden="true"><i style="width:'+100*x.weight/max+'%"></i></span></div>':'<span class="tag gray">Excluída</span>')+'</td><td>'+x.count+'</td><td>'+percent(x.frequency,2)+'</td>'+Object.keys(modes).map(k=>'<td'+(k===mode?' class="criteria-active-col"':'')+'>'+x.weights[k]+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="8">Nenhuma dezena corresponde a esse filtro.</td></tr>';
+}
+function exportCriteriaWeights(){
+ if(!criteriaPreviewData)return;
+ const {cfg,c}=criteriaPreviewData,head='dezena;ocorrencias;frequencia_observada;peso_aleatorio;peso_frequente;peso_menos_frequente;peso_equilibrado;peso_ativo;elegivel;metodo;base;concurso_inicial;concurso_final';
+ const data=c.entries.map(x=>[fmt(x.number),x.count,String(x.frequency).replace('.',','),x.weights.random,x.weights.frequent,x.weights.rare,x.weights.balanced,x.weight,x.eligible?'sim':'nao',modes[cfg.mode],baseLabel(),cfg.r[0].contest,cfg.r.at(-1).contest].join(';'));
+ download('criterios_geracao.csv',[head,...data,''].join(String.fromCharCode(10)));
+}
+function clearCriteriaReport(){
+ criteriaAudit=null;renderGenerationReport();
+}
+function captureCriteriaAudit(cfg,provenance){
+ const c=Lab.generationCriteria(cfg.r,cfg.options),uses=Array(61).fill(0);
+ games.forEach(g=>g.forEach(n=>uses[n]++));
+ // Historical summary is already calculated against this same selected dataset.
+ criteriaAudit={version:'7.7.8',created:new Date().toISOString(),base:gameContext.scope,period:periodLabel(cfg.r),
+  records:cfg.r.length,firstContest:cfg.r[0].contest,lastContest:cfg.r.at(-1).contest,
+  settings:{...cfg.options,price:cfg.price},provenance,
+  coverage:{nominal:games.length*gameContext.simple,unique:gameContext.covered,duplicates:games.length*gameContext.simple-gameContext.covered,probabilitySena:gameContext.covered/Lab.T,costEstimate:games.length*gameContext.simple*cfg.price},
+  historicalRecords:cfg.r.map(x=>({contest:x.contest,year:x.year,date:x.date,numbers:[...x.nums]})),
+  weights:c.entries.map(x=>({...x,usedInGames:uses[x.number]})),
+  games:hcSummary.map(x=>({index:x.i+1,numbers:[...x.g],maxHistorical:x.max,bestContest:x.best?.contest??null,counts:[...x.counts],last:x.last})),
+  note:'Pesos de amostragem não são probabilidades de sorteio. Coincidências na própria base são descritivas; relatório não comprova aposta. Geração convencional sem semente registrada.'};
+ renderGenerationReport();
+}
+function renderGenerationReport(){
+ $('criteriaReportExport').disabled=!criteriaAudit;
+ if(!criteriaAudit){$('generationReport').innerHTML='<div class="empty">Gere uma carteira para consultar seu relatório.</div>';return}
+ const a=criteriaAudit,o=a.settings,v=a.coverage,p=a.provenance,h=a.games,nominal=v.nominal;
+ const method=modes[o.mode],type=p.kind==='evolutionary'?'Busca evolutiva':p.kind==='optimized'?'Busca por cobertura':'Geração convencional';
+ let differs=false;try{const cfg=generatorSettings();differs=Object.keys(cfg.options).some(k=>cfg.options[k]!==o[k])||cfg.price!==o.price||cfg.r[0].contest!==a.firstContest||cfg.r.at(-1).contest!==a.lastContest||baseLabel()!==a.base;}catch(_){differs=true}
+ const source=type+(p.seed!==undefined&&p.seed!==null?' · semente '+p.seed:' · sem semente registrada')+(p.objective?' · objetivo '+p.objective:'');
+ const maxHist=Math.max(...h.map(x=>x.maxHistorical)),count4=h.filter(x=>x.maxHistorical>=4).length;
+ const numberRows=h.map(x=>'<tr><td><strong>'+fmt(x.index)+'</strong></td><td><div class="balls">'+balls(x.numbers)+'</div></td><td>'+x.maxHistorical+'/6</td><td>'+x.counts.slice(4).join(' / ')+'</td><td>'+x.last+'/6</td></tr>').join('');
+ const used=a.weights.filter(x=>x.usedInGames>0).length;
+ $('generationReport').innerHTML=(differs?'<div class="notice">A configuração atual foi alterada. O relatório abaixo continua vinculado à carteira anterior; gere outra para atualizar.</div>':'')+
+ '<p class="criteria-report-summary"><strong>'+method+'</strong> · '+a.base+' · '+a.period+' · '+a.records+' registros<br>'+source+' · '+h.length+' jogos de '+o.size+' dezenas</p>'+
+ '<div class="criteria-kpis">'+criterionTile('Combinações simples distintas',intFmt(v.unique),intFmt(nominal)+' nominais · '+intFmt(v.duplicates)+' repetidas')+criterionTile('Chance matemática de sena',percent(v.probabilitySena,8),'Hipótese de sorteio uniforme')+criterionTile('Custo estimado',money(v.costEstimate),money(o.price)+' por combinação simples')+'</div>'+rulesHTML(o)+
+ '<div class="criteria-kpis">'+criterionTile('Dezenas usadas',used+' / 60','Distribuição real na carteira')+criterionTile('Maior coincidência histórica',maxHist+'/6','Na mesma base de geração')+criterionTile('Jogos com 4+ acertos históricos',count4+' / '+h.length,'Não é validação fora da amostra')+'</div>'+
+ '<div class="criteria-report-list"><h3>Conferência por jogo no período original</h3><div class="tablewrap"><table><thead><tr><th>Jogo</th><th>Dezenas</th><th>Maior acerto</th><th>4 / 5 / 6 ocorrências</th><th>Último</th></tr></thead><tbody>'+numberRows+'</tbody></table></div></div><details class="criteria-report-weights"><summary>Pesos e utilização das 60 dezenas na carteira</summary><div class="tablewrap criteria-table"><table><thead><tr><th>Dezena</th><th>Ocorrências</th><th>Peso utilizado</th><th>Jogos com a dezena</th></tr></thead><tbody>'+a.weights.map(x=>'<tr><td>'+fmt(x.number)+'</td><td>'+x.count+'</td><td>'+(x.eligible?x.weight:'Excluída')+'</td><td>'+x.usedInGames+'</td></tr>').join('')+'</tbody></table></div></details><p class="hint">O relatório JSON inclui as 60 dezenas, pesos, quantidade de jogos em que cada uma aparece, filtros, dados de cobertura e resultados por jogo. Os pesos não explicam individualmente cada seleção aleatória. Na otimização, o objetivo seleciona entre carteiras ou candidatos.</p>';
+}
+function exportCriteriaReport(){
+ if(!criteriaAudit)return;
+ const blob=new Blob([JSON.stringify(criteriaAudit,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='relatorio_criterios_carteira.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function runCriteriaTest(){
+ invalidateCriteriaTest('Preparando o teste cronológico…');const token=criteriaTestToken;
+ try{
+  const cfg=generatorSettings();if(!Number.isInteger(cfg.options.count)||cfg.options.count<1||cfg.options.count>200)throw Error('Escolha entre 1 e 200 jogos.');const count=Math.min(20,cfg.options.count),job=Lab.createCriteriaBacktest(cfg.r,{...cfg.options,count,seed:2026,window:20,maxTests:30});
+  $('criteriaTest').disabled=true;$('criteriaCancel').disabled=false;
+  function tick(){
+   if(token!==criteriaTestToken)return;
+   try{
+    const p=job.step();$('criteriaTestResults').textContent='Concursos processados: '+p.done+' / '+p.total;
+    if(!p.complete){setTimeout(tick,0);return}
+    const d=job.result(),n=d.targets.length;
+    const omit=d.skipped.length?'<p class="hint">'+d.skipped.length+' alvo(s) omitidos para os quatro métodos por incompatibilidade de filtros ou por não completar a amostragem.</p>':'';
+    const reasons=d.skipped.length?'<details><summary>Concursos omitidos</summary><ul>'+d.skipped.map(x=>'<li>'+x.contest+' — '+x.reason+'</li>').join('')+'</ul></details>':'';
+    $('criteriaTestResults').innerHTML=n?'<div class="intel-reading-copy"><strong>'+n+' concursos testados em comum</strong><p>'+d.count+' jogos de '+d.size+' dezenas por método em cada concurso · '+intFmt(n*d.count)+' conferências por método · alvos '+d.targets[0].contest+' a '+d.targets.at(-1).contest+'. Cada método usou somente registros anteriores. A comparação é descritiva, não comprova previsão.</p></div><div class="tablewrap criteria-result-table"><table><thead><tr><th>Método</th><th>Melhor acerto 4</th><th>Melhor acerto 5</th><th>Melhor acerto 6</th><th>Concursos 4+</th><th>% dos alvos</th></tr></thead><tbody>'+d.models.map(m=>{const good=m.best.slice(4).reduce((a,b)=>a+b,0);return '<tr><td>'+modes[m.mode]+'</td><td>'+m.best[4]+'</td><td>'+m.best[5]+'</td><td>'+m.best[6]+'</td><td>'+good+'/'+n+'</td><td>'+percent(good/n,2)+'</td></tr>'}).join('')+'</tbody></table></div><p class="hint">Cada concurso conta uma vez pelo maior acerto entre os jogos daquele método. Não simula premiação ou lucro.</p>'+omit+reasons:'<div class="notice">Nenhum alvo pôde ser testado em comum. Os filtros e a amostra limitaram a geração.</div>'+omit+reasons;
+    $('criteriaTest').disabled=false;$('criteriaCancel').disabled=true;
+   }catch(e){invalidateCriteriaTest(e.message)}
+  }
+  setTimeout(tick,0);
+ }catch(e){invalidateCriteriaTest(e.message)}
+}
+function criteriaChanged(){invalidateCriteriaTest();renderGenerationCriteria();}
+function displayGames(portfolio,settings,optimized=false,provenance={kind:optimized?'optimized':'conventional'}){
     const {r,mode,size,price,observedOnly}=settings;
     games=portfolio;
     const covered=Lab.coveredCombinations(games),simple=Lab.comb(size,6);
@@ -98,7 +197,7 @@ function displayGames(portfolio,settings,optimized=false){
       const s=Lab.stats(g),maxHist=r.reduce((v,x)=>Math.max(v,Lab.hits(g,x.nums)),0),common=g.filter(n=>r.at(-1).nums.includes(n));
       return '<div class="game'+(g.length>8?' wide':'')+'"><span class="game-index">'+String(i+1).padStart(2,'0')+'</span><div class="balls">'+balls(g,common)+'</div><div class="details"><span>'+s.even+'P / '+(g.length-s.even)+'Í</span><span>Soma '+s.sum+'</span><span>'+s.bands+' faixas</span><span class="tag">Máx. histórico '+maxHist+'/6</span><span>Último: '+common.length+'/6</span></div></div>';
     }).join('');
-    $('exportBtn').disabled=false;showHistoricalPortfolio();
+    $('exportBtn').disabled=false;showHistoricalPortfolio();captureCriteriaAudit(settings,provenance);
 }
 function gen(){
   resetOptimization();
@@ -115,7 +214,7 @@ function optimizePortfolio(){
   const token=optToken;
   $('optimizeBtn').disabled=true;$('generateBtn').disabled=true;$('optCancel').disabled=false;$('optProgressWrap').hidden=false;
   $('optProgress').value=0;$('optPercent').textContent='0%';$('optStatus').textContent='Preparando carteira de referência...';
-  games=[];gameContext=null;$('exportBtn').disabled=true;resetHistoricalCheck();
+  games=[];gameContext=null;clearCriteriaReport();$('exportBtn').disabled=true;resetHistoricalCheck();
   $('gameSummary').textContent='Otimização em andamento.';$('games').innerHTML='<div class="empty">Calculando cobertura matemática...</div>';
   function failed(e){resetOptimization();$('gameSummary').textContent='Não concluída.';msg($('games'),e.message)}
   try{
@@ -132,7 +231,7 @@ function optimizePortfolio(){
         optimization={...job.result(),settings:cfg};
         $('optimizeBtn').disabled=false;$('generateBtn').disabled=false;$('optCancel').disabled=true;
         $('optStatus').textContent='Comparação concluída · '+intFmt(optimization.examined)+' candidatos avaliados';
-        displayGames(optimization.games,cfg,true);renderOptimization(optimization);
+        displayGames(optimization.games,cfg,true,{kind:'optimized',seed:optimization.seed,objective:optimization.objective||'sena',effort:optimization.effort,examined:optimization.examined,keptBaseline:optimization.keptBaseline,before:optimization.before,after:optimization.after});renderOptimization(optimization);
       }catch(e){failed(e)}
     }
     setTimeout(tick,0);
@@ -169,7 +268,7 @@ function resetHistoricalCheck(){
  $('checkGameSelect').value='manual';$('checkNumbers').value='';$('checkResult').innerHTML='';
 }
 function showHistoricalPortfolio(){
- const history=chosen(),latest=history.at(-1);hcPage=0;
+ const history=gameContext?.rows||chosen(),latest=history.at(-1);hcPage=0;
  hcSummary=games.map((g,i)=>{
   const counts=Array(7).fill(0);let max=-1,best=null,common=[];
   for(const r of history){
@@ -184,7 +283,7 @@ function showHistoricalPortfolio(){
 function drawHistoricalPortfolio(){
  const total=hcSummary.length,per=20,pages=Math.max(1,Math.ceil(total/per));
  hcPage=Math.max(0,Math.min(hcPage,pages-1));
- const r=chosen(),max=hcSummary.reduce((v,x)=>Math.max(v,x.max),0),matched=hcSummary.filter(x=>x.max>=4).length;
+ const r=gameContext?.rows||chosen(),max=hcSummary.reduce((v,x)=>Math.max(v,x.max),0),matched=hcSummary.filter(x=>x.max>=4).length;
  const out=hcSummary.slice(hcPage*per,(hcPage+1)*per);
  $('hcPortfolio').innerHTML='<div class="hc-metrics"><div class="hc-metric"><span>Jogos conferidos</span><strong>'+total+'</strong></div><div class="hc-metric"><span>Concursos analisados por jogo</span><strong>'+intFmt(r.length)+'</strong></div><div class="hc-metric"><span>Maior coincidência histórica</span><strong>'+max+'/6</strong></div><div class="hc-metric"><span>Jogos com 4 ou mais acertos históricos</span><strong>'+matched+'</strong></div></div>'+
  '<div class="hc-table-header"><h3>Todos os palpites</h3><span class="hint">Exibindo '+(hcPage*per+1)+'–'+(hcPage*per+out.length)+' de '+total+' jogos'+(pages>1?' · página '+(hcPage+1)+' de '+pages:'')+'</span></div>'+
@@ -233,7 +332,7 @@ $('baseType').onchange=()=>activateBase($('baseType').value);
 $('historyPrev').onclick=()=>{historyPage--;renderHistory()};$('historyNext').onclick=()=>{historyPage++;renderHistory()};$('historySearch').oninput=()=>{historyPage=0;renderHistory()};
 $('window').onchange=()=>{render();clearGenerated()};
 $('yearA').onchange=$('yearB').onchange=renderComparison;
-$('mode').onchange=()=>{$('modeHelp').textContent=help[$('mode').value]};
+$('mode').onchange=()=>{$('modeHelp').textContent=help[$('mode').value];criteriaChanged()};
 $('generateBtn').onclick=gen;$('checkBtn').onclick=check;$('btBtn').onclick=backtest;
 $('checkGameSelect').onchange=()=>selectHistoricalGame($('checkGameSelect').value);
 $('checkNumbers').oninput=()=>{$('checkGameSelect').value='manual';$('checkResult').innerHTML=''};
@@ -449,8 +548,12 @@ $('exportAll').onclick=()=>{if(fullRows.length)download('megasena_completa.csv',
 $('simStart').onclick=runSimulation;
 $('simCancel').onclick=()=>{resetSimulation();$('simResults').innerHTML='<div class="empty">Simulação cancelada. Nenhum resultado parcial foi exibido.</div>'};
 $('simSize').onchange=()=>{resetSimulation();renderTheory()};
-$('observedOnly').onchange=renderPoolPreview;$('simObservedOnly').onchange=()=>{resetSimulation();renderPoolPreview()};
-$('gameSize').onchange=renderSizeSummary;$('count').oninput=renderSizeSummary;$('unitPrice').oninput=renderSizeSummary;
+$('observedOnly').onchange=()=>{renderPoolPreview();criteriaChanged()};$('simObservedOnly').onchange=()=>{resetSimulation();renderPoolPreview()};
+$('gameSize').onchange=()=>{renderSizeSummary();criteriaChanged()};$('count').oninput=()=>{renderSizeSummary();criteriaChanged()};$('unitPrice').oninput=()=>{renderSizeSummary();renderGenerationCriteria()};
+for(const id of ['evenFilter','bandFilter','excludeFilter','maxLast'])$(id).onchange=criteriaChanged;
+$('criteriaSort').onchange=$('criteriaFilter').onchange=renderCriteriaTable;
+$('criteriaTest').onclick=runCriteriaTest;$('criteriaCancel').onclick=()=>invalidateCriteriaTest('Comparação cancelada; nenhum resultado parcial foi exibido.');
+$('criteriaIntel').onclick=()=>setPage('intelligence');$('criteriaExport').onclick=exportCriteriaWeights;$('criteriaReportExport').onclick=exportCriteriaReport;
 renderTheory();renderSizeSummary();
 $('mode').onchange();render();
 
