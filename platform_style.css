@@ -1,0 +1,9 @@
+#platformadmin .card{margin-bottom:18px}
+#platformadmin .controls{align-items:end;gap:12px}
+#platformadmin .pa-pager{align-items:center;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#platformadmin .tablewrap{margin-top:16px}
+#platformadmin h3{margin:24px 0 10px}
+#platformadmin #paDetail{scroll-margin-top:20px}
+#platformadmin td{white-space:normal;overflow-wrap:anywhere}
+#platformadmin .card-head{gap:12px;flex-wrap:wrap}
+@media(max-width:700px){#platformadmin .controls{align-items:stretch}#platformadmin .pa-pager{flex-direction:row;justify-content:space-between}}

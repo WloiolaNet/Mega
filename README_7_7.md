@@ -1,0 +1,28 @@
+# MegaSena Lab 7.7.0 — Administração central e convites
+
+## Atualização
+- Frontend estático: `index.html`, `MegaSena_Lab.html`, `manifest.webmanifest` e `sw.js`.
+- Execute `migration_7_7_0.sql` no SQL Editor do Supabase após as migrações 7.0–7.6.4 (7.6.5 e 7.6.3 não são dependências).
+- A migração não nomeia administrador automaticamente. Em ambiente autorizado, confira a conta existente em Authentication → Users e execute, somente após autorização:
+```sql
+insert into public.lab770_admins(user_id)
+select id from auth.users
+where lower(email) = lower('EMAIL_CONFIRMADO_DO_ADMIN')
+  and email_confirmed_at is not null
+on conflict do nothing;
+```
+- A administração central não concede acesso a arquivos privados, nem muda a propriedade de grupos. Associação inicial como visualizador; permissões por grupo configuradas pelo proprietário. A suspensão bloqueia o acesso MultiGroup, não a autenticação do Supabase nem eventuais aplicativos legados. Proprietários e administradores centrais são protegidos. Não há exclusão global de contas.
+- Diretório inclui contas sem grupo; pesquisa, paginação de contas e grupos, associação direta, revogação, criação de grupos e auditoria. Não altera cotas, pagamentos ou comprovantes.
+
+## Envio de convites pelo Resend (configuração necessária)
+1. Configure e verifique o domínio remetente na conta Resend. Crie uma chave API com autorização de envio. **Não coloque a chave no HTML, no GitHub, em public-config.json ou no chat.**
+2. No Supabase → Edge Functions → Secrets, configure `RESEND_API_KEY` e `MEGA_INVITE_FROM` (exemplo ilustrativo: MegaSena Lab <convites@SEU-DOMINIO-VERIFICADO>).
+3. Implante a Edge Function `send-group-invite` com o código em `supabase/functions/send-group-invite/index.ts` (no repositório Pages, a cópia `send-group-invite.ts` pode ser usada). A função consulta o RPC autenticado usando o JWT do usuário, e usa o service role somente no RPC que registra a resposta do provedor. Mantenha a verificação do JWT quando compatível com a configuração do projeto; se necessário, a validação do JWT ocorre também no RPC.
+4. Faça um convite de teste a uma caixa de entrada autorizada. Confira o retorno no aplicativo e no painel do provedor. A indicação “Aceito pelo serviço de e-mail” não significa entrega confirmada. Quando o serviço faltar ou falhar, o convite continua registrado e pode ser copiado ou compartilhado pelo WhatsApp.
+5. O reenvio de convites pendentes é limitado; o código de convite é vinculado ao e-mail, ao grupo e ao prazo. Não há envio em massa. O Resend recebe apenas o endereço, o nome do grupo e o link do convite.
+
+Para uma conta recém-criada, a confirmação do endereço continua pelo Supabase Auth; configurar SMTP do Auth é uma etapa separada da entrega de convites MultiGroup.
+
+## Testes locais
+`PGLITE_MODULE=/caminho/pglite/dist/index.js node test_v770_rls.mjs`
+`NODE_PATH=/caminho/playwright CHROMIUM_PATH=/caminho/chromium node test_v770_browser.cjs`

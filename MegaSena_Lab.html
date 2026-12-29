@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 7.6.5 MultiGroup</title>
+<title>MegaSena Lab 7.7.0 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -124,6 +124,16 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 .access-assignment{margin-top:16px}.access-assignment .controls{margin:14px 0}.access-assignment .field{flex:1 1 230px;min-width:0}.access-preview{margin:12px 0;border:1px solid var(--line);border-radius:10px;padding:15px;background:#f5faf7}.access-preview p{margin:4px 0}.access-preview ul{padding-left:20px;margin:7px 0}.access-user-action{padding:6px 10px!important;font-size:12px}.access-list .btn{padding:8px 12px}
 @media(max-width:900px){.access-grid{grid-template-columns:1fr}.access-list-items{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.access-tabs button{flex:1;white-space:normal;font-size:13px}}
 @media(max-width:520px){.access-checks{grid-template-columns:1fr}.access-context .controls .btn,.access-actions .btn,.access-assignment .controls .btn{flex:1 1 auto;white-space:normal}.access-context .field,.access-assignment .field{flex:1 1 100%}.access-tabs button{padding:10px 8px}.access-list-items{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#platformadmin .card{margin-bottom:18px}
+#platformadmin .controls{align-items:end;gap:12px}
+#platformadmin .pa-pager{align-items:center;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#platformadmin .tablewrap{margin-top:16px}
+#platformadmin h3{margin:24px 0 10px}
+#platformadmin #paDetail{scroll-margin-top:20px}
+#platformadmin td{white-space:normal;overflow-wrap:anywhere}
+#platformadmin .card-head{gap:12px;flex-wrap:wrap}
+@media(max-width:700px){#platformadmin .controls{align-items:stretch}#platformadmin .pa-pager{flex-direction:row;justify-content:space-between}}
 
 
 .auth-gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:28px 16px;background:radial-gradient(ellipse at 15% 5%,#1b6050 0%,#113b33 36%,#092c27 75%)}
@@ -740,7 +750,7 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 7.6.5 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 7.7.0 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -751,7 +761,7 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
 <div class="session-identity"><div class="session-avatar" id="sessionInitial" aria-hidden="true">—</div><div class="session-text"><div class="session-label" id="sessionLabel">Conta conectada</div><strong id="sessionEmail">—</strong></div></div>
 <button type="button" class="session-logout" id="cloudLogout" disabled>Sair</button><button class="session-logout" id="localLogin" type="button" hidden>Entrar</button>
 </div>
-<div class="mobile-menu"><label for="mobilePage">Módulo</label><select id="mobilePage" aria-label="Módulo do aplicativo"><option value="overview">Visão geral</option><option value="dashboard">Painel de desempenho</option><option value="officialresults" hidden>Resultados oficiais</option><option value="intelligence">Inteligência estatística</option><option value="generator">Gerar palpites</option><option value="conference">Conferência de palpites</option><option value="mygames">Meus palpites</option><option value="budget">Cobertura e orçamento</option><option value="expert">Laboratório de cobertura</option><option value="models">Laboratório de modelos</option><option value="multigroup">Meus grupos</option><option value="access" hidden>Administração de acessos</option><option value="groups">Bolões locais / legados</option><option value="backtest">Teste retrospectivo</option><option value="simulation">Monte Carlo</option><option value="history">Base histórica</option><option value="settings">Configurações</option></select></div>
+<div class="mobile-menu"><label for="mobilePage">Módulo</label><select id="mobilePage" aria-label="Módulo do aplicativo"><option value="overview">Visão geral</option><option value="dashboard">Painel de desempenho</option><option value="officialresults" hidden>Resultados oficiais</option><option value="intelligence">Inteligência estatística</option><option value="generator">Gerar palpites</option><option value="conference">Conferência de palpites</option><option value="mygames">Meus palpites</option><option value="budget">Cobertura e orçamento</option><option value="expert">Laboratório de cobertura</option><option value="models">Laboratório de modelos</option><option value="multigroup">Meus grupos</option><option value="access" hidden>Administração de acessos</option><option value="platformadmin" hidden>Administração da plataforma</option><option value="groups">Bolões locais / legados</option><option value="backtest">Teste retrospectivo</option><option value="simulation">Monte Carlo</option><option value="history">Base histórica</option><option value="settings">Configurações</option></select></div>
 <div id="modernSearch" class="modern-search"><label class="sr-only" for="modernNavFilter">Buscar módulo</label><span aria-hidden="true" class="search-icon"></span><input id="modernNavFilter" type="search" placeholder="Buscar módulo" autocomplete="off"><button id="modernSearchClear" type="button" aria-label="Limpar busca" hidden>×</button></div>
 <nav class="nav" id="modernNav" aria-label="Menu principal">
 <button class="active" data-page="overview"><span>◈</span>Visão geral</button>
@@ -764,17 +774,17 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
 <button data-page="budget"><span>∑</span>Cobertura e orçamento</button>
 <button data-page="expert"><span>✳</span>Laboratório de cobertura</button>
 <button data-page="models"><span>✧</span>Laboratório de modelos</button>
-<button data-page="multigroup"><span>▣</span>Meus grupos</button><button data-page="access" hidden><span>⚿</span>Administração de acessos</button><button data-page="groups"><span>▣</span>Bolões locais / legados</button>
+<button data-page="multigroup"><span>▣</span>Meus grupos</button><button data-page="access" hidden><span>⚿</span>Administração de acessos</button><button data-page="platformadmin" hidden><span>⚿</span>Administração da plataforma</button><button data-page="groups"><span>▣</span>Bolões locais / legados</button>
 <button data-page="backtest"><span>▥</span>Teste retrospectivo</button>
 <button data-page="simulation"><span>◉</span>Monte Carlo</button>
 <button data-page="history"><span>▤</span>Base histórica</button>
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.6.5 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.7.0 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 7.6.5 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 7.7.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -958,7 +968,7 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
        <div class="card mg-invite-card">
         <div class="mg-section-heading"><span class="mg-section-icon" data-icon="user-plus" aria-hidden="true"></span><div><h3>Convidar integrante</h3><p class="hint">Convite válido por 7 dias.</p></div></div>
         <div class="mg-invite-fields"><div class="field"><label for="mgInviteEmail">E-mail do convidado</label><input id="mgInviteEmail" type="email" maxlength="254" placeholder="integrante@exemplo.com"></div><div class="field"><label for="mgInviteName">Nome de exibição (opcional)</label><input id="mgInviteName" maxlength="80" placeholder="Nome do integrante"></div><button id="mgMakeEmailInvite" class="btn" data-icon="send">Convidar por e-mail</button></div>
-        <p class="hint">O convidado é associado ao grupo automaticamente ao entrar com a conta deste e-mail confirmado.</p>
+        <p class="hint">O convidado é associado automaticamente ao entrar com a conta deste e-mail confirmado. O envio depende do serviço de e-mail; quando indisponível, copie o link ou compartilhe pelo WhatsApp.</p>
         <details class="mg-details mg-invite-link"><summary data-icon="link">Convite individual por link</summary><div class="controls"><button id="mgMakeInvite" class="btn secondary" data-icon="link">Gerar convite individual</button></div><p class="hint">Link de uso único. Prefira o convite direcionado ao e-mail.</p></details>
        </div>
        <div class="card mg-roster-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="users-round" aria-hidden="true"></span><div><h3>Integrantes do grupo</h3><p class="hint">Acessos e situação dos integrantes.</p></div></div><div class="mg-roster-toolbar"><label for="mgMemberFilter">Situação</label><select id="mgMemberFilter"><option value="all">Todos</option><option value="active">Ativos</option><option value="revoked">Revogados</option></select></div><div id="mgMembers"></div><p id="mgMemberNotice" class="hint" role="status" aria-live="polite"></p></div>
@@ -1107,6 +1117,23 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
   </div>
  </div>
  <div id="pgStatus" role="status" class="notice">A administração é exclusiva do proprietário.</div>
+</section>
+
+<section class="section" id="platformadmin">
+ <div class="expert-hero"><div><h2>Administração da plataforma</h2><p>Gerencie contas, vínculos e autorizações de todos os grupos. Sem acesso automático aos comprovantes.</p></div><span class="expert-hero-code" data-icon="shield-check" aria-hidden="true"></span></div>
+ <div class="card"><div class="card-head"><div><h2>Diretório de usuários</h2><p class="hint">Inclui contas ainda sem grupo. Permissões operacionais continuam definidas pelo proprietário de cada grupo.</p></div><button type="button" id="paRefresh" class="btn secondary" data-icon="refresh-cw">Atualizar</button></div>
+ <div class="controls"><div class="field"><label for="paSearch">Pesquisar por e-mail</label><input id="paSearch" type="search" maxlength="254" placeholder="nome@exemplo.com"></div><button type="button" id="paFind" class="btn secondary" data-icon="search">Buscar</button></div>
+ <div class="tablewrap"><table><thead><tr><th>Conta</th><th>Último acesso</th><th>Grupos ativos</th><th>Situação</th><th>Ação</th></tr></thead><tbody id="paUsers"></tbody></table></div>
+ <div class="controls pa-pager"><button class="btn secondary" id="paPrev">Anterior</button><span id="paPage" class="hint"></span><button class="btn secondary" id="paNext">Próxima</button></div></div>
+ <div class="card" id="paDetail" hidden><div class="card-head"><div><h2>Configurar usuário</h2><p id="paEmail" class="hint"></p></div><span id="paState" class="pro-tag"></span></div>
+ <div class="controls"><button id="paCreation" class="btn secondary"></button><button id="paSuspension" class="btn secondary"></button></div>
+ <p class="hint">A suspensão bloqueia acesso aos grupos MultiGroup sem excluir a conta Auth, suas cotas ou pagamentos. Proprietários e administradores centrais são protegidos.</p>
+ <h3>Grupos vinculados</h3><div class="tablewrap"><table><thead><tr><th>Grupo</th><th>Perfil</th><th>Situação</th><th>Ação</th></tr></thead><tbody id="paMemberships"></tbody></table></div>
+ <h3>Associar a novo grupo</h3><div class="controls"><div class="field"><label for="paGroupSearch">Pesquisar grupos</label><input id="paGroupSearch" maxlength="100" placeholder="Nome do grupo"></div><button class="btn secondary" id="paGroupFind">Buscar</button></div>
+ <div class="controls"><div class="field"><label for="paGroup">Grupo de destino</label><select id="paGroup"></select></div><div class="field"><label for="paNick">Nome de exibição</label><input id="paNick" maxlength="80" placeholder="Opcional"></div><button class="btn" id="paAssociate" data-icon="user-plus">Associar como visualizador</button></div>
+ <div class="controls pa-pager"><button class="btn secondary" id="paGroupPrev">Anterior</button><span id="paGroupPage" class="hint"></span><button class="btn secondary" id="paGroupNext">Próxima</button></div></div>
+ <div class="card"><div class="card-head"><div><h2>Auditoria da plataforma</h2><p class="hint">Últimas 100 alterações administrativas.</p></div><button class="btn secondary" id="paAudit" data-icon="refresh-cw">Consultar</button></div><div class="tablewrap"><table><thead><tr><th>Data</th><th>Administrador</th><th>Usuário</th><th>Grupo</th><th>Ação</th></tr></thead><tbody id="paEvents"></tbody></table></div></div>
+ <div class="notice" id="paStatus" role="status" aria-live="polite">Acesso exclusivo da administração central.</div>
 </section>
 
 <section class="section" id="officialresults">
@@ -5239,7 +5266,7 @@ function backtest(){
   }catch(e){msg($('btResults'),e.message)}
 }
 function download(filename,content){const blob=new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}), url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
-const pages={overview:'Visão geral',intelligence:'Inteligência estatística',generator:'Gerar palpites',backtest:'Teste retrospectivo',simulation:'Monte Carlo',history:'Base histórica',conference:'Conferência de palpites',mygames:'Meus palpites',budget:'Cobertura e orçamento',settings:'Configurações',dashboard:'Painel de desempenho',expert:'Laboratório de cobertura',models:'Laboratório de modelos',groups:'Bolões locais / legados',multigroup:'Meus grupos',access:'Administração de acessos',officialresults:'Resultados oficiais'};
+const pages={overview:'Visão geral',intelligence:'Inteligência estatística',generator:'Gerar palpites',backtest:'Teste retrospectivo',simulation:'Monte Carlo',history:'Base histórica',conference:'Conferência de palpites',mygames:'Meus palpites',budget:'Cobertura e orçamento',settings:'Configurações',dashboard:'Painel de desempenho',expert:'Laboratório de cobertura',models:'Laboratório de modelos',groups:'Bolões locais / legados',multigroup:'Meus grupos',access:'Administração de acessos',platformadmin:'Administração da plataforma',officialresults:'Resultados oficiais'};
 function setPage(page){if(typeof multiCanPage==='function'&&!multiCanPage(page))page='multigroup';document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===page));$('pageTitle').textContent=pages[page];$('mobilePage').value=page;if(typeof onExpertPage==='function')onExpertPage(page);if(typeof onMultiPage==='function')onMultiPage(page);window.scrollTo(0,0)}
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
 $('mobilePage').onchange=()=>setPage($('mobilePage').value);
@@ -5916,7 +5943,7 @@ proInit.then(async()=>{try{const l=await dbGet('expertLedger');if(l&&typeof l===
 </script>
 <script>'use strict';
 // No cloud group records, receipt bytes, invitation codes or credentials are persisted locally.
-let mgReceiptUrl=null,mgCanCreate=false,mgViewRows=[],mgPendingRecord=null,mgSourceRecord=null,mgPendingGroup=null,mgPendingPool=null,mgPendingCode=null,mgQueuedRefresh=false,mgSession=null,mgBusy=false,mgGroups=[],mgMembers=[],mgPools=[],mgAlloc=[],mgPayments=[],mgInvites=[],mgGroupId='',mgPoolId='';
+let mgPlatformAdmin=false,mgSuspended=false,mgDelivery={},mgReceiptUrl=null,mgCanCreate=false,mgViewRows=[],mgPendingRecord=null,mgSourceRecord=null,mgPendingGroup=null,mgPendingPool=null,mgPendingCode=null,mgQueuedRefresh=false,mgSession=null,mgBusy=false,mgGroups=[],mgMembers=[],mgPools=[],mgAlloc=[],mgPayments=[],mgInvites=[],mgGroupId='',mgPoolId='';
 const mgBucket='lab7-pix-private',mgStatus=t=>status5('mgStatus',t),mgMoney=c=>money(Number(c)/100);
 const mgGroup=()=>mgGroups.find(g=>g.id===mgGroupId);
 const mgPool=()=>mgPools.find(p=>p.id===mgPoolId);
@@ -5928,6 +5955,8 @@ const mgPerson=()=>mgMembers.find(m=>m.user_id===mgMe()&&m.group_id===mgGroupId&
 const mgProfile=()=>mgOwner()?'owner':mgPerson()?.access_role||'viewer';
 const mgCan=a=>mgOwner()||mgProfile()==='administrator'&&mgPerson()?.permissions?.includes(a)||mgProfile()==='participant'&&['receipt','ack'].includes(a);
 function multiCanPage(page){
+ if(page==='platformadmin')return !!cloudSession&&mgPlatformAdmin;
+ if(mgSuspended)return page==='multigroup';
  if(page==='officialresults')return !!cloudSession&&typeof resCanEdit!=='undefined'&&resCanEdit;
  if(page==='access')return !!cloudSession&&mgGroups.some(g=>g.owner_id===mgMe()&&!g.archived_at);
  if(!cloudSession)return true;
@@ -5978,6 +6007,7 @@ function mgRequireSession(session){if(!session||cloudSession!==session)throw Err
 function mgClear(){
  mgCloseReceipt();if(typeof tpReset==='function')tpReset();if(typeof mgCloseDelete==='function')mgCloseDelete();if(typeof pgClear==='function')pgClear();
  if(typeof lcReset==='function')lcReset();$('mgPaneLifecycle').hidden=true;$('mgArchivedBadge').hidden=true;
+ mgPlatformAdmin=false;mgSuspended=false;mgDelivery={};if(typeof paClear==='function')paClear();
  mgCanCreate=false;mgViewRows=[];mgSourceRecord=null;mgPendingRecord=null;mgGroups=[];mgMembers=[];mgPools=[];mgAlloc=[];mgPayments=[];mgInvites=[];mgGroupId='';mgPoolId='';
  for(const id of ['mgInviteList','mgMembers','mgPoolDetail','mgAuditList','mgMemberNotice'])$(id).replaceChildren();$('mgMemberFilter').value='all';
  $('mgGroup').innerHTML='<option value="">Selecione um grupo</option>';$('mgPool').innerHTML='<option value="">Selecione um bolão</option>';
@@ -5990,7 +6020,7 @@ function refreshMultiAuth(){
  $('mgAuth').hidden=!!cloudSession;$('mgArea').hidden=!cloudSession;
  if(changed){if(typeof resAuthRefresh==='function')resAuthRefresh(cloudSession);mgApplyMenus();if(cloudSession)setPage('multigroup')}
 }
-function onMultiPage(page){if(page!=='multigroup'){mgCloseReceipt();if(typeof mgCloseDelete==='function')mgCloseDelete();}if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups)}else if(page==='access'&&typeof pgOpen==='function')pgOpen();else if(page==='officialresults'&&typeof resSync==='function'&&cloudSession){resStatus('Sincronizando base central...');void resSync(cloudSession).then(ok=>{if(cloudSession&&resCanEdit){resStatus(ok?'Base central atualizada.':'Base central indisponível.');resFormState()}})}}
+function onMultiPage(page){if(page!=='multigroup'){mgCloseReceipt();if(typeof mgCloseDelete==='function')mgCloseDelete();}if(page==='multigroup'){refreshMultiAuth();if(cloudSession&&!mgBusy)mgAct(mgLoadGroups)}else if(page==='platformadmin'&&typeof paOpen==='function')paOpen();else if(page==='access'&&typeof pgOpen==='function')pgOpen();else if(page==='officialresults'&&typeof resSync==='function'&&cloudSession){resStatus('Sincronizando base central...');void resSync(cloudSession).then(ok=>{if(cloudSession&&resCanEdit){resStatus(ok?'Base central atualizada.':'Base central indisponível.');resFormState()}})}}
 $('mgLogin').onclick=goCloudLogin;
 $('mgLogout').onclick=()=>{$('cloudLogout').click()};
 async function mgFetch(session,path,method='GET',body,contentType='application/json',binary=false){
@@ -6000,7 +6030,7 @@ async function mgFetch(session,path,method='GET',body,contentType='application/j
  const response=await fetch(cfg.url+path,{method,headers,body:body===undefined?undefined:(contentType==='application/json'&&!binary?JSON.stringify(body):body),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
  mgRequireSession(session);
  if(!response.ok){
-  if(response.status===401){endCloudSession('Sessão expirada. Entre novamente.');throw Error('Sessão expirada. Entre novamente.')}
+  if(response.status===401&&!path.startsWith('/functions/v1/')){endCloudSession('Sessão expirada. Entre novamente.');throw Error('Sessão expirada. Entre novamente.')}
   let message='Não foi possível concluir a operação (HTTP '+response.status+').';
   if(path.startsWith('/rest/v1/rpc/')){try{const detail=await response.json();if(detail.code==='P0001'&&typeof detail.message==='string')message=detail.message.slice(0,300)}catch(_){}}
   throw Error(message);
@@ -6027,6 +6057,9 @@ function mgPositive(value,max){const n=Number(value);if(!Number.isSafeInteger(n)
 async function mgLoadGroups(s){
  // The server claims only invites bound to this authenticated, confirmed address.
  let claimed=[],notice='';
+ try{mgPlatformAdmin=(await mgFetch(s,'/rest/v1/rpc/lab770_is_admin','POST',{}))===true;mgRequireSession(s)}catch(e){mgRequireSession(s);mgPlatformAdmin=false}
+ try{mgSuspended=(await mgFetch(s,'/rest/v1/rpc/lab770_allowed','POST',{}))===false;mgRequireSession(s)}catch(e){mgRequireSession(s);mgSuspended=false}
+ if(mgSuspended){mgClear();mgSuspended=true;mgApplyMenus();mgStatus('Acesso aos grupos suspenso pela administração. Entre em contato com o administrador.');return}
  try{mgCanCreate=(await mgRpc(s,'can_create_group',{}))===true;mgRequireSession(s)}catch(e){mgRequireSession(s);mgCanCreate=false}
  try{const accepted=await mgRpc(s,'claim_email_invites',{});mgRequireSession(s);if(Array.isArray(accepted)&&accepted.every(isUUID)){claimed=accepted;if(claimed.length){mgGroupId=claimed[0];mgPoolId='';notice='Convite por e-mail aceito. Grupo aberto automaticamente.'}}else throw Error('Resposta de convites inválida.')}
  catch(e){mgRequireSession(s);notice='Não foi possível verificar convites automáticos. '+e.message}
@@ -6052,7 +6085,8 @@ async function mgLoadGroup(s){
  if(!members.some(m=>m.user_id===mgMe()&&m.active)){mgGroupId='';mgPoolId='';mgMembers=[];$('mgGroupPanel').hidden=true;mgApplyMenus();await mgLoadGroups(s);return}
  mgMembers=members;mgPools=pools;
  mgInvites=mgCan('members')?await mgList(s,'invites',q+'&order=created_at.desc&limit=100'):[];
- mgRequireSession(s);mgApplyMenus();
+ mgRequireSession(s);mgDelivery={};if(mgCan('members'))try{mgDelivery=await mgFetch(s,'/rest/v1/rpc/lab770_delivery_status','POST',{p_group:mgId(g.id)})||{};mgRequireSession(s)}catch(e){mgRequireSession(s);mgDelivery={}}
+ mgApplyMenus();
  $('mgGroupPanel').hidden=false;$('mgGroupName').textContent=g.name;$('mgRole').textContent=mgArchived()?'Grupo arquivado · somente consulta':mgOwner()?'Proprietário · controle completo deste grupo':mgProfile()==='administrator'?'Administrador delegado · funções autorizadas':mgProfile()==='participant'?'Participante · consulta, ciência e próprio comprovante':'Visualizador · somente consulta';
  $('mgMemberCount').textContent=mgCan('members')||mgCan('audit')||mgCan('finance')?members.filter(m=>m.active).length+' integrantes ativos':'Acesso autorizado';
  $('mgArchivedBadge').hidden=!mgArchived();$('mgPaneLifecycle').hidden=!mgOwner();if(typeof lcReset==='function')lcReset();
@@ -6069,12 +6103,17 @@ async function mgLoadGroup(s){
  if(typeof tpGroupLoaded==='function')await tpGroupLoaded(s);if(typeof lcLoaded==='function')await lcLoaded(s);
 }
 function mgInviteURL(code){return 'https://wloiolanet.github.io/Mega/#convite='+encodeURIComponent(mgId(code))}
+async function mgSendInvite(s,code){
+ let result;try{result=await mgFetch(s,'/functions/v1/send-group-invite','POST',{code:mgId(code)})}catch(e){mgRequireSession(s);return 'Convite registrado; serviço de e-mail indisponível. Copie o link ou envie pelo WhatsApp.'}
+ return result?.status==='accepted'?'Convite aceito pelo serviço de e-mail. A entrega na caixa de entrada ainda não é confirmada.':result?.status==='not_configured'?'Convite cadastrado; serviço de e-mail ainda não configurado. Copie o link ou use WhatsApp.':result?.status==='uncertain'?'Envio sem confirmação. Aguarde antes de tentar novamente.': 'Convite registrado; e-mail não confirmado. Verifique a configuração ou tente novamente mais tarde.';
+}
 function mgRenderOwner(){
  const live=mgInvites.filter(i=>!i.used_at&&!i.revoked_at&&new Date(i.expires_at)>new Date());
- $('mgInviteList').innerHTML=live.length?live.map(i=>'<div class="mg-item"><strong>'+(i.invited_email?'Convite para '+esc(i.invited_email):'Convite individual por link')+'</strong><p class="hint">Expira em '+esc(mgDate(i.expires_at))+'</p><input readonly aria-label="Link de convite" value="'+esc(mgInviteURL(i.code))+'"><div class="controls"><button class="btn secondary" data-mg-copy="'+mgId(i.code)+'">Copiar link</button><button class="btn secondary" data-mg-share="'+mgId(i.code)+'">WhatsApp</button><button class="btn secondary" data-mg-invrevoke="'+mgId(i.code)+'">Revogar</button></div></div>').join(''):'<p class="hint">Nenhum convite disponível.</p>';
+ $('mgInviteList').innerHTML=live.length?live.map(i=>'<div class="mg-item"><strong>'+(i.invited_email?'Convite para '+esc(i.invited_email):'Convite individual por link')+'</strong><p class="hint">Expira em '+esc(mgDate(i.expires_at))+(i.invited_email?' · '+esc(({accepted:'Aceito pelo serviço de e-mail',processing:'Envio em processamento',failed:'Falha no envio'})[mgDelivery[i.code]]||'Envio não confirmado'):'')+'</p><input readonly aria-label="Link de convite" value="'+esc(mgInviteURL(i.code))+'"><div class="controls"><button class="btn secondary" data-mg-copy="'+mgId(i.code)+'">Copiar link</button><button class="btn secondary" data-mg-share="'+mgId(i.code)+ '">WhatsApp</button>'+(i.invited_email&&mgDelivery[i.code]!=='accepted'&&!mgArchived()?'<button class="btn secondary" data-mg-send-email="'+mgId(i.code)+'">Enviar e-mail</button>':'')+'<button class="btn secondary" data-mg-invrevoke="'+mgId(i.code)+'">Revogar</button></div></div>').join(''):'<p class="hint">Nenhum convite disponível.</p>';
  mgRenderMembers();
  $('mgInviteList').querySelectorAll('[data-mg-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(mgInviteURL(b.dataset.mgCopy));mgStatus('Link copiado. Envie apenas à pessoa convidada.')}catch(_){mgStatus('Selecione e copie o link no campo do convite.')}});
  $('mgInviteList').querySelectorAll('[data-mg-share]').forEach(b=>b.onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent('Convite individual para '+mgGroup().name+' no MegaSena Lab: '+mgInviteURL(b.dataset.mgShare)),'_blank','noopener,noreferrer'));
+ $('mgInviteList').querySelectorAll('[data-mg-send-email]').forEach(b=>b.onclick=()=>mgAct(async s=>{const note=await mgSendInvite(s,b.dataset.mgSendEmail);await mgLoadGroup(s);mgStatus(note)}));
  $('mgInviteList').querySelectorAll('[data-mg-invrevoke]').forEach(b=>b.onclick=()=>mgAct(async s=>{if(!confirm('Revogar este convite?'))return;await mgRpc(s,'revoke_invite',{p_code:mgId(b.dataset.mgInvrevoke)});await mgLoadGroup(s);mgStatus('Convite revogado.')}));
 
 }
@@ -6281,8 +6320,8 @@ mgBind('mgMakeEmailInvite',async s=>{
  const email=$('mgInviteEmail').value.trim().toLowerCase(),nick=$('mgInviteName').value.trim();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||nick.length>80)throw Error('Informe um e-mail válido e nome de até 80 caracteres.');
  if(!confirm('Autorizar '+email+' a participar deste grupo após confirmar e entrar com a conta?'))return;
- await mgRpc(s,'make_email_invite',{p_group:mgId(mgGroupId),p_email:email,p_nickname:nick});
- $('mgInviteEmail').value='';$('mgInviteName').value='';await mgLoadGroup(s);mgStatus('Convite direcionado registrado. A conta confirmada deste e-mail entrará automaticamente; compartilhe o link se desejar.');
+ const code=mgId(await mgRpc(s,'make_email_invite',{p_group:mgId(mgGroupId),p_email:email,p_nickname:nick}));
+ $('mgInviteEmail').value='';$('mgInviteName').value='';const note=await mgSendInvite(s,code);await mgLoadGroup(s);mgStatus(note);
 });
 mgBind('mgMakeInvite',async s=>{await mgRpc(s,'make_invite',{p_group:mgId(mgGroupId)});await mgLoadGroup(s);mgStatus('Convite individual criado.')});
 $('mgUseGames').onclick=()=>{mgSourceRecord=null;if(!games.length){mgStatus('Gere uma carteira primeiro.');return}$('mgPoolGames').value=gameText(games);$('mgPoolKind').value=activeBase;$('mgPoolTarget').value=activeBase==='virada'?Math.max(...viradaRows.map(r=>r.year))+1:(fullRows.at(-1)?.contest||0)+1;mgFillPoolPrice(gameContext?.price??$('unitPrice').value);mgStatus('Palpites copiados. Confirme o concurso e publique.')};
@@ -6481,6 +6520,52 @@ $('pgAssign').onclick=()=>{
 };
 $('pgRevoke').onclick=()=>{const u=pgUser();if(!u||!confirm('Revogar o acesso de '+u.nickname+'? Cotas e pagamentos serão preservados.'))return;pgAct(async(s,e)=>{await mgRpc(s,'revoke_member',{p_group:mgId(pgGroupId),p_user:mgId(u.user_id)});pgRequire(s,e);await pgReadGroup(s,e);pgStatus('Acesso revogado.')})};
 pgClear();
+</script>
+<script>'use strict';
+let paUsers=[],paGroups=[],paId='',paOffset=0,paGroupOffset=0,paTotal=0,paGroupTotal=0,paSearch='',paGroupQuery='',paBusy=false;
+const paRpc=(s,fn,body={})=>mgFetch(s,'/rest/v1/rpc/lab770_'+fn,'POST',body);
+const paStatus=t=>status5('paStatus',t);
+const paUser=()=>paUsers.find(u=>u.id===paId);
+function paClear(){paUsers=[];paGroups=[];paId='';paOffset=0;paGroupOffset=0;paTotal=0;paGroupTotal=0;paSearch='';paGroupQuery='';for(const id of ['paUsers','paMemberships','paEvents','paGroup'])$(id).replaceChildren();$('paDetail').hidden=true;for(const id of ['paSearch','paGroupSearch','paNick','paEmail']){if($(id).tagName==='INPUT')$(id).value='';else $(id).textContent='';}paStatus('Acesso exclusivo da administração central.')}
+function paRun(fn){if(paBusy||!cloudSession||!mgPlatformAdmin)return Promise.resolve();const s=cloudSession;paBusy=true;const buttons=[...$('platformadmin').querySelectorAll('button,select')];buttons.forEach(b=>b.disabled=true);paStatus('Consultando o banco...');return Promise.resolve().then(()=>fn(s)).catch(e=>{if(cloudSession===s)paStatus(e.message)}).finally(()=>{paBusy=false;if(cloudSession===s){buttons.forEach(b=>b.disabled=false);paControls()}})}
+function paControls(){const u=paUser();$('paPrev').disabled=paOffset===0;$('paNext').disabled=paOffset+100>=paTotal;$('paGroupPrev').disabled=paGroupOffset===0;$('paGroupNext').disabled=paGroupOffset+100>=paGroupTotal;$('paCreation').disabled=!u?.email_confirmed_at;$('paSuspension').disabled=!u||u.is_admin||Number(u.owns_count)>0;$('paAssociate').disabled=!u?.email_confirmed_at||u.suspended||!$('paGroup').value}
+const paBadge=u=>u.suspended?'Acesso aos grupos suspenso':!u.email_confirmed_at?'Aguardando confirmação':u.is_admin?'Admin central':'Confirmado';
+async function paLoad(s){
+ const data=await paRpc(s,'directory',{p_search:paSearch,p_offset:paOffset});mgRequireSession(s);
+ paUsers=data.users;paTotal=Number(data.total);
+ $('paUsers').innerHTML=paUsers.length?paUsers.map(u=>'<tr><td><strong>'+esc(u.email||'Sem e-mail')+'</strong><div class="hint">'+(u.can_create?'Pode criar grupos':'Criação restrita')+'</div></td><td>'+esc(mgDate(u.last_sign_in_at))+'</td><td>'+esc(String(u.groups_count))+'</td><td><span class="pro-tag">'+esc(paBadge(u))+'</span></td><td><button class="btn secondary" data-pa-user="'+mgId(u.id)+'">Gerenciar</button></td></tr>').join(''):'<tr><td colspan="5">Nenhuma conta encontrada.</td></tr>';
+ $('paPage').textContent=paTotal?((paOffset+1)+'–'+Math.min(paOffset+100,paTotal)+' de '+paTotal+' contas'):'0 contas';
+ $('paUsers').querySelectorAll('[data-pa-user]').forEach(b=>b.onclick=()=>paRun(async s=>{paId=mgId(b.dataset.paUser);paGroupOffset=0;await paDetail(s);$('paDetail').scrollIntoView({behavior:'smooth',block:'start'});paStatus('Vínculos carregados.')})); 
+ if(paUser())await paDetail(s);else{$('paDetail').hidden=true;paId='';}
+}
+async function paGroupLoad(s){
+ const data=await paRpc(s,'groups',{p_offset:paGroupOffset,p_search:paGroupQuery});mgRequireSession(s);paGroups=data.groups;paGroupTotal=Number(data.total);
+ $('paGroup').innerHTML=mgOptions(paGroups.filter(g=>!g.archived_at),'Selecione um grupo','',g=>g.name+' · '+(g.owner_email||'Proprietário')+' · '+g.member_count+' integrantes');
+ $('paGroupPage').textContent=paGroupTotal?((paGroupOffset+1)+'–'+Math.min(paGroupOffset+100,paGroupTotal)+' de '+paGroupTotal+' grupos'):'Nenhum grupo';
+}
+async function paDetail(s){
+ const u=paUser();if(!u)return;
+ const rows=await paRpc(s,'memberships',{p_user:mgId(u.id)});mgRequireSession(s);
+ $('paDetail').hidden=false;$('paEmail').textContent=u.email||'Sem e-mail';$('paState').textContent=paBadge(u);$('paCreation').textContent=u.can_create?'Revogar criação de grupos':'Autorizar criação de grupos';$('paSuspension').textContent=u.suspended?'Reativar acesso aos grupos':'Suspender acesso aos grupos';
+ $('paMemberships').innerHTML=rows.length?rows.map(m=>'<tr><td>'+esc(m.name)+'</td><td>'+esc(m.is_owner?'Proprietário':({viewer:'Visualizador',participant:'Participante',administrator:'Administrador delegado'})[m.access_role]||'Visualizador')+'</td><td>'+esc(m.archived_at?'Arquivado':m.active?(u.suspended?'Suspenso':'Ativo'):'Revogado')+'</td><td>'+(!m.is_owner&&!m.archived_at&&m.active?'<button class="btn secondary" data-pa-revoke="'+mgId(m.group_id)+'">Revogar vínculo</button>':'—')+'</td></tr>').join(''):'<tr><td colspan="4">Nenhum grupo vinculado.</td></tr>';
+ $('paMemberships').querySelectorAll('[data-pa-revoke]').forEach(b=>b.onclick=()=>paRun(async s=>{if(!confirm('Revogar somente este vínculo? Cotas e comprovantes serão preservados.'))return;await paRpc(s,'manage_member',{p_user:mgId(paId),p_group:mgId(b.dataset.paRevoke),p_add:false,p_nickname:''});await paLoad(s);paStatus('Vínculo revogado. Histórico preservado.')}));
+ await paGroupLoad(s);
+}
+async function paAudit(s){const a=await paRpc(s,'audit_list');mgRequireSession(s);$('paEvents').innerHTML=a.length?a.map(e=>'<tr><td>'+esc(mgDate(e.created_at))+'</td><td>'+esc(e.actor||'—')+'</td><td>'+esc(e.subject||'—')+'</td><td>'+esc(e.group_name||'—')+'</td><td>'+esc(e.action.replaceAll('_',' '))+'</td></tr>').join(''):'<tr><td colspan="5">Nenhuma alteração registrada.</td></tr>'}
+function paOpen(){paRun(async s=>{await paLoad(s);await paAudit(s);paStatus('Diretório atualizado.')})}
+$('paRefresh').onclick=paOpen;
+$('paFind').onclick=()=>paRun(async s=>{paSearch=$('paSearch').value.trim();paOffset=0;await paLoad(s);paStatus('Pesquisa concluída.')});
+$('paSearch').onkeydown=e=>{if(e.key==='Enter')$('paFind').click()};
+$('paPrev').onclick=()=>paRun(async s=>{paOffset=Math.max(0,paOffset-100);await paLoad(s);paStatus('Diretório atualizado.')});
+$('paNext').onclick=()=>paRun(async s=>{paOffset+=100;await paLoad(s);paStatus('Diretório atualizado.')});
+$('paGroupFind').onclick=()=>paRun(async s=>{paGroupQuery=$('paGroupSearch').value.trim();paGroupOffset=0;await paGroupLoad(s);paStatus('Grupos localizados.')});
+$('paGroupPrev').onclick=()=>paRun(async s=>{paGroupOffset=Math.max(0,paGroupOffset-100);await paGroupLoad(s);paStatus('Grupos atualizados.')});
+$('paGroupNext').onclick=()=>paRun(async s=>{paGroupOffset+=100;await paGroupLoad(s);paStatus('Grupos atualizados.')});
+$('paGroup').onchange=paControls;
+$('paCreation').onclick=()=>paRun(async s=>{const u=paUser();if(!u||!confirm((u.can_create?'Revogar':'Autorizar')+' criação de novos grupos para '+u.email+'?'))return;await paRpc(s,'set_creation',{p_user:mgId(u.id),p_enabled:!u.can_create});await paLoad(s);paStatus('Autorização atualizada.')});
+$('paSuspension').onclick=()=>paRun(async s=>{const u=paUser();if(!u||!confirm((u.suspended?'Reativar':'Suspender')+' o acesso MultiGroup de '+u.email+'? Nenhum dado financeiro será apagado.'))return;await paRpc(s,'set_suspended',{p_user:mgId(u.id),p_suspended:!u.suspended});await paLoad(s);paStatus('Situação atualizada.')});
+$('paAssociate').onclick=()=>paRun(async s=>{const u=paUser(),g=paGroups.find(x=>x.id===$('paGroup').value);if(!u||!g||!confirm('Associar '+u.email+' como visualizador de '+g.name+'?'))return;await paRpc(s,'manage_member',{p_user:mgId(u.id),p_group:mgId(g.id),p_add:true,p_nickname:$('paNick').value.trim()});$('paNick').value='';await paLoad(s);paStatus('Usuário associado. O proprietário pode configurar o perfil.')});
+$('paAudit').onclick=()=>paRun(async s=>{await paAudit(s);paStatus('Auditoria atualizada.')});
 </script>
 <script>'use strict';
 // Central results are an authenticated overlay, not a replacement for the complete local historical dataset.
@@ -7096,7 +7181,7 @@ document.addEventListener('mega-group-pane',e=>{if(e.detail==='lifecycle'&&!mgBu
     const categories = [
         { label: 'Análises', pages: ['overview', 'dashboard', 'officialresults', 'intelligence'] },
         { label: 'Palpites e cobertura', pages: ['generator', 'conference', 'mygames', 'budget', 'expert', 'models'] },
-        { label: 'Gestão de grupos', pages: ['multigroup', 'access', 'groups'] },
+        { label: 'Gestão de grupos', pages: ['multigroup', 'access', 'platformadmin', 'groups'] },
         { label: 'Ferramentas', pages: ['backtest', 'simulation', 'history', 'settings'] }
     ];
     const labels = categories.map(({ label, pages }) => {
@@ -7442,7 +7527,7 @@ const uiIconMarkup = {
     "file": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" />\n  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />"
 };
 (() => {
-    const pageIcons = { overview: 'layout-dashboard', dashboard: 'chart-no-axes-combined', intelligence: 'chart-bar', generator: 'sparkles', conference: 'list-checks', mygames: 'bookmark', budget: 'wallet', expert: 'layers', models: 'flask-conical', multigroup: 'users-round', access: 'shield-check', officialresults: 'clipboard-check', groups: 'folder-clock', backtest: 'history', simulation: 'dice-5', history: 'database', settings: 'settings' };
+    const pageIcons = { overview: 'layout-dashboard', dashboard: 'chart-no-axes-combined', intelligence: 'chart-bar', generator: 'sparkles', conference: 'list-checks', mygames: 'bookmark', budget: 'wallet', expert: 'layers', models: 'flask-conical', multigroup: 'users-round', access: 'shield-check', platformadmin: 'shield-check', officialresults: 'clipboard-check', groups: 'folder-clock', backtest: 'history', simulation: 'dice-5', history: 'database', settings: 'settings' };
     const idIcons = { cloudLogin: 'log-in', cloudLogout: 'log-out', cloudSignup: 'user-plus', cloudRecover: 'key-round', cloudConfig: 'save', localLogin: 'log-in', recoverySave: 'save', recoveryCancel: 'x', pgRefresh: 'refresh-cw', pgManage: 'users-round', pgTabRoles: 'shield-check', pgTabUsers: 'users-round', pgNew: 'plus', pgDuplicate: 'copy', pgSave: 'save', pgReset: 'x', pgDelete: 'trash-2', pgAssign: 'shield-check', pgRevoke: 'user-round-x', mgSharePool: 'message-circle', mgAllocSave: 'save', mgPaySubmit: 'upload', mgAdminPaySubmit: 'upload', mgAck: 'check-circle', generateBtn: 'sparkles', optimizeBtn: 'layers', gotoConference: 'list-checks', gotoSave: 'save', checkBtn: 'check-circle', runHyp: 'flask-conical', runForecast: 'chart-line', btBtn: 'play', simStart: 'play', confRun: 'list-checks', confCurrent: 'folder-open', confSaved: 'bookmark', confPrint: 'printer', savedPrint: 'printer', dashPrint: 'printer', groupPrint: 'printer', backupBtn: 'download', budgetRun: 'chart-bar', coverMeasure: 'layers', coverSim: 'play', closureRun: 'clipboard-check', exactRun: 'target', exactCompare: 'layers', evoRun: 'play', evoApply: 'check-circle', mlRun: 'flask-conical', dashUpdate: 'refresh-cw', dashHistory: 'database', gotoHistory: 'database', settingsRestore: 'folder-open', settingsLogin: 'log-in', historyPrev: 'chevron-left', historyNext: 'chevron-right' };
     const attrIcons = { 'data-mg-copy': 'copy', 'data-mg-share': 'message-circle', 'data-mg-invrevoke': 'x', 'data-mg-revoke': 'user-round-x', 'data-mg-preview': 'eye', 'data-mg-download': 'download', 'data-mg-confirm': 'check-circle', 'data-mg-reject': 'x', 'data-mg-retry': 'upload', 'data-mg-finalize': 'check', 'data-mg-cancel': 'x', 'data-pg-user': 'settings-2' };
     const nameOf = (el) => {

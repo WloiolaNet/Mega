@@ -1,0 +1,16 @@
+<section class="section" id="platformadmin">
+ <div class="expert-hero"><div><h2>Administração da plataforma</h2><p>Gerencie contas, vínculos e autorizações de todos os grupos. Sem acesso automático aos comprovantes.</p></div><span class="expert-hero-code" data-icon="shield-check" aria-hidden="true"></span></div>
+ <div class="card"><div class="card-head"><div><h2>Diretório de usuários</h2><p class="hint">Inclui contas ainda sem grupo. Permissões operacionais continuam definidas pelo proprietário de cada grupo.</p></div><button type="button" id="paRefresh" class="btn secondary" data-icon="refresh-cw">Atualizar</button></div>
+ <div class="controls"><div class="field"><label for="paSearch">Pesquisar por e-mail</label><input id="paSearch" type="search" maxlength="254" placeholder="nome@exemplo.com"></div><button type="button" id="paFind" class="btn secondary" data-icon="search">Buscar</button></div>
+ <div class="tablewrap"><table><thead><tr><th>Conta</th><th>Último acesso</th><th>Grupos ativos</th><th>Situação</th><th>Ação</th></tr></thead><tbody id="paUsers"></tbody></table></div>
+ <div class="controls pa-pager"><button class="btn secondary" id="paPrev">Anterior</button><span id="paPage" class="hint"></span><button class="btn secondary" id="paNext">Próxima</button></div></div>
+ <div class="card" id="paDetail" hidden><div class="card-head"><div><h2>Configurar usuário</h2><p id="paEmail" class="hint"></p></div><span id="paState" class="pro-tag"></span></div>
+ <div class="controls"><button id="paCreation" class="btn secondary"></button><button id="paSuspension" class="btn secondary"></button></div>
+ <p class="hint">A suspensão bloqueia acesso aos grupos MultiGroup sem excluir a conta Auth, suas cotas ou pagamentos. Proprietários e administradores centrais são protegidos.</p>
+ <h3>Grupos vinculados</h3><div class="tablewrap"><table><thead><tr><th>Grupo</th><th>Perfil</th><th>Situação</th><th>Ação</th></tr></thead><tbody id="paMemberships"></tbody></table></div>
+ <h3>Associar a novo grupo</h3><div class="controls"><div class="field"><label for="paGroupSearch">Pesquisar grupos</label><input id="paGroupSearch" maxlength="100" placeholder="Nome do grupo"></div><button class="btn secondary" id="paGroupFind">Buscar</button></div>
+ <div class="controls"><div class="field"><label for="paGroup">Grupo de destino</label><select id="paGroup"></select></div><div class="field"><label for="paNick">Nome de exibição</label><input id="paNick" maxlength="80" placeholder="Opcional"></div><button class="btn" id="paAssociate" data-icon="user-plus">Associar como visualizador</button></div>
+ <div class="controls pa-pager"><button class="btn secondary" id="paGroupPrev">Anterior</button><span id="paGroupPage" class="hint"></span><button class="btn secondary" id="paGroupNext">Próxima</button></div></div>
+ <div class="card"><div class="card-head"><div><h2>Auditoria da plataforma</h2><p class="hint">Últimas 100 alterações administrativas.</p></div><button class="btn secondary" id="paAudit" data-icon="refresh-cw">Consultar</button></div><div class="tablewrap"><table><thead><tr><th>Data</th><th>Administrador</th><th>Usuário</th><th>Grupo</th><th>Ação</th></tr></thead><tbody id="paEvents"></tbody></table></div></div>
+ <div class="notice" id="paStatus" role="status" aria-live="polite">Acesso exclusivo da administração central.</div>
+</section>
