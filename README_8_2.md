@@ -1,0 +1,6 @@
+# 8.2 — Central de notificações
+- Caixa de entrada privada por conta, consolidada por grupo, categoria e leitura; 25 avisos por página. Marcação individual ou em massa por grupo (ou todos os grupos), inclusive fora do filtro. O histórico registra a data da marcação, não prova leitura integral.
+- Avisos de ingresso, publicação, cotas, envio e conferência de comprovantes, resultado central publicado/atualizado e transições do ciclo do bolão. Os eventos novos não são retroativos. Resultados apenas locais não geram avisos no servidor.
+- Acompanhamento administrativo por grupo: auditoria para eventos de publicação/resultado/ciclo; financeiro para eventos de cotas e pagamentos. Apenas integrantes ativos; sem dados bancários ou arquivos. Permissões verificadas novamente no servidor.
+- Lembretes manuais internos, sem disparo automático ou e-mail. Até 200 registros elegíveis por grupo; um lembrete por conta/bolão/dia (horário de São Paulo). Exclui bolões encerrados, grupos arquivados, contas suspensas, comprovantes pendentes e saldos já confirmados.
+- A migração 8.2 amplia a tabela de avisos existente, instala RPCs privadas e gatilhos de eventos. Não altera cotas, pagamentos, comprovantes, bolões ou permissões existentes. A aplicação da migração depende de aprovação; publique o frontend após a migração.

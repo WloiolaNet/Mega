@@ -1,4 +1,6 @@
-# MegaSena Lab 8.1.0
+# MegaSena Lab 8.2.0
+
+- [Central de notificações](README_8_2.md) — histórico privado, filtros, leitura e lembretes internos.
 
 - [Novidades da versão 7.7.8](README_7_7_8.md) — critérios auditáveis de geração e comparação cronológica.
 - [Novidades da versão 7.7.7](README_7_7_7.md) — interpretação automática, mapa interativo e leitura dos testes de inteligência estatística.

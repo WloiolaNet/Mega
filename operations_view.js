@@ -37,7 +37,7 @@ function opsSafe(data){
  }
  return data;
 }
-const opsNoticeNames={pool_published:'Novo bolão publicado',allocation_changed:'Cotas atribuídas ou atualizadas',receipt_submitted:'Comprovante enviado para conferência',payment_reviewed:'Pagamento conferido: consulte a situação',member_joined:'Acesso ao grupo concedido'};
+const opsNoticeNames={pool_published:'Novo bolão publicado',allocation_changed:'Cotas atribuídas ou atualizadas',receipt_submitted:'Comprovante enviado para conferência',payment_reviewed:'Pagamento conferido: consulte a situação',member_joined:'Acesso ao grupo concedido',payment_confirmed:'Pagamento confirmado',payment_rejected:'Pagamento não confirmado',payment_reminder:'Lembrete de saldo pendente',result_published:'Resultado publicado',result_updated:'Resultado atualizado',pool_closed:'Bolão encerrado',pool_archived:'Bolão arquivado',pool_restored:'Bolão restaurado',pool_reopened:'Bolão reaberto'};
 function opsRenderInbox(){
  $('opsUnread').textContent=opsInbox===null?'—':String(opsInbox.filter(n=>!n.seen_at).length);
  opsHTML('opsInbox',opsInbox===null?opsEmpty('Histórico indisponível nesta consulta. As pendências atuais continuam acima.'):opsInbox.length?opsInbox.map(n=>{

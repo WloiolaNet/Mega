@@ -16,7 +16,7 @@
   const buttons = Array.from(nav.querySelectorAll<PageButton>('button[data-page]'));
   const norm = (value: string): string => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
   const categories: ReadonlyArray<{label: string; pages: readonly string[]}> = [
-    {label:'Gestão de bolões',pages:['central','multigroup','groups']},
+    {label:'Gestão de bolões',pages:['central','notifications','multigroup','groups']},
     {label:'Inteligência e análises',pages:['overview','dashboard','officialresults','intelligence','generator','conference','mygames','budget','expert','models','backtest','simulation','history']},
     {label:'Administração do sistema',pages:['access','platformadmin','settings']}
   ];
