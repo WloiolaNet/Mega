@@ -138,6 +138,19 @@
     lastContest:lastIndex<0?null:rows[lastIndex].contest,lastDate:lastIndex<0?null:rows[lastIndex].date,delay:lastIndex<0?n:n-1-lastIndex};
   });
  }
+ // Descriptive comparisons against exact expected counts; corrected tests are separate.
+ function describeProfile(profile,n){
+  if(!n||profile.length!==60)throw Error('Amostra inválida.');
+  const above=profile.filter(x=>10*x.count>n).length,below=profile.filter(x=>10*x.count<n).length;
+  return {n,above,below,equal:60-above-below,never:profile.filter(x=>x.count===0).length,
+   expectedNever:60*.9**n,expectedCount:n/10,significant:profile.filter(x=>x.adjusted<.05).map(x=>x.number),
+   maxDelay:Math.max(...profile.map(x=>x.delay)),top:profile.filter(x=>x.count===Math.max(...profile.map(y=>y.count)))};
+ }
+ function compareForecast(v){
+  const ref=v.models.find(m=>m.mode==='uniform');
+  const cmp=(a,b)=>Math.abs(a-b)<=1e-12?0:a<b?-1:1;
+  return v.models.filter(m=>m.mode!=='uniform').map(m=>({mode:m.mode,brier:cmp(m.brier,ref.brier),logloss:cmp(m.logloss,ref.logloss)}));
+ }
  function cooccurrence(rows,k=2,limit=12){
   if(![2,3].includes(k))throw Error('Escolha par ou trinca.');
   const a=new Map();
@@ -188,5 +201,5 @@
   }
   return {n,first:rows[start].contest,last:rows.at(-1).contest,models:names.map(k=>({mode:k,brier:out[k].brier/(60*n),logloss:out[k].logloss/(60*n)}))};
  }
- return {parseGeneralCSV,parseXLSX,generalCSV,integrity,profile,cooccurrence,repetitions,contestAnalysis,estimates,validateForecast};
+ return {parseGeneralCSV,parseXLSX,generalCSV,integrity,profile,describeProfile,compareForecast,cooccurrence,repetitions,contestAnalysis,estimates,validateForecast};
 });

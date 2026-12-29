@@ -1,5 +1,6 @@
-# MegaSena Lab 7.7.6
+# MegaSena Lab 7.7.7
 
+- [Novidades da versão 7.7.7](README_7_7_7.md) — interpretação automática, mapa interativo e leitura dos testes de inteligência estatística.
 - [Novidades da versão 7.7.6](README_7_7_6.md) — interpretação e comparação pareada das simulações Monte Carlo.
 - [Novidades da versão 7.7.5](README_7_7_5.md) — aba Cotas e pagamentos, gestão por integrante e filtros.
 - Administração da plataforma > Configuração de e-mail > Credencial do Gmail: disponível no site oficial ao administrador central com e-mail confirmado correspondente a MEGA_GMAIL_USER.

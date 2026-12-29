@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 7.7.6 MultiGroup</title>
+<title>MegaSena Lab 7.7.7 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -793,6 +793,57 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
 @media(max-width:1250px){.sim-method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.sim-method-grid{grid-template-columns:1fr}.sim-method-card>.hint{min-height:0}.sim-hit-counts strong{font-size:20px}.sim-export-actions{width:100%}.sim-export-actions button{flex:1}.sim-explanation,.sim-conclusion{padding:12px}.sim-rate-row{grid-template-columns:84px minmax(30px,1fr) 82px}.sim-rate-row .method-label{white-space:normal}}
 
+/* Statistical intelligence — descriptive indicators, no predictive ranking. */
+#intelligence .intel-overview,#intelligence #intelMapCard{margin-top:18px}
+.intel-reading-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.intel-reading-tile{border:1px solid #dce7e2;border-radius:12px;background:#f5f9f7;padding:16px;min-width:0}
+.intel-reading-tile small{display:block;color:var(--muted);font-size:12px}
+.intel-reading-tile strong{display:block;font-size:29px;line-height:1.25;color:#075b46;font-variant-numeric:tabular-nums}
+.intel-reading-tile span{font-size:12px;color:var(--muted)}
+.intel-reading-copy{border-left:3px solid #0a846a;background:#edf6f1;border-radius:0 10px 10px 0;padding:14px 16px;line-height:1.65;color:var(--ink);font-size:14px}
+.intel-reading-copy p{margin:6px 0 0;color:var(--muted)}
+.intel-reading-copy.intel-signal{background:#fff8e8;border-left-color:#c38a25}
+.intel-map-control{min-width:210px}
+.intel-map-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:18px}
+.intel-map{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.intel-map-cell{appearance:none;font:inherit;border:1px solid transparent;border-radius:9px;min-width:0;padding:8px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:53px;font-variant-numeric:tabular-nums;transition:box-shadow .15s,border-color .15s}
+.intel-map-cell strong{font-size:16px;line-height:1.2}
+.intel-map-cell small{font-size:11px;margin-top:3px;white-space:nowrap}
+.intel-map-cell[aria-pressed="true"]{outline:2px solid #173c31;outline-offset:2px}
+.intel-map-cell:hover{box-shadow:inset 0 0 0 2px #173c3155}
+.intel-tone-0{background:#eef1f2;color:#394f58;border-color:#d9e0e2}
+.intel-tone-1{background:#dce8ee;color:#254c61;border-color:#c6dbe4}
+.intel-tone-2{background:#e4f0e9;color:#175a43;border-color:#d4e5dc}
+.intel-tone-3{background:#a6d7c2;color:#174b3b;border-color:#90c8b0}
+.intel-tone-4{background:#22795f;color:#fff;border-color:#22795f}
+.intel-map-legend{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin-top:16px;color:var(--muted);font-size:11px}
+.intel-map-legend span{display:inline-flex;gap:5px;align-items:center}
+.intel-map-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border-width:1px;border-style:solid}
+.intel-detail{background:#f4f9f6;border:1px solid #dce7e2;border-radius:14px;padding:16px;min-width:0}
+.intel-detail-head{display:flex;align-items:center;gap:12px;margin-bottom:15px}
+.intel-detail-head .ball{width:48px;height:48px;font-size:24px;flex:none}
+.intel-detail-head h3{font-size:18px;margin:0}
+.intel-detail-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.intel-detail-data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.intel-detail-data>div{background:white;border:1px solid #dce7e2;border-radius:9px;padding:10px;min-width:0}
+.intel-detail-data small{display:block;font-size:11px;color:var(--muted)}
+.intel-detail-data strong{font-size:16px;color:#164d3c;display:block;margin-top:4px;overflow-wrap:anywhere}
+.intel-detail .hint{margin:12px 0 0;line-height:1.6}
+.intel-chart-grid{margin:18px 0}
+.intel-chart-row{display:grid;grid-template-columns:32px minmax(0,1fr) 74px;gap:10px;align-items:center;margin:11px 0;font-size:12px;font-variant-numeric:tabular-nums}
+.intel-chart-row>span:last-child{text-align:right}
+.intel-chart-track{height:12px;background:#eef3f0;position:relative;border-radius:5px}
+.intel-chart-fill{height:100%;background:#278c6e;border-radius:5px;min-width:0}
+.intel-chart-delay .intel-chart-fill{background:#63899a}
+.intel-benchmark{position:absolute;top:-3px;bottom:-3px;width:2px;background:#314e46;z-index:1}
+.intel-chart-note{display:flex;gap:9px;align-items:center;font-size:12px;color:var(--muted);margin-top:16px}
+.intel-chart-note i{height:15px;width:2px;background:#314e46}
+.intel-forecast-summary{margin:12px 0}
+@media(max-width:1350px){.intel-map-layout{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+@media(max-width:1100px){.intel-map-layout{grid-template-columns:1fr}.intel-detail-data{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:620px){.intel-map{grid-template-columns:repeat(6,minmax(0,1fr))}.intel-reading-grid{gap:6px}.intel-reading-tile{padding:10px 8px}.intel-reading-tile strong{font-size:24px}.intel-detail-data{grid-template-columns:repeat(2,minmax(0,1fr))}.intel-map-control{min-width:0;width:100%}.intel-chart-row{grid-template-columns:25px minmax(0,1fr) 62px;gap:7px}.intel-map-cell small{font-size:10px}}
+@media(max-width:620px){#intelMapCard>.card-head{display:flex;flex-direction:column;align-items:stretch;gap:12px}#intelMapCard>.card-head>.field{flex:none;width:100%;max-width:none}#intelMapCard #intelMapMode{width:100%}}
+
 </style>
 </head>
 <body>
@@ -823,7 +874,7 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 7.7.6 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 7.7.7 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -854,10 +905,10 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.7.6 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.7.7 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 7.7.6 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 7.7.7 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -874,14 +925,17 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
 <section class="section" id="intelligence">
 <div class="sim-hero"><div><div class="kicker">Inteligência estatística</div><h2>Análise das 60 dezenas</h2><p>Frequência, atraso, coocorrências e validação cronológica.</p></div><div class="sim-hero-chip"><span>10%</span><small>chance teórica<br>por dezena</small></div></div>
 <div id="intelMetrics" class="grid4"></div>
+<div class="card intel-overview" id="intelInterpretation"><div class="card-head"><div><h2>Como interpretar esta amostra</h2><p class="hint">Comparação das 60 dezenas com a referência de um sorteio justo.</p></div></div><div id="intelReading"></div></div>
+<div class="card" id="intelMapCard"><div class="card-head"><div><h2>Mapa interativo das 60 dezenas</h2><p class="hint">Selecione uma dezena para consultar seu histórico e suas medidas de incerteza.</p></div><div class="field intel-map-control"><label for="intelMapMode">Colorir por</label><select id="intelMapMode"><option value="frequency">Frequência observada</option><option value="delay">Intervalo sem ocorrência</option><option value="estimate">Estimativa exploratória</option></select></div></div><div class="intel-map-layout"><div><div id="intelMap" class="intel-map" role="group" aria-label="Selecione uma das 60 dezenas"></div><div id="intelMapLegend" class="intel-map-legend"></div></div><div id="intelDetail" class="intel-detail" aria-live="polite"></div></div></div>
+<div class="grid2 intel-chart-grid"><div class="card"><h2>Maiores frequências observadas</h2><p class="hint">Até 8 dezenas, comparadas à referência de 10%. Empates ordenados por número.</p><div id="intelFrequencyChart"></div></div><div class="card"><h2>Maiores intervalos sem ocorrência</h2><p class="hint">Até 8 dezenas, em registros do período. Empates ordenados por número.</p><div id="intelDelayChart"></div></div></div>
 <div class="card">
 <div class="card-head"><div><h2>Frequência observada e probabilidade teórica</h2><p class="hint" id="intelPeriod"></p></div><button class="btn secondary" id="intelExport">Exportar CSV</button></div>
 <div class="controls"><div class="field"><label for="intelSort">Ordenar dezenas</label><select id="intelSort"><option value="number">Número</option><option value="freq">Maior frequência</option><option value="delay">Maior atraso</option><option value="rare">Menor frequência</option></select></div><div class="field"><label for="estimateModel">Estimativa exploratória</label><select id="estimateModel"><option value="frequency">Frequência suavizada</option><option value="recent">Últimos 20 concursos</option><option value="contest">Último dígito do concurso</option><option value="uniform">Teórica uniforme</option></select></div><div class="field"><label for="nextContest">Número do próximo concurso (opcional)</label><input id="nextContest" type="number" min="1" max="100000" placeholder="Ex.: 3100"></div></div>
 <p id="estimateInfo" class="hint"></p>
-<div class="notice"><strong>Distinção essencial:</strong> a coluna teórica permanece em 10% para cada dezena em um sorteio justo. As estimativas são modelos históricos exploratórios, não probabilidades comprovadas do próximo resultado. Os intervalos de 95% descrevem a incerteza da frequência histórica; o p ajustado aplica Bonferroni aos 60 testes binomiais.</div>
+<div class="notice"><strong>Distinção essencial:</strong> a coluna teórica permanece em 10% para cada dezena em um sorteio justo. As estimativas são modelos históricos exploratórios, não probabilidades comprovadas do próximo resultado. Os intervalos de 95% são individuais (não ajustados para 60 comparações); o p ajustado aplica Bonferroni aos 60 testes binomiais.</div>
 <div class="tablewrap" style="max-height:510px"><table><thead><tr><th>Dezena</th><th>Ocorrências</th><th>Frequência</th><th>IC 95%</th><th>Teórica</th><th>Estimativa</th><th>Último concurso</th><th>Atraso no período</th><th>p ajustado</th></tr></thead><tbody id="intelRows"></tbody></table></div>
 </div>
-<div class="grid2" style="margin-top:18px"><div class="card"><h2>Pares recorrentes</h2><p class="hint">Dezenas que apareceram juntas. Os 12 mais frequentes; análise descritiva, sem afirmar vantagem futura.</p><div id="pairAnalysis"></div></div><div class="card"><h2>Trincas recorrentes</h2><p class="hint">Três dezenas sorteadas juntas. Esperado sob sorteio uniforme para um trio previamente especificado.</p><div id="tripleAnalysis"></div></div></div>
+<div class="grid2" style="margin-top:18px"><div class="card"><h2>Pares recorrentes</h2><p class="hint">Dezenas que apareceram juntas. Os 12 mais frequentes; esperado por par previamente especificado. Recorrência não demonstra vantagem futura.</p><div id="pairAnalysis"></div></div><div class="card"><h2>Trincas recorrentes</h2><p class="hint">Três dezenas sorteadas juntas. Esperado sob sorteio uniforme para um trio previamente especificado. Os mais recorrentes foram escolhidos após observar a amostra; isso não é um teste de significância.</p><div id="tripleAnalysis"></div></div></div>
 <div class="grid2"><div class="card"><h2>Repetições entre resultados</h2><p class="hint">Comparação das ocorrências observadas entre concursos vizinhos da base selecionada (edições vizinhas para a Virada) com a distribuição teórica.</p><div id="repeatAnalysis"></div></div><div class="card"><h2>Soma das dezenas</h2><p class="hint">Indicadores descritivos. Soma teórica média: 183.</p><div id="sumAnalysis"></div></div></div>
 <div class="card"><h2>Hipóteses sobre o número do concurso</h2><p class="hint">Agrupa concursos por uma característica do identificador e compara a soma média sorteada. Um teste de permutação verifica se o contraste é compatível com o acaso sob permutabilidade.</p><div class="controls"><div class="field"><label for="contestFeature">Característica</label><select id="contestFeature"><option value="last">Último algarismo</option><option value="parity">Par ou ímpar</option><option value="digits">Soma dos algarismos</option><option value="gap">Intervalo entre números de concurso</option></select></div><div class="field"><label for="hypReps">Permutações</label><select id="hypReps"><option value="500">500</option><option value="1000" selected>1.000</option><option value="2000">2.000</option></select></div><button class="btn" id="runHyp">Testar hipótese</button></div><div id="hypResults" style="margin-top:14px"><div class="empty">Execute o teste para ver os grupos e o valor-p.</div></div><p class="hint">O identificador não é uma causa física do sorteio. O teste usa soma das dezenas, não prova uma regra preditiva; p ajustado multiplica por quatro para as quatro hipóteses oferecidas.</p></div>
 <div class="card" style="margin-top:18px"><h2>Validação de estimativas em concursos posteriores</h2><p class="hint">Compara quatro modelos de probabilidade marginal, treinados somente com concursos anteriores a cada alvo. Usa até os últimos 300 concursos como teste, após pelo menos cinco concursos de treino.</p><button class="btn" id="runForecast">Validar modelos</button><div id="forecastResults" style="margin-top:14px"><div class="empty">Aguardando validação cronológica.</div></div><p class="hint">Brier e log loss: menor é melhor nesta amostra. Uma melhora isolada não comprova capacidade de previsão futura. As estimativas não são usadas como promessa de acerto.</p></div>
@@ -4883,6 +4937,19 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
     lastContest:lastIndex<0?null:rows[lastIndex].contest,lastDate:lastIndex<0?null:rows[lastIndex].date,delay:lastIndex<0?n:n-1-lastIndex};
   });
  }
+ // Descriptive comparisons against exact expected counts; corrected tests are separate.
+ function describeProfile(profile,n){
+  if(!n||profile.length!==60)throw Error('Amostra inválida.');
+  const above=profile.filter(x=>10*x.count>n).length,below=profile.filter(x=>10*x.count<n).length;
+  return {n,above,below,equal:60-above-below,never:profile.filter(x=>x.count===0).length,
+   expectedNever:60*.9**n,expectedCount:n/10,significant:profile.filter(x=>x.adjusted<.05).map(x=>x.number),
+   maxDelay:Math.max(...profile.map(x=>x.delay)),top:profile.filter(x=>x.count===Math.max(...profile.map(y=>y.count)))};
+ }
+ function compareForecast(v){
+  const ref=v.models.find(m=>m.mode==='uniform');
+  const cmp=(a,b)=>Math.abs(a-b)<=1e-12?0:a<b?-1:1;
+  return v.models.filter(m=>m.mode!=='uniform').map(m=>({mode:m.mode,brier:cmp(m.brier,ref.brier),logloss:cmp(m.logloss,ref.logloss)}));
+ }
  function cooccurrence(rows,k=2,limit=12){
   if(![2,3].includes(k))throw Error('Escolha par ou trinca.');
   const a=new Map();
@@ -4933,7 +5000,7 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
   }
   return {n,first:rows[start].contest,last:rows.at(-1).contest,models:names.map(k=>({mode:k,brier:out[k].brier/(60*n),logloss:out[k].logloss/(60*n)}))};
  }
- return {parseGeneralCSV,parseXLSX,generalCSV,integrity,profile,cooccurrence,repetitions,contestAnalysis,estimates,validateForecast};
+ return {parseGeneralCSV,parseXLSX,generalCSV,integrity,profile,describeProfile,compareForecast,cooccurrence,repetitions,contestAnalysis,estimates,validateForecast};
 });
 </script>
 <script id="professionalSource">/* MegaSena Lab 5.0 — funções combinatórias, conferência e registros. */
@@ -5504,19 +5571,57 @@ function exportSimulation(){
   const lines=d.strategies.flatMap(s=>s.ticketHits.map((v,k)=>[modes[s.mode],d.seed,...d.period,d.draws,d.count,d.size,d.observedOnly?'sim':'nao',d.universe.eligible.length,k,v,s.bestHits[k],(d.theoretical[k]*d.count*d.draws).toFixed(5).replace('.',','),String(d.theoretical[k]).replace('.',','),String(s.atLeast4/d.draws).replace('.',','),...s.interval4.map(x=>String(x).replace('.',',')),s.info.coverage,d.count>1?String(s.info.meanOverlap).replace('.',','):'',s.covered,String(s.exactSena).replace('.',','),...(()=>{const c=d.comparisons4.find(c=>c.mode===s.mode);return c?[c.onlyMethod,c.onlyRandom,...[c.difference,c.p,c.adjusted].map(x=>String(x).replace('.',','))]:['','','','','']})()].join(';')));
   download('simulacao_monte_carlo.csv',head+'\n'+lines.join('\n')+'\n');
 }
-let profileData=[],profileRows=[];
+let profileData=[],profileRows=[],intelSelected=1,intelEstimates=[];
+const intelP=n=>n<.0001?'&lt; 0,0001':n.toFixed(4).replace('.',',');
+const intelDelay=x=>x.lastContest===null?'≥ '+x.delay:String(x.delay);
+function renderIntelReading(){
+ const d=Lab4.describeProfile(profileData,profileRows.length);
+ const tiles=[['Acima da referência',d.above,'Mais de 10% observado'],['Na referência',d.equal,'Exatamente 10% observado'],['Abaixo da referência',d.below,'Menos de 10% observado']];
+ const signal=d.significant.length>0;
+ const heading=signal?d.significant.length+' dezena(s) com desvio estatisticamente significativo':'Nenhum desvio estatisticamente significativo';
+ const explanation=signal?'Dezenas '+d.significant.map(fmt).join(', ')+': p ajustado inferior a 0,05. Investigue a qualidade da base e replique em dados independentes; isso não demonstra vantagem em sorteios futuros.':'Nenhuma das 60 dezenas apresentou p ajustado inferior a 0,05. Os desvios observados são compatíveis com flutuações aleatórias; isso não prova que o sorteio seja justo.';
+ $('intelReading').innerHTML='<div class="intel-reading-grid">'+tiles.map(t=>'<div class="intel-reading-tile"><small>'+t[0]+'</small><strong>'+t[1]+'</strong><span>'+t[2]+'</span></div>').join('')+'</div><div class="intel-reading-copy'+(signal?' intel-signal':'')+'"><strong>'+heading+'</strong><p>'+explanation+'</p><p>Em '+intFmt(d.n)+' registros, esperaríamos em média '+pct(d.expectedCount)+' ocorrências por dezena. '+d.never+' nunca apareceram no período; sob o modelo uniforme, o esperado é '+pct(d.expectedNever)+'. '+(d.n<100?'A amostra é pequena: percentuais e estimativas podem variar bastante entre períodos.':'Mesmo em amostras maiores, diferenças históricas não alteram a chance teórica de 10%.')+'</p></div>';
+}
+const intelRateTone=v=>v<.05?0:v<.1-1e-12?1:Math.abs(v-.1)<1e-12?2:v<=.15?3:4;
+function renderIntelMap(){
+ if(!profileRows.length||!intelEstimates.length)return;
+ const mode=$('intelMapMode').value||'frequency',n=profileRows.length;
+ const legend=mode==='delay'?['0 registros','Até ⅓ do período','Até ⅔ do período','Mais de ⅔ do período','Não apareceu']:['Menos de 5%','5% a menos de 10%','10%','Acima de 10% até 15%','Acima de 15%'];
+ $('intelMap').innerHTML=profileData.map(x=>{
+  const v=mode==='estimate'?intelEstimates[x.number-1]:x.frequency;
+  const tone=mode==='delay'?(x.lastContest===null?4:x.delay===0?0:x.delay<=n/3?1:x.delay<=2*n/3?2:3):intelRateTone(v);
+  const value=mode==='delay'?intelDelay(x):percent(v,1);
+  const label='Dezena '+fmt(x.number)+' · '+value+(mode==='delay'?' registros':'')+' · '+x.count+' ocorrências';
+  return '<button type="button" class="intel-map-cell intel-tone-'+tone+'" data-intel-number="'+x.number+'" aria-label="'+label+'" aria-pressed="'+(x.number===intelSelected)+'"><strong>'+fmt(x.number)+'</strong><small>'+value+'</small></button>';
+ }).join('');
+ $('intelMapLegend').innerHTML=legend.map((x,i)=>'<span><i class="intel-tone-'+i+'"></i>'+x+'</span>').join('')+(mode==='estimate'?'<span>Modelo: '+estimateNames[$('estimateModel').value||'frequency']+'</span>':'');
+ renderIntelDetail();
+}
+function renderIntelDetail(){
+ const x=profileData.find(x=>x.number===intelSelected);if(!x)return;
+ const n=profileRows.length,model=$('estimateModel').value||'frequency';
+ const details=[['Ocorrências',x.count+' de '+n],['Esperadas em média',pct(x.expected)],['Frequência observada',percent(x.frequency,2)],['Probabilidade teórica','10%'],['Estimativa exploratória',percent(intelEstimates[x.number-1],2)],['Intervalo sem ocorrer',intelDelay(x)],['IC de 95%',percent(x.ci[0],1)+' – '+percent(x.ci[1],1)],['p ajustado',intelP(x.adjusted)]];
+ $('intelDetail').innerHTML='<div class="intel-detail-head"><span class="ball">'+fmt(x.number)+'</span><div><h3>Dezena '+fmt(x.number)+'</h3><p>Último concurso no período: '+(x.lastContest??'não apareceu')+'</p></div></div><div class="intel-detail-data">'+details.map(([label,v])=>'<div><small>'+label+'</small><strong>'+v+'</strong></div>').join('')+'</div><p class="hint"><strong>'+ (x.adjusted<.05?'Desvio significativo (p ajustado &lt; 0,05).':'Sem desvio significativo após ajuste dos 60 testes.')+'</strong> '+(x.lastContest===null?'O intervalo é de pelo menos '+n+' registros; não sabemos a ocorrência anterior pelo período selecionado. ':'')+'Modelo: '+estimateNames[model]+'. A chance teórica continua sendo 10%.</p>';
+}
+function renderIntelCharts(){
+ const f=[...profileData].sort((a,b)=>b.count-a.count||a.number-b.number).slice(0,8),d=[...profileData].sort((a,b)=>b.delay-a.delay||a.number-b.number).slice(0,8),fmax=Math.max(.1,...f.map(x=>x.frequency)),dmax=Math.max(1,...d.map(x=>x.delay));
+ const line=(x,value,max,label,benchmark)=>'<div class="intel-chart-row"><strong>'+fmt(x.number)+'</strong><div class="intel-chart-track" aria-hidden="true"><div class="intel-chart-fill" style="width:'+100*value/max+'%"></div>'+(benchmark?'<i class="intel-benchmark" style="left:calc('+100*.1/max+'% - 1px)"></i>':'')+'</div><span>'+label+'</span></div>';
+ $('intelFrequencyChart').innerHTML=f.map(x=>line(x,x.frequency,fmax,percent(x.frequency,1),true)).join('')+'<div class="intel-chart-note"><i></i> Referência teórica de 10%</div>';
+ $('intelDelayChart').innerHTML='<div class="intel-chart-delay">'+d.map(x=>line(x,x.delay,dmax,intelDelay(x),false)).join('')+'</div><p class="hint">≥ indica ausência durante todo o período, sem determinar o intervalo real anterior.</p>';
+}
 const estimateNames={uniform:'Uniforme teórico',frequency:'Frequência suavizada',recent:'Frequência recente (20)',contest:'Final do concurso'};
 function renderIntelTable(){
  const r=profileRows;if(!r.length)return;
- const raw=$('nextContest').value.trim(),next=raw?Number(raw):null,model=$('estimateModel').value;
+ const raw=$('nextContest').value.trim(),next=raw?Number(raw):null,model=$('estimateModel').value||'frequency';
  const valid=next===null||(Number.isInteger(next)&&next>r.at(-1).contest&&next<=100000);
- const est=Lab4.estimates(r,valid?next:null,20),p=est[model]||est.frequency;
- $('estimateInfo').textContent=!valid?'Informe um número inteiro de concurso posterior ao último registro do período. A condição pelo final não foi usada.':model==='contest'?(next===null?'Informe o número do próximo concurso para a análise condicional. Sem ele, a estimativa é uniforme.':est.groupCount+' concursos de treino com o mesmo algarismo final. Referência suavizada por 20 concursos uniformes.'):model==='uniform'?'A probabilidade matemática de cada dezena é 10% em um sorteio justo.':'Estimativa suavizada com prior equivalente a 20 concursos uniformes. Não representa uma previsão comprovada.';
+ const est=Lab4.estimates(r,valid?next:null,20),p=est[model]||est.frequency;intelEstimates=p;
+ $('estimateInfo').textContent=!valid?'Informe um número inteiro de concurso posterior ao último registro do período. A condição pelo final não foi usada.':model==='contest'?(next===null?'Informe o número do próximo concurso para a análise condicional. Sem ele, a estimativa é uniforme.':est.groupCount+' concursos de treino com o mesmo algarismo final. Referência suavizada por 20 concursos uniformes.'):model==='uniform'?'A probabilidade matemática de cada dezena é 10% em um sorteio justo.':model==='recent'?'Usa os '+Math.min(20,r.length)+' últimos registros selecionados, suavizados por 20 concursos uniformes. Não representa previsão comprovada.':'Usa os '+r.length+' registros selecionados, suavizados por 20 concursos uniformes. Reduz oscilações em amostras pequenas, sem comprovar capacidade preditiva.';
  const copy=[...profileData],order=$('intelSort').value;
  if(order==='freq')copy.sort((a,b)=>b.count-a.count||a.number-b.number);
  else if(order==='rare')copy.sort((a,b)=>a.count-b.count||a.number-b.number);
  else if(order==='delay')copy.sort((a,b)=>b.delay-a.delay||a.number-b.number);
- $('intelRows').innerHTML=copy.map(x=>'<tr><td><strong>'+fmt(x.number)+'</strong></td><td>'+x.count+'</td><td><div class="intel-freq"><div class="track"><div class="fill" style="width:'+Math.min(100,x.frequency*200)+'%"></div></div>'+percent(x.frequency,2)+'</div></td><td>'+percent(x.ci[0],1)+' – '+percent(x.ci[1],1)+'</td><td>10%</td><td>'+percent(p[x.number-1],2)+'</td><td>'+(x.lastContest??'—')+'</td><td>'+(x.lastContest===null?'≥ '+x.delay:x.delay)+'</td><td class="intel-p">'+(x.adjusted<.05?'<span class="tag amber">'+pct(x.adjusted)+'</span>':x.adjusted.toFixed(3).replace('.',','))+'</td></tr>').join('');
+ $('intelRows').innerHTML=copy.map(x=>'<tr><td><strong>'+fmt(x.number)+'</strong></td><td>'+x.count+'</td><td><div class="intel-freq"><div class="track"><div class="fill" style="width:'+Math.min(100,x.frequency*200)+'%"></div></div>'+percent(x.frequency,2)+'</div></td><td>'+percent(x.ci[0],1)+' – '+percent(x.ci[1],1)+'</td><td>10%</td><td>'+percent(p[x.number-1],2)+'</td><td>'+(x.lastContest??'—')+'</td><td>'+(x.lastContest===null?'≥ '+x.delay:x.delay)+'</td><td class="intel-p">'+(x.adjusted<.05?'<span class="tag amber">'+intelP(x.adjusted)+'</span>':intelP(x.adjusted))+'</td></tr>').join('');
+ renderIntelMap();
 }
 function coTable(list){
  return '<div class="tablewrap"><table><thead><tr><th>Dezenas</th><th>Ocorrências</th><th>Esperado</th></tr></thead><tbody>'+list.map(x=>'<tr><td><strong>'+x.nums.map(fmt).join(' · ')+'</strong></td><td>'+x.count+'</td><td>'+pct(x.expected)+'</td></tr>').join('')+'</tbody></table></div>';
@@ -5524,9 +5629,9 @@ function coTable(list){
 function renderIntel(){
  const r=chosen();profileRows=r;profileData=Lab4.profile(r);
  const never=profileData.filter(x=>!x.count).length,maxDelay=Math.max(...profileData.map(x=>x.delay));
- $('intelMetrics').innerHTML=metric('Probabilidade teórica','10%','Cada dezena · sorteio justo')+metric('Concursos analisados',intFmt(r.length),periodLabel(r))+metric('Sem ocorrência',never,'Esperado: '+pct(60*.9**r.length))+metric('Maior atraso',maxDelay,'Registros consecutivos da amostra');
+ $('intelMetrics').innerHTML=metric('Probabilidade teórica','10%','Cada dezena · sorteio justo')+metric('Concursos analisados',intFmt(r.length),periodLabel(r))+metric('Sem ocorrência',never,'Esperado: '+pct(60*.9**r.length))+metric('Maior atraso',(never?'≥ ':'')+maxDelay,'Registros consecutivos da amostra');
  $('intelPeriod').textContent=baseLabel()+' · '+periodLabel(r)+' · '+r.length+' registros. Atraso é o total de registros selecionados desde a última ocorrência, não necessariamente concursos corridos.';
- renderIntelTable();
+ renderIntelReading();renderIntelCharts();renderIntelTable();
  $('pairAnalysis').innerHTML=coTable(Lab4.cooccurrence(r,2));$('tripleAnalysis').innerHTML=coTable(Lab4.cooccurrence(r,3));
  const rep=Lab4.repetitions(r),actual=rep.comparisons;
  $('repeatAnalysis').innerHTML=actual?'<div class="stacked-legend"><span>Observado</span><span>Teórico</span></div>'+rep.counts.map((c,i)=>'<div class="intel-compare"><strong>'+i+'/6</strong><div><div class="track"><div class="fill" style="width:'+100*c/actual+'%"></div></div><div class="track theory"><div class="fill" style="width:'+100*rep.expected[i]+'%"></div></div></div><span>'+percent(c/actual,1)+' · '+percent(rep.expected[i],1)+'</span></div>').join('')+'<p class="hint">Média observada: '+pct(rep.mean)+' · média teórica: 0,60 · '+actual+' pares de registros.</p>':'<div class="empty">São necessários dois registros.</div>';
@@ -5541,8 +5646,11 @@ function runHypothesis(){
  }catch(e){msg($('hypResults'),e.message)}
 }
 function runForecast(){
- try{const v=Lab4.validateForecast(chosen()),uniform=v.models[0].brier;
- $('forecastResults').innerHTML='<div class="notice">'+v.n+' concursos testados cronologicamente ('+v.first+'–'+v.last+'). O modelo teórico uniforme é a referência. Os modelos históricos são avaliados sem acesso ao resultado alvo.</div><div class="tablewrap"><table><thead><tr><th>Modelo</th><th>Brier</th><th>Diferença vs. uniforme</th><th>Log loss</th></tr></thead><tbody>'+v.models.map(m=>'<tr><td>'+estimateNames[m.mode]+'</td><td>'+m.brier.toFixed(6).replace('.',',')+'</td><td>'+((m.brier-uniform)>0?'+':'')+(m.brier-uniform).toFixed(6).replace('.',',')+'</td><td>'+m.logloss.toFixed(6).replace('.',',')+'</td></tr>').join('')+'</tbody></table></div>';
+ try{const v=Lab4.validateForecast(chosen()),uniform=v.models[0].brier,comp=Lab4.compareForecast(v),both=comp.filter(x=>x.brier===-1&&x.logloss===-1),same=comp.filter(x=>x.brier===0&&x.logloss===0);
+ const conclusion=both.length?'Menor erro nas duas métricas neste teste: '+both.map(x=>estimateNames[x.mode]).join(', ')+'.':comp.every(x=>x.brier===1&&x.logloss===1)?'A referência uniforme apresentou menor erro nas duas métricas que todos os modelos históricos.':same.length===comp.length?'Todos os modelos ficaram empatados com a referência uniforme.':'Nenhum modelo histórico superou a referência uniforme nas duas métricas; há empates ou resultados mistos.';
+ const reading='<div class="intel-reading-copy intel-forecast-summary"><strong>'+conclusion+'</strong><p>Menor Brier e menor log loss indicam melhor desempenho neste conjunto de teste. Isso é uma comparação descritiva de '+v.n+' concursos, não um teste de significância nem garantia de previsão futura.</p></div>';
+ const status=m=>{if(m.mode==='uniform')return 'Referência';const c=comp.find(x=>x.mode===m.mode);return c.brier===-1&&c.logloss===-1?'Menor erro em ambas':c.brier===1&&c.logloss===1?'Maior erro em ambas':c.brier===0&&c.logloss===0?'Empate':'Misto / empate parcial';};
+ $('forecastResults').innerHTML='<div class="notice">'+v.n+' concursos testados cronologicamente ('+v.first+'–'+v.last+'). O modelo teórico uniforme é a referência. Os modelos históricos são avaliados sem acesso ao resultado alvo.</div>'+reading+'<div class="tablewrap"><table><thead><tr><th>Modelo</th><th>Brier</th><th>Diferença vs. uniforme</th><th>Log loss</th><th>Leitura</th></tr></thead><tbody>'+v.models.map(m=>'<tr><td>'+estimateNames[m.mode]+'</td><td>'+m.brier.toFixed(6).replace('.',',')+'</td><td>'+((m.brier-uniform)>0?'+':'')+(m.brier-uniform).toFixed(6).replace('.',',')+'</td><td>'+m.logloss.toFixed(6).replace('.',',')+'</td><td>'+status(m)+'</td></tr>').join('')+'</tbody></table></div>';
  }catch(e){msg($('forecastResults'),e.message)}
 }
 function exportIntel(){
@@ -5552,6 +5660,8 @@ function exportIntel(){
  download('indicadores_estatisticos.csv',[head,...lines,''].join(String.fromCharCode(10)));
 }
 $('intelSort').onchange=renderIntelTable;$('estimateModel').onchange=renderIntelTable;$('nextContest').onchange=renderIntelTable;
+$('intelMapMode').onchange=renderIntelMap;
+$('intelMap').onclick=e=>{const target=e.target.closest('[data-intel-number]');if(!target)return;intelSelected=Number(target.dataset.intelNumber);for(const el of document.querySelectorAll('#intelMap [data-intel-number]'))el.setAttribute('aria-pressed',String(Number(el.dataset.intelNumber)===intelSelected));renderIntelDetail();};
 $('intelExport').onclick=exportIntel;$('runHyp').onclick=runHypothesis;$('runForecast').onclick=runForecast;
 $('allImport').onchange=async()=>{
  const file=$('allImport').files[0];if(!file)return;
@@ -7592,7 +7702,7 @@ function mgUiReset() { mgUiActive = 'pools'; mgUiPending = null; mgUiRefresh(); 
     const modules = {
         overview: { icon: 'layout-dashboard', shortcuts: [{ label: 'Frequências', icon: 'chart-bar', target: '#heatmap' }, { label: 'Comparar resultados', icon: 'list-checks', target: '#compResult' }, { label: 'Histórico recente', icon: 'history', target: '#recentCompare' }] },
         dashboard: { icon: 'chart-no-axes-combined', shortcuts: [{ label: 'Acompanhamento', icon: 'chart-line', target: '#dashHits' }, { label: 'Atualizar base', icon: 'refresh-cw', target: '#dashBase' }, { label: 'Carteiras', icon: 'bookmark', target: '#dashTable' }] },
-        intelligence: { icon: 'chart-bar', shortcuts: [{ label: 'Frequências', icon: 'chart-bar', target: '#intelRows' }, { label: 'Pares e trincas', icon: 'layers', target: '#pairAnalysis' }, { label: 'Repetições', icon: 'refresh-cw', target: '#repeatAnalysis' }, { label: 'Hipóteses', icon: 'flask-conical', target: '#hypResults' }, { label: 'Validação', icon: 'clipboard-check', target: '#forecastResults' }] },
+        intelligence: { icon: 'chart-bar', shortcuts: [{ label: 'Interpretação', icon: 'chart-line', target: '#intelInterpretation' }, { label: 'Mapa de calor', icon: 'grid-2x2', target: '#intelMapCard' }, { label: 'Frequências', icon: 'chart-bar', target: '#intelRows' }, { label: 'Pares e trincas', icon: 'layers', target: '#pairAnalysis' }, { label: 'Repetições', icon: 'refresh-cw', target: '#repeatAnalysis' }, { label: 'Hipóteses', icon: 'flask-conical', target: '#hypResults' }, { label: 'Validação', icon: 'clipboard-check', target: '#forecastResults' }] },
         generator: { icon: 'sparkles', header: { title: 'Palpites e configuração da carteira', description: 'Jogos de 6 a 20 dezenas, com filtros e comparação de cobertura.' }, shortcuts: [{ label: 'Configuração', icon: 'settings-2', target: '#mode' }, { label: 'Otimização', icon: 'layers', target: '.opt-panel', exact: true }, { label: 'Palpites gerados', icon: 'list-checks', target: '#games' }, { label: 'Conferência histórica', icon: 'history', target: '#historicalCheck', exact: true }] },
         conference: { icon: 'list-checks' },
         mygames: { icon: 'bookmark', shortcuts: [{ label: 'Salvar carteira', icon: 'save', target: '#saveCard', exact: true }, { label: 'Carteiras salvas', icon: 'folder-open', target: '#savedList' }] },

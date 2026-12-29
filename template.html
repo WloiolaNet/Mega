@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 7.7.6 MultiGroup</title>
+<title>MegaSena Lab 7.7.7 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">__DEPLOYMENT_CLOUD__</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -98,6 +98,7 @@ __RESULTS_STYLE__
 __DELETE_POOL_STYLE__
 __TRANSPARENCY_STYLE__
 __SIMULATION_STYLE__
+__INTELLIGENCE_STYLE__
 </style>
 </head>
 <body>
@@ -128,7 +129,7 @@ __SIMULATION_STYLE__
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 7.7.6 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 7.7.7 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -159,10 +160,10 @@ __SIMULATION_STYLE__
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.7.6 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 7.7.7 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 7.7.6 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 7.7.7 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section active" id="overview">
 <div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
 <div id="metrics" class="grid4"></div>
@@ -179,14 +180,17 @@ __SIMULATION_STYLE__
 <section class="section" id="intelligence">
 <div class="sim-hero"><div><div class="kicker">Inteligência estatística</div><h2>Análise das 60 dezenas</h2><p>Frequência, atraso, coocorrências e validação cronológica.</p></div><div class="sim-hero-chip"><span>10%</span><small>chance teórica<br>por dezena</small></div></div>
 <div id="intelMetrics" class="grid4"></div>
+<div class="card intel-overview" id="intelInterpretation"><div class="card-head"><div><h2>Como interpretar esta amostra</h2><p class="hint">Comparação das 60 dezenas com a referência de um sorteio justo.</p></div></div><div id="intelReading"></div></div>
+<div class="card" id="intelMapCard"><div class="card-head"><div><h2>Mapa interativo das 60 dezenas</h2><p class="hint">Selecione uma dezena para consultar seu histórico e suas medidas de incerteza.</p></div><div class="field intel-map-control"><label for="intelMapMode">Colorir por</label><select id="intelMapMode"><option value="frequency">Frequência observada</option><option value="delay">Intervalo sem ocorrência</option><option value="estimate">Estimativa exploratória</option></select></div></div><div class="intel-map-layout"><div><div id="intelMap" class="intel-map" role="group" aria-label="Selecione uma das 60 dezenas"></div><div id="intelMapLegend" class="intel-map-legend"></div></div><div id="intelDetail" class="intel-detail" aria-live="polite"></div></div></div>
+<div class="grid2 intel-chart-grid"><div class="card"><h2>Maiores frequências observadas</h2><p class="hint">Até 8 dezenas, comparadas à referência de 10%. Empates ordenados por número.</p><div id="intelFrequencyChart"></div></div><div class="card"><h2>Maiores intervalos sem ocorrência</h2><p class="hint">Até 8 dezenas, em registros do período. Empates ordenados por número.</p><div id="intelDelayChart"></div></div></div>
 <div class="card">
 <div class="card-head"><div><h2>Frequência observada e probabilidade teórica</h2><p class="hint" id="intelPeriod"></p></div><button class="btn secondary" id="intelExport">Exportar CSV</button></div>
 <div class="controls"><div class="field"><label for="intelSort">Ordenar dezenas</label><select id="intelSort"><option value="number">Número</option><option value="freq">Maior frequência</option><option value="delay">Maior atraso</option><option value="rare">Menor frequência</option></select></div><div class="field"><label for="estimateModel">Estimativa exploratória</label><select id="estimateModel"><option value="frequency">Frequência suavizada</option><option value="recent">Últimos 20 concursos</option><option value="contest">Último dígito do concurso</option><option value="uniform">Teórica uniforme</option></select></div><div class="field"><label for="nextContest">Número do próximo concurso (opcional)</label><input id="nextContest" type="number" min="1" max="100000" placeholder="Ex.: 3100"></div></div>
 <p id="estimateInfo" class="hint"></p>
-<div class="notice"><strong>Distinção essencial:</strong> a coluna teórica permanece em 10% para cada dezena em um sorteio justo. As estimativas são modelos históricos exploratórios, não probabilidades comprovadas do próximo resultado. Os intervalos de 95% descrevem a incerteza da frequência histórica; o p ajustado aplica Bonferroni aos 60 testes binomiais.</div>
+<div class="notice"><strong>Distinção essencial:</strong> a coluna teórica permanece em 10% para cada dezena em um sorteio justo. As estimativas são modelos históricos exploratórios, não probabilidades comprovadas do próximo resultado. Os intervalos de 95% são individuais (não ajustados para 60 comparações); o p ajustado aplica Bonferroni aos 60 testes binomiais.</div>
 <div class="tablewrap" style="max-height:510px"><table><thead><tr><th>Dezena</th><th>Ocorrências</th><th>Frequência</th><th>IC 95%</th><th>Teórica</th><th>Estimativa</th><th>Último concurso</th><th>Atraso no período</th><th>p ajustado</th></tr></thead><tbody id="intelRows"></tbody></table></div>
 </div>
-<div class="grid2" style="margin-top:18px"><div class="card"><h2>Pares recorrentes</h2><p class="hint">Dezenas que apareceram juntas. Os 12 mais frequentes; análise descritiva, sem afirmar vantagem futura.</p><div id="pairAnalysis"></div></div><div class="card"><h2>Trincas recorrentes</h2><p class="hint">Três dezenas sorteadas juntas. Esperado sob sorteio uniforme para um trio previamente especificado.</p><div id="tripleAnalysis"></div></div></div>
+<div class="grid2" style="margin-top:18px"><div class="card"><h2>Pares recorrentes</h2><p class="hint">Dezenas que apareceram juntas. Os 12 mais frequentes; esperado por par previamente especificado. Recorrência não demonstra vantagem futura.</p><div id="pairAnalysis"></div></div><div class="card"><h2>Trincas recorrentes</h2><p class="hint">Três dezenas sorteadas juntas. Esperado sob sorteio uniforme para um trio previamente especificado. Os mais recorrentes foram escolhidos após observar a amostra; isso não é um teste de significância.</p><div id="tripleAnalysis"></div></div></div>
 <div class="grid2"><div class="card"><h2>Repetições entre resultados</h2><p class="hint">Comparação das ocorrências observadas entre concursos vizinhos da base selecionada (edições vizinhas para a Virada) com a distribuição teórica.</p><div id="repeatAnalysis"></div></div><div class="card"><h2>Soma das dezenas</h2><p class="hint">Indicadores descritivos. Soma teórica média: 183.</p><div id="sumAnalysis"></div></div></div>
 <div class="card"><h2>Hipóteses sobre o número do concurso</h2><p class="hint">Agrupa concursos por uma característica do identificador e compara a soma média sorteada. Um teste de permutação verifica se o contraste é compatível com o acaso sob permutabilidade.</p><div class="controls"><div class="field"><label for="contestFeature">Característica</label><select id="contestFeature"><option value="last">Último algarismo</option><option value="parity">Par ou ímpar</option><option value="digits">Soma dos algarismos</option><option value="gap">Intervalo entre números de concurso</option></select></div><div class="field"><label for="hypReps">Permutações</label><select id="hypReps"><option value="500">500</option><option value="1000" selected>1.000</option><option value="2000">2.000</option></select></div><button class="btn" id="runHyp">Testar hipótese</button></div><div id="hypResults" style="margin-top:14px"><div class="empty">Execute o teste para ver os grupos e o valor-p.</div></div><p class="hint">O identificador não é uma causa física do sorteio. O teste usa soma das dezenas, não prova uma regra preditiva; p ajustado multiplica por quatro para as quatro hipóteses oferecidas.</p></div>
 <div class="card" style="margin-top:18px"><h2>Validação de estimativas em concursos posteriores</h2><p class="hint">Compara quatro modelos de probabilidade marginal, treinados somente com concursos anteriores a cada alvo. Usa até os últimos 300 concursos como teste, após pelo menos cinco concursos de treino.</p><button class="btn" id="runForecast">Validar modelos</button><div id="forecastResults" style="margin-top:14px"><div class="empty">Aguardando validação cronológica.</div></div><p class="hint">Brier e log loss: menor é melhor nesta amostra. Uma melhora isolada não comprova capacidade de previsão futura. As estimativas não são usadas como promessa de acerto.</p></div>

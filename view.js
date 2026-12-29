@@ -339,19 +339,57 @@ function exportSimulation(){
   const lines=d.strategies.flatMap(s=>s.ticketHits.map((v,k)=>[modes[s.mode],d.seed,...d.period,d.draws,d.count,d.size,d.observedOnly?'sim':'nao',d.universe.eligible.length,k,v,s.bestHits[k],(d.theoretical[k]*d.count*d.draws).toFixed(5).replace('.',','),String(d.theoretical[k]).replace('.',','),String(s.atLeast4/d.draws).replace('.',','),...s.interval4.map(x=>String(x).replace('.',',')),s.info.coverage,d.count>1?String(s.info.meanOverlap).replace('.',','):'',s.covered,String(s.exactSena).replace('.',','),...(()=>{const c=d.comparisons4.find(c=>c.mode===s.mode);return c?[c.onlyMethod,c.onlyRandom,...[c.difference,c.p,c.adjusted].map(x=>String(x).replace('.',','))]:['','','','','']})()].join(';')));
   download('simulacao_monte_carlo.csv',head+'\n'+lines.join('\n')+'\n');
 }
-let profileData=[],profileRows=[];
+let profileData=[],profileRows=[],intelSelected=1,intelEstimates=[];
+const intelP=n=>n<.0001?'&lt; 0,0001':n.toFixed(4).replace('.',',');
+const intelDelay=x=>x.lastContest===null?'≥ '+x.delay:String(x.delay);
+function renderIntelReading(){
+ const d=Lab4.describeProfile(profileData,profileRows.length);
+ const tiles=[['Acima da referência',d.above,'Mais de 10% observado'],['Na referência',d.equal,'Exatamente 10% observado'],['Abaixo da referência',d.below,'Menos de 10% observado']];
+ const signal=d.significant.length>0;
+ const heading=signal?d.significant.length+' dezena(s) com desvio estatisticamente significativo':'Nenhum desvio estatisticamente significativo';
+ const explanation=signal?'Dezenas '+d.significant.map(fmt).join(', ')+': p ajustado inferior a 0,05. Investigue a qualidade da base e replique em dados independentes; isso não demonstra vantagem em sorteios futuros.':'Nenhuma das 60 dezenas apresentou p ajustado inferior a 0,05. Os desvios observados são compatíveis com flutuações aleatórias; isso não prova que o sorteio seja justo.';
+ $('intelReading').innerHTML='<div class="intel-reading-grid">'+tiles.map(t=>'<div class="intel-reading-tile"><small>'+t[0]+'</small><strong>'+t[1]+'</strong><span>'+t[2]+'</span></div>').join('')+'</div><div class="intel-reading-copy'+(signal?' intel-signal':'')+'"><strong>'+heading+'</strong><p>'+explanation+'</p><p>Em '+intFmt(d.n)+' registros, esperaríamos em média '+pct(d.expectedCount)+' ocorrências por dezena. '+d.never+' nunca apareceram no período; sob o modelo uniforme, o esperado é '+pct(d.expectedNever)+'. '+(d.n<100?'A amostra é pequena: percentuais e estimativas podem variar bastante entre períodos.':'Mesmo em amostras maiores, diferenças históricas não alteram a chance teórica de 10%.')+'</p></div>';
+}
+const intelRateTone=v=>v<.05?0:v<.1-1e-12?1:Math.abs(v-.1)<1e-12?2:v<=.15?3:4;
+function renderIntelMap(){
+ if(!profileRows.length||!intelEstimates.length)return;
+ const mode=$('intelMapMode').value||'frequency',n=profileRows.length;
+ const legend=mode==='delay'?['0 registros','Até ⅓ do período','Até ⅔ do período','Mais de ⅔ do período','Não apareceu']:['Menos de 5%','5% a menos de 10%','10%','Acima de 10% até 15%','Acima de 15%'];
+ $('intelMap').innerHTML=profileData.map(x=>{
+  const v=mode==='estimate'?intelEstimates[x.number-1]:x.frequency;
+  const tone=mode==='delay'?(x.lastContest===null?4:x.delay===0?0:x.delay<=n/3?1:x.delay<=2*n/3?2:3):intelRateTone(v);
+  const value=mode==='delay'?intelDelay(x):percent(v,1);
+  const label='Dezena '+fmt(x.number)+' · '+value+(mode==='delay'?' registros':'')+' · '+x.count+' ocorrências';
+  return '<button type="button" class="intel-map-cell intel-tone-'+tone+'" data-intel-number="'+x.number+'" aria-label="'+label+'" aria-pressed="'+(x.number===intelSelected)+'"><strong>'+fmt(x.number)+'</strong><small>'+value+'</small></button>';
+ }).join('');
+ $('intelMapLegend').innerHTML=legend.map((x,i)=>'<span><i class="intel-tone-'+i+'"></i>'+x+'</span>').join('')+(mode==='estimate'?'<span>Modelo: '+estimateNames[$('estimateModel').value||'frequency']+'</span>':'');
+ renderIntelDetail();
+}
+function renderIntelDetail(){
+ const x=profileData.find(x=>x.number===intelSelected);if(!x)return;
+ const n=profileRows.length,model=$('estimateModel').value||'frequency';
+ const details=[['Ocorrências',x.count+' de '+n],['Esperadas em média',pct(x.expected)],['Frequência observada',percent(x.frequency,2)],['Probabilidade teórica','10%'],['Estimativa exploratória',percent(intelEstimates[x.number-1],2)],['Intervalo sem ocorrer',intelDelay(x)],['IC de 95%',percent(x.ci[0],1)+' – '+percent(x.ci[1],1)],['p ajustado',intelP(x.adjusted)]];
+ $('intelDetail').innerHTML='<div class="intel-detail-head"><span class="ball">'+fmt(x.number)+'</span><div><h3>Dezena '+fmt(x.number)+'</h3><p>Último concurso no período: '+(x.lastContest??'não apareceu')+'</p></div></div><div class="intel-detail-data">'+details.map(([label,v])=>'<div><small>'+label+'</small><strong>'+v+'</strong></div>').join('')+'</div><p class="hint"><strong>'+ (x.adjusted<.05?'Desvio significativo (p ajustado &lt; 0,05).':'Sem desvio significativo após ajuste dos 60 testes.')+'</strong> '+(x.lastContest===null?'O intervalo é de pelo menos '+n+' registros; não sabemos a ocorrência anterior pelo período selecionado. ':'')+'Modelo: '+estimateNames[model]+'. A chance teórica continua sendo 10%.</p>';
+}
+function renderIntelCharts(){
+ const f=[...profileData].sort((a,b)=>b.count-a.count||a.number-b.number).slice(0,8),d=[...profileData].sort((a,b)=>b.delay-a.delay||a.number-b.number).slice(0,8),fmax=Math.max(.1,...f.map(x=>x.frequency)),dmax=Math.max(1,...d.map(x=>x.delay));
+ const line=(x,value,max,label,benchmark)=>'<div class="intel-chart-row"><strong>'+fmt(x.number)+'</strong><div class="intel-chart-track" aria-hidden="true"><div class="intel-chart-fill" style="width:'+100*value/max+'%"></div>'+(benchmark?'<i class="intel-benchmark" style="left:calc('+100*.1/max+'% - 1px)"></i>':'')+'</div><span>'+label+'</span></div>';
+ $('intelFrequencyChart').innerHTML=f.map(x=>line(x,x.frequency,fmax,percent(x.frequency,1),true)).join('')+'<div class="intel-chart-note"><i></i> Referência teórica de 10%</div>';
+ $('intelDelayChart').innerHTML='<div class="intel-chart-delay">'+d.map(x=>line(x,x.delay,dmax,intelDelay(x),false)).join('')+'</div><p class="hint">≥ indica ausência durante todo o período, sem determinar o intervalo real anterior.</p>';
+}
 const estimateNames={uniform:'Uniforme teórico',frequency:'Frequência suavizada',recent:'Frequência recente (20)',contest:'Final do concurso'};
 function renderIntelTable(){
  const r=profileRows;if(!r.length)return;
- const raw=$('nextContest').value.trim(),next=raw?Number(raw):null,model=$('estimateModel').value;
+ const raw=$('nextContest').value.trim(),next=raw?Number(raw):null,model=$('estimateModel').value||'frequency';
  const valid=next===null||(Number.isInteger(next)&&next>r.at(-1).contest&&next<=100000);
- const est=Lab4.estimates(r,valid?next:null,20),p=est[model]||est.frequency;
- $('estimateInfo').textContent=!valid?'Informe um número inteiro de concurso posterior ao último registro do período. A condição pelo final não foi usada.':model==='contest'?(next===null?'Informe o número do próximo concurso para a análise condicional. Sem ele, a estimativa é uniforme.':est.groupCount+' concursos de treino com o mesmo algarismo final. Referência suavizada por 20 concursos uniformes.'):model==='uniform'?'A probabilidade matemática de cada dezena é 10% em um sorteio justo.':'Estimativa suavizada com prior equivalente a 20 concursos uniformes. Não representa uma previsão comprovada.';
+ const est=Lab4.estimates(r,valid?next:null,20),p=est[model]||est.frequency;intelEstimates=p;
+ $('estimateInfo').textContent=!valid?'Informe um número inteiro de concurso posterior ao último registro do período. A condição pelo final não foi usada.':model==='contest'?(next===null?'Informe o número do próximo concurso para a análise condicional. Sem ele, a estimativa é uniforme.':est.groupCount+' concursos de treino com o mesmo algarismo final. Referência suavizada por 20 concursos uniformes.'):model==='uniform'?'A probabilidade matemática de cada dezena é 10% em um sorteio justo.':model==='recent'?'Usa os '+Math.min(20,r.length)+' últimos registros selecionados, suavizados por 20 concursos uniformes. Não representa previsão comprovada.':'Usa os '+r.length+' registros selecionados, suavizados por 20 concursos uniformes. Reduz oscilações em amostras pequenas, sem comprovar capacidade preditiva.';
  const copy=[...profileData],order=$('intelSort').value;
  if(order==='freq')copy.sort((a,b)=>b.count-a.count||a.number-b.number);
  else if(order==='rare')copy.sort((a,b)=>a.count-b.count||a.number-b.number);
  else if(order==='delay')copy.sort((a,b)=>b.delay-a.delay||a.number-b.number);
- $('intelRows').innerHTML=copy.map(x=>'<tr><td><strong>'+fmt(x.number)+'</strong></td><td>'+x.count+'</td><td><div class="intel-freq"><div class="track"><div class="fill" style="width:'+Math.min(100,x.frequency*200)+'%"></div></div>'+percent(x.frequency,2)+'</div></td><td>'+percent(x.ci[0],1)+' – '+percent(x.ci[1],1)+'</td><td>10%</td><td>'+percent(p[x.number-1],2)+'</td><td>'+(x.lastContest??'—')+'</td><td>'+(x.lastContest===null?'≥ '+x.delay:x.delay)+'</td><td class="intel-p">'+(x.adjusted<.05?'<span class="tag amber">'+pct(x.adjusted)+'</span>':x.adjusted.toFixed(3).replace('.',','))+'</td></tr>').join('');
+ $('intelRows').innerHTML=copy.map(x=>'<tr><td><strong>'+fmt(x.number)+'</strong></td><td>'+x.count+'</td><td><div class="intel-freq"><div class="track"><div class="fill" style="width:'+Math.min(100,x.frequency*200)+'%"></div></div>'+percent(x.frequency,2)+'</div></td><td>'+percent(x.ci[0],1)+' – '+percent(x.ci[1],1)+'</td><td>10%</td><td>'+percent(p[x.number-1],2)+'</td><td>'+(x.lastContest??'—')+'</td><td>'+(x.lastContest===null?'≥ '+x.delay:x.delay)+'</td><td class="intel-p">'+(x.adjusted<.05?'<span class="tag amber">'+intelP(x.adjusted)+'</span>':intelP(x.adjusted))+'</td></tr>').join('');
+ renderIntelMap();
 }
 function coTable(list){
  return '<div class="tablewrap"><table><thead><tr><th>Dezenas</th><th>Ocorrências</th><th>Esperado</th></tr></thead><tbody>'+list.map(x=>'<tr><td><strong>'+x.nums.map(fmt).join(' · ')+'</strong></td><td>'+x.count+'</td><td>'+pct(x.expected)+'</td></tr>').join('')+'</tbody></table></div>';
@@ -359,9 +397,9 @@ function coTable(list){
 function renderIntel(){
  const r=chosen();profileRows=r;profileData=Lab4.profile(r);
  const never=profileData.filter(x=>!x.count).length,maxDelay=Math.max(...profileData.map(x=>x.delay));
- $('intelMetrics').innerHTML=metric('Probabilidade teórica','10%','Cada dezena · sorteio justo')+metric('Concursos analisados',intFmt(r.length),periodLabel(r))+metric('Sem ocorrência',never,'Esperado: '+pct(60*.9**r.length))+metric('Maior atraso',maxDelay,'Registros consecutivos da amostra');
+ $('intelMetrics').innerHTML=metric('Probabilidade teórica','10%','Cada dezena · sorteio justo')+metric('Concursos analisados',intFmt(r.length),periodLabel(r))+metric('Sem ocorrência',never,'Esperado: '+pct(60*.9**r.length))+metric('Maior atraso',(never?'≥ ':'')+maxDelay,'Registros consecutivos da amostra');
  $('intelPeriod').textContent=baseLabel()+' · '+periodLabel(r)+' · '+r.length+' registros. Atraso é o total de registros selecionados desde a última ocorrência, não necessariamente concursos corridos.';
- renderIntelTable();
+ renderIntelReading();renderIntelCharts();renderIntelTable();
  $('pairAnalysis').innerHTML=coTable(Lab4.cooccurrence(r,2));$('tripleAnalysis').innerHTML=coTable(Lab4.cooccurrence(r,3));
  const rep=Lab4.repetitions(r),actual=rep.comparisons;
  $('repeatAnalysis').innerHTML=actual?'<div class="stacked-legend"><span>Observado</span><span>Teórico</span></div>'+rep.counts.map((c,i)=>'<div class="intel-compare"><strong>'+i+'/6</strong><div><div class="track"><div class="fill" style="width:'+100*c/actual+'%"></div></div><div class="track theory"><div class="fill" style="width:'+100*rep.expected[i]+'%"></div></div></div><span>'+percent(c/actual,1)+' · '+percent(rep.expected[i],1)+'</span></div>').join('')+'<p class="hint">Média observada: '+pct(rep.mean)+' · média teórica: 0,60 · '+actual+' pares de registros.</p>':'<div class="empty">São necessários dois registros.</div>';
@@ -376,8 +414,11 @@ function runHypothesis(){
  }catch(e){msg($('hypResults'),e.message)}
 }
 function runForecast(){
- try{const v=Lab4.validateForecast(chosen()),uniform=v.models[0].brier;
- $('forecastResults').innerHTML='<div class="notice">'+v.n+' concursos testados cronologicamente ('+v.first+'–'+v.last+'). O modelo teórico uniforme é a referência. Os modelos históricos são avaliados sem acesso ao resultado alvo.</div><div class="tablewrap"><table><thead><tr><th>Modelo</th><th>Brier</th><th>Diferença vs. uniforme</th><th>Log loss</th></tr></thead><tbody>'+v.models.map(m=>'<tr><td>'+estimateNames[m.mode]+'</td><td>'+m.brier.toFixed(6).replace('.',',')+'</td><td>'+((m.brier-uniform)>0?'+':'')+(m.brier-uniform).toFixed(6).replace('.',',')+'</td><td>'+m.logloss.toFixed(6).replace('.',',')+'</td></tr>').join('')+'</tbody></table></div>';
+ try{const v=Lab4.validateForecast(chosen()),uniform=v.models[0].brier,comp=Lab4.compareForecast(v),both=comp.filter(x=>x.brier===-1&&x.logloss===-1),same=comp.filter(x=>x.brier===0&&x.logloss===0);
+ const conclusion=both.length?'Menor erro nas duas métricas neste teste: '+both.map(x=>estimateNames[x.mode]).join(', ')+'.':comp.every(x=>x.brier===1&&x.logloss===1)?'A referência uniforme apresentou menor erro nas duas métricas que todos os modelos históricos.':same.length===comp.length?'Todos os modelos ficaram empatados com a referência uniforme.':'Nenhum modelo histórico superou a referência uniforme nas duas métricas; há empates ou resultados mistos.';
+ const reading='<div class="intel-reading-copy intel-forecast-summary"><strong>'+conclusion+'</strong><p>Menor Brier e menor log loss indicam melhor desempenho neste conjunto de teste. Isso é uma comparação descritiva de '+v.n+' concursos, não um teste de significância nem garantia de previsão futura.</p></div>';
+ const status=m=>{if(m.mode==='uniform')return 'Referência';const c=comp.find(x=>x.mode===m.mode);return c.brier===-1&&c.logloss===-1?'Menor erro em ambas':c.brier===1&&c.logloss===1?'Maior erro em ambas':c.brier===0&&c.logloss===0?'Empate':'Misto / empate parcial';};
+ $('forecastResults').innerHTML='<div class="notice">'+v.n+' concursos testados cronologicamente ('+v.first+'–'+v.last+'). O modelo teórico uniforme é a referência. Os modelos históricos são avaliados sem acesso ao resultado alvo.</div>'+reading+'<div class="tablewrap"><table><thead><tr><th>Modelo</th><th>Brier</th><th>Diferença vs. uniforme</th><th>Log loss</th><th>Leitura</th></tr></thead><tbody>'+v.models.map(m=>'<tr><td>'+estimateNames[m.mode]+'</td><td>'+m.brier.toFixed(6).replace('.',',')+'</td><td>'+((m.brier-uniform)>0?'+':'')+(m.brier-uniform).toFixed(6).replace('.',',')+'</td><td>'+m.logloss.toFixed(6).replace('.',',')+'</td><td>'+status(m)+'</td></tr>').join('')+'</tbody></table></div>';
  }catch(e){msg($('forecastResults'),e.message)}
 }
 function exportIntel(){
@@ -387,6 +428,8 @@ function exportIntel(){
  download('indicadores_estatisticos.csv',[head,...lines,''].join(String.fromCharCode(10)));
 }
 $('intelSort').onchange=renderIntelTable;$('estimateModel').onchange=renderIntelTable;$('nextContest').onchange=renderIntelTable;
+$('intelMapMode').onchange=renderIntelMap;
+$('intelMap').onclick=e=>{const target=e.target.closest('[data-intel-number]');if(!target)return;intelSelected=Number(target.dataset.intelNumber);for(const el of document.querySelectorAll('#intelMap [data-intel-number]'))el.setAttribute('aria-pressed',String(Number(el.dataset.intelNumber)===intelSelected));renderIntelDetail();};
 $('intelExport').onclick=exportIntel;$('runHyp').onclick=runHypothesis;$('runForecast').onclick=runForecast;
 $('allImport').onchange=async()=>{
  const file=$('allImport').files[0];if(!file)return;
