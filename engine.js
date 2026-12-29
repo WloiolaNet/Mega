@@ -333,7 +333,7 @@
       return {mode,games,covered,masks:games.map(mask),ticketHits:Array(7).fill(0),bestHits:Array(7).fill(0),info};
     });
     const drawRng=rng32((seed^0xA5A5A5A5)>>>0);
-    let done=0;
+    let done=0;const checkpoints=[];const checkpointStep=Math.ceil(draws/10);
     const pairs=SIM_MODES.slice(1).map(mode=>({mode,onlyMethod:0,onlyRandom:0}));
     // Todas as estratégias recebem exatamente o mesmo sorteio em cada rodada.
     function step(batch=500){
@@ -354,12 +354,13 @@
           else if(success!==randomSuccess)pairs[i-1][success?'onlyMethod':'onlyRandom']++;
         }
         done++;
+        if(done%checkpointStep===0||done===draws)checkpoints.push({draws:done,rates:Object.fromEntries(strategies.map(s=>[s.mode,s.bestHits.slice(4).reduce((a,b)=>a+b,0)/done]))});
       }
       return {done,total:draws,complete:done===draws};
     }
     function result(){
       const probs=exactDistribution(size);
-      return {draws:done,targetDraws:draws,count,size,seed,observedOnly,universe:simUniverse,period:[rows[0].year,rows.at(-1).year],contestPeriod:[rows[0].contest,rows.at(-1).contest],
+      return {draws:done,targetDraws:draws,count,size,seed,observedOnly,checkpoints:checkpoints.map(c=>({draws:c.draws,rates:{...c.rates}})),universe:simUniverse,period:[rows[0].year,rows.at(-1).year],contestPeriod:[rows[0].contest,rows.at(-1).contest],
         theoretical:probs,comparisons4:pairedComparisons(pairs,done),
         strategies:strategies.map(s=>{
           const atLeast4=s.bestHits.slice(4).reduce((a,b)=>a+b,0);

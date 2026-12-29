@@ -12,7 +12,7 @@
     mygames: {icon:'bookmark',shortcuts:[{label:'Salvar carteira',icon:'save',target:'#saveCard',exact:true},{label:'Carteiras salvas',icon:'folder-open',target:'#savedList'}]},
     budget: {icon:'wallet',shortcuts:[{label:'Comparar limites',icon:'wallet',target:'#budgetRun'},{label:'Medir cobertura',icon:'layers',target:'#coverMeasure'},{label:'Fechamento',icon:'check-circle',target:'#closureRun'}]},
     expert: {icon:'layers',shortcuts:[{label:'Auditoria exata',icon:'clipboard-check',target:'#exactRun'},{label:'Otimização genética',icon:'layers',target:'#evoRun'}]},
-    models: {icon:'flask-conical',shortcuts:[{label:'Experimento',icon:'flask-conical',target:'#mlRun'},{label:'Estimativas',icon:'chart-bar',target:'#mlNumbers'}]},
+    models: {icon:'flask-conical',shortcuts:[{label:'Comparar modelos',icon:'chart-line',target:'#statCompare',exact:true},{label:'Auditar carteira',icon:'layers',target:'#statAudit',exact:true},{label:'Modelo avançado',icon:'flask-conical',target:'#mlAdvancedCard',exact:true},{label:'Estimativas',icon:'chart-bar',target:'#mlNumbers'}]},
     access: {icon:'shield-check'},
     officialresults: {icon:'clipboard-check'},
     groups: {icon:'folder-clock',shortcuts:[{label:'Cotas locais',icon:'users-round',target:'#groupSummary'},{label:'Compartilhados',icon:'users-round',target:'#groupsUser'}]},

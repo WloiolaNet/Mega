@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 8.4.0 MultiGroup</title>
+<title>MegaSena Lab 8.5.0 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -173,6 +173,47 @@ textarea,input[type=email],input[type=url],input[type=password]{font:inherit;max
 .sec-rls{margin-top:12px;padding:12px;background:#f4f8f6;border:1px solid #dce9e2;border-radius:10px}.sec-rls summary{font-weight:700;color:#23594a;cursor:pointer}.sec-rls .sec-line{padding-left:5px;padding-right:5px}#secServices>#secGithubStatus .sec-line{border-top:1px solid #e2ebe5}
 @media(min-width:851px){.sec-inventory{grid-template-columns:repeat(4,minmax(0,1fr))}}
 body:has(#security.active) .data-controls{display:none!important}
+
+/* Visual system for the statistical laboratory; reuse the existing tokens. */
+.stat-lab-card{margin-bottom:18px;min-width:0}
+.stat-context{border:1px solid #d4e5dd;background:#f2f8f5;color:#195a48;padding:12px 16px;border-radius:12px;margin:12px 0 18px;line-height:1.5}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.stat-kpi{border:1px solid #dce7e0;border-radius:14px;background:#f4f8f6;padding:16px;min-width:0}
+.stat-kpi span,.stat-kpi small{display:block;color:#547168;font-size:.83rem;line-height:1.4}
+.stat-kpi strong{display:block;color:#125a48;font-size:clamp(1.2rem,2vw,1.65rem);margin:7px 0;overflow-wrap:anywhere}
+.stat-subhead{display:flex;justify-content:space-between;align-items:end;gap:16px;border-top:1px solid #e0e7e3;padding-top:20px;margin-top:20px}
+.stat-subhead .field{flex:0 1 230px;min-width:150px}
+.stat-bars{display:grid;gap:12px;padding:16px 0}
+.stat-bar-row{display:grid;grid-template-columns:minmax(145px,1fr) minmax(100px,2fr) minmax(74px,auto);gap:14px;align-items:center;font-size:.85rem}
+.stat-track{height:13px;border-radius:7px;background:#edf2ef;position:relative;overflow:hidden}
+.stat-fill{display:block;height:100%;border-radius:7px;background:#197b64;min-width:0}
+.stat-fill.reference{background:#788b83}.stat-fill.observed{background:#6389a0}
+.stat-cal-row{display:grid;grid-template-columns:100px minmax(0,1fr) 94px;align-items:center;gap:12px;min-height:54px;border-bottom:1px solid #edf1ee}
+.stat-cal-row .stat-track{height:9px;margin:4px 0}.stat-cal-row small{display:block;line-height:1.4}
+.stat-legend{display:flex;gap:15px;flex-wrap:wrap;font-size:.78rem;color:#4e665d;margin:12px 0}
+.stat-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:#197b64}.stat-legend i.observed{background:#6389a0}
+.stat-details{border:1px solid #dbe5de;border-radius:12px;margin-top:16px;padding:13px}
+.stat-details summary{cursor:pointer;font-weight:650;color:#17604f}
+.stat-timeline{max-height:340px;margin-top:12px}
+.stat-dupe-bar{display:flex;height:16px;border-radius:9px;background:#ebf1ee;overflow:hidden;margin:12px 0}
+.stat-dupe-bar span:first-child{background:#16816a}.stat-dupe-bar span:last-child{background:#b98b43}
+.stat-use-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin:12px 0}
+.stat-use-cell{text-align:center;border:1px solid #d7e7de;border-radius:8px;padding:7px 2px;font-size:.8rem;color:#17483b}
+.stat-use-cell b,.stat-use-cell small{display:block}
+.stat-inline-note{background:#f2f8f5;border:1px solid #d9e8df;border-radius:12px;padding:13px 16px;line-height:1.5;margin:12px 0}
+.stat-audit-table{max-height:340px}
+.stat-monte-card{margin-top:18px}
+.stat-convergence{display:grid;gap:8px}
+.stat-convergence .stat-bar-row{grid-template-columns:100px minmax(0,1fr) 70px}
+@media(max-width:760px){
+ .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat-subhead{flex-direction:column;align-items:stretch;gap:8px}
+ .stat-subhead .field{flex:initial}
+ .stat-bar-row{grid-template-columns:minmax(0,1fr) 75px;gap:6px}.stat-bar-row .stat-track{grid-row:2;grid-column:1/-1}
+ .stat-cal-row{grid-template-columns:80px minmax(0,1fr) 70px;gap:6px;font-size:.75rem}
+ .stat-use-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .stat-convergence .stat-bar-row{grid-template-columns:minmax(0,1fr) 80px}
+}
 
 
 .auth-gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:28px 16px;background:radial-gradient(ellipse at 15% 5%,#1b6050 0%,#113b33 36%,#092c27 75%)}
@@ -1005,7 +1046,7 @@ body:has(#notifications.active) .data-controls{display:none!important}
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 8.4.0 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 8.5.0 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -1038,10 +1079,10 @@ body:has(#notifications.active) .data-controls{display:none!important}
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.4.0 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.5.0 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 8.4.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 8.5.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section" id="central">
  <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="layout-dashboard"></span><div><p class="ops-overline">Central de gerenciamento</p><h2 id="opsWelcome">Seu painel de operações</h2><p id="opsRole">Selecione um grupo autorizado.</p></div></div><button class="btn secondary ops-refresh" id="opsRefresh" data-icon="refresh-cw">Atualizar painel</button></div>
  <div class="card ops-selector">
@@ -1256,7 +1297,33 @@ body:has(#notifications.active) .data-controls{display:none!important}
 </section>
 <section class="section" id="models">
  <div class="expert-hero"><div><div class="kicker">Inteligência estatística</div><h2>Laboratório de modelos</h2><p>Compare modelos em concursos posteriores ao treinamento. Um resultado histórico favorável não comprova vantagem no futuro.</p></div><span class="expert-hero-code">IA</span></div>
- <div class="card"><h2>Experimento cronológico controlado</h2><p class="hint">Usa frequência suavizada bayesiana, janela recente, probabilidade condicional, regressão logística regularizada e referência uniforme. Mínimo de 150 concursos na base e período analisado. A regularização é selecionada somente na validação; o último bloco é reservado ao teste.</p><div class="controls"><div class="field"><label for="mlWindow">Máximo de registros</label><select id="mlWindow"><option value="500">500</option><option value="1000">1.000</option><option value="2000" selected>2.000</option><option value="5000">Até 5.000</option></select></div><button class="btn" id="mlRun">Treinar e validar</button><button class="btn secondary" id="mlCancel" disabled>Cancelar</button><button class="btn secondary" id="mlExport" disabled>Exportar resultados</button></div><div id="mlStatus" class="notice" role="status">Selecione Todos os concursos para um experimento com amostra suficiente.</div><div id="mlOutput"></div></div>
+ <div class="card stat-lab-card" id="statCompare">
+ <div class="card-head"><div><h2>Comparação cronológica de modelos</h2><p class="hint">Disponível na Mega da Virada e na base geral a partir de seis concursos. Cada alvo usa apenas registros anteriores.</p></div><div class="pro-actions"><button id="statCsv" class="btn secondary" disabled>Exportar CSV</button><button id="statReport" class="btn secondary" disabled>Relatório JSON</button></div></div>
+ <div id="statSample" class="stat-context"></div>
+ <div class="controls">
+  <div class="field"><label for="statWindow">Janela do modelo recente</label><select id="statWindow"><option value="5">5 registros</option><option value="10">10 registros</option><option value="20" selected>20 registros</option><option value="50">50 registros</option><option value="100">100 registros</option></select></div>
+  <div class="field"><label for="statTests">Máximo de concursos-alvo</label><select id="statTests"><option value="30">30</option><option value="100" selected>100</option><option value="300">300</option></select></div>
+  <button id="statRun" class="btn">Comparar modelos</button>
+ </div>
+ <div id="statOutcome" aria-live="polite"><div class="empty">Execute a comparação para ver a interpretação e os gráficos.</div></div>
+ <div id="statResults" hidden>
+  <div class="stat-subhead"><div><h3>Desempenho fora da amostra</h3><p class="hint">Erros médios das 60 probabilidades marginais em cada concurso-alvo; menor é melhor.</p></div><div class="field"><label for="statMetric">Indicador</label><select id="statMetric"><option value="brier">Brier</option><option value="logloss">Log loss</option></select></div></div>
+  <div id="statChart" class="stat-bars"></div>
+  <div id="statScoreTable"></div>
+  <div class="stat-subhead"><div><h3>Calibração das estimativas</h3><p class="hint">Compare a probabilidade média prevista com a frequência realmente observada em cada faixa. Intervalos de 5 pontos percentuais; apenas faixas ocupadas.</p></div><div class="field"><label for="statModel">Modelo</label><select id="statModel"><option value="uniform">Uniforme</option><option value="frequency" selected>Frequência suavizada</option><option value="recent">Frequência recente</option><option value="contest">Final do concurso</option></select></div></div>
+  <div id="statCalibration"></div>
+  <details class="stat-details"><summary>Ver erro por concurso e estabilidade em duas metades</summary><div id="statStability"></div><div class="tablewrap stat-timeline"><table><thead><tr><th>Alvo</th><th>Treino até</th><th>Uniforme</th><th>Suavizada</th><th>Recente</th><th>Final</th></tr></thead><tbody id="statTargets"></tbody></table></div></details>
+  <p class="hint">Brier = média do erro quadrático; log loss penaliza probabilidades incorretas mais confiantes. As observações de dezenas de um mesmo concurso e as janelas de treino são dependentes; a comparação é descritiva, não um teste de significância.</p>
+ </div>
+</div>
+<div class="card stat-lab-card" id="statAudit">
+ <div class="card-head"><div><h2>Auditoria de cobertura e duplicidade</h2><p class="hint">Analise uma carteira local, sem alterar ou publicar os jogos. A cobertura conta combinações de seis distintas, inclusive quando jogos ampliados se sobrepõem.</p></div><button id="statAuditExport" class="btn secondary" disabled>Exportar auditoria</button></div>
+ <div class="field"><label for="statGames">Jogos (uma linha por jogo, 6 a 20 dezenas separadas por espaço)</label><textarea id="statGames" rows="5" placeholder="01 12 23 34 45 56"></textarea></div>
+ <div class="controls"><button class="btn secondary" id="statTakeCurrent">Usar carteira atual</button><button class="btn" id="statAuditRun">Auditar jogos</button></div>
+ <div id="statAuditOutput" aria-live="polite"><div class="empty">Informe ou importe uma carteira para medir as duplicidades.</div></div>
+</div>
+
+ <div class="card" id="mlAdvancedCard"><h2>Experimento cronológico controlado</h2><p class="hint">Usa frequência suavizada bayesiana, janela recente, probabilidade condicional, regressão logística regularizada e referência uniforme. Mínimo de 150 concursos na base e período analisado. A regularização é selecionada somente na validação; o último bloco é reservado ao teste.</p><div class="controls"><div class="field"><label for="mlWindow">Máximo de registros</label><select id="mlWindow"><option value="500">500</option><option value="1000">1.000</option><option value="2000" selected>2.000</option><option value="5000">Até 5.000</option></select></div><button class="btn" id="mlRun">Treinar e validar</button><button class="btn secondary" id="mlCancel" disabled>Cancelar</button><button class="btn secondary" id="mlExport" disabled>Exportar resultados</button></div><div id="mlStatus" class="notice" role="status">Selecione Todos os concursos para um experimento com amostra suficiente.</div><div id="mlOutput"></div></div>
  <div class="card" style="margin-top:18px"><h2>Estimativas exploratórias por dezena</h2><p class="hint">Marginais do modelo logístico com soma calibrada em seis. Em sorteio justo cada dezena tem 10% de probabilidade teórica. As estimativas do modelo não são probabilidades comprovadas do próximo concurso.</p><div id="mlNumbers" class="empty">Execute o experimento para visualizar.</div></div>
 </section>
 <section class="section" id="multigroup">
@@ -5044,7 +5111,7 @@ body:has(#notifications.active) .data-controls{display:none!important}
       return {mode,games,covered,masks:games.map(mask),ticketHits:Array(7).fill(0),bestHits:Array(7).fill(0),info};
     });
     const drawRng=rng32((seed^0xA5A5A5A5)>>>0);
-    let done=0;
+    let done=0;const checkpoints=[];const checkpointStep=Math.ceil(draws/10);
     const pairs=SIM_MODES.slice(1).map(mode=>({mode,onlyMethod:0,onlyRandom:0}));
     // Todas as estratégias recebem exatamente o mesmo sorteio em cada rodada.
     function step(batch=500){
@@ -5065,12 +5132,13 @@ body:has(#notifications.active) .data-controls{display:none!important}
           else if(success!==randomSuccess)pairs[i-1][success?'onlyMethod':'onlyRandom']++;
         }
         done++;
+        if(done%checkpointStep===0||done===draws)checkpoints.push({draws:done,rates:Object.fromEntries(strategies.map(s=>[s.mode,s.bestHits.slice(4).reduce((a,b)=>a+b,0)/done]))});
       }
       return {done,total:draws,complete:done===draws};
     }
     function result(){
       const probs=exactDistribution(size);
-      return {draws:done,targetDraws:draws,count,size,seed,observedOnly,universe:simUniverse,period:[rows[0].year,rows.at(-1).year],contestPeriod:[rows[0].contest,rows.at(-1).contest],
+      return {draws:done,targetDraws:draws,count,size,seed,observedOnly,checkpoints:checkpoints.map(c=>({draws:c.draws,rates:{...c.rates}})),universe:simUniverse,period:[rows[0].year,rows.at(-1).year],contestPeriod:[rows[0].contest,rows.at(-1).contest],
         theoretical:probs,comparisons4:pairedComparisons(pairs,done),
         strategies:strategies.map(s=>{
           const atLeast4=s.bestHits.slice(4).reduce((a,b)=>a+b,0);
@@ -8505,6 +8573,141 @@ $('secExport').onclick=()=>{
  const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='MegaSena-diagnostico-8.4.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 </script>
+<script>// 8.5: local, descriptive validation and coverage audit. No remote calls.
+(function(root,factory){
+ if(typeof module==='object'&&module.exports)module.exports=factory(require('./engine'),require('./analytics'));
+ else root.Lab85=factory(root.Lab,root.Lab4);
+})(typeof globalThis!=='undefined'?globalThis:this,function(Lab,Lab4){
+ 'use strict';
+ const MODES=['uniform','frequency','recent','contest'];
+ const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+ function chronology(rows,{window=20,maxTests=100,minTrain=5}={}){
+  if(!Array.isArray(rows)||!Number.isInteger(window)||window<5||window>100||!Number.isInteger(maxTests)||maxTests<1||maxTests>300||minTrain!==5)throw Error('Configuração de validação inválida.');
+  const ordered=rows.slice().sort((a,b)=>a.contest-b.contest);
+  if(ordered.length<=minTrain)throw Error('São necessários pelo menos seis concursos no período.');
+  if(ordered.some((r,i)=>!Number.isInteger(r.contest)||r.contest<1||!Lab.valid(r.nums)||(i&&r.contest<=ordered[i-1].contest)))throw Error('Histórico inválido ou com concursos duplicados.');
+  const first=Math.max(minTrain,ordered.length-maxTests),n=ordered.length-first;
+  const all=MODES.map(mode=>({mode,bins:Array.from({length:20},(_,i)=>({low:i/20,high:(i+1)/20,count:0,predicted:0,observed:0})),targets:[]}));
+  for(let i=first;i<ordered.length;i++){
+   const target=ordered[i],est=Lab4.estimates(ordered.slice(0,i),target.contest,window),w=new Set(target.nums);
+   for(const a of all){
+    let brier=0,logloss=0;
+    est[a.mode].forEach((p,j)=>{
+     const y=Number(w.has(j+1)),b=a.bins[Math.min(19,Math.floor(p*20))];
+     b.count++;b.predicted+=p;b.observed+=y;
+     brier+=(p-y)**2;logloss-=y*Math.log(p)+(1-y)*Math.log(1-p);
+    });
+    a.targets.push({contest:target.contest,trainThrough:ordered[i-1].contest,trainCount:i,brier:brier/60,logloss:logloss/60});
+   }
+  }
+  const models=all.map(a=>{
+   const brier=mean(a.targets.map(t=>t.brier)),logloss=mean(a.targets.map(t=>t.logloss));
+   const halves=n>=2?[a.targets.slice(0,Math.floor(n/2)),a.targets.slice(Math.floor(n/2))].map(ts=>({first:ts[0].contest,last:ts.at(-1).contest,n:ts.length,brier:mean(ts.map(t=>t.brier)),logloss:mean(ts.map(t=>t.logloss))})):[];
+   return {...a,brier,logloss,halves,bins:a.bins.filter(b=>b.count).map(b=>({...b,meanPrediction:b.predicted/b.count,frequency:b.observed/b.count}))};
+  });
+  const baseline=models[0];
+  models.forEach(m=>{m.brierSkill=1-m.brier/baseline.brier;m.logSkill=1-m.logloss/baseline.logloss;});
+  return {schema:1,window,maxTests,n,records:ordered.length,first:ordered[first].contest,last:ordered.at(-1).contest,initialTrain:ordered[first-1].contest,initialTrainCount:first,models};
+ }
+ function audit(games){
+  if(!Array.isArray(games)||games.length<1||games.length>200||!games.every(Lab.validGame))throw Error('Informe de 1 a 200 jogos de 6 a 20 dezenas distintas.');
+  const sorted=games.map(g=>g.slice().sort((a,b)=>a-b)),metrics=Lab.portfolioMetrics(sorted),usage=Array(61).fill(0),overlaps=Array(21).fill(0),multiplicity=new Map();
+  const entries=sorted.map((g,i)=>{
+   g.forEach(n=>usage[n]++);const key=Lab.key(g);const previous=multiplicity.get(key)||0;multiplicity.set(key,previous+1);
+   return {index:i+1,numbers:g,nominal:Lab.comb(g.length,6),duplicate:previous>0};
+  });
+  for(let i=0;i<sorted.length;i++)for(let j=0;j<i;j++)overlaps[Lab.hits(sorted[i],sorted[j])]++;
+  return {schema:1,games:entries,metrics,usage:usage.slice(1),pairCount:Lab.comb(sorted.length,2),overlaps,fullDuplicateGames:sorted.length-multiplicity.size};
+ }
+ function monteSummary(data){
+  if(!data||!Number.isInteger(data.draws)||data.draws<1)throw Error('Simulação incompleta.');
+  return data.strategies.map(s=>{const hits=s.bestHits[6],expected=data.draws*s.exactSena;
+   return {mode:s.mode,hits,expected,observed:hits/data.draws,exact:s.exactSena,interval:Lab.wilson(hits,data.draws),nominal:s.games.reduce((v,g)=>v+Lab.comb(g.length,6),0),distinct:s.covered};
+  });
+ }
+ return {MODES,chronology,audit,monteSummary};
+});
+</script>
+<script>/* 8.5: visual comparative laboratory. Local computation and local exports only. */
+(()=>{
+ 'use strict';
+ const el=id=>document.getElementById(id), names={uniform:'Uniforme (referência)',frequency:'Frequência suavizada',recent:'Frequência recente',contest:'Final do concurso',random:'Aleatório',frequent:'Frequentes',rare:'Menos frequentes',balanced:'Equilibrado',bayes:'Frequência bayesiana',conditional:'Condicional',logistic:'Regressão logística'};
+ const f=(v,d=6)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}),n=v=>Number(v).toLocaleString('pt-BR'),p=(v,d=2)=>f(v*100,d)+'%';
+ const kpi=(label,value,detail)=>'<div class="stat-kpi"><span>'+label+'</span><strong>'+value+'</strong><small>'+detail+'</small></div>';
+ const table=(heads,body,cls='')=>'<div class="tablewrap '+cls+'"><table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ const fill=(v,cls='')=>'<div class="stat-track" aria-hidden="true"><i class="stat-fill '+cls+'" style="width:'+Math.min(100,Math.max(0,v*100))+'%"></i></div>';
+ const json=(filename,data)=>{const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)};
+ const scoreChart=(models,key)=>{const max=Math.max(...models.map(m=>m[key]),.0001);return models.map(m=>'<div class="stat-bar-row"><span>'+names[m.mode]+'</span>'+fill(m[key]/max,m.mode==='uniform'?'reference':'')+'<strong>'+f(m[key],6)+'</strong></div>').join('')};
+ let result=null,audit=null,stamp='';
+ function source(){const chosenRows=chosen();return {base:baseLabel(),period:periodLabel(chosenRows),rows:chosenRows,stamp:chosenRows.map(r=>r.contest+':'+r.nums.join(',')).join('|')};}
+ function reset(){result=null;el('statReport').disabled=true;el('statCsv').disabled=true;el('statResults').hidden=true;el('statOutcome').innerHTML='<div class="empty">Execute a comparação para ver a interpretação e os gráficos.</div>';}
+ function resetAdvanced(){
+  mlToken++;if(mlWorker){mlWorker.terminate();mlWorker=null;}mlResult=null;el('mlRun').disabled=false;el('mlCancel').disabled=true;el('mlExport').disabled=true;el('mlOutput').replaceChildren();el('mlNumbers').className='empty';el('mlNumbers').textContent='Execute o experimento para visualizar.';el('mlStatus').textContent='Configuração alterada. Execute novamente com a base e o período atuais (mínimo de 150 concursos).';
+ }
+ function refresh(){
+  const s=source();if(stamp!==s.stamp){if(stamp)resetAdvanced();reset();stamp=s.stamp;}
+  el('statSample').textContent=s.base+' · '+s.period+' · '+n(s.rows.length)+' registros disponíveis · '+n(Math.max(0,s.rows.length-5))+' alvos possíveis após o treino inicial.';
+  el('statRun').disabled=s.rows.length<6;
+ }
+ function renderScore(){
+  if(!result)return;
+  const d=result.analysis,key=el('statMetric').value,baseline=d.models[0];
+  el('statChart').innerHTML=scoreChart(d.models,key);
+  el('statScoreTable').innerHTML=table(['Modelo','Brier ↓','Log loss ↓','Δ Brier × uniforme','Δ log loss × uniforme'],
+    d.models.map(m=>[names[m.mode],f(m.brier),f(m.logloss),(m.brier-baseline.brier>0?'+':'')+f(m.brier-baseline.brier),(m.logloss-baseline.logloss>0?'+':'')+f(m.logloss-baseline.logloss)]));
+  el('statTargets').innerHTML=d.models[0].targets.map((t,i)=>'<tr><td>'+t.contest+'</td><td>'+t.trainThrough+'</td>'+d.models.map(m=>'<td>'+f(m.targets[i][key],6)+'</td>').join('')+'</tr>').join('');
+  el('statStability').innerHTML=d.n<2?'<p class="hint">Amostra de um alvo: duas metades não são aplicáveis.</p>':table(['Modelo','Primeira metade ('+d.models[0].halves[0].n+' alvos)','Segunda metade ('+d.models[0].halves[1].n+' alvos)'],d.models.map(m=>[names[m.mode],...m.halves.map(h=>f(h[key],6)+'<br><small>'+h.first+'–'+h.last+'</small>')]));
+ }
+ function renderCalibration(){
+  if(!result)return;
+  const m=result.analysis.models.find(x=>x.mode===el('statModel').value);
+  const scale=1; // bars show a common 0–100% scale
+  el('statCalibration').innerHTML='<div class="stat-legend"><span><i></i>Previsto</span><span><i class="observed"></i>Observado</span></div>'+m.bins.map(b=>'<div class="stat-cal-row"><span>'+p(b.low,0)+'–'+p(b.high,0)+'<small>'+n(b.count)+' estimativas</small></span><div>'+fill(b.meanPrediction/scale)+fill(b.frequency/scale,'observed')+'</div><div><small>Prev. '+p(b.meanPrediction)+'</small><small>Obs. '+p(b.frequency)+'</small></div></div>').join('')+'<p class="hint">As '+n(result.analysis.n*60)+' estimativas marginais não constituem observações independentes.</p>';
+ }
+ el('statRun').onclick=()=>{
+  reset();try{
+   const s=source(),analysis=Lab85.chronology(s.rows,{window:Number(el('statWindow').value),maxTests:Number(el('statTests').value)});
+   result={schema:1,version:'8.5.0',base:s.base,period:s.period,analysis};const d=analysis,better=d.models.slice(1).filter(m=>m.brierSkill>1e-10&&m.logSkill>1e-10).length;
+   el('statOutcome').innerHTML='<div class="stat-grid">'+kpi('Concursos testados',n(d.n),'Alvos '+d.first+'–'+d.last)+kpi('Treino inicial',n(d.initialTrainCount),'Até o concurso '+d.initialTrain)+kpi('Referência uniforme','10%','Por dezena em sorteio justo')+'</div><div class="stat-inline-note"><strong>Leitura:</strong> '+(better?better+' de 3 modelos tiveram erro menor nos dois indicadores neste recorte. Isso não comprova vantagem preditiva.':'Nenhum dos três modelos exploratórios reduziu simultaneamente os dois erros neste recorte.')+(d.n<30?' A amostra é pequena: interprete com cautela.':'')+' Não há recomendação de dezenas ou método de aposta.</div>';
+   el('statResults').hidden=false;el('statReport').disabled=false;el('statCsv').disabled=false;renderScore();renderCalibration();
+  }catch(e){el('statOutcome').textContent=e.message}
+ };
+ el('statMetric').onchange=renderScore;el('statModel').onchange=renderCalibration;
+ el('statWindow').onchange=el('statTests').onchange=reset;
+ el('statReport').onclick=()=>{if(result)json('comparacao_cronologica_8_5.json',result)};
+ el('statCsv').onclick=()=>{if(!result)return;const a=result.analysis;exCSV('comparacao_cronologica_8_5.csv',['base','periodo','modelo','janela_recente','n_alvos','primeiro_alvo','ultimo_alvo','brier','log_loss','delta_brier','delta_log_loss'],a.models.map(m=>[result.base,result.period,names[m.mode],a.window,a.n,a.first,a.last,m.brier,m.logloss,m.brier-a.models[0].brier,m.logloss-a.models[0].logloss]));};
+ el('mlWindow').addEventListener('change',resetAdvanced);
+ function clearAudit(){audit=null;el('statAuditExport').disabled=true;el('statAuditOutput').innerHTML='<div class="empty">Execute a auditoria para consultar a cobertura.</div>'}
+ el('statGames').oninput=clearAudit;
+ el('statTakeCurrent').onclick=()=>{clearAudit();if(!games.length){el('statAuditOutput').textContent='Nenhuma carteira atual. Informe jogos manualmente ou gere uma carteira no módulo correspondente.';return}el('statGames').value=games.map(g=>g.map(fmt).join(' ')).join('\n');};
+ el('statAuditRun').onclick=()=>{
+  clearAudit();try{
+   const lines=el('statGames').value.trim().split(/\r?\n/).filter(x=>x.trim());
+   if(lines.length>200||lines.some(x=>!/^\s*\d{1,2}(?:[\s,;]+\d{1,2})*\s*$/.test(x)))throw Error('Informe até 200 jogos, uma linha por jogo, somente dezenas numéricas.');
+   audit=Lab85.audit(lines.map(x=>x.trim().split(/[\s,;]+/).map(Number)));const m=audit.metrics,repeat=audit.fullDuplicateGames,max=Math.max(...audit.usage,1);
+   el('statAuditOutput').innerHTML='<div class="stat-grid">'+kpi('Jogos informados',n(audit.games.length),n(m.unique)+' distintos')+kpi('Combinações nominais',n(m.total),'Soma por jogo')+kpi('Combinações distintas',n(m.covered),'Contadas uma única vez')+kpi('Combinações repetidas',n(m.repeated),'Nominais menos distintas')+kpi('Dezenas utilizadas',m.coverage+' / 60','Uso na carteira')+kpi('Jogos inteiros repetidos',n(repeat),'Além da primeira ocorrência')+'</div><h3>Distribuição da cobertura</h3><div class="stat-dupe-bar" role="img" aria-label="'+p(m.efficiency)+' combinações distintas; '+p(1-m.efficiency)+' repetidas"><span style="width:'+m.efficiency*100+'%"></span><span style="width:'+(1-m.efficiency)*100+'%"></span></div><p class="hint">'+p(m.efficiency)+' distintas · '+p(1-m.efficiency)+' repetidas. Uma repetição não acrescenta um resultado simples distinto à carteira.</p><h3>Uso das 60 dezenas</h3><div class="stat-use-grid">'+audit.usage.map((v,i)=>'<div class="stat-use-cell" style="background:rgba(25,123,100,'+(v/max*.20)+')"><b>'+fmt(i+1)+'</b><small>'+v+'×</small></div>').join('')+'</div><h3>Sobreposição entre pares de jogos</h3><p class="hint">'+n(audit.pairCount)+' pares · média '+(audit.pairCount?f(m.meanOverlap,2):'—')+' dezenas em comum.</p>'+table(['Dezenas em comum','Pares'],audit.overlaps.map((v,i)=>[i,v]).filter(x=>x[1]).map(r=>[r[0],n(r[1])]))+'<details class="stat-details"><summary>Ver detalhes por jogo</summary>'+table(['Jogo','Dezenas','Combinações','Situação'],audit.games.map(g=>[g.index,'<div class="balls">'+balls(g.numbers)+'</div>',n(g.nominal),g.duplicate?'Repetição integral':'Primeira ocorrência']),'stat-audit-table')+'</details><p class="hint">Auditoria matemática, sem inferência sobre o próximo sorteio.</p>';
+   el('statAuditExport').disabled=false;
+  }catch(e){el('statAuditOutput').textContent=e.message}
+ };
+ el('statAuditExport').onclick=()=>{if(audit)json('auditoria_cobertura_8_5.json',{version:'8.5.0',...audit})};
+ // Clear on selected base/period changes (including reloading a historical base).
+ const oldRender=render;render=function(){oldRender();refresh()};
+ // Clear on authentication changes; the local audit must not be carried to the next account.
+ let account=cloudSession?.user?.id||'';
+ const authObserver=new MutationObserver(()=>{const next=cloudSession?.user?.id||'';if(next!==account){account=next;el('statGames').value='';clearAudit();}});
+ authObserver.observe(el('loginGate'),{attributes:true,attributeFilter:['hidden','class','style']});
+ // Existing advanced model UI uses unchanged metrics, with a consistent chart.
+ const oldML=renderML;renderML=function(){oldML();if(mlResult){const chart=document.createElement('div');chart.className='stat-bars';chart.setAttribute('aria-label','Brier por modelo avançado, menor é melhor');chart.innerHTML=scoreChart(mlResult.models,'brier');el('mlOutput').append(chart);}};
+ // Append convergence and exact-vs-observed rare-event report without modifying prior result tables.
+ const oldSim=renderSimulation;
+ renderSimulation=function(data){oldSim(data);const rows=Lab85.monteSummary(data),model=Object.assign(document.createElement('div'),{className:'card stat-monte-card'});model.innerHTML='<div class="card-head"><div><h2>Precisão da simulação e eventos raros</h2><p class="hint">A sena por sorteio é comparada com a probabilidade exata da carteira. Valores esperados podem ser fracionários.</p></div><button id="statMonteExport" class="btn secondary">Relatório JSON</button></div>'+table(['Método','Senas observadas','Senas esperadas','Taxa observada','Taxa exata','IC 95% da taxa'],rows.map(s=>[names[s.mode],n(s.hits),f(s.expected,4),p(s.observed,6),p(s.exact,8),p(s.interval[0],6)+' – '+p(s.interval[1],6)]))+'<p class="hint">Zero ocorrência não significa chance zero. Intervalos referem-se aos sorteios fictícios e às carteiras fixas desta execução.</p><div class="stat-subhead"><div><h3>Evolução cumulativa · 4 ou mais acertos</h3><p class="hint">Dez pontos de acompanhamento, usando os mesmos sorteios e carteiras da simulação. Pontos cumulativos dependem uns dos outros.</p></div><div class="field"><label for="statMonteModel">Método</label><select id="statMonteModel">'+data.strategies.map(s=>'<option value="'+s.mode+'">'+names[s.mode]+'</option>').join('')+'</select></div></div><div id="statConvergence"></div>';
+  el('simResults').append(model);
+  const draw=()=>{const method=el('statMonteModel').value,points=data.checkpoints||[];const max=Math.max(.001,...points.flatMap(c=>Object.values(c.rates)));el('statConvergence').innerHTML='<div class="stat-convergence">'+points.map(c=>'<div class="stat-bar-row"><span>'+n(c.draws)+' sorteios</span>'+fill(c.rates[method]/max)+'<strong>'+p(c.rates[method],3)+'</strong></div>').join('')+'</div><p class="hint">Escala das barras: 0 a '+p(max,3)+'. Oscilações não demonstram tendência futura.</p>';};
+  el('statMonteModel').onchange=draw;draw();el('statMonteExport').onclick=()=>json('monte_carlo_precisao_8_5.json',{version:'8.5.0',draws:data.draws,count:data.count,size:data.size,seed:data.seed,period:data.period,contestPeriod:data.contestPeriod,observedOnly:data.observedOnly,summary:rows,checkpoints:data.checkpoints});
+ };
+ refresh();
+})();
+</script>
 <script>"use strict";
 // Camada de interface 7.2. Não concede acesso nem altera a autenticação.
 (() => {
@@ -8676,7 +8879,7 @@ function mgUiReset() { mgUiActive = 'pools'; mgUiPending = null; mgUiRefresh(); 
         mygames: { icon: 'bookmark', shortcuts: [{ label: 'Salvar carteira', icon: 'save', target: '#saveCard', exact: true }, { label: 'Carteiras salvas', icon: 'folder-open', target: '#savedList' }] },
         budget: { icon: 'wallet', shortcuts: [{ label: 'Comparar limites', icon: 'wallet', target: '#budgetRun' }, { label: 'Medir cobertura', icon: 'layers', target: '#coverMeasure' }, { label: 'Fechamento', icon: 'check-circle', target: '#closureRun' }] },
         expert: { icon: 'layers', shortcuts: [{ label: 'Auditoria exata', icon: 'clipboard-check', target: '#exactRun' }, { label: 'Otimização genética', icon: 'layers', target: '#evoRun' }] },
-        models: { icon: 'flask-conical', shortcuts: [{ label: 'Experimento', icon: 'flask-conical', target: '#mlRun' }, { label: 'Estimativas', icon: 'chart-bar', target: '#mlNumbers' }] },
+        models: { icon: 'flask-conical', shortcuts: [{ label: 'Comparar modelos', icon: 'chart-line', target: '#statCompare', exact: true }, { label: 'Auditar carteira', icon: 'layers', target: '#statAudit', exact: true }, { label: 'Modelo avançado', icon: 'flask-conical', target: '#mlAdvancedCard', exact: true }, { label: 'Estimativas', icon: 'chart-bar', target: '#mlNumbers' }] },
         access: { icon: 'shield-check' },
         officialresults: { icon: 'clipboard-check' },
         groups: { icon: 'folder-clock', shortcuts: [{ label: 'Cotas locais', icon: 'users-round', target: '#groupSummary' }, { label: 'Compartilhados', icon: 'users-round', target: '#groupsUser' }] },

@@ -125,3 +125,5 @@ VERSÃO 6.0 EXPERT - 28/12/2026
 - Relatórios CSV e impressão; dados individuais restritos ao titular e à gestão financeira autorizada.
 
 8.4.0 — Central de segurança e monitoramento: diagnóstico sob demanda, inventário agregado, histórico privado de acessos e auditoria, controle de verificações declaradas de backup e plano de recuperação.
+
+8.5.0 — Laboratório de modelos: comparação cronológica e calibração, estabilidade temporal, auditoria de cobertura/duplicidade, gráficos de desempenho e precisão Monte Carlo. Sem alteração no banco.

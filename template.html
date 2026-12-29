@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 8.4.0 MultiGroup</title>
+<title>MegaSena Lab 8.5.0 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">__DEPLOYMENT_CLOUD__</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -76,6 +76,7 @@ __MULTI_STYLE__
 __ACCESS_STYLE__
 __PLATFORM_STYLE__
 __SECURITY_STYLE__
+__STAT_LAB_STYLE__
 
 .auth-gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:28px 16px;background:radial-gradient(ellipse at 15% 5%,#1b6050 0%,#113b33 36%,#092c27 75%)}
 .auth-card{width:min(100%,440px);background:#fff;border:1px solid #dce6de;border-radius:24px;padding:32px;box-shadow:0 20px 80px #0003;min-width:0}
@@ -134,7 +135,7 @@ __NOTICES_STYLE__
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 8.4.0 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 8.5.0 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -167,10 +168,10 @@ __NOTICES_STYLE__
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.4.0 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.5.0 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 8.4.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 8.5.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 __OPERATIONS_SECTION__
 __NOTICES_SECTION__
 <section class="section active" id="overview">
@@ -335,7 +336,8 @@ __NOTICES_SECTION__
 </section>
 <section class="section" id="models">
  <div class="expert-hero"><div><div class="kicker">Inteligência estatística</div><h2>Laboratório de modelos</h2><p>Compare modelos em concursos posteriores ao treinamento. Um resultado histórico favorável não comprova vantagem no futuro.</p></div><span class="expert-hero-code">IA</span></div>
- <div class="card"><h2>Experimento cronológico controlado</h2><p class="hint">Usa frequência suavizada bayesiana, janela recente, probabilidade condicional, regressão logística regularizada e referência uniforme. Mínimo de 150 concursos na base e período analisado. A regularização é selecionada somente na validação; o último bloco é reservado ao teste.</p><div class="controls"><div class="field"><label for="mlWindow">Máximo de registros</label><select id="mlWindow"><option value="500">500</option><option value="1000">1.000</option><option value="2000" selected>2.000</option><option value="5000">Até 5.000</option></select></div><button class="btn" id="mlRun">Treinar e validar</button><button class="btn secondary" id="mlCancel" disabled>Cancelar</button><button class="btn secondary" id="mlExport" disabled>Exportar resultados</button></div><div id="mlStatus" class="notice" role="status">Selecione Todos os concursos para um experimento com amostra suficiente.</div><div id="mlOutput"></div></div>
+ __STAT_LAB_SECTION__
+ <div class="card" id="mlAdvancedCard"><h2>Experimento cronológico controlado</h2><p class="hint">Usa frequência suavizada bayesiana, janela recente, probabilidade condicional, regressão logística regularizada e referência uniforme. Mínimo de 150 concursos na base e período analisado. A regularização é selecionada somente na validação; o último bloco é reservado ao teste.</p><div class="controls"><div class="field"><label for="mlWindow">Máximo de registros</label><select id="mlWindow"><option value="500">500</option><option value="1000">1.000</option><option value="2000" selected>2.000</option><option value="5000">Até 5.000</option></select></div><button class="btn" id="mlRun">Treinar e validar</button><button class="btn secondary" id="mlCancel" disabled>Cancelar</button><button class="btn secondary" id="mlExport" disabled>Exportar resultados</button></div><div id="mlStatus" class="notice" role="status">Selecione Todos os concursos para um experimento com amostra suficiente.</div><div id="mlOutput"></div></div>
  <div class="card" style="margin-top:18px"><h2>Estimativas exploratórias por dezena</h2><p class="hint">Marginais do modelo logístico com soma calibrada em seis. Em sorteio justo cada dezena tem 10% de probabilidade teórica. As estimativas do modelo não são probabilidades comprovadas do próximo concurso.</p><div id="mlNumbers" class="empty">Execute o experimento para visualizar.</div></div>
 </section>
 __MULTI_SECTION__
@@ -373,6 +375,8 @@ __FINANCE_REPORTS__</script>
 <script>__WORKFLOW_VIEW__</script>
 <script>__NOTICES_VIEW__</script>
 <script>__SECURITY_VIEW__</script>
+<script>__STAT_LAB__</script>
+<script>__STAT_LAB_VIEW__</script>
 <script>__MODERN_SHELL__</script>
 <script>if(location.protocol==="https:" && "serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}</script>
 </body></html>

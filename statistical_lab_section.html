@@ -1,0 +1,25 @@
+<div class="card stat-lab-card" id="statCompare">
+ <div class="card-head"><div><h2>Comparação cronológica de modelos</h2><p class="hint">Disponível na Mega da Virada e na base geral a partir de seis concursos. Cada alvo usa apenas registros anteriores.</p></div><div class="pro-actions"><button id="statCsv" class="btn secondary" disabled>Exportar CSV</button><button id="statReport" class="btn secondary" disabled>Relatório JSON</button></div></div>
+ <div id="statSample" class="stat-context"></div>
+ <div class="controls">
+  <div class="field"><label for="statWindow">Janela do modelo recente</label><select id="statWindow"><option value="5">5 registros</option><option value="10">10 registros</option><option value="20" selected>20 registros</option><option value="50">50 registros</option><option value="100">100 registros</option></select></div>
+  <div class="field"><label for="statTests">Máximo de concursos-alvo</label><select id="statTests"><option value="30">30</option><option value="100" selected>100</option><option value="300">300</option></select></div>
+  <button id="statRun" class="btn">Comparar modelos</button>
+ </div>
+ <div id="statOutcome" aria-live="polite"><div class="empty">Execute a comparação para ver a interpretação e os gráficos.</div></div>
+ <div id="statResults" hidden>
+  <div class="stat-subhead"><div><h3>Desempenho fora da amostra</h3><p class="hint">Erros médios das 60 probabilidades marginais em cada concurso-alvo; menor é melhor.</p></div><div class="field"><label for="statMetric">Indicador</label><select id="statMetric"><option value="brier">Brier</option><option value="logloss">Log loss</option></select></div></div>
+  <div id="statChart" class="stat-bars"></div>
+  <div id="statScoreTable"></div>
+  <div class="stat-subhead"><div><h3>Calibração das estimativas</h3><p class="hint">Compare a probabilidade média prevista com a frequência realmente observada em cada faixa. Intervalos de 5 pontos percentuais; apenas faixas ocupadas.</p></div><div class="field"><label for="statModel">Modelo</label><select id="statModel"><option value="uniform">Uniforme</option><option value="frequency" selected>Frequência suavizada</option><option value="recent">Frequência recente</option><option value="contest">Final do concurso</option></select></div></div>
+  <div id="statCalibration"></div>
+  <details class="stat-details"><summary>Ver erro por concurso e estabilidade em duas metades</summary><div id="statStability"></div><div class="tablewrap stat-timeline"><table><thead><tr><th>Alvo</th><th>Treino até</th><th>Uniforme</th><th>Suavizada</th><th>Recente</th><th>Final</th></tr></thead><tbody id="statTargets"></tbody></table></div></details>
+  <p class="hint">Brier = média do erro quadrático; log loss penaliza probabilidades incorretas mais confiantes. As observações de dezenas de um mesmo concurso e as janelas de treino são dependentes; a comparação é descritiva, não um teste de significância.</p>
+ </div>
+</div>
+<div class="card stat-lab-card" id="statAudit">
+ <div class="card-head"><div><h2>Auditoria de cobertura e duplicidade</h2><p class="hint">Analise uma carteira local, sem alterar ou publicar os jogos. A cobertura conta combinações de seis distintas, inclusive quando jogos ampliados se sobrepõem.</p></div><button id="statAuditExport" class="btn secondary" disabled>Exportar auditoria</button></div>
+ <div class="field"><label for="statGames">Jogos (uma linha por jogo, 6 a 20 dezenas separadas por espaço)</label><textarea id="statGames" rows="5" placeholder="01 12 23 34 45 56"></textarea></div>
+ <div class="controls"><button class="btn secondary" id="statTakeCurrent">Usar carteira atual</button><button class="btn" id="statAuditRun">Auditar jogos</button></div>
+ <div id="statAuditOutput" aria-live="polite"><div class="empty">Informe ou importe uma carteira para medir as duplicidades.</div></div>
+</div>
