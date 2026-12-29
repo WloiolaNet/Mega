@@ -16,6 +16,20 @@ jobs:
           node-version: 22
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm run typecheck
+      - name: Restaurar bases publicadas para os testes
+        run: |
+          python3 - <<'PYDATA'
+          from pathlib import Path
+          import re
+          html=Path("index.html").read_text(encoding="utf-8")
+          for ident, filename in [("initialData", "mega_da_virada.csv"), ("initialFull", "megasena_completa.csv")]:
+              p=Path("dados")/filename
+              if not p.exists():
+                  m=re.search(r'<script id="'+ident+r'" type="text/plain">(.*?)</script>', html, re.S)
+                  if not m: raise SystemExit("Base incorporada ausente: "+ident)
+                  p.parent.mkdir(exist_ok=True)
+                  p.write_text(m.group(1), encoding="utf-8")
+          PYDATA
       - run: node test_v776_simulation.cjs && node test_v777_intelligence.cjs && node test_v778_criteria.cjs
       - run: npm run test:rls:800
       - run: npx playwright install --with-deps chromium
