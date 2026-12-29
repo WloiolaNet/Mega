@@ -30,9 +30,9 @@ jobs:
                   p.parent.mkdir(exist_ok=True)
                   p.write_text(m.group(1), encoding="utf-8")
           PYDATA
-      - run: node test_v776_simulation.cjs && node test_v777_intelligence.cjs && node test_v778_criteria.cjs
+      - run: node test_v776_simulation.cjs && node test_v777_intelligence.cjs && node test_v778_criteria.cjs && node test_v850_lab.cjs
       - run: npm run test:rls:840
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser:840 && npm run test:browser:778
+      - run: npm run test:browser:840 && npm run test:browser:778 && npm run test:browser:850
       - name: Testes adicionais quando presentes no repositorio
         run: if [ -d tests ]; then npm test; fi
