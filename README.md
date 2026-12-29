@@ -1,3 +1,9 @@
+# Versão 7.6.5 — ciclo de vida dos grupos
+
+Em Meus grupos → Configurações, o proprietário pode arquivar (somente consulta), restaurar e, quando não existe histórico financeiro, excluir definitivamente após exportar JSON e confirmar o nome. A migração 7.6.5 não arquiva nem exclui registros, só instala os recursos. Execute migration_7_6_5.sql após 7.6.4; a versão opcional 7.6.3 pode estar ausente. Grupos com cotas, pagamentos, despesas, premiações, arquivos ou eventos financeiros permanecem protegidos e devem ser arquivados. Envios pendentes e bolões em exclusão devem ser resolvidos antes do arquivamento. O backup JSON é uma exportação privada de consulta, sem tokens de convite e sem restauração automática. Uma auditoria mínima independente preserva a operação, mesmo quando o grupo é excluído; contas de login e demais grupos não são removidos.
+
+Testes: npm run test:rls:765 e npm run test:browser:765 (PGlite e Chromium com dados sintéticos). A instalação em produção não testa exclusão de dados reais.
+
 # MegaSena Lab 7.6.4 MultiGroup
 
 **Novidades 7.6.4:** Na lista de integrantes, o proprietário pode excluir o vínculo quando não há cotas, pagamentos, visualizações ou registros de premiação; registros vinculados são preservados com revogação. A conta global nunca é excluída. Execute a migração independente `migration_7_6_4.sql` no Supabase.

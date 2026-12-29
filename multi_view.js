@@ -4,6 +4,7 @@ let mgReceiptUrl=null,mgCanCreate=false,mgViewRows=[],mgPendingRecord=null,mgSou
 const mgBucket='lab7-pix-private',mgStatus=t=>status5('mgStatus',t),mgMoney=c=>money(Number(c)/100);
 const mgGroup=()=>mgGroups.find(g=>g.id===mgGroupId);
 const mgPool=()=>mgPools.find(p=>p.id===mgPoolId);
+const mgArchived=()=>!!mgGroup()?.archived_at;
 const mgOwner=()=>!!cloudSession&&!!mgGroup()&&mgGroup().owner_id===cloudSession.user.id;
 const mgActionLabels={members:'Convidar e revogar integrantes comuns',publish:'Publicar bolões e carteiras',finance:'Gerenciar cotas e conferir comprovantes privados',audit:'Consultar visualizações e auditoria',receipt:'Enviar próprio comprovante Pix',ack:'Confirmar ciência'};
 const mgMenuLabels={overview:'Visão geral',dashboard:'Painel de desempenho',intelligence:'Inteligência estatística',generator:'Gerar palpites',conference:'Conferência',mygames:'Meus palpites',budget:'Cobertura e orçamento',expert:'Laboratório de cobertura',models:'Laboratório de modelos',groups:'Bolões locais / legados',backtest:'Teste retrospectivo',simulation:'Monte Carlo',history:'Base histórica',settings:'Configurações'};
@@ -12,7 +13,7 @@ const mgProfile=()=>mgOwner()?'owner':mgPerson()?.access_role||'viewer';
 const mgCan=a=>mgOwner()||mgProfile()==='administrator'&&mgPerson()?.permissions?.includes(a)||mgProfile()==='participant'&&['receipt','ack'].includes(a);
 function multiCanPage(page){
  if(page==='officialresults')return !!cloudSession&&typeof resCanEdit!=='undefined'&&resCanEdit;
- if(page==='access')return !!cloudSession&&mgGroups.some(g=>g.owner_id===mgMe());
+ if(page==='access')return !!cloudSession&&mgGroups.some(g=>g.owner_id===mgMe()&&!g.archived_at);
  if(!cloudSession)return true;
  if(page==='multigroup')return true;
  if(mgOwner()||mgCanCreate&&!mgGroupId)return true;
@@ -28,8 +29,8 @@ function mgApplyMenus(){
 }
 function mgBindSaved(){
  for(const b of document.querySelectorAll('[data-mg-publish-record]')){
- b.hidden=!(cloudSession&&mgCan('publish'));
- b.onclick=()=>{if(!cloudSession||!mgCan('publish'))return;mgPendingRecord=b.dataset.mgPublishRecord;setPage('multigroup')};
+ b.hidden=!(cloudSession&&!mgArchived()&&mgCan('publish'));
+ b.onclick=()=>{if(!cloudSession||mgArchived()||!mgCan('publish'))return;mgPendingRecord=b.dataset.mgPublishRecord;setPage('multigroup')};
  }
 }
 function mgFillSaved(id){
@@ -60,6 +61,7 @@ const mgDate=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
 function mgRequireSession(session){if(!session||cloudSession!==session)throw Error('Sessão alterada. Entre novamente.')}
 function mgClear(){
  mgCloseReceipt();if(typeof tpReset==='function')tpReset();if(typeof mgCloseDelete==='function')mgCloseDelete();if(typeof pgClear==='function')pgClear();
+ if(typeof lcReset==='function')lcReset();$('mgPaneLifecycle').hidden=true;$('mgArchivedBadge').hidden=true;
  mgCanCreate=false;mgViewRows=[];mgSourceRecord=null;mgPendingRecord=null;mgGroups=[];mgMembers=[];mgPools=[];mgAlloc=[];mgPayments=[];mgInvites=[];mgGroupId='';mgPoolId='';
  for(const id of ['mgInviteList','mgMembers','mgPoolDetail','mgAuditList','mgMemberNotice'])$(id).replaceChildren();$('mgMemberFilter').value='all';
  $('mgGroup').innerHTML='<option value="">Selecione um grupo</option>';$('mgPool').innerHTML='<option value="">Selecione um bolão</option>';
@@ -99,7 +101,7 @@ function mgAct(action){
  if(mgBusy)return Promise.resolve();
  if(!cloudSession){goCloudLogin();return Promise.resolve()}
  const session=cloudSession;mgBusy=true;const disabled=[...$('mgArea').querySelectorAll('button,select')].filter(b=>b.id!=='mgLogout').map(b=>[b,b.disabled]);disabled.forEach(([b])=>b.disabled=true);
- return Promise.resolve().then(()=>{mgRequireSession(session);mgStatus('Consultando o banco...');return action(session)}).catch(e=>{if(cloudSession===session)mgStatus(e.message)}).finally(()=>{for(const [b,was] of disabled)if(b.isConnected)b.disabled=was;mgBusy=false;if(typeof mgReceiptRefreshControls==='function')mgReceiptRefreshControls();if(cloudSession&&$('multigroup').classList.contains('active')&&(cloudSession!==session||mgQueuedRefresh)){mgQueuedRefresh=false;mgAct(mgLoadGroups)}});
+ return Promise.resolve().then(()=>{mgRequireSession(session);mgStatus('Consultando o banco...');return action(session)}).catch(e=>{if(cloudSession===session)mgStatus(e.message)}).finally(()=>{for(const [b,was] of disabled)if(b.isConnected)b.disabled=was;mgBusy=false;if(typeof lcCheck==='function')lcCheck();if(typeof mgReceiptRefreshControls==='function')mgReceiptRefreshControls();if(cloudSession&&$('multigroup').classList.contains('active')&&(cloudSession!==session||mgQueuedRefresh)){mgQueuedRefresh=false;mgAct(mgLoadGroups)}});
 }
 function mgOptions(values,placeholder,selected,fn){return '<option value="">'+esc(placeholder)+'</option>'+values.map(v=>'<option value="'+esc(mgId(v.id))+'"'+(v.id===selected?' selected':'')+'>'+esc(fn(v))+'</option>').join('')}
 function mgBind(id,action){const b=$(id);if(b)b.onclick=()=>mgAct(action)}
@@ -119,10 +121,10 @@ async function mgLoadGroups(s){
  }
  const groups=await mgList(s,'groups','&order=created_at.desc&limit=500');mgRequireSession(s);mgGroups=groups;
  if(mgPendingGroup){if(groups.some(g=>g.id===mgPendingGroup)){mgGroupId=mgPendingGroup;mgPoolId=''}else{mgPendingPool=null;notice='O grupo do link não está autorizado para esta conta.'}mgPendingGroup=null}
- if(!groups.some(g=>g.id===mgGroupId))mgGroupId=groups[0]?.id||'';
+ if(!groups.some(g=>g.id===mgGroupId))mgGroupId=groups.find(g=>!g.archived_at)?.id||groups[0]?.id||'';
  $('mgCreateCard').hidden=!mgCanCreate;$('mgJoinCard').hidden=groups.length>0&&!mgPendingCode;$('mgEntryCards').hidden=$('mgCreateCard').hidden&&$('mgJoinCard').hidden;if(!groups.length){$('mgCreateCard').open=!$('mgCreateCard').hidden;$('mgJoinCard').open=!$('mgJoinCard').hidden;}
  mgApplyMenus();
- $('mgGroup').innerHTML=mgOptions(groups,'Selecione um grupo',mgGroupId,g=>g.name+(g.owner_id===mgMe()?' · Administrador':''));
+ $('mgGroup').innerHTML=mgOptions(groups,'Selecione um grupo',mgGroupId,g=>g.name+(g.archived_at?' · Arquivado':'')+(g.owner_id===mgMe()?' · Administrador':''));
  if(mgGroupId)await mgLoadGroup(s);else{$('mgGroupPanel').hidden=true;mgStatus(mgCanCreate?'Nenhum grupo autorizado. Crie um grupo ou solicite convite ao seu e-mail.':'Nenhum grupo autorizado. Solicite um convite ao seu e-mail.')}if(notice)mgStatus(notice)
 }
 async function mgLoadGroup(s){
@@ -135,19 +137,20 @@ async function mgLoadGroup(s){
  mgMembers=members;mgPools=pools;
  mgInvites=mgCan('members')?await mgList(s,'invites',q+'&order=created_at.desc&limit=100'):[];
  mgRequireSession(s);mgApplyMenus();
- $('mgGroupPanel').hidden=false;$('mgGroupName').textContent=g.name;$('mgRole').textContent=mgOwner()?'Proprietário · controle completo deste grupo':mgProfile()==='administrator'?'Administrador delegado · funções autorizadas':mgProfile()==='participant'?'Participante · consulta, ciência e próprio comprovante':'Visualizador · somente consulta';
+ $('mgGroupPanel').hidden=false;$('mgGroupName').textContent=g.name;$('mgRole').textContent=mgArchived()?'Grupo arquivado · somente consulta':mgOwner()?'Proprietário · controle completo deste grupo':mgProfile()==='administrator'?'Administrador delegado · funções autorizadas':mgProfile()==='participant'?'Participante · consulta, ciência e próprio comprovante':'Visualizador · somente consulta';
  $('mgMemberCount').textContent=mgCan('members')||mgCan('audit')||mgCan('finance')?members.filter(m=>m.active).length+' integrantes ativos':'Acesso autorizado';
- $('mgOwnerPanel').hidden=!(mgOwner()||mgCan('members')||mgCan('publish'));
+ $('mgArchivedBadge').hidden=!mgArchived();$('mgPaneLifecycle').hidden=!mgOwner();if(typeof lcReset==='function')lcReset();
+ $('mgOwnerPanel').hidden=mgArchived()||!(mgOwner()||mgCan('members')||mgCan('publish'));
  $('mgManageMembers').hidden=!mgCan('members');$('mgAccessPanel').hidden=!mgOwner();$('mgPublishPanel').hidden=!mgCan('publish');$('mgPoolPriceArea').hidden=!(mgCan('publish')&&mgCan('finance'));$('mgAuditPanel').hidden=!mgCan('audit');$('mgPoolCount').textContent=String(pools.filter(p=>!p.deleting_at).length);$('mgGameCount').textContent=String(pools.filter(p=>!p.deleting_at).reduce((n,p)=>n+(Array.isArray(p.games)?p.games.length:0),0));if(typeof mgUiRefresh==='function')mgUiRefresh();
  if(mgCan('members'))mgRenderOwner();else{$('mgInviteList').replaceChildren();$('mgMembers').replaceChildren()}
  
- if(mgCan('publish')){mgSavedOptions();if(mgPendingRecord){const rec=mgPendingRecord;mgPendingRecord=null;mgFillSaved(rec)}}else{mgSourceRecord=null;mgPendingRecord=null;for(const id of ['mgPoolName','mgPoolTarget','mgPoolGames','mgPoolPrice'])$(id).value=''}
+ if(!mgArchived()&&mgCan('publish')){mgSavedOptions();if(mgPendingRecord){const rec=mgPendingRecord;mgPendingRecord=null;mgFillSaved(rec)}}else{mgSourceRecord=null;mgPendingRecord=null;for(const id of ['mgPoolName','mgPoolTarget','mgPoolGames','mgPoolPrice'])$(id).value=''}
  if(mgCan('audit')){const events=await mgList(s,'events',q+'&order=created_at.desc&limit=100');mgRequireSession(s);mgRenderAudit(events)}else $('mgAuditList').replaceChildren();
  if(mgPendingPool){if(typeof mgUiSelect==='function')mgUiSelect('pools');if(pools.some(p=>p.id===mgPendingPool))mgPoolId=mgPendingPool;mgPendingPool=null}
  if(!pools.some(p=>p.id===mgPoolId))mgPoolId=pools.find(p=>!p.deleting_at)?.id||pools[0]?.id||'';
  $('mgPool').innerHTML=mgOptions(pools,'Selecione um bolão',mgPoolId,p=>p.name+' · '+(Array.isArray(p.games)?p.games.length:0)+' jogo(s)'+(p.deleting_at?' · EXCLUSÃO PENDENTE':p.created_at?' · '+mgDate(p.created_at):''));
  await mgLoadPool(s);
- if(typeof tpGroupLoaded==='function')await tpGroupLoaded(s);
+ if(typeof tpGroupLoaded==='function')await tpGroupLoaded(s);if(typeof lcLoaded==='function')await lcLoaded(s);
 }
 function mgInviteURL(code){return 'https://wloiolanet.github.io/Mega/#convite='+encodeURIComponent(mgId(code))}
 function mgRenderOwner(){
@@ -217,7 +220,7 @@ function mgRenderPool(p){
  if(!Lab5.safeGames(p.games))throw Error('Jogos do bolão inválidos.');
  const result=Lab5.targetResult({kind:p.kind,target:p.target},fullRows,viradaRows);
  let html='<div class="mg-pool-heading"><div><h3>'+esc(p.name)+'</h3><p class="hint">'+esc(p.kind==='virada'?'Mega da Virada '+p.target:'Concurso '+p.target)+' · '+p.games.length+' jogo(s)</p></div><span class="mg-result-chip '+(result?'mg-result-ready':'')+'" data-icon="'+(result?'check-circle':'clock')+'">'+(result?'Resultado disponível':'Aguardando resultado')+'</span></div>';
- if(mgOwner())html+='<div class="mg-pool-management"><div><strong>Gerenciamento do bolão</strong><p class="hint">Ação exclusiva do proprietário. A exclusão remove somente os registros deste bolão.</p></div><button type="button" class="btn mg-danger-outline" id="mgDeletePool" data-icon="trash-2">Excluir bolão</button></div>';
+ if(mgOwner()&&!mgArchived())html+='<div class="mg-pool-management"><div><strong>Gerenciamento do bolão</strong><p class="hint">Ação exclusiva do proprietário. A exclusão remove somente os registros deste bolão.</p></div><button type="button" class="btn mg-danger-outline" id="mgDeletePool" data-icon="trash-2">Excluir bolão</button></div>';
  if(typeof resPoolSummary==='function')html+=resPoolSummary(p,result);
  html+='<details id="mgGamesDetails" class="mg-details"><summary>Visualizar jogos e acertos</summary><div class="tablewrap"><table><thead><tr><th>Jogo</th><th>Dezenas</th><th>Acertos</th></tr></thead><tbody>'+p.games.map((g,i)=>{const c=result?g.filter(n=>result.nums.includes(n)):[];return '<tr><td>'+(i+1)+'</td><td><div class="balls">'+balls(g,c)+'</div></td><td>'+(result?c.length+'/6':'—')+'</td></tr>'}).join('')+'</tbody></table></div></details>';
  html+='<div id="mgTracking"></div>';
@@ -236,7 +239,7 @@ function mgRenderPool(p){
  const myPay=mgPayments.filter(pay=>pay.user_id===mgMe()),myPending=myPay.find(pay=>pay.status==='uploading'||pay.status==='submitted');
  if(me){const paid=mgPaySum(mgMe()),balance=Number(me.due_cents)-paid;
   html+='<h3>Minhas cotas e pagamentos</h3><div class="mg-statrow">'+[['Cotas',String(me.shares)],['Valor atribuído',mgMoney(me.due_cents)],['Confirmado',mgMoney(paid)],['Saldo',mgMoney(balance)]].map(([k,v])=>'<div class="theory-tile"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join('')+'</div>';
-  if(mgCan('receipt')&&balance>0&&!myPending)html+='<div class="mg-payform mg-receipt-form"><h3>Registrar Pix já realizado</h3><p class="hint">Envie somente o comprovante do seu próprio pagamento. Visível a você e ao administrador do grupo. Não é cobrança, transferência ou validação bancária.</p><div class="mg-pay-layout"><div class="mg-pay-information">'+mgPayContext(p,mgName(mgMe()))+'<div class="mg-pay-values"><div class="field"><label for="mgPayAmount">Valor pago (R$)</label><input id="mgPayAmount" inputmode="decimal" value="'+esc((balance/100).toFixed(2).replace('.',','))+'"></div>'+mgPayMethod()+'</div></div><div class="mg-pay-attachment"><div class="mg-field-title">Comprovante bancário</div>'+mgUploadField('mgPayFile','mgPaySubmit','application/pdf,image/jpeg,image/png','mgPayAmount')+mgPayPrivacy()+'</div></div><div class="mg-pay-submit"><span class="hint">O registro ficará pendente de conferência.</span><button id="mgPaySubmit" class="btn" data-icon="upload" disabled>Enviar comprovante</button></div></div>';
+  if(!mgArchived()&&mgCan('receipt')&&balance>0&&!myPending)html+='<div class="mg-payform mg-receipt-form"><h3>Registrar Pix já realizado</h3><p class="hint">Envie somente o comprovante do seu próprio pagamento. Visível a você e ao administrador do grupo. Não é cobrança, transferência ou validação bancária.</p><div class="mg-pay-layout"><div class="mg-pay-information">'+mgPayContext(p,mgName(mgMe()))+'<div class="mg-pay-values"><div class="field"><label for="mgPayAmount">Valor pago (R$)</label><input id="mgPayAmount" inputmode="decimal" value="'+esc((balance/100).toFixed(2).replace('.',','))+'"></div>'+mgPayMethod()+'</div></div><div class="mg-pay-attachment"><div class="mg-field-title">Comprovante bancário</div>'+mgUploadField('mgPayFile','mgPaySubmit','application/pdf,image/jpeg,image/png','mgPayAmount')+mgPayPrivacy()+'</div></div><div class="mg-pay-submit"><span class="hint">O registro ficará pendente de conferência.</span><button id="mgPaySubmit" class="btn" data-icon="upload" disabled>Enviar comprovante</button></div></div>';
   else if(myPending)html+='<p class="notice">'+esc(mgState(myPending.status))+'. Acompanhe o registro abaixo; somente um envio em aberto por bolão.</p>';
   else html+='<p class="notice">'+(balance<=0?'Saldo zerado pela conferência manual do administrador.':'Seu perfil permite somente consultar os registros.')+'</p>';
  }else html+='<p class="notice">Nenhuma cota atribuída à sua conta neste bolão.</p>';
@@ -244,15 +247,20 @@ function mgRenderPool(p){
  html+=mgPayments.length?mgPayments.map(pay=>{
   const own=pay.user_id===mgMe(),id=mgId(pay.id);
   let buttons='';
-  if(pay.status==='uploading'&&(owner||own&&mgCan('receipt')))buttons='<div class="mg-retry-form"><div class="mg-field-title">Retomar envio do comprovante</div>'+mgUploadField('file-'+id,'mgRetry-'+id,pay.mime)+mgPayPrivacy()+'<div class="controls mg-retry-actions"><button class="btn" id="mgRetry-'+id+'" data-mg-retry="'+id+'" data-icon="upload" disabled>Enviar arquivo</button><button class="btn secondary" data-mg-finalize="'+id+'">Confirmar arquivo já enviado</button><button class="btn secondary" data-mg-cancel="'+id+'">Cancelar envio</button></div></div>';
+  if(!mgArchived()&&pay.status==='uploading'&&(owner||own&&mgCan('receipt')))buttons='<div class="mg-retry-form"><div class="mg-field-title">Retomar envio do comprovante</div>'+mgUploadField('file-'+id,'mgRetry-'+id,pay.mime)+mgPayPrivacy()+'<div class="controls mg-retry-actions"><button class="btn" id="mgRetry-'+id+'" data-mg-retry="'+id+'" data-icon="upload" disabled>Enviar arquivo</button><button class="btn secondary" data-mg-finalize="'+id+'">Confirmar arquivo já enviado</button><button class="btn secondary" data-mg-cancel="'+id+'">Cancelar envio</button></div></div>';
   if(['submitted','confirmed','rejected'].includes(pay.status))buttons+='<div class="controls"><button class="btn secondary" data-mg-preview="'+id+'">Visualizar comprovante</button><button class="btn secondary" data-mg-download="'+id+'">Baixar arquivo original</button></div>';
-  if(owner&&pay.status==='submitted')buttons+='<div class="controls"><div class="field"><label for="note-'+id+'">Observação da conferência</label><input id="note-'+id+'" maxlength="300" placeholder="Opcional"></div><button class="btn" data-mg-confirm="'+id+'">Confirmar manualmente</button><button class="btn secondary" data-mg-reject="'+id+'">Recusar</button></div>';
+  if(!mgArchived()&&owner&&pay.status==='submitted')buttons+='<div class="controls"><div class="field"><label for="note-'+id+'">Observação da conferência</label><input id="note-'+id+'" maxlength="300" placeholder="Opcional"></div><button class="btn" data-mg-confirm="'+id+'">Confirmar manualmente</button><button class="btn secondary" data-mg-reject="'+id+'">Recusar</button></div>';
   const actorLabel=uid=>uid?(uid===mgMe()?'Você':mgMembers.find(m=>m.user_id===uid)?.nickname||(uid===pay.user_id?mgName(uid):'Conta autorizada')):'Não registrado';
   const provenance=[['Registro criado por',actorLabel(pay.created_by||pay.user_id)],['Arquivo enviado por',pay.uploaded_by?actorLabel(pay.uploaded_by):'Não registrado'],['Envio finalizado por',pay.submitted_by?actorLabel(pay.submitted_by):'—'],['Conferido por',pay.reviewed_by?actorLabel(pay.reviewed_by):'—']];
   const receiptMeta='<div class="mg-receipt-meta">'+provenance.map(([label,value])=>'<div>'+esc(label)+'<strong>'+esc(value)+'</strong></div>').join('')+(pay.receipt_size_bytes?'<div>Tamanho<strong>'+esc((Number(pay.receipt_size_bytes)/1024).toFixed(1).replace('.',',')+' KB')+'</strong></div>':'')+(pay.reviewed_at?'<div>Data da conferência<strong>'+esc(mgDate(pay.reviewed_at))+'</strong></div>':'')+'</div>';
   return '<div class="mg-item"><div class="card-head"><div><strong>'+esc(mgName(pay.user_id))+' · '+mgMoney(pay.amount_cents)+'</strong><p class="hint">Pix · '+esc(mgDate(pay.submitted_at||pay.created_at))+'</p></div><span class="pro-tag '+(pay.status==='confirmed'?'':'tag-warning')+'">'+esc(mgState(pay.status))+'</span></div>'+receiptMeta+(pay.review_note?'<p class="hint">'+esc(pay.review_note)+'</p>':'')+buttons+'</div>';
  }).join(''):'<p class="hint">Nenhum pagamento registrado.</p>';
  $('mgPoolDetail').innerHTML=html;
+ if(mgArchived()){
+  $('mgAllocSave')?.closest('.controls')?.setAttribute('hidden','');
+  $('mgAdminPaySubmit')?.closest('details')?.setAttribute('hidden','');
+  if(!$('mgAdminPaySubmit')){for(const d of $('mgPoolDetail').querySelectorAll('details'))if(d.querySelector('summary')?.textContent.includes('Anexar comprovante de um integrante'))d.hidden=true}
+ }
  if(typeof mgReceiptInit==='function')mgReceiptInit($('mgPoolDetail'));
  mgRenderTracking(p);
  mgBind('mgDeletePool',s=>mgOpenDelete(s,p));
@@ -292,8 +300,8 @@ function mgRenderAudit(events){
 function mgRenderTracking(p){
  const el=$('mgTracking');if(!el)return;
  const own=mgViewRows.find(v=>v.user_id===mgMe());
- let html='<p class="hint">A abertura da lista de jogos é registrada com a data e hora para acompanhamento pelo administrador autorizado. Isso não comprova leitura integral.</p>';
- if(mgCan('ack'))html+='<div class="controls"><span class="pro-tag">'+(own?.ack_at?'Ciência confirmada em '+esc(mgDate(own.ack_at)):own?'Visualizado em '+esc(mgDate(own.first_seen_at)):'Abra a lista de jogos')+'</span><button id="mgAck" class="btn secondary" '+(!own||own.ack_at?'disabled':'')+'>Confirmar ciência</button></div>';
+ let html='<p class="hint">'+(mgArchived()?'Grupo arquivado: novas visualizações não são registradas.':'A abertura da lista de jogos é registrada com a data e hora para acompanhamento pelo administrador autorizado. Isso não comprova leitura integral.')+'</p>';
+ if(!mgArchived()&&mgCan('ack'))html+='<div class="controls"><span class="pro-tag">'+(own?.ack_at?'Ciência confirmada em '+esc(mgDate(own.ack_at)):own?'Visualizado em '+esc(mgDate(own.first_seen_at)):'Abra a lista de jogos')+'</span><button id="mgAck" class="btn secondary" '+(!own||own.ack_at?'disabled':'')+'>Confirmar ciência</button></div>';
  if(mgCan('audit')){
   const active=mgMembers.filter(m=>m.active),seen=active.filter(m=>mgViewRows.some(v=>v.user_id===m.user_id)).length,acked=active.filter(m=>mgViewRows.some(v=>v.user_id===m.user_id&&v.ack_at)).length;
   html+='<details class="mg-details" open><summary>Visualizações do bolão</summary><div class="mg-statrow">'+[['Integrantes ativos',active.length],['Visualizaram',seen],['Pendentes',active.length-seen],['Ciência confirmada',acked]].map(([k,v])=>'<div class="theory-tile"><span>'+esc(k)+'</span><strong>'+v+'</strong></div>').join('')+'</div><div class="mg-progress"><span style="width:'+(active.length?100*seen/active.length:0)+'%"></span></div><div class="tablewrap"><table><thead><tr><th>Integrante</th><th>Primeira abertura</th><th>Última abertura</th><th>Ciência</th></tr></thead><tbody>'+active.map(m=>{const v=mgViewRows.find(x=>x.user_id===m.user_id);return '<tr><td>'+esc(m.nickname)+'</td><td>'+esc(v?mgDate(v.first_seen_at):'Pendente')+'</td><td>'+esc(v?mgDate(v.last_seen_at):'—')+'</td><td>'+esc(v?.ack_at?mgDate(v.ack_at):'—')+'</td></tr>'}).join('')+'</tbody></table></div><p class="hint">Contagem desde a atualização 7.0.3; aberturas anteriores não foram registradas.</p></details>';
@@ -302,7 +310,7 @@ function mgRenderTracking(p){
  if($('mgAck'))$('mgAck').onclick=()=>mgMarkViewed(p,true);
 }
 async function mgMarkViewed(p,ack){
- const session=cloudSession;if(!session||mgPoolId!==p.id)return;
+ const session=cloudSession;if(!session||mgArchived()||mgPoolId!==p.id)return;
  if(ack&&!confirm('Confirmar que você tomou ciência deste bolão?'))return;
  try{await mgRpc(session,'mark_view',{p_pool:mgId(p.id),p_ack:ack});if(cloudSession!==session||mgPoolId!==p.id)return;mgViewRows=await mgList(session,'pool_views','&pool_id=eq.'+mgId(p.id)+'&limit=1000');if(cloudSession!==session||mgPoolId!==p.id)return;mgRenderTracking(p);mgStatus(ack?'Ciência confirmada.':'Visualização registrada.')}
  catch(e){if(cloudSession===session&&mgPoolId===p.id)mgStatus('Não foi possível registrar a visualização: '+e.message)}
@@ -346,7 +354,7 @@ mgBind('mgRefresh',mgLoadGroups);
 $('mgGroup').onchange=()=>{mgCloseReceipt();mgGroupId=$('mgGroup').value;mgPoolId='';$('mgMemberNotice').textContent='';$('mgMemberFilter').value='all';if(typeof tpReset==='function')tpReset();mgMembers=[];if(typeof mgUiReset==='function')mgUiReset();$('mgGroupPanel').hidden=true;mgApplyMenus();mgAct(mgLoadGroup)};
 $('mgPool').onchange=()=>{mgCloseReceipt();mgPoolId=$('mgPool').value;$('mgPoolDetail').replaceChildren();mgAct(mgLoadPool)};
 mgBind('mgRefreshPool',mgLoadGroup);
- $('mgOpenAccess').onclick=()=>{if(mgOwner()){if(typeof pgGroupId!=='undefined')pgGroupId=mgGroupId;setPage('access')}};
+ $('mgOpenAccess').onclick=()=>{if(mgOwner()&&!mgArchived()){if(typeof pgGroupId!=='undefined')pgGroupId=mgGroupId;setPage('access')}};
  $('mgImportSaved').onclick=()=>{try{if(!mgCan('publish'))throw Error('Publicação não autorizada.');mgFillSaved($('mgSavedPortfolio').value);mgStatus('Carteira salva carregada. Confirme o grupo de destino e publique.')}catch(e){mgStatus(e.message)}};
  for(const id of ['mgPoolName','mgPoolKind','mgPoolTarget','mgPoolGames'])$(id).addEventListener('input',()=>{mgSourceRecord=null;mgPoolPricePreview()});
  $('mgPoolPrice').oninput=mgPoolPricePreview;

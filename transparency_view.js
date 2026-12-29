@@ -8,7 +8,7 @@ const tpFmt=c=>mgMoney(Number(c||0));
 const tpNum=v=>intFmt(Number(v||0));
 const tpSelected=()=>tpData?.pools?.find(x=>x.id===tpPoolId);
 const tpActual=()=>mgPools.find(x=>x.id===tpPoolId&&!x.deleting_at);
-const tpFinance=()=>!!tpData?.can_finance&&!!cloudSession&&mgCan('finance');
+const tpFinance=()=>!!tpData?.can_finance&&!!cloudSession&&mgCan('finance')&&!mgArchived();
 const tpCategoryLabel=x=>({aposta:'Aposta registrada',taxa:'Taxa',outro:'Outra despesa'})[x]||'Despesa';
 const tpProofLabel=x=>({stored:'Comprovante anexado (privado)',uploading:'Envio pendente',cancelled:'Envio cancelado',none:'Sem comprovante'})[x]||'Sem comprovante';
 const tpInputMoney=c=>(Number(c)/100).toFixed(2).replace('.',',');

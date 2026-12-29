@@ -76,7 +76,7 @@ async function pgReadGroup(s,e,selectedRole=pgRoleId){
 async function pgLoad(s,e){
  pgRequire(s,e);$('pgWorkspace').hidden=true;
  const groups=await mgList(s,'groups','&owner_id=eq.'+mgId(s.user.id)+'&order=created_at.desc&limit=500');pgRequire(s,e);
- pgGroups=groups.filter(g=>g.owner_id===s.user.id);if(!pgGroups.some(g=>g.id===pgGroupId))pgGroupId=pgGroups.find(g=>g.id===mgGroupId)?.id||pgGroups[0]?.id||'';
+ pgGroups=groups.filter(g=>g.owner_id===s.user.id&&!g.archived_at);if(!pgGroups.some(g=>g.id===pgGroupId))pgGroupId=pgGroups.find(g=>g.id===mgGroupId)?.id||pgGroups[0]?.id||'';
  $('pgGroup').innerHTML=mgOptions(pgGroups,'Selecione um grupo privado',pgGroupId,g=>g.name);
  await pgReadGroup(s,e);
 }

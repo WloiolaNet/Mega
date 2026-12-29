@@ -10,7 +10,7 @@
   </div>
   <div id="mgGroupPanel" hidden>
    <div class="mg-group-header">
-    <div class="mg-group-identity"><div class="mg-group-symbol" data-icon="users-round" aria-hidden="true"></div><div><h2 id="mgGroupName">Grupo</h2><p id="mgRole"></p><span class="mg-member-badge" id="mgMemberCount"></span></div></div>
+    <div class="mg-group-identity"><div class="mg-group-symbol" data-icon="users-round" aria-hidden="true"></div><div><h2 id="mgGroupName">Grupo</h2><p id="mgRole"></p><span class="mg-member-badge" id="mgMemberCount"></span> <span id="mgArchivedBadge" class="mg-member-badge" hidden>Arquivado · somente consulta</span></div></div>
     <div class="mg-head-stats"><div class="mg-head-stat"><span data-icon="ticket">Bolões disponíveis</span><strong id="mgPoolCount">0</strong></div><div class="mg-head-stat"><span data-icon="list-checks">Jogos publicados</span><strong id="mgGameCount">0</strong></div></div>
    </div>
    <div class="mg-tabbar" role="tablist" aria-label="Módulos do grupo">
@@ -19,6 +19,7 @@
     <button type="button" role="tab" id="mgTabMembers" data-mg-tab="members" data-icon="users-round" aria-controls="mgPaneMembers" aria-selected="false" hidden>Integrantes</button>
     <button type="button" role="tab" id="mgTabPublish" data-mg-tab="publish" data-icon="plus-circle" aria-controls="mgPanePublish" aria-selected="false" hidden>Novo bolão</button>
     <button type="button" role="tab" id="mgTabAudit" data-mg-tab="audit" data-icon="clipboard-list" aria-controls="mgAuditPanel" aria-selected="false" hidden>Auditoria</button>
+    <button type="button" role="tab" id="mgTabLifecycle" data-mg-tab="lifecycle" data-icon="settings-2" aria-controls="mgPaneLifecycle" aria-selected="false" hidden>Configurações</button>
    </div>
    <div id="mgOwnerPanel" hidden>
     <div id="mgPaneMembers" data-mg-pane="members" role="tabpanel" aria-labelledby="mgTabMembers">
@@ -45,6 +46,18 @@
     </div>
    </div>
    <div id="mgAuditPanel" data-mg-pane="audit" role="tabpanel" aria-labelledby="mgTabAudit" hidden><div class="card"><details class="mg-details" open><summary data-icon="clipboard-list">Auditoria do grupo</summary><div id="mgAuditList"></div></details></div></div>
+   <div id="mgPaneLifecycle" data-mg-pane="lifecycle" role="tabpanel" aria-labelledby="mgTabLifecycle" hidden>
+    <div class="card"><div class="card-head"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="settings-2"></span><div><h3>Configurações do grupo</h3><p id="lcName" class="hint"></p></div></div><button id="lcRefresh" class="btn secondary" data-icon="refresh-cw">Atualizar resumo</button></div>
+     <p id="lcStatus" class="notice" role="status">Carregue o resumo atualizado do banco.</p>
+     <div id="lcDetail" hidden>
+      <div id="lcCounts" class="mg-delete-counts"></div>
+      <div class="lc-action"><div><h3 data-icon="archive">Arquivamento</h3><p id="lcArchiveHint" class="hint"></p></div><button id="lcArchive" class="btn secondary" data-icon="archive">Arquivar grupo</button></div>
+      <div class="lc-danger"><h3 data-icon="alert-triangle">Zona de perigo</h3><p>Excluir o grupo remove os jogos, integrantes, convites, permissões e histórico não financeiro. Contas de login e outros grupos são preservados.</p><p id="lcDeleteHint" class="notice"></p>
+       <div id="lcDeleteControls" hidden><button id="lcBackup" class="btn secondary" data-icon="download">Exportar backup JSON</button><p class="hint">Arquivo privado para consulta; não é uma restauração automática. Guarde em local seguro.</p><label class="lc-check"><input id="lcBackupCheck" type="checkbox" disabled> Salvei a cópia do grupo.</label><div class="field"><label for="lcConfirmName">Digite exatamente o nome do grupo</label><input id="lcConfirmName" autocomplete="off" spellcheck="false"></div><button id="lcDelete" class="btn mg-danger" data-icon="trash-2" disabled>Excluir grupo definitivamente</button></div>
+      </div>
+     </div>
+    </div>
+   </div>
    __TRANSPARENCY_SECTION__
    <div id="mgPanePools" data-mg-pane="pools" role="tabpanel" aria-labelledby="mgTabPools" class="card mg-pools-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="ticket" aria-hidden="true"></span><div><h3>Bolões do grupo</h3></div></div><div class="mg-toolbar"><div class="field"><label for="mgPool">Bolão</label><select id="mgPool"><option value="">Selecione um bolão</option></select></div><button id="mgRefreshPool" class="btn secondary" data-icon="refresh-cw">Atualizar bolão</button></div><p class="hint" id="mgPoolScope">Cada bolão possui suas próprias cotas, pagamentos e comprovantes. Apagar uma carteira local não apaga um bolão publicado.</p><div id="mgPoolDetail"></div></div>
   </div>

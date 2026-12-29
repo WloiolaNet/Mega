@@ -103,6 +103,8 @@ const mgUiEl = (id) => document.getElementById(id);
 function mgUiAllowed(pane) {
     if (pane === 'pools' || pane === 'transparency')
         return true;
+    if (pane === 'lifecycle')
+        return mgUiEl('mgPaneLifecycle')?.hidden === false;
     if (pane === 'audit')
         return mgUiEl('mgAuditPanel')?.hidden === false;
     if (mgUiEl('mgOwnerPanel')?.hidden !== false)
