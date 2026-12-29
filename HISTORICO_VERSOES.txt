@@ -1,0 +1,102 @@
+MEGASENA LAB — HISTÓRICO DE VERSÕES
+
+4.0
+- Nova aba Inteligência estatística: 60 dezenas, atraso, frequência, IC,
+  valor-p ajustado, referência teórica e estimativas identificadas como exploratórias.
+- Pares/trincas, repetição, soma das dezenas e testes de hipóteses por
+  características do identificador do concurso (permutação).
+- Modelos suavizados e validação cronológica sem vazamento (Brier e log loss).
+- Importador offline de XLSX e CSV para base integral, separado da Virada,
+  com verificação de lacunas e consistência. A base externa integral exige
+  fornecimento do arquivo oficial; as 17 edições da Virada vêm incluídas.
+- Alternância de bases, filtros de período mais amplos, semente automática
+  ou manual e exportação de indicadores.
+- Motor validado por testes de carga com 3.100 registros SINTÉTICOS;
+  o XLSX sintético está apenas na pasta de testes. Não é dado oficial.
+- Interface validada em DOM simulado; falta verificação no navegador Windows.
+
+3.3
+- Otimizador de cobertura combinatória na tela Gerar palpites.
+- Busca gulosa por ganho marginal exato (subconjuntos de 6 dezenas), com
+  desempate de menor sobreposição média. Semente reproduzível e três níveis.
+- Comparação com carteira de referência de mesma quantidade, tamanho, método
+  e filtros. Garantia de não-regressão na cobertura em relação à referência
+  da própria execução; sem garantia de ótimo global.
+- Barra de progresso, cancelamento, indicadores e gráficos comparativos.
+- Exportações CSV da referência, carteira selecionada e comparativo.
+- Testes do motor e ações principais de interface em DOM simulado. Carga
+  máxima verificada: 200 jogos de 20 dezenas e 8 candidatos adicionais.
+
+3.2
+- Filtro opcional para excluir dezenas que nunca ocorreram no período.
+- Universo e exclusões calculados dinamicamente; mostra probabilidade
+  combinatória de o resultado inteiro estar dentro do universo ativo.
+- Geração e Monte Carlo apoiam o filtro; sorteio fictício conserva 60 dezenas.
+- Retrospectiva calcula o filtro apenas com as edições de treino e compara
+  com aleatório irrestrito; elimina rodadas inviáveis de ambos os métodos.
+- Metadados de filtro e tamanho do universo nos CSV.
+- Testes de motor, filtros e ações principais da interface em DOM simulado.
+
+3.1
+- Gerador, conferência manual, retrospectiva e Monte Carlo de 6 a 20 dezenas.
+- CSV adapta cabeçalhos à quantidade selecionada.
+- Combinações simples equivalentes C(m,6), custo unitário editável, previsão
+  de custo total e probabilidades exatas. Não registra apostas.
+- Deduplicação exata dos subconjuntos de seis dezenas por ranking combinatório.
+- Filtro par/ímpar proporcional ao tamanho; opção de excluir jogo contendo
+  as 6 dezenas de qualquer resultado anterior do período.
+- Contagem de coincidências de 0 a 6 mesmo com jogos ampliados de até 20 dezenas.
+- Verificação de todos os tamanhos, quatro métodos e carga máxima de Monte Carlo.
+- Validação da interface em DOM simulado; ainda falta verificação visual no Windows.
+
+3.0
+- Novo módulo Monte Carlo: 1.000 a 100.000 sorteios uniformes simulados.
+- Quatro métodos comparados simultaneamente, com as mesmas rodadas e
+  carteiras fixas do mesmo tamanho (1 a 100 jogos distintos por método).
+- Semente configurável e pseudogerador reproduzível; processamento em lotes;
+  indicador de progresso e cancelamento.
+- Contagem de acertos exatos por jogo e melhor acerto por sorteio.
+- Taxa de sorteios com pelo menos um jogo de 4+ acertos, com IC de Wilson 95%.
+- Probabilidades exatas de 0 a 6 acertos, calculadas combinatoriamente.
+- Cobertura de dezenas e sobreposição média entre pares de jogos.
+- Exportação das estatísticas e das carteiras em CSV.
+- Mantidos todos os módulos da versão 2.0, incluindo os fontes legados.
+- Sem indicação de um método vencedor: diferenças simuladas não demonstram
+  capacidade de prever sorteios; a chance de sena de carteiras com o mesmo
+  número de jogos distintos é exatamente igual.
+- Teste de carga: 100.000 sorteios x 100 jogos x 4 métodos = 40 milhões de
+  conferências. Aprovado no motor Node.js.
+- Testes das ações da interface em DOM simulado; validação visual no
+  navegador Windows ainda deve ser efetuada pelo usuário.
+
+2.0
+- Versão portátil em HTML; base histórica Mega da Virada 2009–2025.
+- Dashboard, gerador, retrospectiva, comparação de edições e exportação.
+
+VERSÃO 5.0 PROFESSIONAL - 28/12/2026
+- Base geral completa de 3099 concursos, até 15/12/2026, integrada às 17 edições da Virada. Fonte e validações em dados/FONTES_V5.md.
+- Histórico com pesquisa, paginação e dezenas coincidentes em destaque.
+- Conferência de carteira inteira, filtros e CSV, sem truncar concursos.
+- Armazenamento local IndexedDB, backup JSON, alvo por edição/concurso e auditoria de resultados, cotas de bolão.
+- Objetivos de otimização sena, quina, quadra, híbrida; métricas combinatórias, Monte Carlo da carteira, orçamento e fechamento condicional.
+- WhatsApp, interface móvel, impressão e publicação GitHub Pages/PWA.
+- Supabase opcional: SQL com RLS, login e sincronização manual, sem credenciais incorporadas.
+- Atualização validada de resultados pela CAIXA e workflow GitHub Actions.
+- Modo local não requer servidor. Os serviços externos precisam ser configurados pelo usuário.
+
+VERSÃO 6.0 EXPERT - 28/12/2026
+- Consolidação dos módulos Cloud, Analytics, Intelligence, Bolão Manager e Expert.
+- Auditoria exata de todas as 50.063.860 combinações: quadra/quina/sena em pelo menos um jogo, comparação referência × otimizada.
+- Algoritmo genético com seleção por torneio, cruzamento, mutação, elitismo e semente.
+- Laboratório estatístico: Bayes, recente, condicional e regressão logística regularizada; treino, validação, teste reservado, referência uniforme.
+- Painel de resultados das carteiras, classificação temporal e atualização oficial do histórico pelo navegador.
+- Controle de bolões com cotas, valores declarados, rateio bruto, consulta CAIXA; snapshot compartilhado com RLS e autorização/revogação de membros.
+- Compatibilidade dos backups 5.0, migração de Supabase sem apagar carteiras e publicação estática preparada com workflow de validação.
+
+6.1 Expert — 28/12/2026
+- Correção dos filtros sobrepostos e controles responsivos.
+- Lista de todas as carteiras em Gestão de bolões; criação de cópia com participantes.
+- Restauração de backup acessível em Gestão de bolões e Configurações.
+- Suporte à configuração pública Supabase no build; não inclui credenciais ou projeto real.
+
+7.7.1 — Configuração central Gmail/Resend, teste, auditoria e avisos autorizados; SMTP Auth requer configuração independente.

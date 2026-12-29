@@ -1,4 +1,4 @@
-# MegaSena Lab 7.7.0 — Administração central e convites
+# MegaSena Lab 7.7.1 — Administração central e convites
 
 ## Atualização
 - Frontend estático: `index.html`, `MegaSena_Lab.html`, `manifest.webmanifest` e `sw.js`.

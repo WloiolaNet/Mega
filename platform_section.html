@@ -1,5 +1,15 @@
 <section class="section" id="platformadmin">
  <div class="expert-hero"><div><h2>Administração da plataforma</h2><p>Gerencie contas, vínculos e autorizações de todos os grupos. Sem acesso automático aos comprovantes.</p></div><span class="expert-hero-code" data-icon="shield-check" aria-hidden="true"></span></div>
+ <div class="card" id="paMail">
+  <div class="card-head"><div><h2><span data-icon="mail" aria-hidden="true"></span> Configuração de e-mail</h2><p class="hint">Convites e avisos do aplicativo. Somente administradores centrais alteram o provedor.</p></div><button type="button" class="btn secondary" id="paMailRefresh" data-icon="refresh-cw">Atualizar e-mail</button></div>
+  <div class="pa-mail-grid">
+   <div class="pa-mail-settings"><label for="paMailProvider">Provedor de envio</label><select id="paMailProvider"><option value="gmail">Gmail · SMTP seguro</option><option value="resend">Resend · API de e-mail</option></select><button class="btn" id="paMailSave" data-icon="save">Salvar provedor</button><p class="hint">As credenciais ficam exclusivamente nos segredos do Supabase.</p></div>
+   <div class="pa-mail-test"><div class="card-head"><strong>Diagnóstico do serviço</strong><span id="paMailBadge" class="pro-tag">Não verificado</span></div><p id="paMailAccount" class="hint">O teste será enviado somente à sua conta confirmada.</p><button class="btn secondary" id="paMailTest" data-icon="send">Enviar e-mail de teste</button><p class="hint">Aceitação pelo provedor não confirma entrega na caixa de entrada.</p></div>
+  </div>
+  <details class="mg-details"><summary>Configuração da autenticação</summary><p class="hint">Confirmação de conta e recuperação de senha utilizam o SMTP próprio do Supabase Auth. Configure-o separadamente, mantenha a confirmação de e-mail ativa e autorize a URL do aplicativo. O seletor acima controla apenas convites e avisos.</p></details>
+  <div id="paMailStatus" class="notice" role="status" aria-live="polite">Consultando configuração...</div>
+  <h3>Histórico de envios</h3><div class="tablewrap"><table><thead><tr><th>Data</th><th>Tipo</th><th>Destino</th><th>Grupo</th><th>Provedor</th><th>Situação</th></tr></thead><tbody id="paMailHistory"></tbody></table></div>
+ </div>
  <div class="card"><div class="card-head"><div><h2>Diretório de usuários</h2><p class="hint">Inclui contas ainda sem grupo. Permissões operacionais continuam definidas pelo proprietário de cada grupo.</p></div><button type="button" id="paRefresh" class="btn secondary" data-icon="refresh-cw">Atualizar</button></div>
  <div class="controls"><div class="field"><label for="paSearch">Pesquisar por e-mail</label><input id="paSearch" type="search" maxlength="254" placeholder="nome@exemplo.com"></div><button type="button" id="paFind" class="btn secondary" data-icon="search">Buscar</button></div>
  <div class="tablewrap"><table><thead><tr><th>Conta</th><th>Último acesso</th><th>Grupos ativos</th><th>Situação</th><th>Ação</th></tr></thead><tbody id="paUsers"></tbody></table></div>

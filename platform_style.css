@@ -7,3 +7,12 @@
 #platformadmin td{white-space:normal;overflow-wrap:anywhere}
 #platformadmin .card-head{gap:12px;flex-wrap:wrap}
 @media(max-width:700px){#platformadmin .controls{align-items:stretch}#platformadmin .pa-pager{flex-direction:row;justify-content:space-between}}
+
+#platformadmin .pa-mail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+#platformadmin .pa-mail-grid>div{padding:20px;border:1px solid var(--line);border-radius:14px;background:#f3f8f5;display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:0}
+#platformadmin .pa-mail-grid label{font-weight:700}
+#platformadmin .pa-mail-grid p{margin:0}
+#platformadmin .pa-mail-grid .btn{align-self:flex-start}
+#platformadmin .pa-mail-grid .card-head{margin:0}
+#paMailStatus{margin-top:12px}
+@media(max-width:820px){#platformadmin .pa-mail-grid{grid-template-columns:1fr}}
