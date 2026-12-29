@@ -131,3 +131,7 @@ VERSÃO 6.0 EXPERT - 28/12/2026
 8.5.1 — Homologação: versão única no build, painel e relatórios; status explícito das declarações de backup. Sem migração.
 
 8.6.0 — Comunicados administrativos direcionados, revisão de destinatários, agendamento, expiração, caixa privada e histórico de leitura.
+
+8.6.1
+- Alertas personalizados com título, mensagem, prévia, exemplo de lembrete e edição de cópias dos modelos.
+- Consulta automática de avisos internos, histórico com texto e conservação das regras de destinatários e leitura.

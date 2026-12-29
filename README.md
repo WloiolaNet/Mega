@@ -1,4 +1,6 @@
-# MegaSena Lab 8.6.0
+# MegaSena Lab 8.6.1
+
+- [Alertas personalizados 8.6.1](README_8_6_1.md) — texto livre, prévia e avisos automáticos dentro do aplicativo.
 
 - [Comunicados e alertas administrativos 8.6.0](README_8_6.md) — destinatários autorizados, agendamento, expiração e leitura privada.
 - [Correções de homologação 8.5.1](README_8_5_1.md) — versão consistente e estado das verificações de backup.

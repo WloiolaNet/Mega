@@ -1,6 +1,6 @@
 {
   "name": "megasena-lab-professional",
-  "version": "8.6.0",
+  "version": "8.6.1",
   "private": true,
   "description": "Ferramenta est\u00e1tica de an\u00e1lise hist\u00f3rica e combinat\u00f3ria",
   "scripts": {
@@ -58,7 +58,11 @@
     "test:browser:840": "node test_v840_browser.cjs",
     "test:browser:850": "node test_v850_browser.cjs",
     "test:rls:860": "node test_v860_rls.mjs",
-    "test:browser:860": "node test_v860_browser.cjs"
+    "test:browser:860": "node test_v860_browser.cjs",
+    "test:browser:861": "node test_v861_browser.cjs",
+    "test:rls:861": "node test_v861_rls.mjs",
+    "posttest:browser:860": "npm run test:browser:861",
+    "posttest:rls:860": "npm run test:rls:861"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

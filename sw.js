@@ -1,5 +1,5 @@
 // Cache only app shell; never cache authentication, API calls, or private data.
-const CACHE='megasena-pro-v8-shell-8.6.0';
+const CACHE='megasena-pro-v8-shell-8.6.1';
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>(k.startsWith('megasena-pro-v5-')||k.startsWith('megasena-pro-v6-')||k.startsWith('megasena-pro-v7-')||k.startsWith('megasena-pro-v8-'))&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

@@ -1,15 +1,55 @@
 <section class="section" id="alertsadmin">
- <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="bell"></span><div><h2>Comunicados e alertas</h2><p>Administração de avisos internos da plataforma.</p></div></div><button class="btn secondary ops-refresh" id="alRefresh" data-icon="refresh-cw">Atualizar</button></div>
+ <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="bell"></span><div><h2>Comunicados e alertas</h2><p>Publique agora ou programe um aviso para aparecer no aplicativo.</p></div></div><button class="btn secondary ops-refresh" id="alRefresh" data-icon="refresh-cw">Atualizar</button></div>
  <div class="card al-compose">
-  <div class="ops-heading"><span class="ops-icon" data-icon="send"></span><div><h2>Novo comunicado</h2><p class="hint">Selecione um modelo administrativo e defina quem deve recebê-lo.</p></div></div>
-  <div class="al-grid"><div class="field"><label for="alTemplate">Modelo</label><select id="alTemplate"><option value="maintenance">Manutenção programada</option><option value="restored">Serviço restabelecido</option><option value="security">Orientação de segurança</option><option value="account_access">Acesso à conta</option><option value="support">Orientação de suporte</option></select></div><div class="field"><label for="alPriority">Prioridade</label><select id="alPriority"><option value="normal">Normal</option><option value="important">Importante</option></select></div></div>
-  <div class="al-preview" aria-live="polite"><span class="ops-icon" data-icon="bell"></span><div><strong id="alPreviewTitle"></strong><p id="alPreviewBody"></p></div></div>
-  <fieldset class="al-scope"><legend>Destinatários</legend><label><input type="radio" name="alScope" value="all"> Todos os usuários ativos</label><label><input type="radio" name="alScope" value="group"> Grupo específico</label><label><input type="radio" name="alScope" value="selected" checked> Usuários selecionados</label></fieldset>
-  <div id="alDirectory" hidden><div class="controls"><div class="field"><label for="alSearch">Pesquisar</label><input id="alSearch" type="search" maxlength="254" placeholder="Nome do grupo ou e-mail"></div><button class="btn secondary" id="alFind" data-icon="search">Buscar</button></div><div id="alChoices" class="al-choices"></div><div class="nt-pagination"><button id="alDirPrev" class="btn secondary">Anterior</button><span id="alDirPage" class="hint"></span><button id="alDirNext" class="btn secondary">Próxima</button></div><p id="alSelected" class="hint" aria-live="polite"></p><button id="alClearSelection" class="btn secondary">Limpar seleção</button></div>
-  <div class="al-grid"><div class="field"><label for="alStarts">Início (opcional; vazio = agora)</label><input type="datetime-local" id="alStarts"></div><div class="field"><label for="alEnds">Expiração (obrigatória)</label><input type="datetime-local" id="alEnds"></div></div>
-  <p class="hint">Horário local deste dispositivo. Alertas aparecem na próxima consulta no aplicativo, sem e-mail ou push.</p>
-  <div class="al-actions"><button class="btn" id="alReview" data-icon="clipboard-check">Revisar destinatários</button><button class="btn" id="alPublish" data-icon="send" hidden>Confirmar publicação</button></div>
+  <div class="ops-heading"><span class="ops-icon" data-icon="send"></span><div><h2>Novo comunicado</h2><p class="hint">Escreva uma mensagem ou escolha um modelo pronto.</p></div></div>
+  <div class="al-grid al-options">
+   <div class="field"><label for="alTemplate">Modelo</label><select id="alTemplate">
+    <option value="custom">Alerta personalizado</option>
+    <option value="maintenance">Manutenção programada</option><option value="restored">Serviço restabelecido</option><option value="security">Orientação de segurança</option><option value="account_access">Acesso à conta</option><option value="support">Orientação de suporte</option>
+   </select></div>
+   <div class="field"><label for="alPriority">Prioridade</label><select id="alPriority"><option value="normal">Normal</option><option value="important">Importante</option></select></div>
+  </div>
+  <p class="notice" id="alSetup" role="status" hidden></p>
+  <div class="al-editor">
+   <div id="alCustom">
+    <div class="field"><label for="alTitle">Título do alerta <span class="al-counter" id="alTitleCount">0 / 100</span></label>
+     <input id="alTitle" type="text" placeholder="Ex. Prazo do bolão" maxlength="100" aria-describedby="alTitleCount" autocomplete="off" required></div>
+    <div class="field"><label for="alBody">Mensagem <span class="al-counter" id="alBodyCount">0 / 1.000</span></label>
+     <textarea id="alBody" rows="4" maxlength="1000" placeholder="Digite o aviso que os destinatários vão receber." aria-describedby="alBodyCount" autocomplete="off" required></textarea></div>
+    <button type="button" id="alExample" class="al-link" data-icon="pencil">Usar exemplo de lembrete</button>
+   </div>
+   <aside class="al-preview" id="alPreview" aria-label="Prévia do alerta">
+    <div class="al-preview-head"><span data-icon="bell" aria-hidden="true"></span> Prévia do alerta <span class="nt-badge" id="alBadge">Normal</span></div>
+    <strong id="alPreviewTitle"></strong><p id="alPreviewBody" class="al-message"></p>
+    <button type="button" id="alCustomize" class="al-link" data-icon="pencil" hidden>Personalizar este modelo</button>
+   </aside>
+  </div>
+  <fieldset class="al-scope"><legend>Destinatários</legend>
+   <label><input type="radio" name="alScope" value="all"> Todos os usuários ativos</label>
+   <label><input type="radio" name="alScope" value="group"> Grupo específico</label>
+   <label><input type="radio" name="alScope" value="selected" checked> Usuários selecionados</label>
+  </fieldset>
+  <div id="alDirectory" hidden>
+   <div class="controls"><div class="field"><label for="alSearch">Pesquisar</label><input id="alSearch" type="search" maxlength="254" placeholder="Pesquisar por e-mail" autocomplete="off"></div><button class="btn secondary" id="alFind" data-icon="search">Buscar</button></div>
+   <div id="alChoices" class="al-choices"></div>
+   <div class="nt-pagination"><button id="alDirPrev" class="btn secondary">Anterior</button><span id="alDirPage" class="hint"></span><button id="alDirNext" class="btn secondary">Próxima</button></div>
+   <div class="al-selection"><p id="alSelected" class="hint" aria-live="polite"></p><button id="alClearSelection" class="al-link" data-icon="x">Limpar seleção</button></div>
+  </div>
+  <div class="al-period">
+   <div class="ops-heading"><span class="ops-icon" data-icon="clock"></span><div><h2>Quando exibir</h2><p class="hint" id="alZone">Horário local do dispositivo.</p></div></div>
+   <div class="al-grid">
+    <div class="field"><label for="alStarts">Início <span class="al-note">Deixe em branco para começar agora</span></label><input type="datetime-local" id="alStarts"></div>
+    <div class="field"><label for="alEnds">Expiração <span class="al-note">Obrigatória</span></label><input type="datetime-local" id="alEnds" required></div>
+   </div>
+   <p class="hint">O aviso aparece no aplicativo. Não há envio por e-mail, WhatsApp ou notificação do celular.</p>
+  </div>
   <div id="alStatus" role="status" class="notice">Preencha e revise antes de publicar.</div>
+  <div class="al-actions"><button class="btn" id="alReview" data-icon="clipboard-check">Revisar destinatários</button><button class="btn" id="alPublish" data-icon="send" hidden>Confirmar publicação</button></div>
  </div>
- <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="clipboard-list"></span><div><h2>Histórico de comunicados</h2><p class="hint">Destinatários registrados e marcações de leitura; não comprovam leitura integral.</p></div></div><div id="alHistory"></div><div class="nt-pagination"><button id="alHistPrev" class="btn secondary">Anterior</button><span id="alHistPage" class="hint"></span><button id="alHistNext" class="btn secondary">Próxima</button></div></div>
+ <div class="card"><div class="ops-heading"><span class="ops-icon" data-icon="clipboard-list"></span><div><h2>Histórico de comunicados</h2><p class="hint">Consulte o texto e as marcações de leitura ou cancele um aviso.</p></div></div><div id="alHistory"></div><div class="nt-pagination"><button id="alHistPrev" class="btn secondary">Anterior</button><span id="alHistPage" class="hint"></span><button id="alHistNext" class="btn secondary">Próxima</button></div></div>
 </section>
+<aside id="alSignal" aria-label="Alerta do aplicativo" hidden>
+ <span class="ops-icon" data-icon="bell"></span>
+ <div role="status"><strong id="alSignalTitle"></strong><button class="al-link" id="alSignalOpen">Abrir notificações</button></div>
+ <button type="button" id="alDismiss" class="al-link" data-icon="x" aria-label="Fechar sem marcar como lido" title="Fechar sem marcar como lido"></button>
+</aside>

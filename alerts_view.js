@@ -1,5 +1,5 @@
 'use strict';
-// Fixed administrative templates; the server accepts only their identifiers.
+// Os cinco modelos continuam compatíveis com a versão 8.6.0.
 const alModels=Object.freeze({
  maintenance:['Manutenção programada','O aplicativo poderá ficar temporariamente indisponível durante uma manutenção. Salve seu trabalho e consulte a central para novas informações.'],
  restored:['Serviço restabelecido','O acesso ao aplicativo foi restabelecido. Caso ainda tenha dificuldades, contate o suporte.'],
@@ -11,26 +11,83 @@ const alScopes={all:'Todos os usuários',group:'Grupo específico',selected:'Usu
 const alStates={active:'Ativo',scheduled:'Agendado',expired:'Expirado',cancelled:'Cancelado'};
 const alRpc=(s,fn,args)=>mgFetch(s,'/rest/v1/rpc/lab86_'+fn,'POST',args);
 let alGen=0,alBusy=false,alDirOffset=0,alHistoryOffset=0,alInboxOffset=0,alSelected=new Map(),alReviewed=null,alDirGen=0;
+let alLastInbox='',alMigrated=null,alHistorySeq=0,alInboxSeq=0,alPollSeq=0,alSignalId=null,alDismissed=new Set();
 const alScope=()=>document.querySelector('input[name="alScope"]:checked').value;
 const alActive=()=>!!cloudSession&&mgPlatformAdmin&&!mgSuspended&&$('alertsadmin').classList.contains('active');
 const alValid=(s,g)=>cloudSession===s&&alGen===g&&!mgSuspended;
-const alStatus=t=>$('alStatus').textContent=t;
 const alLocalDate=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
-function alInvalidate(){alReviewed=null;$('alPublish').hidden=true;$('alReview').disabled=alBusy;}
-function alRenderPreview(){const m=alModels[$('alTemplate').value];$('alPreviewTitle').textContent=m[0];$('alPreviewBody').textContent=m[1];$('alPreviewTitle').classList.toggle('al-important',$('alPriority').value==='important');alInvalidate();}
-function alSelection(){const group=alScope()==='group';$('alSelected').textContent=alSelected.size?(group?'Grupo: '+[...alSelected.values()][0]:alSelected.size+' conta(s) selecionada(s) · '+[...alSelected.values()].join(', ')):'Nenhum destinatário selecionado.';alInvalidate();}
-function alReset(){
- alGen++;alDirGen++;alBusy=false;alDirOffset=alHistoryOffset=alInboxOffset=0;alSelected.clear();alReviewed=null;
+const alIsCustom=()=>$('alTemplate').value==='custom';
+const alHasText=t=>/[^\s\u0085\u200B]/u.test(t);
+function alStatus(t,error=false){
+ $('alStatus').textContent=t;
+ $('alStatus').classList.toggle('al-error',error);
+}
+function alInvalidate(){
+ if(alReviewed||$('alStatus').classList.contains('al-error')||$('alStatus').textContent.includes('registrado para'))alStatus('Revise o comunicado antes de publicar.');
+ alReviewed=null;
+ $('alPublish').hidden=true;
+ $('alReview').disabled=alBusy||(alIsCustom()&&alMigrated!==true);
+ $('alReview').classList.remove('secondary');
+}
+function alCheckSetup(){
+ const blocked=alIsCustom()&&(alMigrated===false||alMigrated==='offline');
+ $('alSetup').hidden=!blocked;
+ $('alSetup').textContent=blocked&&alMigrated==='offline'?'Não foi possível verificar o banco. Clique em Atualizar.':blocked?'O texto personalizado exige a atualização 8.6.1 do banco. Clique em Atualizar depois da instalação ou escolha um modelo pronto.':'';
+ $('alReview').disabled=alBusy||(alIsCustom()&&alMigrated!==true);
+ if(blocked&&alReviewed)alInvalidate();
+}
+function alRenderPreview(){
+ const custom=alIsCustom(),important=$('alPriority').value==='important';
+ const t=$('alTitle').value,b=$('alBody').value;
+ const [title,body]=custom?[t.trim()||'Título do alerta',b.trim()||'Sua mensagem aparecerá aqui.']:alModels[$('alTemplate').value];
+ $('alCustom').hidden=!custom;
+ $('alCustomize').hidden=custom;
+ $('alTitleCount').textContent=t.length+' / 100';
+ $('alBodyCount').textContent=b.length+' / 1.000';
+ $('alPreviewTitle').textContent=title;
+ $('alPreviewBody').textContent=body;
+ $('alPreview').classList.toggle('important',important);
+ $('alBadge').textContent=important?'Importante':'Normal';
+ $('alBadge').classList.toggle('al-important',important);
+ alInvalidate();
+ alCheckSetup();
+}
+function alUseText(title,body){
+ if(($('alTitle').value||$('alBody').value)&&!confirm('Substituir o título e a mensagem que você escreveu?'))return;
+ $('alTemplate').value='custom';
+ $('alTitle').value=title;
+ $('alBody').value=body;
+ alRenderPreview();
+ $('alTitle').focus();
+}
+function alSelection(){
+ const group=alScope()==='group';
+ $('alSearch').placeholder=group?'Pesquisar por nome do grupo':'Pesquisar por e-mail';
+ $('alClearSelection').hidden=!alSelected.size;
+ $('alSelected').textContent=alSelected.size?(group?'Grupo selecionado · '+[...alSelected.values()][0]:alSelected.size+(alSelected.size===1?' conta selecionada · ':' contas selecionadas · ')+[...alSelected.values()].join(', ')):'Nenhum destinatário selecionado.';
+ alInvalidate();
+}
+function alHideSignal(){
+ $('alSignal').hidden=true;
+ $('alSignalTitle').textContent='';
+ alSignalId=null;
+}
+function alReset(changingPage=false){
+ alLastInbox='';alGen++;alDirGen++;alBusy=false;alDirOffset=alHistoryOffset=alInboxOffset=0;alSelected.clear();alReviewed=null;alMigrated=null;
+ if(!changingPage)alDismissed.clear();
+ alHideSignal();
  for(const id of ['alChoices','alHistory','alInboxList'])$(id).replaceChildren();
  for(const id of ['alDirPage','alHistPage','alInboxPage','alSelected'])$(id).textContent='';
  for(const id of ['alDirPrev','alDirNext','alHistPrev','alHistNext','alInboxPrev','alInboxNext','alPublish'])$(id).disabled=true;
  $('alDashboard').hidden=true;$('alDashboardText').textContent='';$('alInboxCount').textContent='Avisos da administração destinados à sua conta.';
  $('alDirectory').hidden=true;$('alSearch').value='';document.querySelector('input[name=alScope][value=selected]').checked=true;
- $('alTemplate').value='maintenance';$('alPriority').value='normal';$('alStarts').value='';$('alEnds').value=alLocalDate(new Date(Date.now()+7*86400000));
+ $('alTitle').value=$('alBody').value='';
+ $('alTemplate').value='custom';$('alPriority').value='normal';$('alStarts').value='';$('alEnds').value=alLocalDate(new Date(Date.now()+7*86400000));
+ $('alZone').textContent='Horário deste dispositivo ('+Intl.DateTimeFormat().resolvedOptions().timeZone+'). Agende com até 90 dias de antecedência.';
  alRenderPreview();alStatus('Preencha e revise antes de publicar.');
 }
 function alPage(page){
- alReset();
+ alReset(true);
  if(page==='alertsadmin'&&alActive()){$('alDirectory').hidden=false;alSelection();void alDirectoryLoad();void alHistoryLoad();}
  if(page==='notifications'&&cloudSession)void alInboxLoad();
  if(page==='central'&&cloudSession)void alDashboardLoad();
@@ -50,66 +107,165 @@ async function alDirectoryLoad(){
 }
 function alPayload(){
  const scope=alScope(),users=scope==='selected'?[...alSelected.keys()].sort():[],group=scope==='group'?[...alSelected.keys()][0]||null:null;
+ const text={};
+ if(alIsCustom()){
+  if(alMigrated!==true)throw Error('A versão 8.6.1 do banco ainda não foi confirmada. Clique em Atualizar.');
+  const title=$('alTitle').value.trim(),body=$('alBody').value.trim();
+  if(!alHasText(title)||title.length>100||/[\r\n\v\f\u0085\u2028\u2029]/.test(title))throw Error('Informe um título de até 100 caracteres em uma linha.');
+  if(!alHasText(body)||body.length>1000)throw Error('Escreva a mensagem do alerta com até 1.000 caracteres.');
+  text.p_title=title;text.p_body=body;
+ }else text.p_template=$('alTemplate').value;
  if(scope==='group'&&!group||scope==='selected'&&!users.length)throw Error('Selecione os destinatários.');
- const st=$('alStarts').value?new Date($('alStarts').value):null,et=new Date($('alEnds').value);
- if(!Number.isFinite(et.getTime())||st&&!Number.isFinite(st.getTime())||et.getTime()<=Math.max(Date.now(),st?.getTime()||0))throw Error('Informe uma expiração posterior ao início.');
- return {p_template:$('alTemplate').value,p_priority:$('alPriority').value,p_scope:scope,p_group:group,p_users:users,p_starts:st?.toISOString()||null,p_ends:et.toISOString()};
+ const now=Date.now(),max=90*86400000,st=$('alStarts').value?new Date($('alStarts').value):null,et=new Date($('alEnds').value);
+ if($('alStarts').validity.badInput||st&&(!Number.isFinite(st.getTime())||alLocalDate(st)!==$('alStarts').value.slice(0,16)||st.getTime()<now-120000||st.getTime()>now+max))throw Error('Informe um início válido nos próximos 90 dias ou deixe em branco para publicar agora.');
+ if(!Number.isFinite(et.getTime())||alLocalDate(et)!==$('alEnds').value.slice(0,16)||et.getTime()<=Math.max(now,st?.getTime()||0))throw Error('Informe uma expiração posterior ao início e ao horário atual.');
+ if(et.getTime()>(st?.getTime()||now)+max)throw Error('O comunicado pode durar no máximo 90 dias.');
+ return {...text,p_priority:$('alPriority').value,p_scope:scope,p_group:group,p_users:users,p_starts:st?.toISOString()||null,p_ends:et.toISOString()};
 }
+const alTitleFor=p=>p.p_title??alModels[p.p_template][0];
+const alAudience=(p,n)=>n+' destinatário'+(n===1?'':'s')+' · '+(p.p_scope==='group'?[...alSelected.values()][0]:alScopes[p.p_scope]);
 async function alReview(){
  if(!alActive()||alBusy)return;const s=cloudSession,g=alGen;alBusy=true;alInvalidate();
  try{
   const p=alPayload();
+  alStatus('Conferindo destinatários…');
   const r=await alRpc(s,'preview',{p_scope:p.p_scope,p_group:p.p_group,p_users:p.p_users});
   if(!alValid(s,g)||!alActive())return;
   if(JSON.stringify(alPayload())!==JSON.stringify(p)){alStatus('Configuração alterada. Revise novamente.');return;}
-  if(!Number.isInteger(Number(r.count))||Number(r.count)<=0||!/^([a-f0-9]{32})$/.test(r.fingerprint))throw Error('Nenhuma conta elegível.');
-  alReviewed={p,fingerprint:r.fingerprint,count:Number(r.count),id:crypto.randomUUID()};
+  const n=Number(r.count);
+  if(!Number.isInteger(n)||n<=0||!/^([a-f0-9]{32})$/.test(r.fingerprint))throw Error('Nenhuma conta elegível.');
+  alReviewed={p,fingerprint:r.fingerprint,count:n,id:crypto.randomUUID()};
   $('alPublish').hidden=false;$('alPublish').disabled=false;
-  alStatus('Revise: '+alModels[p.p_template][0]+' · '+r.count+' destinatário(s) · '+(p.p_starts?mgDate(p.p_starts):'Disponível imediatamente')+' · expira em '+mgDate(p.p_ends)+'. Confirme para publicar.');
- }catch(e){if(alValid(s,g)&&alActive())alStatus('Não foi possível revisar: '+e.message);}
- finally{if(alValid(s,g)){alBusy=false;$('alReview').disabled=false;}}
+  $('alReview').classList.add('secondary');
+  const timing=p.p_starts?mgDate(p.p_starts):'Agora';
+  alStatus([alTitleFor(p)+' · '+(p.p_priority==='important'?'Importante':'Normal'),p.p_body??alModels[p.p_template][1],alAudience(p,n),timing+' · Expira em '+mgDate(p.p_ends)].join('\n'));
+ }catch(e){if(alValid(s,g)&&alActive())alStatus(e.message,true);}
+ finally{if(alValid(s,g)){alBusy=false;alCheckSetup();}}
 }
 async function alPublish(){
  if(!alActive()||alBusy||!alReviewed)return;const s=cloudSession,g=alGen,rev=alReviewed;
- try{if(JSON.stringify(alPayload())!==JSON.stringify(rev.p)){alInvalidate();return;}}catch(e){alInvalidate();alStatus(e.message);return;}
- if(!confirm('Confirmar este comunicado interno para '+rev.count+' destinatário(s)? Nenhum e-mail será enviado.'))return;
+ try{if(JSON.stringify(alPayload())!==JSON.stringify(rev.p)){alInvalidate();return;}}catch(e){alInvalidate();alStatus(e.message,true);return;}
+ const when=rev.p.p_starts?'em '+mgDate(rev.p.p_starts):'agora';
+ if(!confirm('Publicar “'+alTitleFor(rev.p)+'” '+when+'?\n'+alAudience(rev.p,rev.count)+'\nO aviso será exibido somente no aplicativo.'))return;
  alBusy=true;$('alReview').disabled=$('alPublish').disabled=true;
  try{
-  const id=await alRpc(s,'publish',{...rev.p,p_id:rev.id,p_fingerprint:rev.fingerprint});
+  const id=await alRpc(s,rev.p.p_template?'publish':'publish_custom',{...rev.p,p_id:rev.id,p_fingerprint:rev.fingerprint});
   if(!alValid(s,g)||!alActive())return;
   if(id!==rev.id)throw Error('Não foi possível confirmar a publicação.');
-  alInvalidate();alStatus('Comunicado registrado para '+rev.count+' destinatário(s).');alHistoryOffset=0;await alHistoryLoad();
- }catch(e){if(alValid(s,g)&&alActive()){alStatus('Publicação não confirmada. Consulte o histórico antes de tentar novamente. '+e.message);alInvalidate();await alHistoryLoad();}}
- finally{if(alValid(s,g)){alBusy=false;$('alReview').disabled=false;}}
+  const unchanged=alReviewed===rev;
+  alInvalidate();
+  if(unchanged&&rev.p.p_title){
+   $('alTitle').value=$('alBody').value='';
+   $('alPriority').value='normal';
+   alRenderPreview();
+   $('alStarts').value='';$('alEnds').value=alLocalDate(new Date(Date.now()+7*86400000));
+   document.querySelector('input[name=alScope][value=selected]').checked=true;alChangeScope();
+  }
+  alStatus('Comunicado “'+alTitleFor(rev.p)+'” registrado para '+rev.count+(rev.count===1?' destinatário':' destinatários')+(rev.p.p_starts?' · Início em '+mgDate(rev.p.p_starts):'')+'.');
+  alHistoryOffset=0;await alHistoryLoad();
+ }catch(e){if(alValid(s,g)&&alActive()){alInvalidate();alStatus('Publicação não confirmada. Consulte o histórico antes de tentar novamente. '+e.message,true);await alHistoryLoad();}}
+ finally{if(alValid(s,g)){alBusy=false;alCheckSetup();}}
 }
 const alBadge=p=>'<span class="nt-badge'+(p==='important'?' al-important':'')+'">'+(p==='important'?'Importante':'Normal')+'</span>';
-async function alHistoryLoad(){
- if(!alActive())return;const s=cloudSession,g=alGen,offset=alHistoryOffset;$('alHistPrev').disabled=$('alHistNext').disabled=true;
- try{
-  const d=await alRpc(s,'history',{p_offset:offset});if(!alValid(s,g)||!alActive()||offset!==alHistoryOffset)return;
-  $('alHistory').innerHTML=d.items.length?'<div class="nt-table"><table><thead><tr><th>Comunicado</th><th>Destinatários</th><th>Período</th><th>Leituras</th><th>Situação</th><th>Ações</th></tr></thead><tbody>'+d.items.filter(x=>isUUID(x.id)&&Object.hasOwn(alModels,x.template)).map(x=>'<tr><td><strong>'+esc(alModels[x.template][0])+'</strong>'+alBadge(x.priority)+'</td><td>'+esc(alScopes[x.scope]||'')+(x.group_name?'<p class="hint">'+esc(x.group_name)+'</p>':'')+'</td><td>'+esc(mgDate(x.starts_at))+'<p class="hint">Até '+esc(mgDate(x.ends_at))+'</p></td><td>'+esc(x.seen)+' / '+esc(x.recipients)+'</td><td>'+esc(alStates[x.state]||'')+'</td><td>'+(['active','scheduled'].includes(x.state)?'<button class="btn secondary" data-al-cancel="'+esc(x.id)+'">Cancelar</button>':'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhum comunicado registrado.</div>';
-  $('alHistPage').textContent=(offset+d.items.length)+' de '+d.total;$('alHistPrev').disabled=!offset;$('alHistNext').disabled=offset+25>=Number(d.total);
- }catch(e){if(alValid(s,g)&&alActive())$('alHistory').innerHTML='<div class="empty">Histórico indisponível. Verifique a instalação da migração 8.6.</div>';}
+// Texto do administrador sempre passa por textContent ou esc, inclusive no histórico.
+function alRows(d){
+ if(!Array.isArray(d.items))throw Error('Resposta inválida.');
+ return d.items.filter(x=>isUUID(x.id)&&(x.template==='custom'?
+  typeof x.title==='string'&&typeof x.body==='string':Object.hasOwn(alModels,x.template)))
+  .map(x=>({...x,copy:x.template==='custom'?[x.title,x.body]:alModels[x.template]}));
 }
-async function alInboxLoad(){
- if(!cloudSession||mgSuspended||!$('notifications').classList.contains('active'))return;
- const s=cloudSession,g=alGen,offset=alInboxOffset;$('alInboxPrev').disabled=$('alInboxNext').disabled=true;
+function alHistoryRow(x){
+ const cancel=['active','scheduled'].includes(x.state)?'<button class="btn secondary" data-al-cancel="'+esc(x.id)+'">Cancelar</button>':'—';
+ return '<tr><td><strong>'+esc(x.copy[0])+'</strong>'+alBadge(x.priority)+
+  '<details><summary>Ver mensagem</summary><p class="al-message">'+esc(x.copy[1])+'</p></details></td>'+
+  '<td>'+esc(alScopes[x.scope]||'')+(x.group_name?'<p class="hint">'+esc(x.group_name)+'</p>':'')+'</td>'+
+  '<td>'+esc(mgDate(x.starts_at))+'<p class="hint">Até '+esc(mgDate(x.ends_at))+'</p></td>'+
+  '<td>'+esc(x.seen)+' / '+esc(x.recipients)+'</td><td>'+esc(alStates[x.state]||'')+'</td><td>'+cancel+'</td></tr>';
+}
+async function alHistoryLoad(){
+ if(!alActive())return;
+ const s=cloudSession,g=alGen,offset=alHistoryOffset,seq=++alHistorySeq;
+ $('alHistPrev').disabled=$('alHistNext').disabled=true;
  try{
-  const d=await alRpc(s,'inbox',{p_offset:offset});if(!alValid(s,g)||offset!==alInboxOffset)return;
+  const d=await alRpc(s,'history',{p_offset:offset});
+  if(!alValid(s,g)||!alActive()||seq!==alHistorySeq)return;
+  const rows=alRows(d);
+  alMigrated=d.custom_enabled===true;
+  alCheckSetup();
+  $('alHistory').innerHTML=rows.length?'<div class="nt-table"><table><thead><tr><th>Comunicado</th><th>Destinatários</th><th>Período</th><th>Leituras</th><th>Situação</th><th>Ações</th></tr></thead><tbody>'+rows.map(alHistoryRow).join('')+'</tbody></table></div>':'<div class="empty">Nenhum comunicado registrado.</div>';
+  $('alHistPage').textContent=(offset+d.items.length)+' de '+d.total;$('alHistPrev').disabled=!offset;$('alHistNext').disabled=offset+25>=Number(d.total);
+ }catch(e){
+  if(!alValid(s,g)||!alActive()||seq!==alHistorySeq)return;
+  $('alHistory').innerHTML='<div class="empty">Histórico indisponível. Tente atualizar.</div>';
+  if(alMigrated===null){alMigrated='offline';alCheckSetup();}
+ }
+}
+function alInboxRow(x){
+ return '<article class="nt-item'+(!x.seen_at?' nt-unread':'')+'"><span class="ops-icon" data-icon="bell"></span>'+
+  '<div><h3>'+esc(x.copy[0])+alBadge(x.priority)+ntBadge(x.seen_at)+'</h3><p class="al-message">'+esc(x.copy[1])+
+  '</p><p class="hint">Disponível até '+esc(mgDate(x.ends_at))+'</p></div><div class="nt-item-actions">'+
+  (!x.seen_at?'<button class="btn secondary" data-al-seen="'+esc(x.id)+'" data-icon="check-circle">Marcar como lido</button>':'')+'</div></article>';
+}
+
+async function alInboxLoad(quiet=false){
+ if(!cloudSession||mgSuspended||!$('notifications').classList.contains('active'))return;
+ const s=cloudSession,g=alGen,offset=alInboxOffset,seq=++alInboxSeq;
+ if(!quiet)$('alInboxPrev').disabled=$('alInboxNext').disabled=true;
+ try{
+  const d=await alRpc(s,'inbox',{p_offset:offset});
+  if(!alValid(s,g)||seq!==alInboxSeq)return;
+  if(offset&&offset>=d.total){alInboxOffset=0;return alInboxLoad();}
+  const html=alRows(d).map(alInboxRow).join('')||'<div class="empty">Nenhum comunicado ativo.</div>';
   $('alInboxCount').textContent=d.unread+' não lido(s) · '+d.total+' comunicado(s) ativos';
-  $('alInboxList').innerHTML=d.items.length?d.items.filter(x=>isUUID(x.id)&&Object.hasOwn(alModels,x.template)).map(x=>'<article class="nt-item'+(!x.seen_at?' nt-unread':'')+'"><span class="ops-icon" data-icon="bell"></span><div><h3>'+esc(alModels[x.template][0])+alBadge(x.priority)+ntBadge(x.seen_at)+'</h3><p>'+esc(alModels[x.template][1])+'</p><p class="hint">Disponível até '+esc(mgDate(x.ends_at))+'</p></div><div class="nt-item-actions">'+(!x.seen_at?'<button class="btn secondary" data-al-seen="'+esc(x.id)+'" data-icon="check-circle">Marcar como lido</button>':'')+'</div></article>').join(''):'<div class="empty">Nenhum comunicado administrativo ativo.</div>';
+  if(!quiet||html!==alLastInbox){$('alInboxList').innerHTML=html;alLastInbox=html;}
   $('alInboxPage').textContent=(offset+d.items.length)+' de '+d.total;$('alInboxPrev').disabled=!offset;$('alInboxNext').disabled=offset+25>=Number(d.total);
- }catch(e){if(alValid(s,g))$('alInboxList').innerHTML='<div class="empty">Comunicados indisponíveis. Tente atualizar.</div>';}
+ }catch(e){
+  if(alValid(s,g)&&seq===alInboxSeq){alLastInbox='';$('alInboxCount').textContent='';$('alInboxList').innerHTML='<div class="empty">Comunicados indisponíveis. Tente atualizar.</div>';}
+ }
 }
 async function alDashboardLoad(){
  if(!cloudSession||mgSuspended||!$('central').classList.contains('active'))return;
- const s=cloudSession,g=alGen;
- try{const d=await alRpc(s,'inbox',{p_offset:0});if(!alValid(s,g)||!$('central').classList.contains('active'))return;
- $('alDashboard').hidden=!Number(d.unread);$('alDashboardText').textContent=Number(d.unread)+' comunicado(s) administrativo(s) não lido(s).';
- }catch(e){if(alValid(s,g))$('alDashboard').hidden=true;}
+ const s=cloudSession,g=alGen,seq=++alPollSeq;
+ try{
+  const d=await alRpc(s,'inbox',{p_offset:0});
+  if(!alValid(s,g)||seq!==alPollSeq)return;
+  const first=alRows(d).find(x=>!x.seen_at);
+  $('alDashboard').hidden=!Number(d.unread);
+  $('alDashboardText').textContent=Number(d.unread)+(Number(d.unread)===1?' comunicado não lido':' comunicados não lidos')+(first?' · '+first.copy[0]:'');
+ }catch(e){if(alValid(s,g)&&seq===alPollSeq)$('alDashboard').hidden=true;}
 }
-for(const e of document.querySelectorAll('input[name=alScope]'))e.onchange=()=>{alDirGen++;alSelected.clear();alDirOffset=0;$('alDirectory').hidden=alScope()==='all';$('alSearch').value='';alSelection();void alDirectoryLoad();};
-$('alChoices').onchange=e=>{const b=e.target;if(!b.matches('input[name=alChoice]')||!alActive())return;if(alScope()==='group')alSelected.clear();if(b.checked){if(alSelected.size>=500){b.checked=false;return;}alSelected.set(b.value,b.nextElementSibling.textContent);}else alSelected.delete(b.value);alSelection();};
+// Relógio do banco governa a visibilidade. Não há envio em segundo plano.
+async function alPoll(){
+ if(!cloudSession||mgSuspended||document.hidden||$('appShell').hidden){alHideSignal();return;}
+ if($('notifications').classList.contains('active'))return alInboxLoad(true);
+ if($('central').classList.contains('active'))return alDashboardLoad();
+ if(alActive())return; // não interrompa a composição de um aviso
+ const s=cloudSession,g=alGen,seq=++alPollSeq;
+ try{
+  const d=await alRpc(s,'inbox',{p_offset:0});
+  if(!alValid(s,g)||seq!==alPollSeq||document.hidden)return;
+  const next=alRows(d).find(x=>x.template==='custom'&&!x.seen_at&&!alDismissed.has(x.id));
+  if(!next){alHideSignal();return;}
+  if(alSignalId===next.id)return;
+  alSignalId=next.id;
+  $('alSignalTitle').textContent=next.title;
+  $('alSignal').classList.toggle('important',next.priority==='important');
+  $('alSignal').hidden=false;
+ }catch(e){if(alValid(s,g)&&seq===alPollSeq)alHideSignal();}
+}
+setInterval(()=>void alPoll(),60000);
+document.addEventListener('visibilitychange',()=>void alPoll());
+$('alSignalOpen').onclick=()=>setPage('notifications');
+$('alDismiss').onclick=()=>{if(alSignalId)alDismissed.add(alSignalId);alHideSignal();};
+function alChangeScope(){
+ alDirGen++;alSelected.clear();alDirOffset=0;$('alDirectory').hidden=alScope()==='all';$('alSearch').value='';alSelection();void alDirectoryLoad();
+}
+for(const e of document.querySelectorAll('input[name=alScope]'))e.onchange=alChangeScope;
+$('alTitle').oninput=$('alBody').oninput=alRenderPreview;
+$('alExample').onclick=()=>alUseText('Lembrete de prazo','Pessoal, o prazo do nosso bolão termina amanhã. Confiram a data e o horário combinados com o grupo.');
+$('alCustomize').onclick=()=>alUseText(...alModels[$('alTemplate').value]);
+$('alSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('alFind').click();}};
+$('alChoices').onchange=e=>{const b=e.target;if(!b.matches('input[name=alChoice]')||!alActive())return;if(alScope()==='group')alSelected.clear();if(b.checked){if(alSelected.size>=500){b.checked=false;alStatus('Selecione até 500 contas por vez.',true);return;}alSelected.set(b.value,b.nextElementSibling.textContent);}else alSelected.delete(b.value);alSelection();};
 $('alClearSelection').onclick=()=>{alSelected.clear();alSelection();void alDirectoryLoad();};
 $('alFind').onclick=()=>{alDirOffset=0;void alDirectoryLoad();};
 $('alDirPrev').onclick=()=>{alDirOffset=Math.max(0,alDirOffset-50);void alDirectoryLoad();};
@@ -120,7 +276,7 @@ $('alReview').onclick=()=>void alReview();$('alPublish').onclick=()=>void alPubl
 $('alRefresh').onclick=()=>{alHistoryOffset=0;void alHistoryLoad();if(alScope()!=='all')void alDirectoryLoad();};
 $('alHistPrev').onclick=()=>{alHistoryOffset=Math.max(0,alHistoryOffset-25);void alHistoryLoad();};$('alHistNext').onclick=()=>{alHistoryOffset+=25;void alHistoryLoad();};
 $('alHistory').onclick=async e=>{const b=e.target.closest('[data-al-cancel]');if(!b||!alActive()||alBusy||!confirm('Cancelar este comunicado? O histórico será preservado.'))return;
- const s=cloudSession,g=alGen;b.disabled=true;try{const ok=await alRpc(s,'cancel',{p_id:mgId(b.dataset.alCancel)});if(alValid(s,g)){alStatus(ok?'Comunicado cancelado.':'Comunicado já indisponível.');await alHistoryLoad();}}catch(e){if(alValid(s,g)){alStatus('Não foi possível cancelar.');b.disabled=false;}}};
+ const s=cloudSession,g=alGen;b.disabled=true;try{const ok=await alRpc(s,'cancel',{p_id:mgId(b.dataset.alCancel)});if(alValid(s,g)){alInvalidate();alStatus(ok?'Comunicado cancelado.':'Comunicado já indisponível.');await alHistoryLoad();}}catch(e){if(alValid(s,g)){alInvalidate();alStatus('Não foi possível cancelar.',true);b.disabled=false;}}};
 $('alInboxRefresh').onclick=()=>{alInboxOffset=0;void alInboxLoad();};
 $('alInboxPrev').onclick=()=>{alInboxOffset=Math.max(0,alInboxOffset-25);void alInboxLoad();};$('alInboxNext').onclick=()=>{alInboxOffset+=25;void alInboxLoad();};
 $('alInboxList').onclick=async e=>{const b=e.target.closest('[data-al-seen]');if(!b||!cloudSession||mgSuspended)return;
