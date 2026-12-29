@@ -67,14 +67,14 @@ function awRender(){
  $('awMine').innerHTML='<div class="tp-mine-grid">'+tpMetric('Minhas cotas',tpNum(mine)+' / '+tpNum(total),pct+' de participação'+(d.account?' · cotas congeladas':''),'ticket')+tpMetric('Valor atribuído',d.account?tpFmt(d.my?.due||0):'Aguardando','Sobre o recebido declarado','wallet')+tpMetric('Já distribuído',tpFmt(d.my?.paid||0),'Registro manual','check-circle')+tpMetric('Saldo individual',d.account?tpFmt(Math.max(0,(d.my?.due||0)-(d.my?.paid||0))):'Aguardando','','clock')+'</div>';
  const central=Lab5.targetResult(a,fullRows,viradaRows);
  const centralReady=!!central?.central&&central.date<=resDateLimit()&&(!d.account||(d.account.contest===central.contest&&d.account.draw_date===central.date&&d.account.result_revision===central.revision));
- $('awAdmin').hidden=!(finance&&centralReady);
+ $('awAdmin').hidden=!(finance&&tpWritable()&&centralReady);
  const prevUser=$('awMember').value;
  $('awMember').innerHTML='<option value="">Selecione</option>'+d.participants.filter(x=>x.due>x.paid).map(x=>'<option value="'+mgId(x.user_id)+'">'+esc(x.nickname)+' · saldo '+tpFmt(x.due-x.paid)+'</option>').join('');
  if(d.participants.some(x=>x.user_id===prevUser&&x.due>x.paid))$('awMember').value=prevUser;
  if(finance&&d.participants.length){$('awParticipants').innerHTML='<h4>Rateio por integrante (cotas congeladas)</h4><div class="tablewrap tp-table"><table><thead><tr><th>Integrante</th><th>Cotas</th><th>Valor atribuído</th><th>Distribuído</th><th>Saldo</th></tr></thead><tbody>'+d.participants.map(x=>'<tr><td>'+esc(x.nickname)+'</td><td>'+tpNum(x.shares)+'</td><td>'+tpFmt(x.due)+'</td><td>'+tpFmt(x.paid)+'</td><td>'+tpFmt(x.due-x.paid)+'</td></tr>').join('')+'</tbody></table></div><p class="hint">Centavos residuais não são distribuídos automaticamente.</p>'}
  const list=d.entries||[];
  $('awEntries').innerHTML=list.length?'<h4>'+(finance?'Registros financeiros da premiação':'Minhas distribuições')+'</h4><div class="tp-expense-admin-list">'+list.map(e=>{
-  const id=mgId(e.id),label=e.kind==='received'?'Prêmio recebido':'Distribuição · '+(d.participants.find(x=>x.user_id===e.user_id)?.nickname||'Minha conta'),allow=finance&&!e.voided_at;
+  const id=mgId(e.id),label=e.kind==='received'?'Prêmio recebido':'Distribuição · '+(d.participants.find(x=>x.user_id===e.user_id)?.nickname||'Minha conta'),allow=finance&&tpWritable()&&!e.voided_at;
   let actions=e.proof_state==='stored'?'<button class="btn secondary" data-aw-action="download" data-aw-id="'+id+'">Baixar comprovante</button>':'';
   if(allow&&e.proof_state==='uploading')actions+='<input type="file" id="awRetry-'+id+'" accept="application/pdf,image/jpeg,image/png" aria-label="Retomar envio"><button class="btn secondary" data-aw-action="upload" data-aw-id="'+id+'">Retomar envio</button><button class="btn secondary" data-aw-action="finalize" data-aw-id="'+id+'">Confirmar arquivo</button><button class="btn secondary" data-aw-action="cancel" data-aw-id="'+id+'">Cancelar envio</button>';
   if(allow&&e.proof_state!=='uploading')actions+='<button class="btn secondary" data-aw-action="void" data-aw-id="'+id+'">Anular registro</button>';

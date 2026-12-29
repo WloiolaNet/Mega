@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 8.0.0 MultiGroup</title>
+<title>MegaSena Lab 8.1.0 MultiGroup</title>
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -895,6 +895,19 @@ body:has(#central.active) .data-controls{display:none!important}.ops-saved-audit
 
 .ops-history{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line,#dce5e0)}.ops-history summary{cursor:pointer;font-weight:700;color:var(--ink,#154d40);display:flex;align-items:center;justify-content:space-between;gap:8px}.ops-history #opsInbox{margin-top:12px}.ops-history .ops-notice button{white-space:normal;font-size:.82rem}
 
+.wf-directory{margin:18px 0 22px;border:1px solid #dce9e2;background:#f7faf8;border-radius:17px;padding:19px}
+.wf-dir-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:14px}
+.wf-dir-head h4{font-size:17px;margin:0}.wf-dir-head p{margin:3px 0 0}
+.wf-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.wf-list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:white;border:1px solid #e0e9e3;border-radius:12px;margin:6px 0;min-width:0}
+.wf-list-row.wf-selected{border-color:#70b8a0;background:#edf7f1}.wf-list-row>div:first-child{min-width:0;flex:1}.wf-list-row strong{overflow-wrap:anywhere}.wf-list-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.wf-state{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:#e8f3ea;color:#155943;font-size:.78rem;font-weight:750;white-space:nowrap}.wf-state[data-state=archived],.wf-state[data-state=closed]{background:#e8eeef;color:#42555c}.wf-state[data-state=waiting]{background:#fff3d6;color:#765717}.wf-state[data-state=deleting]{background:#fce8e5;color:#a33a30}
+.wf-management{display:grid;gap:12px;padding:15px 17px;border:1px solid #cfe1d8;border-radius:14px;margin:12px 0;background:#f6faf7}.wf-management h4{margin:0}.wf-management .hint{margin:4px 0}
+.wf-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.wf-step{display:flex;align-items:center;gap:6px;border:1px solid #e1e8e3;background:white;padding:9px;border-radius:9px;font-size:.79rem;font-weight:600;min-width:0;overflow-wrap:anywhere}.wf-step.done{color:#146047;background:#e7f5eb;border-color:#d1e9dc}
+.wf-drafts{margin-bottom:16px}.wf-editor-note{padding:12px;background:#e9f4ee;border-radius:9px;color:#195d46;margin:8px 0 14px}
+#mgPanePublish .wf-drafts .btn,#wfDirectory .btn,.wf-management .btn{min-height:40px;padding:9px 13px}
+@media(max-width:700px){.wf-filters{grid-template-columns:1fr}.wf-dir-head,.wf-list-row{align-items:stretch;flex-direction:column}.wf-list-actions{justify-content:flex-start}.wf-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.wf-directory{padding:12px}}
+
 </style>
 </head>
 <body>
@@ -925,7 +938,7 @@ body:has(#central.active) .data-controls{display:none!important}.ops-saved-audit
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 8.0.0 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 8.1.0 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -957,10 +970,10 @@ body:has(#central.active) .data-controls{display:none!important}.ops-saved-audit
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.0.0 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.1.0 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 8.0.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 8.1.0 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section" id="central">
  <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="layout-dashboard"></span><div><p class="ops-overline">Central de gerenciamento</p><h2 id="opsWelcome">Seu painel de operações</h2><p id="opsRole">Selecione um grupo autorizado.</p></div></div><button class="btn secondary ops-refresh" id="opsRefresh" data-icon="refresh-cw">Atualizar painel</button></div>
  <div class="card ops-selector">
@@ -1170,7 +1183,7 @@ body:has(#central.active) .data-controls{display:none!important}.ops-saved-audit
     <button type="button" role="tab" id="mgTabFinance" data-mg-tab="finance" data-icon="wallet" aria-controls="mgPaneFinance" aria-selected="false">Cotas e pagamentos</button>
     <button type="button" role="tab" id="mgTabTransparency" data-mg-tab="transparency" data-icon="shield-check" aria-controls="tpPane" aria-selected="false">Transparência</button>
     <button type="button" role="tab" id="mgTabMembers" data-mg-tab="members" data-icon="users-round" aria-controls="mgPaneMembers" aria-selected="false" hidden>Integrantes</button>
-    <button type="button" role="tab" id="mgTabPublish" data-mg-tab="publish" data-icon="plus-circle" aria-controls="mgPanePublish" aria-selected="false" hidden>Novo bolão</button>
+    <button type="button" role="tab" id="mgTabPublish" data-mg-tab="publish" data-icon="plus-circle" aria-controls="mgPanePublish" aria-selected="false" hidden>Novo bolão / rascunhos</button>
     <button type="button" role="tab" id="mgTabAudit" data-mg-tab="audit" data-icon="clipboard-list" aria-controls="mgAuditPanel" aria-selected="false" hidden>Auditoria</button>
     <button type="button" role="tab" id="mgTabLifecycle" data-mg-tab="lifecycle" data-icon="settings-2" aria-controls="mgPaneLifecycle" aria-selected="false" hidden>Configurações</button>
    </div>
@@ -1191,10 +1204,10 @@ body:has(#central.active) .data-controls{display:none!important}.ops-saved-audit
      <div id="mgAccessPanel" hidden class="card mg-access-shortcut"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="shield-check" aria-hidden="true"></span><div><h3>Grupos de permissões</h3><p class="hint">Defina perfis e associe os usuários.</p></div></div><button id="mgOpenAccess" class="btn secondary" type="button" data-icon="settings-2">Administrar acessos</button></div>
     </div>
     <div id="mgPanePublish" data-mg-pane="publish" role="tabpanel" aria-labelledby="mgTabPublish">
-     <details id="mgPublishPanel" class="card mg-publish" hidden open><summary data-icon="ticket">Novo bolão do grupo</summary>
+     <div id="wfDraftCard" class="card wf-drafts" hidden><div class="mg-section-heading"><span class="mg-section-icon" data-icon="folder-open"></span><div><h3>Rascunhos privados</h3><p class="hint">Somente usuários com permissão de publicação. Os integrantes ainda não veem estes jogos.</p></div></div><div id="wfDraftList"></div><p id="wfDraftMessage" class="hint" role="status"></p></div><details id="mgPublishPanel" class="card mg-publish" hidden open><summary data-icon="ticket" id="wfEditorTitle">Novo bolão do grupo</summary><p class="wf-editor-note" id="wfEditorNote" hidden></p>
       <div class="mg-publish-import"><div class="field"><label for="mgSavedPortfolio">Importar carteira salva neste dispositivo</label><select id="mgSavedPortfolio"><option value="">Selecione uma carteira</option></select></div><button id="mgImportSaved" class="btn secondary" data-icon="folder-open">Carregar carteira salva</button></div>
       <div class="mg-publish-fields"><div class="field"><label for="mgPoolName">Nome do bolão</label><input id="mgPoolName" maxlength="100" placeholder="Mega da Virada 2026"></div><div class="field"><label for="mgPoolKind">Concurso</label><select id="mgPoolKind"><option value="virada">Mega da Virada</option><option value="all">Mega-Sena</option></select></div><div class="field"><label for="mgPoolTarget">Ano / número do concurso</label><input id="mgPoolTarget" type="number" min="1" max="100000"></div></div>
-      <div class="field" id="mgPoolPriceArea" hidden><label for="mgPoolPrice">Preço de referência da combinação simples (R$)</label><input id="mgPoolPrice" inputmode="decimal" placeholder="Ex.: 6,00"><p class="hint" id="mgPoolPriceHint">Informe o preço para calcular o custo estimado.</p></div><div class="field"><label for="mgPoolGames">Jogos (uma linha por jogo)</label><textarea id="mgPoolGames" rows="5" placeholder="01 02 03 04 05 06"></textarea></div><div class="controls mg-publish-actions"><button id="mgUseGames" class="btn secondary" data-icon="download">Importar palpites atuais</button><button id="mgCreatePool" class="btn" data-icon="upload">Publicar bolão privado</button></div><p class="hint">Os integrantes verão os jogos. O registro não é comprovante de aposta oficial.</p>
+      <div class="field" id="mgPoolPriceArea" hidden><label for="mgPoolPrice">Preço de referência da combinação simples (R$)</label><input id="mgPoolPrice" inputmode="decimal" placeholder="Ex.: 6,00"><p class="hint" id="mgPoolPriceHint">Informe o preço para calcular o custo estimado.</p></div><div class="field"><label for="mgPoolGames">Jogos (uma linha por jogo)</label><textarea id="mgPoolGames" rows="5" placeholder="01 02 03 04 05 06"></textarea></div><div class="controls mg-publish-actions"><button id="mgUseGames" class="btn secondary" data-icon="download">Importar palpites atuais</button><button id="wfNewDraft" type="button" class="btn secondary" data-icon="plus" hidden>Novo rascunho</button><button id="wfSaveDraft" type="button" class="btn secondary" data-icon="save" hidden>Salvar rascunho</button><button id="mgCreatePool" class="btn" data-icon="upload">Publicar bolão privado</button></div><p class="hint">Os integrantes verão os jogos. O registro não é comprovante de aposta oficial.</p>
      </details>
     </div>
    </div>
@@ -1283,7 +1296,7 @@ body:has(#central.active) .data-controls{display:none!important}.ops-saved-audit
  </div>
 </div>
 
-   <div id="mgPanePools" data-mg-pane="pools" role="tabpanel" aria-labelledby="mgTabPools" class="card mg-pools-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="ticket" aria-hidden="true"></span><div><h3>Bolões do grupo</h3></div></div><div class="mg-toolbar"><div class="field"><label for="mgPool">Bolão</label><select id="mgPool"><option value="">Selecione um bolão</option></select></div><button id="mgRefreshPool" class="btn secondary" data-icon="refresh-cw">Atualizar bolão</button></div><p class="hint" id="mgPoolScope">Cada bolão possui suas próprias cotas, pagamentos e comprovantes. Apagar uma carteira local não apaga um bolão publicado.</p><div id="mgPoolDetail"></div></div>
+   <div id="mgPanePools" data-mg-pane="pools" role="tabpanel" aria-labelledby="mgTabPools" class="card mg-pools-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="ticket" aria-hidden="true"></span><div><h3>Bolões do grupo</h3></div></div><div class="mg-toolbar"><div class="field"><label for="mgPool">Bolão</label><select id="mgPool"><option value="">Selecione um bolão</option></select></div><button id="mgRefreshPool" class="btn secondary" data-icon="refresh-cw">Atualizar bolão</button></div><section class="wf-directory" id="wfDirectory"><div class="wf-dir-head"><div><h4>Carteiras publicadas</h4><p class="hint">Localize um bolão por nome, concurso ou situação.</p></div><button id="wfStart" type="button" class="btn secondary" data-icon="plus" hidden>Novo bolão</button></div><div class="wf-filters"><div class="field"><label for="wfSearch">Buscar</label><input id="wfSearch" type="search" placeholder="Nome ou concurso"></div><div class="field"><label for="wfFilter">Situação</label><select id="wfFilter"><option value="active">Não arquivados</option><option value="all">Todos</option><option value="waiting">Aguardando resultado</option><option value="result">Resultado disponível</option><option value="closed">Encerrados</option><option value="archived">Arquivados</option><option value="deleting">Exclusão pendente</option></select></div></div><div id="wfList"></div></section><p class="hint" id="mgPoolScope">Cada bolão possui suas próprias cotas, pagamentos e comprovantes. Apagar uma carteira local não apaga um bolão publicado.</p><div id="mgPoolDetail"></div></div>
    <div id="mgPaneFinance" data-mg-pane="finance" role="tabpanel" aria-labelledby="mgTabFinance" class="card mg-finance-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="wallet" aria-hidden="true"></span><div><h3>Cotas e pagamentos</h3><p class="hint">Atribuições, saldos e comprovantes do bolão selecionado.</p></div></div><div class="mg-toolbar"><div class="field"><label for="mgFinancePool">Bolão</label><select id="mgFinancePool"><option value="">Selecione um bolão</option></select></div><button id="mgRefreshFinance" class="btn secondary" data-icon="refresh-cw">Atualizar cotas</button></div><div id="mgFinanceDetail"></div></div>
   </div>
  </div>
@@ -6478,6 +6491,7 @@ function mgBindSaved(){
  }
 }
 function mgFillSaved(id){
+ if(typeof wfResetEditor==='function')wfResetEditor(false);
  const r=records.find(x=>x.id===id);
  if(!r||!Lab5.safeGames(r.games)||!isUUID(r.id))throw Error('Carteira salva indisponível.');
  $('mgSavedPortfolio').value=r.id;$('mgPoolName').value=r.name;$('mgPoolKind').value=r.kind;$('mgPoolTarget').value=r.target;$('mgPoolGames').value=gameText(r.games);mgSourceRecord=r.id;mgFillPoolPrice(r.price);
@@ -6504,7 +6518,7 @@ const mgState=s=>({uploading:'Envio incompleto',submitted:'Aguardando conferênc
 const mgDate=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
 function mgRequireSession(session){if(!session||cloudSession!==session)throw Error('Sessão alterada. Entre novamente.')}
 function mgClear(){
- if(typeof opsClear==='function')opsClear();
+ if(typeof opsClear==='function')opsClear();if(typeof wfClear==='function')wfClear();
  mgCloseReceipt();if(typeof tpReset==='function')tpReset();if(typeof mgCloseDelete==='function')mgCloseDelete();if(typeof pgClear==='function')pgClear();
  if(typeof lcReset==='function')lcReset();$('mgPaneLifecycle').hidden=true;$('mgArchivedBadge').hidden=true;
  mgPlatformAdmin=false;mgSuspended=false;mgDelivery={};if(typeof paClear==='function')paClear();
@@ -6579,6 +6593,7 @@ async function mgLoadGroups(s){
 async function mgLoadGroup(s){
  mgRequireSession(s);
  const g=mgGroup();
+ if(typeof wfScope==='function')wfScope(g?.id||'');
  mgClearPoolDetails();
  if(!g){$('mgGroupPanel').hidden=true;mgStatus('Selecione um grupo.');return}
  const q='&group_id=eq.'+mgId(g.id);
@@ -6599,9 +6614,10 @@ async function mgLoadGroup(s){
  if(mgCan('audit')){const events=await mgList(s,'events',q+'&order=created_at.desc&limit=100');mgRequireSession(s);mgRenderAudit(events)}else $('mgAuditList').replaceChildren();
  if(mgPendingPool){if(typeof mgUiSelect==='function')mgUiSelect('pools');if(pools.some(p=>p.id===mgPendingPool))mgPoolId=mgPendingPool;mgPendingPool=null}
  if(!pools.some(p=>p.id===mgPoolId))mgPoolId=pools.find(p=>!p.deleting_at)?.id||pools[0]?.id||'';
- $('mgPool').innerHTML=mgOptions(pools,'Selecione um bolão',mgPoolId,p=>p.name+' · '+(Array.isArray(p.games)?p.games.length:0)+' jogo(s)'+(p.deleting_at?' · EXCLUSÃO PENDENTE':p.created_at?' · '+mgDate(p.created_at):''));
+ $('mgPool').innerHTML=mgOptions(pools,'Selecione um bolão',mgPoolId,p=>p.name+' · '+(Array.isArray(p.games)?p.games.length:0)+' jogo(s)'+(p.deleting_at?' · EXCLUSÃO PENDENTE':p.lab81_archived_at?' · Arquivado':p.lab81_closed_at?' · Encerrado':p.created_at?' · '+mgDate(p.created_at):''));
  $('mgFinancePool').innerHTML=$('mgPool').innerHTML;$('mgFinancePool').value=mgPoolId;
  await mgLoadPool(s);
+ if(typeof wfLoad==='function')await wfLoad(s);
  if(typeof tpGroupLoaded==='function')await tpGroupLoaded(s);if(typeof lcLoaded==='function')await lcLoaded(s);
 }
 function mgInviteURL(code){return 'https://wloiolanet.github.io/Mega/#convite='+encodeURIComponent(mgId(code))}
@@ -6662,7 +6678,7 @@ mgStatus('Exclusão pendente.');return;
  }
  const q='&pool_id=eq.'+mgId(p.id);
  const [alloc,payments,views]=await Promise.all([mgList(s,'allocations',q+'&limit=1000'),mgList(s,'payments',q+'&order=created_at.desc&limit=1000'),mgList(s,'pool_views',q+'&limit=1000')]);mgRequireSession(s);mgAlloc=mgCan('finance')?alloc:alloc.filter(a=>a.user_id===mgMe());mgPayments=mgCan('finance')?payments:payments.filter(p=>p.user_id===mgMe());mgViewRows=views;
- if(typeof resSync==='function')await resSync(s);mgRequireSession(s);mgRenderPool(p);mgStatus('Bolão e registros autorizados carregados.');
+ if(typeof resSync==='function')await resSync(s);mgRequireSession(s);mgRenderPool(p);if(typeof wfRenderDirectory==='function')wfRenderDirectory();mgStatus('Bolão e registros autorizados carregados.');
 }
 function mgPaySum(user,status='confirmed'){return mgPayments.filter(p=>p.user_id===user&&p.status===status).reduce((a,x)=>a+Number(x.amount_cents),0)}
 function mgUploadField(id,submitId,accept='application/pdf,image/jpeg,image/png',amountId='',userId=''){
@@ -6700,15 +6716,17 @@ function mgMyPaymentBanner(){
 }
 function mgRenderPool(p){
  if(!Lab5.safeGames(p.games))throw Error('Jogos do bolão inválidos.');
+ const locked=mgArchived()||!!p.lab81_closed_at;
  const result=Lab5.targetResult({kind:p.kind,target:p.target},fullRows,viradaRows);
  let html='<div class="mg-pool-heading"><div><h3>'+esc(p.name)+'</h3><p class="hint">'+esc(p.kind==='virada'?'Mega da Virada '+p.target:'Concurso '+p.target)+' · '+p.games.length+' jogo(s)</p></div><span class="mg-result-chip '+(result?'mg-result-ready':'')+'" data-icon="'+(result?'check-circle':'clock')+'">'+(result?'Resultado disponível':'Aguardando resultado')+'</span></div>';
- if(mgOwner()&&!mgArchived())html+='<div class="mg-pool-management"><div><strong>Gerenciamento do bolão</strong><p class="hint">Ação exclusiva do proprietário. A exclusão remove somente os registros deste bolão.</p></div><button type="button" class="btn mg-danger-outline" id="mgDeletePool" data-icon="trash-2">Excluir bolão</button></div>';
+ if(mgOwner()&&!locked)html+='<div class="mg-pool-management"><div><strong>Gerenciamento do bolão</strong><p class="hint">Ação exclusiva do proprietário. A exclusão remove somente os registros deste bolão.</p></div><button type="button" class="btn mg-danger-outline" id="mgDeletePool" data-icon="trash-2">Excluir bolão</button></div>';
+ if(typeof wfPoolControls==='function')html+=wfPoolControls(p,result);
  html+=mgMyPaymentBanner()+'<div class="controls mg-finance-link"><button id="mgOpenFinance" type="button" class="btn secondary" data-icon="wallet">Cotas e pagamentos</button></div>';
  if(typeof resPoolSummary==='function')html+=resPoolSummary(p,result);
  html+='<details id="mgGamesDetails" class="mg-details"><summary>Visualizar jogos e acertos</summary><div class="tablewrap"><table><thead><tr><th>Jogo</th><th>Dezenas</th><th>Acertos</th></tr></thead><tbody>'+p.games.map((g,i)=>{const c=result?g.filter(n=>result.nums.includes(n)):[];return '<tr><td>'+(i+1)+'</td><td><div class="balls">'+balls(g,c)+'</div></td><td>'+(result?c.length+'/6':'—')+'</td></tr>'}).join('')+'</tbody></table></div></details>';
  html+='<div id="mgTracking"></div>';
  if(mgCan('publish'))html+='<div class="controls"><button id="mgSharePool" class="btn secondary">Compartilhar link no WhatsApp</button></div>';
- if(mgCan('publish')&&!mgArchived()){const recipients=mgMembers.filter(m=>m.active&&m.user_id!==mgMe());html+='<details class="mg-details"><summary><span data-icon="mail" aria-hidden="true"></span> Notificar integrantes por e-mail</summary><p class="hint">Aviso de publicação sem revelar jogos, pagamentos ou comprovantes. Selecione um integrante ativo; apenas contas com e-mail confirmado podem receber.</p><div class="controls"><div class="field"><label for="mgMailRecipient">Destinatário</label><select id="mgMailRecipient"><option value="">Selecione</option>'+recipients.map(m=>'<option value="'+mgId(m.user_id)+'">'+esc(m.nickname)+'</option>').join('')+'</select></div><button id="mgMailPool" class="btn secondary" data-icon="send">Enviar aviso</button></div></details>'}
+ if(mgCan('publish')&&!locked){const recipients=mgMembers.filter(m=>m.active&&m.user_id!==mgMe());html+='<details class="mg-details"><summary><span data-icon="mail" aria-hidden="true"></span> Notificar integrantes por e-mail</summary><p class="hint">Aviso de publicação sem revelar jogos, pagamentos ou comprovantes. Selecione um integrante ativo; apenas contas com e-mail confirmado podem receber.</p><div class="controls"><div class="field"><label for="mgMailRecipient">Destinatário</label><select id="mgMailRecipient"><option value="">Selecione</option>'+recipients.map(m=>'<option value="'+mgId(m.user_id)+'">'+esc(m.nickname)+'</option>').join('')+'</select></div><button id="mgMailPool" class="btn secondary" data-icon="send">Enviar aviso</button></div></details>'}
  const poolHtml=html;
  const me=mgAlloc.find(a=>a.user_id===mgMe()),owner=mgCan('finance');
  html='<div class="mg-pool-heading"><div><h3>'+esc(p.name)+'</h3><p class="hint">'+esc(p.kind==='virada'?'Mega da Virada '+p.target:'Concurso '+p.target)+' · '+p.games.length+' jogo(s)</p></div><span class="mg-finance-private" data-icon="lock">'+(owner?'Gestão financeira':'Meus registros')+'</span></div>';
@@ -6718,8 +6736,8 @@ function mgRenderPool(p){
   const stats=[['ticket','Total de cotas',String(shares)],['wallet','Valor atribuído',mgMoney(total)],['check-circle','Confirmado',mgMoney(paid)],['clock','Em conferência',mgMoney(pending.reduce((n,p)=>n+Number(p.amount_cents),0))],['circle-alert','Saldo a receber',mgMoney(balance)]];
   html+='<div class="mg-finance-kpis" id="mgFinanceTotals">'+stats.map(([icon,k,v])=>'<div class="mg-finance-kpi"><span data-icon="'+icon+'">'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join('')+'</div>';
   const rows=[...mgAlloc.map(a=>({a,uid:a.user_id})),...mgMembers.filter(m=>m.active&&!mgAlloc.some(a=>a.user_id===m.user_id)).map(m=>({a:null,uid:m.user_id}))];
-  html+='<section class="mg-finance-roster"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="users-round" aria-hidden="true"></span><div><h3>Cotas por integrante</h3><p class="hint">'+rows.length+' integrante(s) · '+mgAlloc.length+' com cotas atribuídas</p></div></div><div class="mg-finance-filters"><div class="field"><label for="mgFinanceSearch">Localizar integrante</label><input id="mgFinanceSearch" type="search" placeholder="Buscar pelo nome"></div><div class="field"><label for="mgFinanceFilter">Situação</label><select id="mgFinanceFilter"><option value="all">Todas</option><option value="none">Sem cotas</option><option value="open">Saldo em aberto</option><option value="review">Em conferência</option><option value="paid">Confirmado</option></select></div></div><div class="tablewrap"><table id="mgFinanceRoster"><thead><tr><th>Participante</th><th>Cotas</th><th>Valor atribuído</th><th>Confirmado</th><th>Em conferência</th><th>Saldo</th><th>Situação</th>'+(mgArchived()?'':'<th>Ação</th>')+'</tr></thead><tbody>'+rows.map(({a,uid})=>{const st=mgPaymentStatus(a,uid),active=mgMembers.some(m=>m.user_id===uid&&m.active);return '<tr data-mg-finance-row data-name="'+esc(mgName(uid))+'" data-state="'+(!a?'none':st.balance===0?'paid':'open')+'" data-review="'+(st.pending>0?'yes':'no')+'"><td><strong>'+esc(mgName(uid))+'</strong></td><td>'+(a?a.shares:'—')+'</td><td>'+(a?mgMoney(st.due):'—')+'</td><td>'+mgMoney(st.paid)+'</td><td>'+mgMoney(st.pending)+'</td><td>'+(a?mgMoney(st.balance):'—')+'</td><td>'+mgPaymentChip(st)+'</td>'+(mgArchived()?'':'<td>'+(active?'<button class="btn secondary mg-finance-edit" type="button" data-mg-edit-allocation="'+mgId(uid)+'" data-icon="'+(a?'pencil':'plus')+'">'+(a?'Editar':'Atribuir')+'</button>':'—')+'</td>')+'</tr>'}).join('')+'</tbody></table></div><p id="mgFinanceNoMatch" class="hint" hidden>Nenhum integrante corresponde aos filtros.</p></section>';
-  if(!mgArchived())html+='<details class="mg-details" id="mgAllocationForm" open><summary data-icon="ticket">Atribuir ou editar cotas</summary><div class="controls"><div class="field"><label for="mgAllocUser">Integrante</label><select id="mgAllocUser"><option value="">Selecione</option>'+mgMembers.filter(m=>m.active).map(m=>'<option value="'+mgId(m.user_id)+'">'+esc(m.nickname)+'</option>').join('')+'</select></div><div class="field"><label for="mgAllocShares">Quantidade de cotas</label><input id="mgAllocShares" type="number" min="1" max="100000" value="1"></div><div class="field"><label for="mgAllocDue">Valor total das cotas (R$)</label><input id="mgAllocDue" inputmode="decimal" placeholder="50,00"></div><button id="mgAllocSave" class="btn" data-icon="save">Salvar cotas</button></div><p class="hint">Selecione um integrante para carregar suas cotas existentes. Não altere cotas após registrar pagamento.</p></details>';
+  html+='<section class="mg-finance-roster"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="users-round" aria-hidden="true"></span><div><h3>Cotas por integrante</h3><p class="hint">'+rows.length+' integrante(s) · '+mgAlloc.length+' com cotas atribuídas</p></div></div><div class="mg-finance-filters"><div class="field"><label for="mgFinanceSearch">Localizar integrante</label><input id="mgFinanceSearch" type="search" placeholder="Buscar pelo nome"></div><div class="field"><label for="mgFinanceFilter">Situação</label><select id="mgFinanceFilter"><option value="all">Todas</option><option value="none">Sem cotas</option><option value="open">Saldo em aberto</option><option value="review">Em conferência</option><option value="paid">Confirmado</option></select></div></div><div class="tablewrap"><table id="mgFinanceRoster"><thead><tr><th>Participante</th><th>Cotas</th><th>Valor atribuído</th><th>Confirmado</th><th>Em conferência</th><th>Saldo</th><th>Situação</th>'+(locked?'':'<th>Ação</th>')+'</tr></thead><tbody>'+rows.map(({a,uid})=>{const st=mgPaymentStatus(a,uid),active=mgMembers.some(m=>m.user_id===uid&&m.active);return '<tr data-mg-finance-row data-name="'+esc(mgName(uid))+'" data-state="'+(!a?'none':st.balance===0?'paid':'open')+'" data-review="'+(st.pending>0?'yes':'no')+'"><td><strong>'+esc(mgName(uid))+'</strong></td><td>'+(a?a.shares:'—')+'</td><td>'+(a?mgMoney(st.due):'—')+'</td><td>'+mgMoney(st.paid)+'</td><td>'+mgMoney(st.pending)+'</td><td>'+(a?mgMoney(st.balance):'—')+'</td><td>'+mgPaymentChip(st)+'</td>'+(locked?'':'<td>'+(active?'<button class="btn secondary mg-finance-edit" type="button" data-mg-edit-allocation="'+mgId(uid)+'" data-icon="'+(a?'pencil':'plus')+'">'+(a?'Editar':'Atribuir')+'</button>':'—')+'</td>')+'</tr>'}).join('')+'</tbody></table></div><p id="mgFinanceNoMatch" class="hint" hidden>Nenhum integrante corresponde aos filtros.</p></section>';
+  if(!locked)html+='<details class="mg-details" id="mgAllocationForm" open><summary data-icon="ticket">Atribuir ou editar cotas</summary><div class="controls"><div class="field"><label for="mgAllocUser">Integrante</label><select id="mgAllocUser"><option value="">Selecione</option>'+mgMembers.filter(m=>m.active).map(m=>'<option value="'+mgId(m.user_id)+'">'+esc(m.nickname)+'</option>').join('')+'</select></div><div class="field"><label for="mgAllocShares">Quantidade de cotas</label><input id="mgAllocShares" type="number" min="1" max="100000" value="1"></div><div class="field"><label for="mgAllocDue">Valor total das cotas (R$)</label><input id="mgAllocDue" inputmode="decimal" placeholder="50,00"></div><button id="mgAllocSave" class="btn" data-icon="save">Salvar cotas</button></div><p class="hint">Selecione um integrante para carregar suas cotas existentes. Não altere cotas após registrar pagamento.</p></details>';
   const eligible=mgAlloc.filter(a=>mgMembers.some(m=>m.user_id===a.user_id&&m.active)&&Number(a.due_cents)>mgPaySum(a.user_id)&&!mgPayments.some(x=>x.user_id===a.user_id&&['uploading','submitted'].includes(x.status)));
   html+='<details class="mg-details" open><summary>Anexar comprovante de um integrante</summary><p class="hint">Anexe somente um comprovante bancário de Pix já realizado. O registro identifica quem está enviando e ficará pendente de conferência; não movimenta dinheiro.</p>';
   if(eligible.length)html+='<div class="mg-payform mg-receipt-form"><div class="mg-pay-layout"><div class="mg-pay-information">'+mgPayContext(p)+'<div class="field"><label for="mgAdminPayUser">Participante com saldo</label><select id="mgAdminPayUser"><option value="">Selecione o integrante</option>'+eligible.map(a=>'<option value="'+mgId(a.user_id)+'">'+esc(mgName(a.user_id))+' · saldo '+mgMoney(Number(a.due_cents)-mgPaySum(a.user_id))+'</option>').join('')+'</select></div><div class="mg-pay-values"><div class="field"><label for="mgAdminPayAmount">Valor pago (R$)</label><input id="mgAdminPayAmount" inputmode="decimal" placeholder="0,00"></div>'+mgPayMethod()+'</div><p id="mgAdminPayBalance" class="hint">Selecione o integrante após atribuir as cotas.</p></div><div class="mg-pay-attachment"><div class="mg-field-title">Comprovante bancário</div>'+mgUploadField('mgAdminPayFile','mgAdminPaySubmit','application/pdf,image/jpeg,image/png','mgAdminPayAmount','mgAdminPayUser')+mgPayPrivacy()+'</div></div><div class="mg-pay-submit"><span class="hint">O registro ficará pendente de conferência.</span><button id="mgAdminPaySubmit" class="btn" data-icon="upload" disabled>Anexar comprovante</button></div></div>';
@@ -6729,18 +6747,19 @@ function mgRenderPool(p){
  const myPay=mgPayments.filter(pay=>pay.user_id===mgMe()),myPending=myPay.find(pay=>pay.status==='uploading'||pay.status==='submitted');
  html+=mgMyPaymentBanner();
  if(me){const paid=mgPaySum(mgMe()),balance=Number(me.due_cents)-paid;
-  if(!mgArchived()&&mgCan('receipt')&&balance>0&&!myPending)html+='<div class="mg-payform mg-receipt-form"><h3>Registrar Pix já realizado</h3><p class="hint">Envie somente o comprovante do seu próprio pagamento. Visível a você e ao administrador do grupo. Não é cobrança, transferência ou validação bancária.</p><div class="mg-pay-layout"><div class="mg-pay-information">'+mgPayContext(p,mgName(mgMe()))+'<div class="mg-pay-values"><div class="field"><label for="mgPayAmount">Valor pago (R$)</label><input id="mgPayAmount" inputmode="decimal" value="'+esc((balance/100).toFixed(2).replace('.',','))+'"></div>'+mgPayMethod()+'</div></div><div class="mg-pay-attachment"><div class="mg-field-title">Comprovante bancário</div>'+mgUploadField('mgPayFile','mgPaySubmit','application/pdf,image/jpeg,image/png','mgPayAmount')+mgPayPrivacy()+'</div></div><div class="mg-pay-submit"><span class="hint">O registro ficará pendente de conferência.</span><button id="mgPaySubmit" class="btn" data-icon="upload" disabled>Enviar comprovante</button></div></div>';
+  if(!locked&&mgCan('receipt')&&balance>0&&!myPending)html+='<div class="mg-payform mg-receipt-form"><h3>Registrar Pix já realizado</h3><p class="hint">Envie somente o comprovante do seu próprio pagamento. Visível a você e ao administrador do grupo. Não é cobrança, transferência ou validação bancária.</p><div class="mg-pay-layout"><div class="mg-pay-information">'+mgPayContext(p,mgName(mgMe()))+'<div class="mg-pay-values"><div class="field"><label for="mgPayAmount">Valor pago (R$)</label><input id="mgPayAmount" inputmode="decimal" value="'+esc((balance/100).toFixed(2).replace('.',','))+'"></div>'+mgPayMethod()+'</div></div><div class="mg-pay-attachment"><div class="mg-field-title">Comprovante bancário</div>'+mgUploadField('mgPayFile','mgPaySubmit','application/pdf,image/jpeg,image/png','mgPayAmount')+mgPayPrivacy()+'</div></div><div class="mg-pay-submit"><span class="hint">O registro ficará pendente de conferência.</span><button id="mgPaySubmit" class="btn" data-icon="upload" disabled>Enviar comprovante</button></div></div>';
   else if(myPending)html+='<p class="notice">'+esc(mgState(myPending.status))+'. Acompanhe o registro abaixo; somente um envio em aberto por bolão.</p>';
-  else html+='<p class="notice">'+(balance<=0?'Saldo zerado pela conferência manual do administrador.':'Seu perfil permite somente consultar os registros.')+'</p>';
+  else html+='<p class="notice">'+(locked?'Bolão em modo somente consulta.':balance<=0?'Saldo zerado pela conferência manual do administrador.':'Seu perfil permite somente consultar os registros.')+'</p>';
  }
+ if(locked)html+='<p class="notice">Somente consulta: registros e comprovantes preservados.</p>';
  html+='<h3>'+(owner?'Pagamentos e conferência':'Meus comprovantes')+'</h3>';
  html+=mgPayments.length?mgPayments.map(pay=>{
   const own=pay.user_id===mgMe(),id=mgId(pay.id);
   let buttons='';
-  if(!mgArchived()&&pay.status==='uploading'&&(owner||own&&mgCan('receipt')))buttons='<div class="mg-retry-form"><div class="mg-field-title">Retomar envio do comprovante</div>'+mgUploadField('file-'+id,'mgRetry-'+id,pay.mime)+mgPayPrivacy()+'<div class="controls mg-retry-actions"><button class="btn" id="mgRetry-'+id+'" data-mg-retry="'+id+'" data-icon="upload" disabled>Enviar arquivo</button><button class="btn secondary" data-mg-finalize="'+id+'">Confirmar arquivo já enviado</button><button class="btn secondary" data-mg-cancel="'+id+'">Cancelar envio</button></div></div>';
+  if(!locked&&pay.status==='uploading'&&(owner||own&&mgCan('receipt')))buttons='<div class="mg-retry-form"><div class="mg-field-title">Retomar envio do comprovante</div>'+mgUploadField('file-'+id,'mgRetry-'+id,pay.mime)+mgPayPrivacy()+'<div class="controls mg-retry-actions"><button class="btn" id="mgRetry-'+id+'" data-mg-retry="'+id+'" data-icon="upload" disabled>Enviar arquivo</button><button class="btn secondary" data-mg-finalize="'+id+'">Confirmar arquivo já enviado</button><button class="btn secondary" data-mg-cancel="'+id+'">Cancelar envio</button></div></div>';
   if(['submitted','confirmed','rejected'].includes(pay.status))buttons+='<div class="controls"><button class="btn secondary" data-mg-preview="'+id+'">Visualizar comprovante</button><button class="btn secondary" data-mg-download="'+id+'">Baixar arquivo original</button></div>';
-  if(!mgArchived()&&owner&&pay.status==='submitted')buttons+='<div class="controls"><div class="field"><label for="note-'+id+'">Observação da conferência</label><input id="note-'+id+'" maxlength="300" placeholder="Opcional"></div><button class="btn" data-mg-confirm="'+id+'">Confirmar manualmente</button><button class="btn secondary" data-mg-reject="'+id+'">Recusar</button></div>';
-  if(!mgArchived()&&owner&&['submitted','confirmed','rejected'].includes(pay.status)&&pay.submitted_at)buttons+='<div class="controls"><button type="button" class="btn secondary" data-icon="mail" data-mg-mail-receipt="'+id+'">Avisar recebimento por e-mail</button></div>';
+  if(!locked&&owner&&pay.status==='submitted')buttons+='<div class="controls"><div class="field"><label for="note-'+id+'">Observação da conferência</label><input id="note-'+id+'" maxlength="300" placeholder="Opcional"></div><button class="btn" data-mg-confirm="'+id+'">Confirmar manualmente</button><button class="btn secondary" data-mg-reject="'+id+'">Recusar</button></div>';
+  if(!locked&&owner&&['submitted','confirmed','rejected'].includes(pay.status)&&pay.submitted_at)buttons+='<div class="controls"><button type="button" class="btn secondary" data-icon="mail" data-mg-mail-receipt="'+id+'">Avisar recebimento por e-mail</button></div>';
   const actorLabel=uid=>uid?(uid===mgMe()?'Você':mgMembers.find(m=>m.user_id===uid)?.nickname||(uid===pay.user_id?mgName(uid):'Conta autorizada')):'Não registrado';
   const provenance=[['Registro criado por',actorLabel(pay.created_by||pay.user_id)],['Arquivo enviado por',pay.uploaded_by?actorLabel(pay.uploaded_by):'Não registrado'],['Envio finalizado por',pay.submitted_by?actorLabel(pay.submitted_by):'—'],['Conferido por',pay.reviewed_by?actorLabel(pay.reviewed_by):'—']];
   const receiptMeta='<div class="mg-receipt-meta">'+provenance.map(([label,value])=>'<div>'+esc(label)+'<strong>'+esc(value)+'</strong></div>').join('')+(pay.receipt_size_bytes?'<div>Tamanho<strong>'+esc((Number(pay.receipt_size_bytes)/1024).toFixed(1).replace('.',',')+' KB')+'</strong></div>':'')+(pay.reviewed_at?'<div>Data da conferência<strong>'+esc(mgDate(pay.reviewed_at))+'</strong></div>':'')+'</div>';
@@ -6748,13 +6767,14 @@ function mgRenderPool(p){
  }).join(''):'<p class="hint">Nenhum pagamento registrado.</p>';
  $('mgPoolDetail').innerHTML=poolHtml;
  $('mgFinanceDetail').innerHTML=html;
+ if(typeof wfBindPool==='function')wfBindPool(p);
  $('mgOpenFinance').onclick=()=>mgUiSelect('finance');
  if($('mgFinanceSearch')){
   const filter=()=>{const q=$('mgFinanceSearch').value.trim().toLocaleLowerCase('pt-BR'),state=$('mgFinanceFilter').value;let count=0;for(const r of $('mgFinanceRoster').querySelectorAll('[data-mg-finance-row]')){r.hidden=!(r.dataset.name.toLocaleLowerCase('pt-BR').includes(q)&&(state==='all'||(state==='review'?r.dataset.review==='yes':r.dataset.state===state)));if(!r.hidden)count++}$('mgFinanceNoMatch').hidden=count!==0};
   $('mgFinanceSearch').oninput=filter;$('mgFinanceFilter').onchange=filter;filter();
   for(const b of $('mgFinanceRoster').querySelectorAll('[data-mg-edit-allocation]'))b.onclick=()=>{const form=$('mgAllocationForm'),select=$('mgAllocUser');if(!form||!select)return;form.open=true;select.value=b.dataset.mgEditAllocation;select.onchange();select.focus();form.scrollIntoView({block:'nearest',behavior:'smooth'})};
  }
- if(mgArchived()){
+ if(locked){
   $('mgAllocSave')?.closest('.controls')?.setAttribute('hidden','');
   $('mgAdminPaySubmit')?.closest('details')?.setAttribute('hidden','');
   if(!$('mgAdminPaySubmit')){for(const d of $('mgFinanceDetail').querySelectorAll('details'))if(d.querySelector('summary')?.textContent.includes('Anexar comprovante de um integrante'))d.hidden=true}
@@ -6795,7 +6815,7 @@ function mgRenderPool(p){
  for(const accept of [true,false])$('mgFinanceDetail').querySelectorAll(accept?'[data-mg-confirm]':'[data-mg-reject]').forEach(b=>b.onclick=()=>mgAct(async s=>{const id=mgId(accept?b.dataset.mgConfirm:b.dataset.mgReject);if(!confirm(accept?'Você conferiu o comprovante e o crédito na conta recebedora? Registrar confirmação manual?':'Registrar recusa manual deste comprovante?'))return;await mgRpc(s,'review_payment',{p_payment:id,p_accept:accept,p_note:$('note-'+id).value.trim().slice(0,300)});await mgLoadPool(s);mgStatus(accept?'Pagamento confirmado manualmente.':'Pagamento recusado manualmente.')}));
 }
 function mgRenderAudit(events){
- const labels={integrante_excluido:'Integrante excluído do grupo',preco_referencia_alterado:'Preço de referência alterado',despesa_registrada:'Despesa registrada',comprovante_despesa_anexado:'Comprovante de despesa anexado',envio_despesa_cancelado:'Envio de despesa cancelado',despesa_anulada:'Despesa anulada',bolao_exclusao_iniciada:'Exclusão do bolão iniciada',bolao_excluido:'Bolão excluído definitivamente',integrante_adicionado:'Integrante adicionado',acesso_revogado:'Acesso revogado',acesso_reativado:'Acesso reativado',perfil_alterado:'Perfil alterado',grupo_permissao_criado:'Grupo de permissões criado',grupo_permissao_alterado:'Grupo de permissões alterado',grupo_permissao_atribuido:'Grupo de permissões atribuído',grupo_permissao_excluido:'Grupo de permissões excluído',convite_criado:'Convite criado',convite_revogado:'Convite revogado',convite_aceito:'Convite aceito',bolao_publicado:'Bolão publicado',cotas_atualizadas:'Cotas atualizadas',registro_pix_criado:'Registro Pix criado',pix_submitted:'Comprovante enviado',pix_confirmed:'Pagamento conferido',pix_rejected:'Comprovante recusado',pix_cancelled:'Envio cancelado',bolao_visualizado:'Bolão visualizado',ciencia_confirmada:'Ciência confirmada'};
+ const labels={bolao_renomeado:'Bolão renomeado',bolao_encerrado:'Bolão encerrado',bolao_arquivado:'Bolão arquivado',bolao_restaurado:'Bolão restaurado',bolao_reaberto:'Bolão reaberto',integrante_excluido:'Integrante excluído do grupo',preco_referencia_alterado:'Preço de referência alterado',despesa_registrada:'Despesa registrada',comprovante_despesa_anexado:'Comprovante de despesa anexado',envio_despesa_cancelado:'Envio de despesa cancelado',despesa_anulada:'Despesa anulada',bolao_exclusao_iniciada:'Exclusão do bolão iniciada',bolao_excluido:'Bolão excluído definitivamente',integrante_adicionado:'Integrante adicionado',acesso_revogado:'Acesso revogado',acesso_reativado:'Acesso reativado',perfil_alterado:'Perfil alterado',grupo_permissao_criado:'Grupo de permissões criado',grupo_permissao_alterado:'Grupo de permissões alterado',grupo_permissao_atribuido:'Grupo de permissões atribuído',grupo_permissao_excluido:'Grupo de permissões excluído',convite_criado:'Convite criado',convite_revogado:'Convite revogado',convite_aceito:'Convite aceito',bolao_publicado:'Bolão publicado',cotas_atualizadas:'Cotas atualizadas',registro_pix_criado:'Registro Pix criado',pix_submitted:'Comprovante enviado',pix_confirmed:'Pagamento conferido',pix_rejected:'Comprovante recusado',pix_cancelled:'Envio cancelado',bolao_visualizado:'Bolão visualizado',ciencia_confirmada:'Ciência confirmada'};
  $('mgAuditList').innerHTML=events.length?'<div class="tablewrap"><table><thead><tr><th>Data e hora</th><th>Ação</th><th>Conta</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+esc(mgDate(e.created_at))+'</td><td>'+esc(labels[e.action]||e.action)+'</td><td>'+esc(e.actor_id?mgName(e.actor_id):'Sistema')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="hint">Nenhuma operação registrada desde o início da auditoria.</p>';
 }
 function mgRenderTracking(p){
@@ -6875,6 +6895,7 @@ mgBind('mgMakeEmailInvite',async s=>{
 mgBind('mgMakeInvite',async s=>{await mgRpc(s,'make_invite',{p_group:mgId(mgGroupId)});await mgLoadGroup(s);mgStatus('Convite individual criado.')});
 $('mgUseGames').onclick=()=>{mgSourceRecord=null;if(!games.length){mgStatus('Gere uma carteira primeiro.');return}$('mgPoolGames').value=gameText(games);$('mgPoolKind').value=activeBase;$('mgPoolTarget').value=activeBase==='virada'?Math.max(...viradaRows.map(r=>r.year))+1:(fullRows.at(-1)?.contest||0)+1;mgFillPoolPrice(gameContext?.price??$('unitPrice').value);mgStatus('Palpites copiados. Confirme o concurso e publique.')};
 mgBind('mgCreatePool',async s=>{
+ if(typeof wfPublish==='function'&&wfAvailable!==false)return wfPublish(s);
  const name=mgReadText('mgPoolName',100),kind=$('mgPoolKind').value,target=mgPositive($('mgPoolTarget').value,100000),games=parseGamesText($('mgPoolGames').value);
  const payload={p_group:mgId(mgGroupId),p_name:name,p_kind:kind,p_target:target,p_games:games};
  if(!mgCan('publish'))throw Error('Publicação não autorizada.');
@@ -7387,6 +7408,7 @@ const tpFmt=c=>mgMoney(Number(c||0));
 const tpNum=v=>intFmt(Number(v||0));
 const tpSelected=()=>tpData?.pools?.find(x=>x.id===tpPoolId);
 const tpActual=()=>mgPools.find(x=>x.id===tpPoolId&&!x.deleting_at);
+const tpWritable=()=>tpFinance()&&!tpActual()?.lab81_closed_at;
 const tpFinance=()=>!!tpData?.can_finance&&!!cloudSession&&mgCan('finance')&&!mgArchived();
 const tpCategoryLabel=x=>({aposta:'Aposta registrada',taxa:'Taxa',outro:'Outra despesa'})[x]||'Despesa';
 const tpProofLabel=x=>({stored:'Comprovante anexado (privado)',uploading:'Envio pendente',cancelled:'Envio cancelado',none:'Sem comprovante'})[x]||'Sem comprovante';
@@ -7405,7 +7427,7 @@ function tpClearExpenseDraft(){
 }
 function tpDescribeEstimate(p){return p.games+' jogo(s) · '+tpNum(p.combinations)+' combinações simples da carteira';}
 function tpUpdateExpenseDraft(force=false){
- const p=tpSelected(),can=tpFinance()&&!!p;const wrap=$('tpExpenseSuggestion');
+ const p=tpSelected(),can=tpWritable()&&!!p;const wrap=$('tpExpenseSuggestion');
  wrap.hidden=!can;if(!can)return;
  const aposta=$('tpCategory').value==='aposta',price=tpPriceCandidate($('tpPrice').value),estimate=price===null?null:price*p.combinations;
  const current=price!==null&&Number(p.reference_price_cents)===price;
@@ -7462,7 +7484,7 @@ function tpRender(){
  const g=tpData.group,p=tpSelected(),actual=tpActual();
  $('tpRole').textContent=mgOwner()?'Proprietário · acesso completo':tpFinance()?'Administrador financeiro':mgProfile()==='administrator'?'Administrador · funções autorizadas':mgProfile()==='participant'?'Participante · acesso privado':'Visualizador · somente consulta';
  $('tpGroupMetrics').innerHTML=tpMetricGroup(g);$('tpContent').hidden=!p||!actual;
- $('tpFinancePanel').hidden=!tpFinance();$('tpPriceArea').hidden=!tpFinance();$('tpManageExpenses').hidden=!tpFinance();
+ $('tpFinancePanel').hidden=!tpFinance();$('tpPriceArea').hidden=!tpWritable();$('tpManageExpenses').hidden=!tpWritable();
  $('tpParticipants').replaceChildren();$('tpExpenseAdmin').replaceChildren();$('tpPrintReport')?.replaceChildren();document.body.classList.remove('tp-printing');
  if(!p||!actual){tpStatus('Selecione um bolão para consultar o detalhamento.');return}
  $('tpPoolTitle').textContent=p.name;$('tpPoolSub').textContent=(p.kind==='virada'?'Mega da Virada '+p.target:'Concurso '+p.target)+' · '+p.games+' jogo(s) · '+tpNum(p.combinations)+' combinações simples';
@@ -7479,12 +7501,13 @@ function tpRender(){
  $('tpBudgetNotice').hidden=gap===null||gap<=0;
  if(gap!==null&&gap>0)$('tpBudgetNotice').textContent='A arrecadação confirmada é '+tpFmt(gap)+' menor que o custo estimado da carteira completa. Este cálculo não comprova despesa.';
 
- $('tpCostTable').innerHTML=tpCostHTML(p,actual,false,tpFinance()?tpPriceCandidate($('tpPrice').value):null);$('tpExpenseTable').innerHTML=tpExpensesHTML(p);
+ $('tpCostTable').innerHTML=tpCostHTML(p,actual,false,tpWritable()?tpPriceCandidate($('tpPrice').value):null);$('tpExpenseTable').innerHTML=tpExpensesHTML(p);
  const me=tpData.my;$('tpMine').innerHTML=me?'<div class="tp-mine-grid">'+tpMetric('Minhas cotas',tpNum(me.shares),'','ticket')+tpMetric('Valor atribuído',tpFmt(me.due),'','wallet')+tpMetric('Confirmado',tpFmt(me.confirmed),'','check-circle')+tpMetric('Saldo',tpFmt(Math.max(0,me.due-me.confirmed)),tpFmt(me.submitted)+' em conferência','clock')+'</div>':'<div class="empty">Nenhuma cota atribuída à sua conta neste bolão.</div>';
  if(tpFinance()){
   const a=tpData.participants||[];
   $('tpParticipants').innerHTML=a.length?'<div class="tablewrap tp-table"><table><thead><tr><th>Integrante</th><th>Cotas</th><th>Atribuído</th><th>Confirmado</th><th>Em conferência</th><th>Saldo</th></tr></thead><tbody>'+a.map(m=>'<tr><td><strong>'+esc(m.nickname)+'</strong>'+(!m.active?' <span class="hint">(acesso revogado)</span>':'')+'</td><td>'+tpNum(m.shares)+'</td><td>'+tpFmt(m.due)+'</td><td>'+tpFmt(m.confirmed)+'</td><td>'+tpFmt(m.submitted)+'</td><td>'+tpFmt(Math.max(0,m.due-m.confirmed))+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Nenhuma cota atribuída neste bolão.</div>';
   tpRenderAdmin();
+
  }
  tpSplit();tpStatus('Dados sincronizados com o banco do grupo.');
 }
@@ -7506,7 +7529,7 @@ async function tpLoad(s){
  }catch(e){if(cloudSession===s&&mgGroupId===group&&tpPoolId===pool){tpData=null;tpPrivate=[];$('tpContent').hidden=true;$('tpGroupMetrics').innerHTML='<div class="empty">Não foi possível consultar a prestação de contas.</div>';tpStatus(e.message)}}
 }
 function tpAction(fn){return mgAct(async s=>{try{await fn(s)}catch(e){if(cloudSession===s)tpStatus(e.message)}})}
-function tpCheckFinance(){if(!tpFinance()||!tpActual())throw Error('Operação financeira não autorizada. Atualize o portal.');return tpPoolId}
+function tpCheckFinance(){if(!tpWritable()||!tpActual())throw Error('Operação financeira não autorizada. Atualize o portal.');return tpPoolId}
 function tpCents(v,max=1000000000000){const t=String(v).trim().replace(',','.');if(!/^\d{1,12}(?:\.\d{1,2})?$/.test(t))throw Error('Informe um valor em reais, sem separador de milhar, com até duas casas decimais.');const n=Math.round(Number(t)*100);if(!Number.isSafeInteger(n)||n<1||n>max)throw Error('Valor fora do limite.');return n}
 function tpFileChanged(){const f=$('tpFile').files[0];$('tpFileName').textContent=f?f.name+' · '+Math.ceil(f.size/1024)+' KB':'PDF, JPG ou PNG · até 5 MB · acesso financeiro privado';$('tpClearFile').hidden=!f}
 function tpPath(path,id){const expect=mgId(mgGroupId)+'/'+mgId(tpPoolId)+'/expenses/'+mgId(id);if(path!==expect)throw Error('Caminho de comprovante inválido.');return expect.split('/').map(encodeURIComponent).join('/')}
@@ -7516,21 +7539,21 @@ function tpRenderAdmin(){
  $('tpExpenseAdmin').innerHTML=arr.length?'<div class="tp-expense-admin-list"><h3>Gerenciar despesas e arquivos privados</h3>'+arr.map(e=>{
   const id=mgId(e.id);let controls='';
   if(e.proof_state==='stored')controls+='<button class="btn secondary" data-tp-download="'+id+'" data-icon="download">Baixar comprovante</button>';
-  if(!e.voided_at&&['none','uploading'].includes(e.proof_state)){
+  if(tpWritable()&&!e.voided_at&&['none','uploading'].includes(e.proof_state)){
    controls+='<label class="hint" for="tpRetry-'+id+'">'+(e.proof_state==='uploading'?'Retomar envio':'Anexar comprovante')+'</label><input type="file" id="tpRetry-'+id+'" accept="'+(e.proof_mime?esc(e.proof_mime):'application/pdf,image/jpeg,image/png')+'"><button class="btn secondary" data-tp-upload="'+id+'" data-icon="upload">Enviar</button>';
    if(e.proof_state==='uploading')controls+='<button class="btn secondary" data-tp-finalize="'+id+'">Confirmar arquivo já enviado</button><button class="btn secondary" data-tp-cancel="'+id+'">Cancelar envio</button>';
   }
-  if(!e.voided_at&&e.proof_state!=='uploading')controls+='<button class="btn secondary mg-danger-outline" data-tp-void="'+id+'" data-icon="x">Anular despesa</button>';
+  if(tpWritable()&&!e.voided_at&&e.proof_state!=='uploading')controls+='<button class="btn secondary mg-danger-outline" data-tp-void="'+id+'" data-icon="x">Anular despesa</button>';
   return '<div class="tp-expense-admin-item"><div class="tp-expense-admin-head"><div><strong>'+esc(e.description)+'</strong><div class="hint">'+esc(dateFmt(e.expense_date))+' · '+tpFmt(e.amount_cents)+'</div></div><span class="tp-proof-tag">'+esc(e.voided_at?'Anulada':tpProofLabel(e.proof_state))+'</span></div>'+(e.voided_at?'<p class="hint">Motivo: '+esc(e.void_reason||'—')+'</p>':'')+'<div class="tp-actions">'+controls+'</div></div>'
  }).join('')+'</div>':'';
 }
-function tpGet(id){tpCheckFinance();const e=tpPrivate.find(r=>r.id===id);if(!e)throw Error('Despesa não encontrada.');return e}
+function tpGet(id,write=true){if(write)tpCheckFinance();else if(!tpFinance()||!tpActual())throw Error('Acesso financeiro não autorizado.');const e=tpPrivate.find(r=>r.id===id);if(!e)throw Error('Despesa não encontrada.');return e}
 $('tpExpenseAdmin').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const action=['download','upload','finalize','cancel','void'].find(k=>b.dataset['tp'+k[0].toUpperCase()+k.slice(1)]);
  if(!action)return;const id=b.dataset['tp'+action[0].toUpperCase()+action.slice(1)];
  void tpAction(async s=>{
-  const row=tpGet(id);
+  const row=tpGet(id,action!=='download');
   if(action==='download'){
    const blob=await mgFetch(s,'/storage/v1/object/authenticated/'+mgBucket+'/'+tpPath(row.proof_path,id),'GET',undefined,'application/json',true);mgRequireSession(s);const f=new Blob([blob],{type:row.proof_mime});await mgValidateFile(f,row.proof_mime);const url=URL.createObjectURL(f),a=document.createElement('a');a.href=url;a.download='comprovante-despesa-'+id+'.'+({'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png'}[row.proof_mime]);a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);return;
   }
@@ -7546,7 +7569,7 @@ $('tpExpenseAdmin').addEventListener('click',e=>{
  });
 });
 $('tpPriceSave').onclick=()=>tpAction(async s=>{const p=tpCheckFinance(),c=tpCents($('tpPrice').value,100000);await tpRPC(s,'set_price',{p_pool:p,p_cents:c});tpPriceDirty=false;await mgLoadGroup(s);tpStatus('Preço de referência salvo.')});
-$('tpPrice').oninput=()=>{tpPriceDirty=true;tpPriceOrigin='Preço informado manualmente';tpUpdateExpenseDraft();if(tpSelected()&&tpActual()&&tpFinance())$('tpCostTable').innerHTML=tpCostHTML(tpSelected(),tpActual(),false,tpPriceCandidate($('tpPrice').value))};
+$('tpPrice').oninput=()=>{tpPriceDirty=true;tpPriceOrigin='Preço informado manualmente';tpUpdateExpenseDraft();if(tpSelected()&&tpActual()&&tpWritable())$('tpCostTable').innerHTML=tpCostHTML(tpSelected(),tpActual(),false,tpPriceCandidate($('tpPrice').value))};
 $('tpCategory').onchange=()=>tpUpdateExpenseDraft();
 $('tpAmount').oninput=()=>{tpAmountDirty=true};
 $('tpDescription').oninput=()=>{tpDescDirty=true};
@@ -7655,14 +7678,14 @@ function awRender(){
  $('awMine').innerHTML='<div class="tp-mine-grid">'+tpMetric('Minhas cotas',tpNum(mine)+' / '+tpNum(total),pct+' de participação'+(d.account?' · cotas congeladas':''),'ticket')+tpMetric('Valor atribuído',d.account?tpFmt(d.my?.due||0):'Aguardando','Sobre o recebido declarado','wallet')+tpMetric('Já distribuído',tpFmt(d.my?.paid||0),'Registro manual','check-circle')+tpMetric('Saldo individual',d.account?tpFmt(Math.max(0,(d.my?.due||0)-(d.my?.paid||0))):'Aguardando','','clock')+'</div>';
  const central=Lab5.targetResult(a,fullRows,viradaRows);
  const centralReady=!!central?.central&&central.date<=resDateLimit()&&(!d.account||(d.account.contest===central.contest&&d.account.draw_date===central.date&&d.account.result_revision===central.revision));
- $('awAdmin').hidden=!(finance&&centralReady);
+ $('awAdmin').hidden=!(finance&&tpWritable()&&centralReady);
  const prevUser=$('awMember').value;
  $('awMember').innerHTML='<option value="">Selecione</option>'+d.participants.filter(x=>x.due>x.paid).map(x=>'<option value="'+mgId(x.user_id)+'">'+esc(x.nickname)+' · saldo '+tpFmt(x.due-x.paid)+'</option>').join('');
  if(d.participants.some(x=>x.user_id===prevUser&&x.due>x.paid))$('awMember').value=prevUser;
  if(finance&&d.participants.length){$('awParticipants').innerHTML='<h4>Rateio por integrante (cotas congeladas)</h4><div class="tablewrap tp-table"><table><thead><tr><th>Integrante</th><th>Cotas</th><th>Valor atribuído</th><th>Distribuído</th><th>Saldo</th></tr></thead><tbody>'+d.participants.map(x=>'<tr><td>'+esc(x.nickname)+'</td><td>'+tpNum(x.shares)+'</td><td>'+tpFmt(x.due)+'</td><td>'+tpFmt(x.paid)+'</td><td>'+tpFmt(x.due-x.paid)+'</td></tr>').join('')+'</tbody></table></div><p class="hint">Centavos residuais não são distribuídos automaticamente.</p>'}
  const list=d.entries||[];
  $('awEntries').innerHTML=list.length?'<h4>'+(finance?'Registros financeiros da premiação':'Minhas distribuições')+'</h4><div class="tp-expense-admin-list">'+list.map(e=>{
-  const id=mgId(e.id),label=e.kind==='received'?'Prêmio recebido':'Distribuição · '+(d.participants.find(x=>x.user_id===e.user_id)?.nickname||'Minha conta'),allow=finance&&!e.voided_at;
+  const id=mgId(e.id),label=e.kind==='received'?'Prêmio recebido':'Distribuição · '+(d.participants.find(x=>x.user_id===e.user_id)?.nickname||'Minha conta'),allow=finance&&tpWritable()&&!e.voided_at;
   let actions=e.proof_state==='stored'?'<button class="btn secondary" data-aw-action="download" data-aw-id="'+id+'">Baixar comprovante</button>':'';
   if(allow&&e.proof_state==='uploading')actions+='<input type="file" id="awRetry-'+id+'" accept="application/pdf,image/jpeg,image/png" aria-label="Retomar envio"><button class="btn secondary" data-aw-action="upload" data-aw-id="'+id+'">Retomar envio</button><button class="btn secondary" data-aw-action="finalize" data-aw-id="'+id+'">Confirmar arquivo</button><button class="btn secondary" data-aw-action="cancel" data-aw-id="'+id+'">Cancelar envio</button>';
   if(allow&&e.proof_state!=='uploading')actions+='<button class="btn secondary" data-aw-action="void" data-aw-id="'+id+'">Anular registro</button>';
@@ -7913,6 +7936,107 @@ $('opsBackup').onclick=()=>{if(multiCanPage('mygames')){setPage('mygames');$('ba
 $('opsLifecycle').onclick=()=>{if(mgOwner())opsGo('lifecycle')};
 $('opsExport').onclick=()=>{if(!opsReady||!opsData?.group||!cloudSession||!mgGroup())return;const g=opsData.group;const rows=[['Indicador','Valor em centavos'],['Total atribuído',g.due],['Confirmado',g.confirmed],['Em conferência',g.submitted],['Despesas declaradas',g.expenses],['Saldo de caixa registrado',g.confirmed-g.expenses]];download('megasena-resumo-financeiro.csv',rows.map(r=>r.join(';')).join('\n'))};
 window.addEventListener('online',()=>{if(opsActive())opsHealth()});window.addEventListener('offline',()=>{if(opsActive())opsHealth()});
+</script>
+<script>'use strict';
+let wfGroup='',wfAvailable=null,wfDrafts=[],wfEditing=null;
+const wfRpc=(s,name,body)=>mgFetch(s,'/rest/v1/rpc/lab81_'+name,'POST',body);
+const wfState=p=>p.deleting_at?'deleting':p.lab81_archived_at?'archived':p.lab81_closed_at?'closed':Lab5.targetResult(p,fullRows,viradaRows)?'result':'waiting';
+const wfLabel={deleting:'Exclusão pendente',archived:'Arquivado',closed:'Encerrado',result:'Resultado disponível',waiting:'Aguardando resultado'};
+const wfChip=p=>'<span class="wf-state" data-state="'+wfState(p)+'">'+wfLabel[wfState(p)]+'</span>';
+function wfResetEditor(clear=true){
+ wfEditing=null;mgSourceRecord=null;
+ if(clear){for(const id of ['mgPoolName','mgPoolTarget','mgPoolGames','mgPoolPrice','mgSavedPortfolio'])$(id).value='';mgPoolPricePreview()}
+ $('wfEditorTitle').textContent='Novo bolão do grupo';$('wfEditorNote').hidden=true;
+}
+function wfClear(){wfGroup='';wfAvailable=null;wfDrafts=[];wfResetEditor(false);$('wfDraftCard').hidden=true;$('wfDraftList').replaceChildren();$('wfList').replaceChildren();$('wfSearch').value='';$('wfFilter').value='active'}
+function wfScope(g){if(wfGroup!==g){wfClear();wfGroup=g;wfResetEditor()}}
+function wfCanPublish(){return !!cloudSession&&!!mgGroup()&&!mgArchived()&&mgCan('publish')}
+function wfRenderDrafts(){
+ $('wfDraftCard').hidden=!wfCanPublish();
+ $('wfNewDraft').hidden=!wfCanPublish()||wfAvailable!==true;
+ $('wfSaveDraft').hidden=!wfCanPublish()||wfAvailable!==true;
+ $('wfDraftMessage').textContent=wfAvailable===false?'Rascunhos ainda não habilitados no banco. A publicação direta da versão anterior permanece disponível.':wfAvailable===null?'Não foi possível verificar os rascunhos. Atualize grupos antes de publicar.':'';
+ $('wfDraftList').innerHTML=wfAvailable!==true?'':wfDrafts.length?wfDrafts.map(d=>'<div class="wf-list-row"><div><strong>'+esc(d.name)+'</strong><div class="hint">'+esc(d.kind==='virada'?'Mega da Virada '+d.target:'Concurso '+d.target)+' · '+d.games.length+' jogo(s) · '+esc(mgDate(d.updated_at))+'</div></div><div class="wf-list-actions"><span class="wf-state">Rascunho</span><button class="btn secondary" type="button" data-wf-edit="'+mgId(d.id)+'" data-icon="pencil">Editar</button><button class="btn secondary" type="button" data-wf-discard="'+mgId(d.id)+'" data-icon="x">Descartar</button></div></div>').join(''):'<div class="empty">Nenhum rascunho em aberto.</div>';
+}
+function wfRenderDirectory(){
+ $('wfStart').hidden=!wfCanPublish();const q=$('wfSearch').value.trim().toLocaleLowerCase('pt-BR'),filter=$('wfFilter').value;
+ const list=mgPools.filter(p=>((filter==='all')||(filter==='active'?wfState(p)!=='archived':wfState(p)===filter))&&(!q||(p.name+' '+p.target+' '+(p.kind==='virada'?'mega da virada':'mega-sena')).toLocaleLowerCase('pt-BR').includes(q)));
+ $('wfList').innerHTML=list.length?list.map(p=>'<div class="wf-list-row '+(p.id===mgPoolId?'wf-selected':'')+'"><div><strong>'+esc(p.name)+'</strong><div class="hint">'+esc(p.kind==='virada'?'Mega da Virada '+p.target:'Concurso '+p.target)+' · '+(p.games?.length||0)+' jogo(s)</div></div><div class="wf-list-actions">'+wfChip(p)+'<button type="button" class="btn secondary" data-wf-open="'+mgId(p.id)+'" data-icon="arrow-right">'+(p.id===mgPoolId?'Selecionado':'Abrir')+'</button></div></div>').join(''):'<div class="empty">Nenhum bolão corresponde aos filtros.</div>';
+}
+async function wfLoad(s){
+ wfRenderDirectory();
+ if(!wfCanPublish()){wfDrafts=[];wfAvailable=null;wfResetEditor(false);wfRenderDrafts();return}
+ const group=mgGroupId;
+ try{
+  const rows=await mgFetch(s,'/rest/v1/lab81_drafts?select=*&group_id=eq.'+mgId(group)+'&published_at=is.null&discarded_at=is.null&order=updated_at.desc&limit=500');
+  mgRequireSession(s);if(group!==mgGroupId)return;
+  if(!Array.isArray(rows)||rows.some(d=>d.group_id!==group||!isUUID(d.id)||!Lab5.safeGames(d.games)||!Number.isSafeInteger(d.revision)))throw Error('Resposta inválida.');
+  wfDrafts=rows;wfAvailable=true;
+ }catch(e){mgRequireSession(s);if(group!==mgGroupId)return;wfAvailable=e.message.includes('HTTP 404')?false:null;wfDrafts=[];}
+ wfRenderDrafts();
+}
+function wfFillDraft(d){
+ if(!wfCanPublish()||d.group_id!==mgGroupId||wfAvailable!==true)return;
+ wfEditing={id:d.id,revision:d.revision,group:d.group_id};
+ $('mgPoolName').value=d.name;$('mgPoolKind').value=d.kind;$('mgPoolTarget').value=d.target;$('mgPoolGames').value=gameText(d.games);mgSourceRecord=d.source_record_id||null;mgFillPoolPrice(d.reference_price_cents==null?'':d.reference_price_cents/100);
+ $('wfEditorTitle').textContent='Editar rascunho';$('wfEditorNote').hidden=false;$('wfEditorNote').textContent='Rascunho salvo no grupo '+mgGroup().name+' · revisão '+d.revision+'. Os integrantes só verão este bolão após publicar.';$('mgPublishPanel').open=true;mgUiSelect('publish');
+}
+function wfNew(copy=null){
+ if(!wfCanPublish())return;
+ if(wfEditing&&!confirm('Iniciar um novo rascunho? Alterações ainda não salvas serão descartadas.'))return;
+ wfResetEditor();
+ if(copy){$('mgPoolName').value=(copy.name+' — cópia').slice(0,100);$('mgPoolKind').value=copy.kind;$('mgPoolTarget').value=copy.target;$('mgPoolGames').value=gameText(copy.games);mgFillPoolPrice(copy.reference_price_cents==null?'':copy.reference_price_cents/100);$('wfEditorNote').hidden=false;$('wfEditorNote').textContent='Cópia somente dos jogos e referência. Cotas, pagamentos, comprovantes e confirmações não são copiados. Ajuste os jogos ou o concurso para evitar uma carteira idêntica.'}
+ $('mgPublishPanel').open=true;mgUiSelect('publish');$('mgPoolName').focus();
+}
+async function wfSave(s){
+ if(!wfCanPublish()||wfAvailable!==true)throw Error('Rascunhos indisponíveis. Atualize o grupo.');
+ const group=mgId(mgGroupId),name=mgReadText('mgPoolName',100),kind=$('mgPoolKind').value,target=mgPositive($('mgPoolTarget').value,100000),games=parseGamesText($('mgPoolGames').value),price=mgCan('finance')&&$('mgPoolPrice').value.trim()?tpCents($('mgPoolPrice').value,100000):null;
+ if(new Set(games.map(g=>[...g].sort((a,b)=>a-b).join(','))).size!==games.length)throw Error('Há jogos duplicados na carteira. Revise antes de salvar.');
+ if(!wfEditing)wfEditing={id:crypto.randomUUID(),revision:0,group};
+ const c=wfEditing;if(c.group!==group)throw Error('Grupo alterado.');
+ const d=await wfRpc(s,'save_draft',{p_id:c.id,p_group:group,p_revision:c.revision,p_name:name,p_kind:kind,p_target:target,p_games:games,p_price:price,p_source:mgSourceRecord||null});
+ mgRequireSession(s);if(group!==mgGroupId||!d||d.id!==c.id||d.group_id!==group||!Number.isSafeInteger(d.revision))throw Error('Resposta inválida do rascunho.');
+ wfEditing={id:d.id,revision:d.revision,group};
+ $('wfEditorTitle').textContent='Editar rascunho';$('wfEditorNote').hidden=false;$('wfEditorNote').textContent='Rascunho salvo · revisão '+d.revision+'. Ainda não publicado.';
+ return d;
+}
+async function wfPublish(s){
+ if(wfAvailable!==true)throw Error('Não foi possível verificar o módulo de rascunhos. Atualize grupos e tente novamente.');
+ if(!wfCanPublish())throw Error('Publicação não autorizada.');
+ const games=parseGamesText($('mgPoolGames').value);
+ if(!confirm('Publicar '+games.length+' jogo(s) no grupo '+mgGroup().name+'? Os integrantes autorizados poderão consultar a carteira.'))return;
+ const d=await wfSave(s);
+ // A draft revision is the idempotency key. If publication succeeds but the response is lost, reload to find the published pool.
+ try{mgPoolId=mgId(await wfRpc(s,'publish',{p_group:d.group_id,p_id:d.id,p_revision:d.revision}));mgRequireSession(s)}
+ catch(e){mgRequireSession(s);await wfLoad(s);if(!wfDrafts.some(x=>x.id===d.id)){wfResetEditor();await mgLoadGroup(s);throw Error('Não foi possível confirmar a publicação. Confira os bolões publicados antes de repetir. '+e.message)}throw e}
+ wfResetEditor();await mgLoadGroup(s);mgUiSelect('pools');mgStatus('Bolão publicado. Jogos, cotas e pagamentos vinculados ao novo bolão.');
+}
+function wfPoolControls(p,result){
+ const locked=!!p.lab81_closed_at,hasRevision=Number.isSafeInteger(p.lab81_revision);
+ const steps=[['Publicação',true],[mgCan('finance')?'Cotas atribuídas':'Minhas cotas',mgAlloc.length>0],['Resultado',!!result],['Encerramento',locked]];
+ let actions='';
+ if(wfCanPublish()&&hasRevision){
+  if(!locked)actions+='<button type="button" class="btn secondary" id="wfRename" data-icon="pencil">Renomear</button>';
+  actions+='<button type="button" class="btn secondary" id="wfDuplicate" data-icon="copy">Duplicar em rascunho</button>';
+  if(mgOwner())actions+=p.lab81_archived_at?'<button class="btn secondary" type="button" data-wf-transition="restore" data-icon="refresh-cw">Restaurar do arquivo</button>':locked?'<button class="btn secondary" type="button" data-wf-transition="reopen" data-icon="refresh-cw">Reabrir</button><button class="btn secondary" type="button" data-wf-transition="archive" data-icon="archive">Arquivar</button>':'<button class="btn secondary" type="button" data-wf-transition="close" data-icon="check-circle">Encerrar bolão</button>';
+ }
+ return '<div class="wf-management"><div class="wf-dir-head"><div><h4>Ciclo de vida do bolão</h4><p class="hint">'+(locked?'Somente consulta. Registros financeiros e comprovantes preservados.':'Jogos publicados não podem ser substituídos. Alterar os jogos exige uma nova carteira.')+'</p></div>'+wfChip(p)+'</div><div class="wf-steps">'+steps.map(([label,done],i)=>'<div class="wf-step '+(done?'done':'')+'"><span data-icon="'+(done?'check-circle':'circle')+'"></span>'+esc(label)+'</div>').join('')+'</div>'+(locked?'<p class="hint">Encerrado em '+esc(mgDate(p.lab81_closed_at))+' · Resultado central: concurso '+esc(p.lab81_result_contest??'—')+', revisão '+esc(p.lab81_result_revision??'—')+'</p>':'')+(actions?'<div class="controls">'+actions+'</div>':'')+'</div>';
+}
+function wfBindPool(p){
+ $('wfRename')?.addEventListener('click',()=>mgAct(async s=>{const name=prompt('Novo nome do bolão (somente o nome será alterado):',p.name);if(name===null)return;await wfRpc(s,'rename',{p_group:p.group_id,p_pool:mgId(p.id),p_revision:p.lab81_revision,p_name:name.trim()});await mgLoadGroup(s);mgStatus('Nome alterado. Jogos, cotas e comprovantes preservados.')}));
+ $('wfDuplicate')?.addEventListener('click',()=>wfNew(p));
+ $('mgPoolDetail').querySelectorAll('[data-wf-transition]').forEach(b=>b.onclick=()=>mgAct(async s=>{
+  const action=b.dataset.wfTransition;
+  const messages={close:'Encerrar '+p.name+'? Confirme que a conferência dos jogos e os registros financeiros estão completos. O banco verificará resultado central, saldos e envios pendentes; os registros ficarão somente para consulta.',archive:'Arquivar '+p.name+'? Todos os registros permanecem disponíveis no filtro Arquivados.',restore:'Restaurar '+p.name+' do arquivo? O bolão permanece encerrado.',reopen:'Reabrir '+p.name+'? A gestão financeira voltará a aceitar alterações autorizadas.'};
+  if(!mgOwner()||p.id!==mgPoolId||!messages[action]||!confirm(messages[action]))return;
+  await wfRpc(s,'transition',{p_group:p.group_id,p_pool:mgId(p.id),p_revision:p.lab81_revision,p_action:action});await mgLoadGroup(s);mgStatus('Situação do bolão atualizada. Nenhum registro financeiro apagado.');
+ }));
+}
+$('wfSearch').oninput=wfRenderDirectory;$('wfFilter').onchange=wfRenderDirectory;
+$('wfStart').onclick=()=>wfNew();$('wfNewDraft').onclick=()=>wfNew();
+$('wfSaveDraft').onclick=()=>mgAct(async s=>{await wfSave(s);await wfLoad(s);mgStatus('Rascunho salvo no banco. Ainda não publicado.')});
+$('wfList').onclick=e=>{const b=e.target.closest('[data-wf-open]');if(b&&mgPools.some(p=>p.id===b.dataset.wfOpen)){mgUiSelect('pools');mgSelectPool(b.dataset.wfOpen);wfRenderDirectory()}};
+$('wfDraftList').onclick=e=>{const edit=e.target.closest('[data-wf-edit]'),discard=e.target.closest('[data-wf-discard]');if(mgBusy)return;if(edit){const d=wfDrafts.find(x=>x.id===edit.dataset.wfEdit);if(d&&(!wfEditing||wfEditing.id===d.id||confirm('Abrir outro rascunho? Alterações ainda não salvas serão descartadas.')))wfFillDraft(d)}else if(discard){const d=wfDrafts.find(x=>x.id===discard.dataset.wfDiscard);if(d)mgAct(async s=>{if(!confirm('Descartar o rascunho '+d.name+'? Nenhum bolão publicado será afetado.'))return;await wfRpc(s,'discard_draft',{p_group:d.group_id,p_id:d.id,p_revision:d.revision});if(wfEditing?.id===d.id)wfResetEditor();await wfLoad(s);mgStatus('Rascunho descartado.')})}};
 </script>
 <script>"use strict";
 // Camada de interface 7.2. Não concede acesso nem altera a autenticação.

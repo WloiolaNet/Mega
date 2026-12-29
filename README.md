@@ -1,4 +1,4 @@
-# MegaSena Lab 8.0.0
+# MegaSena Lab 8.1.0
 
 - [Novidades da versão 7.7.8](README_7_7_8.md) — critérios auditáveis de geração e comparação cronológica.
 - [Novidades da versão 7.7.7](README_7_7_7.md) — interpretação automática, mapa interativo e leitura dos testes de inteligência estatística.
@@ -44,3 +44,6 @@ Para uma conta recém-criada, a confirmação do endereço continua pelo Supabas
 
 ## Versão 8.0
 Consulte [README_8_0.md](README_8_0.md) para as mudanças, testes e migração de avisos privados.
+
+## 8.1 — Ciclo de vida dos bolões
+Consulte [README_8_1.md](README_8_1.md) para migração, operação e testes.

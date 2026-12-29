@@ -1,0 +1,12 @@
+.wf-directory{margin:18px 0 22px;border:1px solid #dce9e2;background:#f7faf8;border-radius:17px;padding:19px}
+.wf-dir-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:14px}
+.wf-dir-head h4{font-size:17px;margin:0}.wf-dir-head p{margin:3px 0 0}
+.wf-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.wf-list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:white;border:1px solid #e0e9e3;border-radius:12px;margin:6px 0;min-width:0}
+.wf-list-row.wf-selected{border-color:#70b8a0;background:#edf7f1}.wf-list-row>div:first-child{min-width:0;flex:1}.wf-list-row strong{overflow-wrap:anywhere}.wf-list-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.wf-state{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:#e8f3ea;color:#155943;font-size:.78rem;font-weight:750;white-space:nowrap}.wf-state[data-state=archived],.wf-state[data-state=closed]{background:#e8eeef;color:#42555c}.wf-state[data-state=waiting]{background:#fff3d6;color:#765717}.wf-state[data-state=deleting]{background:#fce8e5;color:#a33a30}
+.wf-management{display:grid;gap:12px;padding:15px 17px;border:1px solid #cfe1d8;border-radius:14px;margin:12px 0;background:#f6faf7}.wf-management h4{margin:0}.wf-management .hint{margin:4px 0}
+.wf-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.wf-step{display:flex;align-items:center;gap:6px;border:1px solid #e1e8e3;background:white;padding:9px;border-radius:9px;font-size:.79rem;font-weight:600;min-width:0;overflow-wrap:anywhere}.wf-step.done{color:#146047;background:#e7f5eb;border-color:#d1e9dc}
+.wf-drafts{margin-bottom:16px}.wf-editor-note{padding:12px;background:#e9f4ee;border-radius:9px;color:#195d46;margin:8px 0 14px}
+#mgPanePublish .wf-drafts .btn,#wfDirectory .btn,.wf-management .btn{min-height:40px;padding:9px 13px}
+@media(max-width:700px){.wf-filters{grid-template-columns:1fr}.wf-dir-head,.wf-list-row{align-items:stretch;flex-direction:column}.wf-list-actions{justify-content:flex-start}.wf-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.wf-directory{padding:12px}}
