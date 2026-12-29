@@ -217,7 +217,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await b.evaluate(()=>setPage('central'));await b.waitForSelector('#alDashboard');assert.match(await b.locator('#alDashboardText').innerText(),/1 comunicado/);
  await b.click('#alDashboardOpen');await b.waitForSelector('#alInboxList [data-al-seen]');
  assert.match(await b.locator('#alInboxList').innerText(),/Orientação de segurança/);
- assert.equal(await b.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true);
+ for(const width of [390,320]){await b.setViewportSize({width,height:900});await b.evaluate(()=>document.fonts.ready);const layout=await b.evaluate(()=>({viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth}));assert.ok(layout.scrollWidth<=layout.viewport+2,'Mobile inbox overflow: '+JSON.stringify(layout));}
+ await b.setViewportSize({width:390,height:900});
  await b.click('#alInboxList [data-al-seen]');await b.waitForFunction(()=>document.querySelector('#alInboxCount').textContent.includes('0 não lido'));
  await a.click('#alRefresh');await a.waitForFunction(()=>document.querySelector('#alHistory').textContent.includes('1 / 1'));
  await a.locator('input[name=alScope][value=group]').check();await a.waitForSelector('#alChoices input');

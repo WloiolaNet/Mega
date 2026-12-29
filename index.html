@@ -1036,6 +1036,29 @@ body:has(#alertsadmin.active) .data-controls{display:none!important}
 .al-dashboard p{margin:0}
 @media(max-width:720px){.al-grid{grid-template-columns:1fr}.al-scope{display:grid}.al-actions button{flex:1}.al-inbox .card-head{align-items:flex-start;flex-wrap:wrap}}
 
+/* Keep the notices and administrative inbox inside the mobile viewport,
+   including browsers whose system fonts have wider metrics. */
+@media(max-width:720px){
+ #notifications,#alertsadmin,#notifications .card,#alertsadmin .card,
+ #notifications .ops-hero-main>div,#notifications .ops-heading>div,
+ #notifications .nt-item>div,#notifications .nt-metric,#alertsadmin .field,
+ #alertsadmin .al-preview>div,#alertsadmin .al-scope{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ #notifications .nt-filters{grid-template-columns:minmax(0,1fr)}
+ #notifications .nt-filters .field,#notifications .nt-filters select{min-width:0;max-width:100%;width:100%}
+ #notifications .nt-item-actions,#notifications .nt-toolbar,#notifications .nt-pagination{min-width:0;max-width:100%}
+ #notifications .btn,#alertsadmin .btn{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ #notifications .nt-badge,#alertsadmin .nt-badge{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ #notifications .nt-metric{overflow-wrap:anywhere}
+ #alertsadmin .al-grid{grid-template-columns:minmax(0,1fr)}
+ #alertsadmin .al-scope{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:420px){
+ #notifications .nt-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #notifications .nt-toolbar .btn{width:100%}
+ #notifications .nt-item-actions .btn{width:100%}
+ #notifications .ops-hero h2{overflow-wrap:anywhere}
+}
+
 </style>
 </head>
 <body>
