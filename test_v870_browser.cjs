@@ -104,6 +104,7 @@ async function login(browser,user,data){
     if(!/^lab(82_|86_|800_seen)/.test(fn))return ok([]);
     const d=request.postDataJSON()||{},offset=d.p_offset||0;
     data.calls.push({fn,offset});
+    if(fn===data.stall)return; // Leitura sem resposta até o AbortController cancelar.
     if(fn===data.fail)return route.fulfill({status:503,headers,json:{message:'Origem temporariamente indisponível'}});
     if(fn==='lab82_inbox')return ok(groupInbox(data,d));
     if(fn==='lab82_mark_all'){
@@ -135,7 +136,8 @@ async function login(browser,user,data){
   page.setDefaultTimeout(8500);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('dialog',d=>d.dismiss());
-  await page.clock.setFixedTime(new Date(instant));
+  if(data.virtualClock)await page.clock.install({time:new Date(instant)});
+  else await page.clock.setFixedTime(new Date(instant));
   await page.goto(home);
   await page.waitForSelector('#cloudLogin:enabled');
   await page.fill('#cloudEmail',accounts.find(a=>a.id===user).label);
@@ -249,6 +251,45 @@ async function failures(page,data){
     await checkList(page,stream(data));
     await metrics(page,stream(data));
   }
+}
+async function stalledReads(browser){
+  const data={...sample(),virtualClock:true};
+  const page=await login(browser,admin,data);
+  const stall=async(fn,button)=>{
+    data.stall=fn;
+    const other=fn==='lab82_inbox'?'lab86_inbox':'lab82_inbox';
+    await Promise.all([
+      page.waitForEvent('requestfinished',r=>r.method()==='POST'&&r.url().endsWith('/'+other)),
+      page.waitForRequest(r=>r.method()==='POST'&&r.url().endsWith('/'+fn)),
+      page.click(button)
+    ]);
+    await page.clock.fastForward(11000);
+    data.stall=null;
+  };
+  for(const fn of ['lab82_inbox','lab86_inbox']){
+    await stall(fn,'#ntRefresh');
+    await checkList(page,fn==='lab82_inbox'?data.alerts:data.notices);
+    assert.match(await page.innerText('#ntScope'),/parcial/i);
+    assert.match(await page.innerText('#ntStatus'),/Atualizar/);
+    assert.ok(await page.isDisabled('#ntMarkAll'));
+    assert.ok(await page.isEnabled('#ntRefresh'));
+    assert.equal(await page.evaluate(()=>ntBusy),false);
+    if(fn==='lab82_inbox')await page.click('#ntRefresh');
+    else await page.clock.fastForward(60000); // A atualização periódica também deve se recuperar.
+    await checkList(page,stream(data));
+    await metrics(page,stream(data));
+    assert.ok(await page.isEnabled('#ntMarkAll'));
+  }
+  await stall('lab86_history','#ntSent');
+  await page.locator('#alHistory').getByText(/Histórico indisponível/).waitFor();
+  await page.click('#ntRefresh');
+  await page.locator('#alHistory').getByText(data.alerts[0].title,{exact:true}).waitFor();
+  await stall('lab86_directory','#ntCompose');
+  await page.locator('#alChoices').getByText(/consultar os destinatários/).waitFor();
+  await page.click('#ntRefresh');
+  await page.waitForSelector('#alChoices input:checked');
+  assert.deepEqual(data.writes,[],'As consultas e suas tentativas de recuperação não podem alterar mensagens.');
+  await page.context().close();
 }
 async function paginate(page,data){
   longInbox(data);
@@ -420,10 +461,12 @@ async function verifyGroupCompose(browser,filterGroup){
     assert.ok(await b.isVisible('#notifications'));
     assert.ok(await b.isHidden('#ntCompose'));
     await b.context().close();
+    await stalledReads(browser);
     await verifyGroupInbox(browser);
     await verifyGroupCompose(browser,null);
     await verifyGroupCompose(browser,groups[1]);
     assert.deepEqual(errors,[]);
+    console.log('OK 8.7.5 — espera limitada, caixa parcial, recuperação manual e automática, histórico e destinatários.');
     console.log('OK 8.7.1 — contexto de grupo, destinatários, prévia, filtros, contagem e leitura em massa restrita ao grupo.');
     console.log('OK 8.7.0 — caixa unificada, leituras independentes, filtros, duas origens paginadas, falhas isoladas, perfis e telas móveis.');
   }finally{await browser.close();}

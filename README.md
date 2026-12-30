@@ -1,4 +1,14 @@
-# MegaSena Lab 8.7.4
+# MegaSena Lab 8.7.5
+
+## Estabilidade e Confiabilidade
+
+- **Bolão selecionado** — Dashboard, Bolões, Cotas e pagamentos e Transparência usam a mesma seleção. Ao mudar de bolão, os rascunhos de despesa, anexos e relatórios da seleção anterior são limpos. Confira o nome do bolão na confirmação da despesa.
+- **Totais financeiros** — o aplicativo carrega as páginas de pagamentos e cotas antes de calcular o saldo. Se a consulta falhar ou detectar registros duplicados entre páginas, use Atualizar na aba para consultar novamente.
+- **Mega da Virada 2026** — a Visão geral e a conferência dos bolões reconhecem o resultado do concurso 3100 também no histórico geral. A base central tem prioridade, seguida do histórico especial. As estatísticas continuam baseadas no histórico selecionado.
+- **Notificações** — cada leitura tem limite de 10 segundos. Com uma fonte disponível, a caixa exibe os avisos recebidos e sinaliza que a consulta está parcial. Use Atualizar ou aguarde a atualização automática.
+- **Convites** — quando falta a data de envio da confirmação, confira o endereço e o serviço de autenticação. O botão de reenvio depende da autorização do servidor.
+
+## Recursos anteriores
 
 - **Abertura dos grupos** — o painel libera a seleção de grupo enquanto carrega o resumo. Se a conexão demorar, use **Atualizar painel** para tentar novamente.
 

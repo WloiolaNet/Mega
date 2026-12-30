@@ -76,7 +76,7 @@ $('confShare').onclick=()=>{if(confData.length)shareGames('Conferência históri
 function fillSave(){
  if(!games.length){status5('saveStatus','Nenhuma carteira gerada. Cole os jogos manualmente.');return}
  $('saveGamesText').value=gameText(games);$('saveKind').value=activeBase;$('savePrice').value=String(gameContext?.price??$('unitPrice').value);$('saveName').value='Carteira '+new Date().toLocaleDateString('pt-BR');
- $('saveTarget').value=activeBase==='virada'?String(Math.max(...viradaRows.map(x=>x.year))+1):String(fullRows.at(-1).contest+1);
+ $('saveTarget').value=activeBase==='virada'?String(nextViradaYear()):String(fullRows.at(-1).contest+1);
  status5('saveSource',games.length+' palpites preparados. Confira o concurso alvo sugerido antes de salvar.')
 }
 $('saveCurrent').onclick=fillSave;

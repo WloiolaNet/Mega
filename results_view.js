@@ -11,7 +11,8 @@ const resDateLimit=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Pa
 const resSourceLabel=r=>r.source==='caixa'?'Consulta à CAIXA (navegador)':'Cadastro manual';
 function resNormalize(r){
  if(!r||!Number.isInteger(r.contest)||!Lab.valid(r.nums)||typeof r.draw_date!=='string'||!Array.isArray(r.rates)||r.rates.length!==3||!Number.isInteger(r.revision))throw Error('Registro central inválido.');
- return {...r,date:r.draw_date,year:r.virada_year,central:true,rates:r.rates.map(n=>n===null?null:Number(n))};
+ const year=scheduledVirada({...r,date:r.draw_date})?viradaSchedule.year:r.virada_year;
+ return {...r,date:r.draw_date,year,central:true,rates:r.rates.map(n=>n===null?null:Number(n))};
 }
 function resReset(){
  $('resForm').reset();resLoaded=null;resFromLookup=null;

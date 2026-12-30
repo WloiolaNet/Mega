@@ -28,10 +28,22 @@ function renderHistory(){
 // Edição e data do sorteio são independentes. Não criar resultados a partir do calendário.
 // https://caixanoticias.caixa.gov.br/Paginas/Not%C3%ADcias/2026/11-NOVEMBRO/Premio-da-Mega-da-Virada-2026-deve-ultrapassar-R-1-bilhao.aspx
 const viradaSchedule=Object.freeze({
- year:2026,contest:3100,drawAt:'2027-01-01T11:00:00-03:00',estimate:'Mais de R$ 1 bilhão'
+ ...Lab5.viradaEdition,drawAt:'2027-01-01T11:00:00-03:00',estimate:'Mais de R$ 1 bilhão'
 });
 const viradaDrawTime=Date.parse(viradaSchedule.drawAt);
-const scheduledVirada=r=>r.contest===viradaSchedule.contest&&r.date>=viradaSchedule.year+'-12-31'&&r.date<=(viradaSchedule.year+1)+'-01-07';
+const scheduledVirada=Lab5.scheduledVirada;
+function latestVirada(){
+ const central=typeof resRows==='undefined'?[]:resRows;
+ const year=central.reduce((last,r)=>Number.isInteger(r.year)?Math.max(last,r.year):last,viradaRows.at(-1).year);
+ const byYear=target=>Lab5.targetResult({kind:'virada',target},fullRows,viradaRows);
+ // Usar a mesma consulta dos bolões sem acrescentar linhas às bases estatísticas.
+ if(year<viradaSchedule.year){
+  const scheduled=byYear(viradaSchedule.year);
+  if(scheduled)return scheduled;
+ }
+ return byYear(year);
+}
+const nextViradaYear=()=>latestVirada().year+1;
 let viradaTimer=null;
 function refreshViradaClock(){
  clearTimeout(viradaTimer);viradaTimer=null;
@@ -63,20 +75,8 @@ document.addEventListener('visibilitychange',refreshViradaClock);
 window.addEventListener('pageshow',refreshViradaClock);
 function renderOverviewDraws(){
  const special=activeBase==='virada',local=rows.at(-1);
- let latest=local,source='';
- // As bases da tela de análise continuam intactas. A base central só está disponível após o login.
- if(special){
-  const general=fullRows.find(scheduledVirada);
-  if(general&&local.year<viradaSchedule.year){
-   latest={...general,year:viradaSchedule.year};source='Histórico geral';
-  }
-  const central=typeof resRows==='undefined'?[]:resRows;
-  for(const row of central){
-   const year=scheduledVirada(row)?viradaSchedule.year:row.year;
-   if(!Number.isInteger(year)||year<latest.year||!Lab.valid(row.nums))continue;
-   latest={...row,year};source='Base central';
-  }
- }
+ const latest=special?latestVirada():local;
+ const source=latest.central?'Base central':latest.year!==local.year?'Histórico geral':'';
  const upcoming=special&&latest.year<viradaSchedule.year;
  $('overviewDraws').classList.toggle('has-upcoming',upcoming);
  $('viradaUpcoming').hidden=!upcoming;

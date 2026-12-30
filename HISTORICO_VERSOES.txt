@@ -156,3 +156,10 @@ VERSÃO 6.0 EXPERT - 28/12/2026
 8.7.4
 - O painel carrega a lista de grupos uma vez ao entrar e libera a seleção sem esperar pelos convites, pela auditoria ou pelo resumo financeiro.
 - O aplicativo limita o tempo de espera das consultas e ignora respostas atrasadas de grupos anteriores. O botão Atualizar painel permite tentar novamente.
+
+8.7.5 — Estabilidade e Confiabilidade
+- Seleção do mesmo bolão nas abas financeiras, no resumo e no registro de despesa.
+- Leitura paginada de cotas e pagamentos, com conferência de contagem e interrupção em caso de dados incompletos.
+- A Visão geral e os bolões reconhecem a Virada 2026 também pelo histórico geral. A próxima edição sugerida considera o resultado disponível.
+- Consultas de notificações com tempo de espera limitado, avisos parciais e recuperação por atualização.
+- Orientações distintas para confirmação sem registro de envio, intervalo de um minuto e reenvio indisponível.

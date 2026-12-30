@@ -32,7 +32,20 @@ function createOptimizer(rows,options={}){
 }
 function historical(games,rows,{includeMatches=true}={}){if(!safeGames(games))throw Error('Informe de 1 a 200 jogos de 6 a 20 dezenas distintas.');return games.map((g,i)=>{const a=sorted(g),counts=Array(7).fill(0);let max=0;for(const r of rows){const h=Lab.hits(a,r.nums);counts[h]++;if(h>max)max=h}const last=rows.at(-1),common=last?a.filter(n=>last.nums.includes(n)):[];return {i,g:a,counts,matches:includeMatches?Lab.compare(a,rows):null,max,last:common}})}
 function against(games,result){return games.map((g,i)=>{const common=sorted(g).filter(n=>result.nums.includes(n)),hits=common.length;return {i,g:sorted(g),common,hits,prizes:{quadra:Lab.comb(hits,4)*Lab.comb(g.length-hits,2),quina:Lab.comb(hits,5)*Lab.comb(g.length-hits,1),sena:Lab.comb(hits,6)}}})}
-function targetResult(record,full,virada){return record.kind==='virada'?virada.find(r=>r.year===record.target):full.find(r=>r.contest===record.target)||virada.find(r=>r.contest===record.target)}
+// O ano civil na base geral pode ser o seguinte ao da edição da Virada.
+// Só reconhecer o concurso agendado quando houver um resultado válido registrado.
+const viradaEdition=Object.freeze({year:2026,contest:3100});
+function scheduledVirada(r){
+ return r.contest===viradaEdition.contest&&r.date>=viradaEdition.year+'-12-31'&&
+  r.date<=(viradaEdition.year+1)+'-01-07'&&Lab.valid(r.nums);
+}
+function targetResult(record,full,virada){
+ if(record.kind!=='virada')return full.find(r=>r.contest===record.target)||virada.find(r=>r.contest===record.target);
+ const special=virada.find(r=>r.year===record.target);
+ if(special||record.target!==viradaEdition.year)return special;
+ const general=full.find(scheduledVirada);
+ return general&&{...general,year:record.target};
+}
 function budgetPlan(budget,price){if(!Number.isFinite(budget)||!Number.isFinite(price)||budget<0||price<=0)throw Error('Informe valores válidos.');const cents=Math.round(budget*100),unit=Math.round(price*100);if(unit<1)throw Error('Preço inválido.');return Array.from({length:15},(_,i)=>i+6).map(size=>{const simple=Lab.comb(size,6),count=Math.min(200,Math.floor(cents/(unit*simple))),nominal=count*simple;return {size,count,nominal,cost:nominal*unit/100,upper:Math.min(nominal,Lab.T)/Lab.T}}).filter(x=>x.count>0)}
 function simulate(games,draws,seed){if(!safeGames(games)||![1000,10000,50000,100000].includes(draws)||!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error('Parâmetros inválidos.');const rng=Lab.seeded(seed),hits=[0,0,0],pool=Array.from({length:60},(_,i)=>i+1),masks=games.map(g=>new Set(g));let done=0;return {step(batch=1000){const end=Math.min(draws,done+batch);for(;done<end;done++){const a=pool.slice();for(let i=0;i<6;i++){const j=i+Math.floor(rng()*(60-i));[a[i],a[j]]=[a[j],a[i]]}const draw=a.slice(0,6);let max=0;for(const g of masks){let k=0;for(const n of draw)if(g.has(n))k++;if(k>max)max=k;if(max===6)break}for(let k=4;k<=6;k++)if(max>=k)hits[k-4]++}return {done,total:draws,complete:done===draws}},result(){if(done!==draws)throw Error('Simulação incompleta.');return hits.map((count,i)=>({threshold:i+4,count,p:count/draws,ci:Lab.wilson(count,draws)}))}}}
 
@@ -73,5 +86,5 @@ function normalizeRecord(x){
  return r;
 }
 function makeRecord(input){return normalizeRecord({...input,id:uuid(),created:new Date().toISOString()})}
-return {objectives,coverage,metrics,createOptimizer,historical,against,targetResult,budgetPlan,simulate,closure,normalizeAudit,normalizeRecord,makeRecord,safeGames,vector,compareVec};
+return {objectives,coverage,metrics,createOptimizer,historical,against,viradaEdition,scheduledVirada,targetResult,budgetPlan,simulate,closure,normalizeAudit,normalizeRecord,makeRecord,safeGames,vector,compareVec};
 });

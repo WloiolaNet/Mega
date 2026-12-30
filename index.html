@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 8.7.4 MultiGroup</title>
-<meta name="megasena-version" content="8.7.4">
+<title>MegaSena Lab 8.7.5 MultiGroup</title>
+<meta name="megasena-version" content="8.7.5">
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1360,7 +1360,7 @@ body:has(#notifications.active) .data-controls{display:none!important}
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 8.7.4 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 8.7.5 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -1393,10 +1393,10 @@ body:has(#notifications.active) .data-controls{display:none!important}
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.7.4 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.7.5 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 8.7.4 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 8.7.5 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section" id="central">
  <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="layout-dashboard"></span><div><p class="ops-overline">Central de gerenciamento</p><h2 id="opsWelcome">Seu painel de operações</h2><p id="opsRole">Selecione um grupo autorizado.</p></div></div><button class="btn secondary ops-refresh" id="opsRefresh" data-icon="refresh-cw">Atualizar painel</button></div>
  <div class="card al-dashboard" id="alDashboard" hidden><div class="ops-heading"><span class="ops-icon" data-icon="bell"></span><div><h2>Comunicados administrativos</h2><p id="alDashboardText"></p></div></div><button class="btn secondary" id="alDashboardOpen" data-icon="arrow-right">Abrir notificações</button></div>
@@ -5836,7 +5836,20 @@ function createOptimizer(rows,options={}){
 }
 function historical(games,rows,{includeMatches=true}={}){if(!safeGames(games))throw Error('Informe de 1 a 200 jogos de 6 a 20 dezenas distintas.');return games.map((g,i)=>{const a=sorted(g),counts=Array(7).fill(0);let max=0;for(const r of rows){const h=Lab.hits(a,r.nums);counts[h]++;if(h>max)max=h}const last=rows.at(-1),common=last?a.filter(n=>last.nums.includes(n)):[];return {i,g:a,counts,matches:includeMatches?Lab.compare(a,rows):null,max,last:common}})}
 function against(games,result){return games.map((g,i)=>{const common=sorted(g).filter(n=>result.nums.includes(n)),hits=common.length;return {i,g:sorted(g),common,hits,prizes:{quadra:Lab.comb(hits,4)*Lab.comb(g.length-hits,2),quina:Lab.comb(hits,5)*Lab.comb(g.length-hits,1),sena:Lab.comb(hits,6)}}})}
-function targetResult(record,full,virada){return record.kind==='virada'?virada.find(r=>r.year===record.target):full.find(r=>r.contest===record.target)||virada.find(r=>r.contest===record.target)}
+// O ano civil na base geral pode ser o seguinte ao da edição da Virada.
+// Só reconhecer o concurso agendado quando houver um resultado válido registrado.
+const viradaEdition=Object.freeze({year:2026,contest:3100});
+function scheduledVirada(r){
+ return r.contest===viradaEdition.contest&&r.date>=viradaEdition.year+'-12-31'&&
+  r.date<=(viradaEdition.year+1)+'-01-07'&&Lab.valid(r.nums);
+}
+function targetResult(record,full,virada){
+ if(record.kind!=='virada')return full.find(r=>r.contest===record.target)||virada.find(r=>r.contest===record.target);
+ const special=virada.find(r=>r.year===record.target);
+ if(special||record.target!==viradaEdition.year)return special;
+ const general=full.find(scheduledVirada);
+ return general&&{...general,year:record.target};
+}
 function budgetPlan(budget,price){if(!Number.isFinite(budget)||!Number.isFinite(price)||budget<0||price<=0)throw Error('Informe valores válidos.');const cents=Math.round(budget*100),unit=Math.round(price*100);if(unit<1)throw Error('Preço inválido.');return Array.from({length:15},(_,i)=>i+6).map(size=>{const simple=Lab.comb(size,6),count=Math.min(200,Math.floor(cents/(unit*simple))),nominal=count*simple;return {size,count,nominal,cost:nominal*unit/100,upper:Math.min(nominal,Lab.T)/Lab.T}}).filter(x=>x.count>0)}
 function simulate(games,draws,seed){if(!safeGames(games)||![1000,10000,50000,100000].includes(draws)||!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error('Parâmetros inválidos.');const rng=Lab.seeded(seed),hits=[0,0,0],pool=Array.from({length:60},(_,i)=>i+1),masks=games.map(g=>new Set(g));let done=0;return {step(batch=1000){const end=Math.min(draws,done+batch);for(;done<end;done++){const a=pool.slice();for(let i=0;i<6;i++){const j=i+Math.floor(rng()*(60-i));[a[i],a[j]]=[a[j],a[i]]}const draw=a.slice(0,6);let max=0;for(const g of masks){let k=0;for(const n of draw)if(g.has(n))k++;if(k>max)max=k;if(max===6)break}for(let k=4;k<=6;k++)if(max>=k)hits[k-4]++}return {done,total:draws,complete:done===draws}},result(){if(done!==draws)throw Error('Simulação incompleta.');return hits.map((count,i)=>({threshold:i+4,count,p:count/draws,ci:Lab.wilson(count,draws)}))}}}
 
@@ -5877,7 +5890,7 @@ function normalizeRecord(x){
  return r;
 }
 function makeRecord(input){return normalizeRecord({...input,id:uuid(),created:new Date().toISOString()})}
-return {objectives,coverage,metrics,createOptimizer,historical,against,targetResult,budgetPlan,simulate,closure,normalizeAudit,normalizeRecord,makeRecord,safeGames,vector,compareVec};
+return {objectives,coverage,metrics,createOptimizer,historical,against,viradaEdition,scheduledVirada,targetResult,budgetPlan,simulate,closure,normalizeAudit,normalizeRecord,makeRecord,safeGames,vector,compareVec};
 });
 </script>
 <script id="expertSource">/* MegaSena Lab 6.0 — probabilidades exatas, evolução de carteiras, laboratório e gestão. */
@@ -6076,10 +6089,22 @@ function renderHistory(){
 // Edição e data do sorteio são independentes. Não criar resultados a partir do calendário.
 // https://caixanoticias.caixa.gov.br/Paginas/Not%C3%ADcias/2026/11-NOVEMBRO/Premio-da-Mega-da-Virada-2026-deve-ultrapassar-R-1-bilhao.aspx
 const viradaSchedule=Object.freeze({
- year:2026,contest:3100,drawAt:'2027-01-01T11:00:00-03:00',estimate:'Mais de R$ 1 bilhão'
+ ...Lab5.viradaEdition,drawAt:'2027-01-01T11:00:00-03:00',estimate:'Mais de R$ 1 bilhão'
 });
 const viradaDrawTime=Date.parse(viradaSchedule.drawAt);
-const scheduledVirada=r=>r.contest===viradaSchedule.contest&&r.date>=viradaSchedule.year+'-12-31'&&r.date<=(viradaSchedule.year+1)+'-01-07';
+const scheduledVirada=Lab5.scheduledVirada;
+function latestVirada(){
+ const central=typeof resRows==='undefined'?[]:resRows;
+ const year=central.reduce((last,r)=>Number.isInteger(r.year)?Math.max(last,r.year):last,viradaRows.at(-1).year);
+ const byYear=target=>Lab5.targetResult({kind:'virada',target},fullRows,viradaRows);
+ // Usar a mesma consulta dos bolões sem acrescentar linhas às bases estatísticas.
+ if(year<viradaSchedule.year){
+  const scheduled=byYear(viradaSchedule.year);
+  if(scheduled)return scheduled;
+ }
+ return byYear(year);
+}
+const nextViradaYear=()=>latestVirada().year+1;
 let viradaTimer=null;
 function refreshViradaClock(){
  clearTimeout(viradaTimer);viradaTimer=null;
@@ -6111,20 +6136,8 @@ document.addEventListener('visibilitychange',refreshViradaClock);
 window.addEventListener('pageshow',refreshViradaClock);
 function renderOverviewDraws(){
  const special=activeBase==='virada',local=rows.at(-1);
- let latest=local,source='';
- // As bases da tela de análise continuam intactas. A base central só está disponível após o login.
- if(special){
-  const general=fullRows.find(scheduledVirada);
-  if(general&&local.year<viradaSchedule.year){
-   latest={...general,year:viradaSchedule.year};source='Histórico geral';
-  }
-  const central=typeof resRows==='undefined'?[]:resRows;
-  for(const row of central){
-   const year=scheduledVirada(row)?viradaSchedule.year:row.year;
-   if(!Number.isInteger(year)||year<latest.year||!Lab.valid(row.nums))continue;
-   latest={...row,year};source='Base central';
-  }
- }
+ const latest=special?latestVirada():local;
+ const source=latest.central?'Base central':latest.year!==local.year?'Histórico geral':'';
  const upcoming=special&&latest.year<viradaSchedule.year;
  $('overviewDraws').classList.toggle('has-upcoming',upcoming);
  $('viradaUpcoming').hidden=!upcoming;
@@ -6251,7 +6264,7 @@ function captureCriteriaAudit(cfg,provenance){
  const c=Lab.generationCriteria(cfg.r,cfg.options),uses=Array(61).fill(0);
  games.forEach(g=>g.forEach(n=>uses[n]++));
  // Historical summary is already calculated against this same selected dataset.
- criteriaAudit={version:'8.7.4',created:new Date().toISOString(),base:gameContext.scope,period:periodLabel(cfg.r),
+ criteriaAudit={version:'8.7.5',created:new Date().toISOString(),base:gameContext.scope,period:periodLabel(cfg.r),
   records:cfg.r.length,firstContest:cfg.r[0].contest,lastContest:cfg.r.at(-1).contest,
   settings:{...cfg.options,price:cfg.price},provenance,
   coverage:{nominal:games.length*gameContext.simple,unique:gameContext.covered,duplicates:games.length*gameContext.simple-gameContext.covered,probabilitySena:gameContext.covered/Lab.T,costEstimate:games.length*gameContext.simple*cfg.price},
@@ -6753,7 +6766,7 @@ $('confShare').onclick=()=>{if(confData.length)shareGames('Conferência históri
 function fillSave(){
  if(!games.length){status5('saveStatus','Nenhuma carteira gerada. Cole os jogos manualmente.');return}
  $('saveGamesText').value=gameText(games);$('saveKind').value=activeBase;$('savePrice').value=String(gameContext?.price??$('unitPrice').value);$('saveName').value='Carteira '+new Date().toLocaleDateString('pt-BR');
- $('saveTarget').value=activeBase==='virada'?String(Math.max(...viradaRows.map(x=>x.year))+1):String(fullRows.at(-1).contest+1);
+ $('saveTarget').value=activeBase==='virada'?String(nextViradaYear()):String(fullRows.at(-1).contest+1);
  status5('saveSource',games.length+' palpites preparados. Confira o concurso alvo sugerido antes de salvar.')
 }
 $('saveCurrent').onclick=fillSave;
@@ -7281,23 +7294,25 @@ $('mgLogout').onclick=()=>{$('cloudLogout').click()};
 // Limites só para as leituras e o ingresso por convite. Nunca repetir uma escrita por falha na rede.
 const mgSyncRPC=new Set(['lab770_allowed','lab770_is_admin','lab7_can_create_group','lab7_claim_email_invites','lab7_join',
  'lab770_delivery_status','lab872_invite_progress','lab872_prepare_resend','lab75_can_edit_results',
- 'lab83_transparency','lab76_transparency','lab800_inbox','lab765_preview']);
-async function mgFetch(session,path,method='GET',body,contentType='application/json',binary=false){
+ 'lab82_inbox','lab82_tracking','lab82_reminder_candidates','lab86_inbox','lab86_directory','lab86_history','lab86_preview',
+ 'lab83_transparency','lab83_statement','lab76_expenses_private','lab76_transparency','lab800_inbox','lab765_preview']);
+async function mgFetch(session,path,method='GET',body,contentType='application/json',binary=false,page=null){
  const bound=(method==='GET'&&path.startsWith('/rest/v1/'))||
   (path.startsWith('/rest/v1/rpc/')&&mgSyncRPC.has(path.split('/').pop()));
  if(!bound)return mgRequest(session,path,method,body,contentType,binary);
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),10000);
- try{return await mgRequest(session,path,method,body,contentType,binary,controller.signal)}
+ try{return await mgRequest(session,path,method,body,contentType,binary,controller.signal,page)}
  catch(e){
   mgRequireSession(session);
   if(controller.signal.aborted)throw Error('A conexão demorou mais de 10 segundos. Atualize para consultar novamente.');
   throw e;
  }finally{clearTimeout(timer)}
 }
-async function mgRequest(session,path,method,body,contentType,binary,signal){
+async function mgRequest(session,path,method,body,contentType,binary,signal,page){
  mgRequireSession(session);const cfg=cloudConfig;if(!cfg)throw Error('Servidor não configurado.');
  const headers={apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':contentType};
+ if(page)headers.Prefer='count=exact';
  if(path.startsWith('/storage/v1/object/')&&method==='POST')headers['x-upsert']='false';
  const response=await fetch(cfg.url+path,{method,headers,signal,body:body===undefined?undefined:(contentType==='application/json'&&!binary?JSON.stringify(body):body),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
  mgRequireSession(session);
@@ -7307,6 +7322,10 @@ async function mgRequest(session,path,method,body,contentType,binary,signal){
   if(path.startsWith('/rest/v1/rpc/')){try{const detail=await response.json();if(detail.code==='P0001'&&typeof detail.message==='string')message=detail.message.slice(0,300)}catch(_){}}
   throw Error(message);
  }
+ if(page){
+  const range=response.headers.get('Content-Range')?.match(/\/(\d+)$/);
+  if(range)page.total=Number(range[1]);
+ }
  if(binary&&method==='GET')return response.blob();
  const t=await response.text();mgRequireSession(session);return t?JSON.parse(t):null;
 }
@@ -7315,6 +7334,33 @@ const mgList=async(s,table,query='')=>{
  const a=await mgFetch(s,'/rest/v1/lab7_'+table+'?select=*'+query);
  if(!Array.isArray(a))throw Error('Resposta do banco inválida.');return a;
 };
+// Uma página incompleta ou repetida nunca deve virar um total financeiro.
+async function mgPoolRows(s,table,pool){
+ const payments=table==='payments',key=payments?'id':'user_id';
+ const order=payments?'created_at.desc,id.desc':'user_id.asc';
+ const path='/rest/v1/lab7_'+table+'?select=*&pool_id=eq.'+mgId(pool)+'&order='+order+'&limit=1000&offset=';
+ const rows=[],seen=new Set();
+ let expected=null;
+ const failure='Os registros do bolão mudaram ou estão incompletos. Atualize para conferir os totais.';
+ for(;;){
+  const page={};
+  const batch=await mgFetch(s,path+rows.length,'GET',undefined,'application/json',false,page);
+  mgRequireSession(s);
+  if(mgPoolId!==pool||!Array.isArray(batch))throw Error(failure);
+  if(page.total!=null){
+   if(expected!==null&&page.total!==expected)throw Error(failure);
+   expected=page.total;
+  }
+  for(const row of batch){
+   const id=row?.[key];
+   if(!id||seen.has(id)||(row.pool_id&&row.pool_id!==pool))throw Error(failure);
+   seen.add(id);rows.push(row);
+  }
+  if(expected===null){if(batch.length<1000)return rows}
+  else if(rows.length===expected)return rows;
+  else if(!batch.length||rows.length>expected)throw Error(failure);
+ }
+}
 function mgAct(action){
  if(mgBusy)return Promise.resolve();
  if(!cloudSession){goCloudLogin();return Promise.resolve()}
@@ -7398,7 +7444,8 @@ async function mgLoadGroup(s,dashboard=false){
  if(mgPendingPool){if(typeof mgUiSelect==='function')mgUiSelect('pools');if(pools.some(p=>p.id===mgPendingPool))mgPoolId=mgPendingPool;mgPendingPool=null}
  if(!pools.some(p=>p.id===mgPoolId))mgPoolId=pools.find(p=>!p.deleting_at)?.id||pools[0]?.id||'';
  $('mgPool').innerHTML=mgOptions(pools,'Selecione um bolão',mgPoolId,p=>p.name+' · '+(Array.isArray(p.games)?p.games.length:0)+' jogo(s)'+(p.deleting_at?' · EXCLUSÃO PENDENTE':p.lab81_archived_at?' · Arquivado':p.lab81_closed_at?' · Encerrado':p.created_at?' · '+mgDate(p.created_at):''));
- $('mgFinancePool').innerHTML=$('mgPool').innerHTML;$('mgFinancePool').value=mgPoolId;
+ $('mgFinancePool').innerHTML=$('mgPool').innerHTML;
+ mgSyncPoolSelectors();
  // O Dashboard usa o resumo autorizado. O detalhamento pertence à tela Meus grupos.
  if(dashboard){mgStatus('Grupo selecionado.');return}
  if(mgCan('members')){
@@ -7415,7 +7462,8 @@ async function mgLoadGroup(s,dashboard=false){
  }
  await Promise.all([mgLoadPool(s),typeof wfLoad==='function'?wfLoad(s):null]);
  mgRequireSession(s);if(version!==mgLoadVersion||mgGroupId!==g.id)return;
- if(typeof tpGroupLoaded==='function')await tpGroupLoaded(s);if(typeof lcLoaded==='function')await lcLoaded(s);
+ if($('mgTabTransparency').getAttribute('aria-selected')==='true')await tpLoad(s);
+ if(typeof lcLoaded==='function')await lcLoaded(s);
 }
 function mgInviteURL(code){return 'https://wloiolanet.github.io/Mega/#convite='+encodeURIComponent(mgId(code))}
 async function mgSendInvite(s,code){
@@ -7486,10 +7534,19 @@ function mgInviteProgress(i,r){
  const first=r.first_access_at?'Primeiro acesso registrado no aplicativo em '+mgInviteTime(r.first_access_at):'Primeiro acesso ao aplicativo ainda sem registro.';
  return '<ol class="mi-steps" aria-label="Progresso do convite">'+steps.join('')+'</ol><p class="hint mi-first">'+first+'</p>';
 }
+function mgResendHint(r){
+ if(!r?.account_created_at||r.email_confirmed_at||r.joined_at)return '';
+ const sent=Date.parse(r.confirmation_sent_at);
+ if(!Number.isFinite(sent))return 'Não há registro de envio da confirmação. Confira o endereço cadastrado e verifique o envio no serviço de autenticação.';
+ const elapsed=Date.now()-sent;
+ if(elapsed>=0&&elapsed<60000)return 'Aguarde um minuto após o último envio e atualize os convites.';
+ return 'O reenvio está indisponível para esta conta. Atualize os convites e confira a situação do cadastro.';
+}
 function mgPendingInvite(i,r){
  const code=mgId(i.code),email=i.invited_email;
  const basic=({accepted:'Aceito pelo serviço de e-mail',processing:'Envio em processamento',failed:'Falha no envio',uncertain:'Envio sem confirmação'})[mgDelivery[code]]||'Envio não confirmado';
- const resend=r&&r.can_resend===true&&!!r.account_created_at&&!r.email_confirmed_at&&!r.joined_at;
+ const resend=r?.can_resend===true&&!!r.account_created_at&&Number.isFinite(Date.parse(r.confirmation_sent_at))&&!r.email_confirmed_at&&!r.joined_at;
+ const hint=resend?'':mgResendHint(r);
  const summary=!r?'':r.email_confirmed_at?'Aguardando entrada':r.account_created_at?'Aguardando confirmação':'Aguardando cadastro';
  return '<div class="mg-item mi-card"><div class="mi-title"><strong>'+(email?'Convite para '+esc(email):'Convite individual por link')+'</strong>'+
   (summary?'<span class="mi-badge">'+summary+'</span>':'')+'</div>'+
@@ -7501,7 +7558,7 @@ function mgPendingInvite(i,r){
   '<button class="btn secondary" data-mg-copy="'+code+'">Copiar link</button><button class="btn secondary" data-mg-share="'+code+'">WhatsApp</button>'+
   (email&&!['accepted','uncertain','processing'].includes(mgDelivery[code])&&!r?.invite_sent_at&&!mgArchived()?'<button class="btn secondary" data-mg-send-email="'+code+'">Enviar e-mail do convite</button>':'')+
   '<button class="btn secondary" data-mg-invrevoke="'+code+'">Revogar</button></div>'+
-  (r&&r.account_created_at&&!r.email_confirmed_at&&!resend?'<p class="hint mi-warning">Reenvio indisponível no momento. Aguarde pelo menos um minuto após o último envio e atualize os convites.</p>':'')+
+  (hint?'<p class="hint mi-warning">'+esc(hint)+'</p>':'')+
   '<p class="mi-feedback" role="status" aria-live="polite" hidden></p></div>';
 }
 function mgStartInvites(s,group){
@@ -7543,7 +7600,7 @@ function mgInviteFeedback(code,kind,message){
 async function mgResendConfirmation(s,group,invite,previous){
  const code=mgId(invite.code);
  const canAct=()=>s===cloudSession&&group===mgGroupId&&mgInviteAdmin();
- if(!canAct()||!invite.invited_email||previous?.can_resend!==true||previous.email_confirmed_at||previous.joined_at)return;
+ if(!canAct()||!invite.invited_email||previous?.can_resend!==true||!Number.isFinite(Date.parse(previous.confirmation_sent_at))||previous.email_confirmed_at||previous.joined_at)return;
  if(!confirm('Reenviar o e-mail de confirmação da conta para '+invite.invited_email+'?\n\nO convite de '+mgGroup().name+' continua o mesmo.')){mgStatus('Reenvio cancelado.');return}
  let requested=false,accepted=false,details='';
  try{
@@ -7631,8 +7688,18 @@ async function mgLoadPool(s){
   mgBind('mgDeletePool',s=>mgOpenDelete(s,p));
 mgStatus('Exclusão pendente.');return;
  }
- const q='&pool_id=eq.'+mgId(p.id);
- const [alloc,payments,views]=await Promise.all([mgList(s,'allocations',q+'&limit=1000'),mgList(s,'payments',q+'&order=created_at.desc&limit=1000'),mgList(s,'pool_views',q+'&limit=1000'),typeof resSync==='function'?resSync(s):null]);mgRequireSession(s);mgAlloc=mgCan('finance')?alloc:alloc.filter(a=>a.user_id===mgMe());mgPayments=mgCan('finance')?payments:payments.filter(p=>p.user_id===mgMe());mgViewRows=views;
+ let data;
+ try{
+  data=await Promise.all([mgPoolRows(s,'allocations',p.id),mgPoolRows(s,'payments',p.id),mgPoolRows(s,'pool_views',p.id),typeof resSync==='function'?resSync(s):null]);
+ }catch(e){
+  if(cloudSession===s&&mgPoolId===p.id){
+   for(const id of ['mgPoolDetail','mgFinanceDetail'])$(id).textContent='Dados do bolão incompletos. Atualize para consultar novamente.';
+  }
+  throw e;
+ }
+ mgRequireSession(s);if(mgPoolId!==p.id)return;
+ const [alloc,payments,views]=data;
+ mgAlloc=mgCan('finance')?alloc:alloc.filter(a=>a.user_id===mgMe());mgPayments=mgCan('finance')?payments:payments.filter(p=>p.user_id===mgMe());mgViewRows=views;
  mgRenderPool(p);if(typeof wfRenderDirectory==='function')wfRenderDirectory();mgStatus('Bolão e registros autorizados carregados.');
 }
 function mgPaySum(user,status='confirmed'){return mgPayments.filter(p=>p.user_id===user&&p.status===status).reduce((a,x)=>a+Number(x.amount_cents),0)}
@@ -7788,7 +7855,7 @@ function mgRenderTracking(p){
 async function mgMarkViewed(p,ack){
  const session=cloudSession;if(!session||mgArchived()||mgPoolId!==p.id)return;
  if(ack&&!confirm('Confirmar que você tomou ciência deste bolão?'))return;
- try{await mgRpc(session,'mark_view',{p_pool:mgId(p.id),p_ack:ack});if(cloudSession!==session||mgPoolId!==p.id)return;mgViewRows=await mgList(session,'pool_views','&pool_id=eq.'+mgId(p.id)+'&limit=1000');if(cloudSession!==session||mgPoolId!==p.id)return;mgRenderTracking(p);mgStatus(ack?'Ciência confirmada.':'Visualização registrada.')}
+ try{await mgRpc(session,'mark_view',{p_pool:mgId(p.id),p_ack:ack});if(cloudSession!==session||mgPoolId!==p.id)return;mgViewRows=await mgPoolRows(session,'pool_views',p.id);if(cloudSession!==session||mgPoolId!==p.id)return;mgRenderTracking(p);mgStatus(ack?'Ciência confirmada.':'Visualização registrada.')}
  catch(e){if(cloudSession===session&&mgPoolId===p.id)mgStatus('Não foi possível registrar a visualização: '+e.message)}
 }
 async function mgValidateFile(file,mime){
@@ -7828,7 +7895,26 @@ async function mgDownload(s,p){
 }
 mgBind('mgRefresh',mgLoadGroups);
 $('mgGroup').onchange=()=>{mgResetInvitePanel();mgCloseReceipt();mgGroupId=$('mgGroup').value;mgPoolId='';$('mgMemberNotice').textContent='';$('mgMemberFilter').value='all';if(typeof tpReset==='function')tpReset();mgMembers=[];if(typeof mgUiReset==='function')mgUiReset();$('mgGroupPanel').hidden=true;mgApplyMenus();mgAct(mgLoadGroup)};
-function mgSelectPool(id){if(mgBusy)return;mgCloseReceipt();mgPoolId=id;$('mgPool').value=id;$('mgFinancePool').value=id;mgClearPoolDetails();mgAct(mgLoadPool)}
+function mgSyncPoolSelectors(){
+ $('mgPool').value=$('mgFinancePool').value=mgPoolId;
+ tpPopulate();
+}
+function mgSelectPool(id){
+ if(mgBusy||(id&&!mgPools.some(p=>p.id===id))){
+  $('mgPool').value=$('mgFinancePool').value=mgPoolId;
+  $('tpPool').value=tpPoolId;
+  return;
+ }
+ mgCloseReceipt();mgPoolId=id;mgClearPoolDetails();mgSyncPoolSelectors();
+ mgAct(async s=>{
+  const portal=$('mgTabTransparency').getAttribute('aria-selected')==='true';
+  // Só liberar os seletores quando as duas abas terminarem, inclusive em caso de erro.
+  const tasks=[mgLoadPool(s)];if(portal)tasks.push(tpLoad(s));
+  const results=await Promise.allSettled(tasks);
+  const failed=results.find(result=>result.status==='rejected');
+  if(failed)throw failed.reason;
+ });
+}
 $('mgPool').onchange=()=>mgSelectPool($('mgPool').value);
 $('mgFinancePool').onchange=()=>mgSelectPool($('mgFinancePool').value);
 mgBind('mgRefreshPool',mgLoadGroup);
@@ -7848,7 +7934,7 @@ mgBind('mgMakeEmailInvite',async s=>{
  $('mgInviteEmail').value='';$('mgInviteName').value='';const note=await mgSendInvite(s,code);await mgLoadGroup(s);mgStatus(note);
 });
 mgBind('mgMakeInvite',async s=>{await mgRpc(s,'make_invite',{p_group:mgId(mgGroupId)});await mgLoadGroup(s);mgStatus('Convite individual criado.')});
-$('mgUseGames').onclick=()=>{mgSourceRecord=null;if(!games.length){mgStatus('Gere uma carteira primeiro.');return}$('mgPoolGames').value=gameText(games);$('mgPoolKind').value=activeBase;$('mgPoolTarget').value=activeBase==='virada'?Math.max(...viradaRows.map(r=>r.year))+1:(fullRows.at(-1)?.contest||0)+1;mgFillPoolPrice(gameContext?.price??$('unitPrice').value);mgStatus('Palpites copiados. Confirme o concurso e publique.')};
+$('mgUseGames').onclick=()=>{mgSourceRecord=null;if(!games.length){mgStatus('Gere uma carteira primeiro.');return}$('mgPoolGames').value=gameText(games);$('mgPoolKind').value=activeBase;$('mgPoolTarget').value=activeBase==='virada'?nextViradaYear():(fullRows.at(-1)?.contest||0)+1;mgFillPoolPrice(gameContext?.price??$('unitPrice').value);mgStatus('Palpites copiados. Confirme o concurso e publique.')};
 mgBind('mgCreatePool',async s=>{
  if(typeof wfPublish==='function'&&wfAvailable!==false)return wfPublish(s);
  const name=mgReadText('mgPoolName',100),kind=$('mgPoolKind').value,target=mgPositive($('mgPoolTarget').value,100000),games=parseGamesText($('mgPoolGames').value);
@@ -8179,7 +8265,8 @@ const resDateLimit=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Pa
 const resSourceLabel=r=>r.source==='caixa'?'Consulta à CAIXA (navegador)':'Cadastro manual';
 function resNormalize(r){
  if(!r||!Number.isInteger(r.contest)||!Lab.valid(r.nums)||typeof r.draw_date!=='string'||!Array.isArray(r.rates)||r.rates.length!==3||!Number.isInteger(r.revision))throw Error('Registro central inválido.');
- return {...r,date:r.draw_date,year:r.virada_year,central:true,rates:r.rates.map(n=>n===null?null:Number(n))};
+ const year=scheduledVirada({...r,date:r.draw_date})?viradaSchedule.year:r.virada_year;
+ return {...r,date:r.draw_date,year,central:true,rates:r.rates.map(n=>n===null?null:Number(n))};
 }
 function resReset(){
  $('resForm').reset();resLoaded=null;resFromLookup=null;
@@ -8368,7 +8455,7 @@ const tpStatus=t=>status5('tpStatus',t);
 const tpFmt=c=>mgMoney(Number(c||0));
 const tpNum=v=>intFmt(Number(v||0));
 const tpSelected=()=>tpData?.pools?.find(x=>x.id===tpPoolId);
-const tpActual=()=>mgPools.find(x=>x.id===tpPoolId&&!x.deleting_at);
+const tpActual=()=>tpSession===cloudSession&&tpGroupId===mgGroupId&&tpPoolId===mgPoolId?mgPools.find(x=>x.id===tpPoolId&&!x.deleting_at):null;
 const tpWritable=()=>tpFinance()&&!tpActual()?.lab81_closed_at;
 const tpFinance=()=>!!tpData?.can_finance&&!!cloudSession&&mgCan('finance')&&!mgArchived();
 const tpCategoryLabel=x=>({aposta:'Aposta registrada',taxa:'Taxa',outro:'Outra despesa'})[x]||'Despesa';
@@ -8421,13 +8508,12 @@ function tpReset(){
 }
 function tpPopulate(){
  const active=mgPools.filter(p=>!p.deleting_at);
- if(!active.some(p=>p.id===tpPoolId))tpPoolId=active.some(p=>p.id===mgPoolId)?mgPoolId:active[0]?.id||'';
+ const next=active.some(p=>p.id===mgPoolId)?mgPoolId:'';
+ if(tpGroupId!==mgGroupId||tpSession!==cloudSession||tpPoolId!==next){
+  // Descartar rascunhos, anexos e relatórios antes de mudar o destino financeiro.
+  tpReset();tpGroupId=mgGroupId;tpSession=cloudSession;tpPoolId=next;
+ }
  $('tpPool').innerHTML=mgOptions(active,'Selecione um bolão',tpPoolId,p=>p.name+' · '+p.games.length+' jogo(s)'+(p.created_at?' · '+mgDate(p.created_at):''));
-}
-async function tpGroupLoaded(s){
- if(tpGroupId!==mgGroupId||tpSession!==s){tpReset();tpGroupId=mgGroupId;tpSession=s}
- tpPopulate();
- if($('mgTabTransparency').getAttribute('aria-selected')==='true')await tpLoad(s);
 }
 function tpMetric(label,val,detail='',ico='wallet',negative=false){return '<div class="tp-metric'+(negative?' tp-negative':'')+'"><span class="tp-metric-label"><span data-icon="'+esc(ico)+'" aria-hidden="true"></span>'+esc(label)+'</span><strong>'+esc(val)+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div>'}
 function tpMetricGroup(g){return tpMetric('Arrecadado confirmado',tpFmt(g.confirmed),'Conferência manual','wallet')+tpMetric('Total atribuído',tpFmt(g.due),'Cotas atribuídas','users-round')+tpMetric('Saldo a arrecadar',tpFmt(g.balance??Math.max(0,g.due-g.confirmed)),tpFmt(g.submitted)+' em conferência','clock')+tpMetric('Custo estimado',g.missing_price?'Parcial · '+tpFmt(g.known_estimated_cost):tpFmt(g.known_estimated_cost),g.missing_price?g.missing_price+' bolão(ões) sem referência':'Combinações nominais','calculator')+tpMetric('Despesas declaradas',tpFmt(g.expenses),'Registros ativos','receipt')+tpMetric('Saldo de caixa registrado',tpFmt(g.confirmed-g.expenses),g.pools+' bolão(ões) · '+tpNum(g.games)+' jogos','chart-bar',g.confirmed<g.expenses)+(g.excess>0?tpMetric('Excedentes confirmados',tpFmt(g.excess),'Não compensam pendências de outros integrantes','wallet'): '')}
@@ -8556,7 +8642,7 @@ function tpSplit(){
  $('tpSplit').innerHTML=text;
 }
 $('tpPrize').oninput=tpSplit;
-$('tpPool').onchange=()=>{tpPoolId=$('tpPool').value;$('tpPrize').value='';tpDraftPool='';tpPriceDirty=false;tpClearExpenseDraft();void tpAction(s=>tpLoad(s))};
+$('tpPool').onchange=()=>mgSelectPool($('tpPool').value);
 $('tpRefresh').onclick=()=>tpAction(async s=>{await mgLoadGroup(s)});
 document.addEventListener('mega-group-pane',e=>{if(e.detail==='transparency'&&cloudSession&&mgGroupId){tpPopulate();void tpAction(s=>tpLoad(s))}});
 function tpReportText(){
@@ -9062,7 +9148,7 @@ $('opsGroup').onchange=()=>{
 $('opsPool').onchange=()=>{
  const id=$('opsPool').value;
  if(mgBusy||!mgPools.some(p=>p.id===id&&!p.deleting_at)){$('opsPool').value=mgPoolId;return}
- mgAct(s=>{mgPoolId=id;$('mgPool').value=id;$('mgFinancePool').value=id;mgClearPoolDetails();opsStart(s)});
+ mgAct(s=>{mgPoolId=id;mgClearPoolDetails();mgSyncPoolSelectors();opsStart(s)});
 };
 $('central').addEventListener('click',e=>{const target=e.target.closest('button');if(!target||target.disabled)return;if(target.dataset.opsSeen&&opsInbox?.some(n=>n.id===target.dataset.opsSeen&&!n.seen_at)){
   const id=target.dataset.opsSeen;target.disabled=true;mgAct(async s=>{try{const ok=await mgFetch(s,'/rest/v1/rpc/lab800_seen','POST',{p_id:id});if(!ok)throw Error('Aviso indisponível.');opsStart(s)}catch(e){if(cloudSession===s){target.disabled=false;$('opsSync').textContent='Não foi possível marcar o aviso. Atualize o painel.'}}});
@@ -9946,7 +10032,7 @@ function secRender(){
  const backupTotal=Object.keys(secKinds).length,backupDone=Object.values(backups).filter(Boolean).length,backupPending=backupTotal-backupDone;
  $('secMetrics').innerHTML=secTile('Banco de dados','Respondendo',secLatency+' ms · ida e volta')+secTile('Controles estruturais',passed+' / '+total,passed===total?'Itens presentes':'Requer revisão',passed!==total)+secTile('E-mails com falha',d.mail.failed,'Últimos 7 dias')+secTile('Backup · verificações declaradas',backupDone+' / '+backupTotal,backupPending?backupPending+' pendente(s) de declaração':'Todas as declarações registradas',backupPending>0);
  $('secChecks').innerHTML=secLine('Bucket de comprovantes','Configuração de acesso público',''+(d.private_bucket?'Privado':'Revisar'),d.private_bucket?'ok':'warn')+secLine('RLS do Storage','Proteção de linhas habilitada',d.storage_rls?'Ativa':'Revisar',d.storage_rls?'ok':'warn')+secLine('Políticas restritivas de arquivos','Presença de duas políticas esperadas',d.private_guards?'Presentes':'Revisar',d.private_guards?'ok':'warn')+'<details class="sec-rls" '+(d.rls.some(x=>!x.ok)?'open':'')+'><summary>RLS das tabelas · '+d.rls.filter(x=>x.ok).length+' / '+d.rls.length+' ativas</summary>'+d.rls.map(x=>secLine(x.name,'RLS no banco',x.ok?'Ativa':'Revisar',x.ok?'ok':'warn')).join('')+'</details>';
- $('secServices').innerHTML=secLine('Supabase / API','Resposta da consulta administrativa','Respondendo','ok')+secLine('Versão do aplicativo','Código carregado neste navegador','8.7.4','neutral')+secLine('Envios de e-mail · 7 dias',d.mail.accepted+' aceitos pelo provedor · '+d.mail.failed+' falhas · '+d.mail.uncertain+' incertos · '+d.mail.processing+' em processamento',d.mail.failed||d.mail.uncertain?'Revisar':'Histórico',''+(d.mail.failed||d.mail.uncertain?'warn':'neutral'))+secLine('Último envio aceito',d.mail.last_accepted?mgDate(d.mail.last_accepted):'Nenhum no período','Entrega não verificada','neutral')+'<div id="secGithubStatus">'+secLine('GitHub Actions · validação',secGithub?.detail||'Consultando última validação pública...',secGithub?.label||'Consultando',secGithub?.state||'neutral')+'</div>';
+ $('secServices').innerHTML=secLine('Supabase / API','Resposta da consulta administrativa','Respondendo','ok')+secLine('Versão do aplicativo','Código carregado neste navegador','8.7.5','neutral')+secLine('Envios de e-mail · 7 dias',d.mail.accepted+' aceitos pelo provedor · '+d.mail.failed+' falhas · '+d.mail.uncertain+' incertos · '+d.mail.processing+' em processamento',d.mail.failed||d.mail.uncertain?'Revisar':'Histórico',''+(d.mail.failed||d.mail.uncertain?'warn':'neutral'))+secLine('Último envio aceito',d.mail.last_accepted?mgDate(d.mail.last_accepted):'Nenhum no período','Entrega não verificada','neutral')+'<div id="secGithubStatus">'+secLine('GitHub Actions · validação',secGithub?.detail||'Consultando última validação pública...',secGithub?.label||'Consultando',secGithub?.state||'neutral')+'</div>';
  $('secInventory').innerHTML=Object.entries(secInventoryNames).map(([k,name])=>secTile(name,intFmt(d.inventory[k]))).join('');
  $('secBackupSummary').classList.toggle('pending',backupPending>0);
  $('secBackupSummary').innerHTML='<div><strong>'+esc(backupDone+' de '+backupTotal+' verificações declaradas')+'</strong><p class="hint">'+(backupPending?esc(backupPending+' item(ns) ainda não declarado(s). Não significa que as cópias não existam.'):'As quatro declarações estão registradas. Confira as datas e a política de retenção.')+'</p></div><span class="sec-mark '+(backupPending?'warn':'')+'">'+(backupPending?'Verificação pendente':'Declarações registradas')+'</span>';
@@ -10009,8 +10095,8 @@ $('secBackups').onclick=async e=>{
 };
 $('secExport').onclick=()=>{
  if(!secAuthorized()||!secData||!$('security').classList.contains('active'))return;
- const d=secData;const report={version:'8.7.4',description:'Diagnóstico estrutural; não é backup nem auditoria completa.',checked_at:d.checked_at,inventory:Object.fromEntries(Object.keys(secInventoryNames).map(k=>[k,d.inventory[k]])),rls:d.rls.map(x=>({name:x.name,ok:x.ok})),private_bucket:d.private_bucket,storage_rls:d.storage_rls,private_guards:d.private_guards,backups:d.backups.map(x=>({kind:x.kind,created_at:x.created_at})),mail:Object.fromEntries(['accepted','failed','uncertain','processing','last_accepted'].map(k=>[k,d.mail[k]]))};
- const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='MegaSena-diagnostico-8.7.4.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ const d=secData;const report={version:'8.7.5',description:'Diagnóstico estrutural; não é backup nem auditoria completa.',checked_at:d.checked_at,inventory:Object.fromEntries(Object.keys(secInventoryNames).map(k=>[k,d.inventory[k]])),rls:d.rls.map(x=>({name:x.name,ok:x.ok})),private_bucket:d.private_bucket,storage_rls:d.storage_rls,private_guards:d.private_guards,backups:d.backups.map(x=>({kind:x.kind,created_at:x.created_at})),mail:Object.fromEntries(['accepted','failed','uncertain','processing','last_accepted'].map(k=>[k,d.mail[k]]))};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='MegaSena-diagnostico-8.7.5.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 </script>
 <script>// 8.5: local, descriptive validation and coverage audit. No remote calls.
@@ -10107,7 +10193,7 @@ $('secExport').onclick=()=>{
  el('statRun').onclick=()=>{
   reset();try{
    const s=source(),analysis=Lab85.chronology(s.rows,{window:Number(el('statWindow').value),maxTests:Number(el('statTests').value)});
-   result={schema:1,version:'8.7.4',base:s.base,period:s.period,analysis};const d=analysis,better=d.models.slice(1).filter(m=>m.brierSkill>1e-10&&m.logSkill>1e-10).length;
+   result={schema:1,version:'8.7.5',base:s.base,period:s.period,analysis};const d=analysis,better=d.models.slice(1).filter(m=>m.brierSkill>1e-10&&m.logSkill>1e-10).length;
    el('statOutcome').innerHTML='<div class="stat-grid">'+kpi('Concursos testados',n(d.n),'Alvos '+d.first+'–'+d.last)+kpi('Treino inicial',n(d.initialTrainCount),'Até o concurso '+d.initialTrain)+kpi('Referência uniforme','10%','Por dezena em sorteio justo')+'</div><div class="stat-inline-note"><strong>Leitura:</strong> '+(better?better+' de 3 modelos tiveram erro menor nos dois indicadores neste recorte. Isso não comprova vantagem preditiva.':'Nenhum dos três modelos exploratórios reduziu simultaneamente os dois erros neste recorte.')+(d.n<30?' A amostra é pequena: interprete com cautela.':'')+' Não há recomendação de dezenas ou método de aposta.</div>';
    el('statResults').hidden=false;el('statReport').disabled=false;el('statCsv').disabled=false;renderScore();renderCalibration();
   }catch(e){el('statOutcome').textContent=e.message}
@@ -10129,7 +10215,7 @@ $('secExport').onclick=()=>{
    el('statAuditExport').disabled=false;
   }catch(e){el('statAuditOutput').textContent=e.message}
  };
- el('statAuditExport').onclick=()=>{if(audit)json('auditoria_cobertura_8_5.json',{version:'8.7.4',...audit})};
+ el('statAuditExport').onclick=()=>{if(audit)json('auditoria_cobertura_8_5.json',{version:'8.7.5',...audit})};
  // Clear on selected base/period changes (including reloading a historical base).
  const oldRender=render;render=function(){oldRender();refresh()};
  // Clear on authentication changes; the local audit must not be carried to the next account.
@@ -10143,7 +10229,7 @@ $('secExport').onclick=()=>{
  renderSimulation=function(data){oldSim(data);const rows=Lab85.monteSummary(data),model=Object.assign(document.createElement('div'),{className:'card stat-monte-card'});model.innerHTML='<div class="card-head"><div><h2>Precisão da simulação e eventos raros</h2><p class="hint">A sena por sorteio é comparada com a probabilidade exata da carteira. Valores esperados podem ser fracionários.</p></div><button id="statMonteExport" class="btn secondary">Relatório JSON</button></div>'+table(['Método','Senas observadas','Senas esperadas','Taxa observada','Taxa exata','IC 95% da taxa'],rows.map(s=>[names[s.mode],n(s.hits),f(s.expected,4),p(s.observed,6),p(s.exact,8),p(s.interval[0],6)+' – '+p(s.interval[1],6)]))+'<p class="hint">Zero ocorrência não significa chance zero. Intervalos referem-se aos sorteios fictícios e às carteiras fixas desta execução.</p><div class="stat-subhead"><div><h3>Evolução cumulativa · 4 ou mais acertos</h3><p class="hint">Dez pontos de acompanhamento, usando os mesmos sorteios e carteiras da simulação. Pontos cumulativos dependem uns dos outros.</p></div><div class="field"><label for="statMonteModel">Método</label><select id="statMonteModel">'+data.strategies.map(s=>'<option value="'+s.mode+'">'+names[s.mode]+'</option>').join('')+'</select></div></div><div id="statConvergence"></div>';
   el('simResults').append(model);
   const draw=()=>{const method=el('statMonteModel').value,points=data.checkpoints||[];const max=Math.max(.001,...points.flatMap(c=>Object.values(c.rates)));el('statConvergence').innerHTML='<div class="stat-convergence">'+points.map(c=>'<div class="stat-bar-row"><span>'+n(c.draws)+' sorteios</span>'+fill(c.rates[method]/max)+'<strong>'+p(c.rates[method],3)+'</strong></div>').join('')+'</div><p class="hint">Escala das barras: 0 a '+p(max,3)+'. Oscilações não demonstram tendência futura.</p>';};
-  el('statMonteModel').onchange=draw;draw();el('statMonteExport').onclick=()=>json('monte_carlo_precisao_8_5.json',{version:'8.7.4',draws:data.draws,count:data.count,size:data.size,seed:data.seed,period:data.period,contestPeriod:data.contestPeriod,observedOnly:data.observedOnly,summary:rows,checkpoints:data.checkpoints});
+  el('statMonteModel').onchange=draw;draw();el('statMonteExport').onclick=()=>json('monte_carlo_precisao_8_5.json',{version:'8.7.5',draws:data.draws,count:data.count,size:data.size,seed:data.seed,period:data.period,contestPeriod:data.contestPeriod,observedOnly:data.observedOnly,summary:rows,checkpoints:data.checkpoints});
  };
  refresh();
 })();

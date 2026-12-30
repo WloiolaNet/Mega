@@ -172,6 +172,21 @@ async function inspect(browser){
   await context.close();
 }
 
+async function resendGuidance(browser){
+  const {page,state,context}=await setup(browser);
+  const row=card(page,pending);
+  for(const [when,expected] of [[null,/não há registro de envio/i],[at(-120),/indisponível para esta conta/i],[at(0),/aguarde um minuto/i]]){
+    state.progress[0]=progress(10,{...account,confirmation_sent_at:when,can_resend:false});
+    await page.click('#mgInviteRefresh');await waitIdle(page);
+    const text=await row.innerText();
+    assert.match(text,expected);
+    if(when!==at(0))assert.doesNotMatch(text,/aguarde|um minuto/i);
+    assert.equal(await row.locator(resend).count(),0);
+  }
+  assert.equal(state.dispatch.length,0);assert.equal(state.prepare.length,0);
+  await context.close();
+}
+
 async function failed(browser){
   const {page,state,context}=await setup(browser);
   state.accept=true;state.authError=true;
@@ -212,6 +227,7 @@ async function restrictions(browser){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
    await inspect(browser);
+   await resendGuidance(browser);
    await failed(browser);
    await changedAddress(browser);
    await restrictions(browser);

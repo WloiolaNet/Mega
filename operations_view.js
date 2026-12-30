@@ -170,7 +170,7 @@ $('opsGroup').onchange=()=>{
 $('opsPool').onchange=()=>{
  const id=$('opsPool').value;
  if(mgBusy||!mgPools.some(p=>p.id===id&&!p.deleting_at)){$('opsPool').value=mgPoolId;return}
- mgAct(s=>{mgPoolId=id;$('mgPool').value=id;$('mgFinancePool').value=id;mgClearPoolDetails();opsStart(s)});
+ mgAct(s=>{mgPoolId=id;mgClearPoolDetails();mgSyncPoolSelectors();opsStart(s)});
 };
 $('central').addEventListener('click',e=>{const target=e.target.closest('button');if(!target||target.disabled)return;if(target.dataset.opsSeen&&opsInbox?.some(n=>n.id===target.dataset.opsSeen&&!n.seen_at)){
   const id=target.dataset.opsSeen;target.disabled=true;mgAct(async s=>{try{const ok=await mgFetch(s,'/rest/v1/rpc/lab800_seen','POST',{p_id:id});if(!ok)throw Error('Aviso indisponível.');opsStart(s)}catch(e){if(cloudSession===s){target.disabled=false;$('opsSync').textContent='Não foi possível marcar o aviso. Atualize o painel.'}}});

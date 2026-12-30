@@ -11,7 +11,7 @@ const tpStatus=t=>status5('tpStatus',t);
 const tpFmt=c=>mgMoney(Number(c||0));
 const tpNum=v=>intFmt(Number(v||0));
 const tpSelected=()=>tpData?.pools?.find(x=>x.id===tpPoolId);
-const tpActual=()=>mgPools.find(x=>x.id===tpPoolId&&!x.deleting_at);
+const tpActual=()=>tpSession===cloudSession&&tpGroupId===mgGroupId&&tpPoolId===mgPoolId?mgPools.find(x=>x.id===tpPoolId&&!x.deleting_at):null;
 const tpWritable=()=>tpFinance()&&!tpActual()?.lab81_closed_at;
 const tpFinance=()=>!!tpData?.can_finance&&!!cloudSession&&mgCan('finance')&&!mgArchived();
 const tpCategoryLabel=x=>({aposta:'Aposta registrada',taxa:'Taxa',outro:'Outra despesa'})[x]||'Despesa';
@@ -64,13 +64,12 @@ function tpReset(){
 }
 function tpPopulate(){
  const active=mgPools.filter(p=>!p.deleting_at);
- if(!active.some(p=>p.id===tpPoolId))tpPoolId=active.some(p=>p.id===mgPoolId)?mgPoolId:active[0]?.id||'';
+ const next=active.some(p=>p.id===mgPoolId)?mgPoolId:'';
+ if(tpGroupId!==mgGroupId||tpSession!==cloudSession||tpPoolId!==next){
+  // Descartar rascunhos, anexos e relatórios antes de mudar o destino financeiro.
+  tpReset();tpGroupId=mgGroupId;tpSession=cloudSession;tpPoolId=next;
+ }
  $('tpPool').innerHTML=mgOptions(active,'Selecione um bolão',tpPoolId,p=>p.name+' · '+p.games.length+' jogo(s)'+(p.created_at?' · '+mgDate(p.created_at):''));
-}
-async function tpGroupLoaded(s){
- if(tpGroupId!==mgGroupId||tpSession!==s){tpReset();tpGroupId=mgGroupId;tpSession=s}
- tpPopulate();
- if($('mgTabTransparency').getAttribute('aria-selected')==='true')await tpLoad(s);
 }
 function tpMetric(label,val,detail='',ico='wallet',negative=false){return '<div class="tp-metric'+(negative?' tp-negative':'')+'"><span class="tp-metric-label"><span data-icon="'+esc(ico)+'" aria-hidden="true"></span>'+esc(label)+'</span><strong>'+esc(val)+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div>'}
 function tpMetricGroup(g){return tpMetric('Arrecadado confirmado',tpFmt(g.confirmed),'Conferência manual','wallet')+tpMetric('Total atribuído',tpFmt(g.due),'Cotas atribuídas','users-round')+tpMetric('Saldo a arrecadar',tpFmt(g.balance??Math.max(0,g.due-g.confirmed)),tpFmt(g.submitted)+' em conferência','clock')+tpMetric('Custo estimado',g.missing_price?'Parcial · '+tpFmt(g.known_estimated_cost):tpFmt(g.known_estimated_cost),g.missing_price?g.missing_price+' bolão(ões) sem referência':'Combinações nominais','calculator')+tpMetric('Despesas declaradas',tpFmt(g.expenses),'Registros ativos','receipt')+tpMetric('Saldo de caixa registrado',tpFmt(g.confirmed-g.expenses),g.pools+' bolão(ões) · '+tpNum(g.games)+' jogos','chart-bar',g.confirmed<g.expenses)+(g.excess>0?tpMetric('Excedentes confirmados',tpFmt(g.excess),'Não compensam pendências de outros integrantes','wallet'): '')}
@@ -199,7 +198,7 @@ function tpSplit(){
  $('tpSplit').innerHTML=text;
 }
 $('tpPrize').oninput=tpSplit;
-$('tpPool').onchange=()=>{tpPoolId=$('tpPool').value;$('tpPrize').value='';tpDraftPool='';tpPriceDirty=false;tpClearExpenseDraft();void tpAction(s=>tpLoad(s))};
+$('tpPool').onchange=()=>mgSelectPool($('tpPool').value);
 $('tpRefresh').onclick=()=>tpAction(async s=>{await mgLoadGroup(s)});
 document.addEventListener('mega-group-pane',e=>{if(e.detail==='transparency'&&cloudSession&&mgGroupId){tpPopulate();void tpAction(s=>tpLoad(s))}});
 function tpReportText(){

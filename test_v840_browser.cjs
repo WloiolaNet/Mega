@@ -17,10 +17,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  for(const p of pools)p.lab81_revision=1;const drafts=[];const NP='cccccccc-cccc-4ccc-8ccc-999999999999';
  const allocations=[{pool_id:P,user_id:A,shares:1,due_cents:5000},{pool_id:P,user_id:B,shares:2,due_cents:10000},{pool_id:Q,user_id:A,shares:3,due_cents:15000}];
  const payments=[{id:profileId(801),pool_id:P,user_id:A,status:'confirmed',amount_cents:5000,created_at:'2026-12-29T10:00:00Z'},{id:profileId(802),pool_id:P,user_id:B,status:'submitted',amount_cents:2000,created_at:'2026-12-29T10:01:00Z'}];
+ const paymentPages=[];let paymentFault='';
  let allocationWrites=0;
  const awards=[],expenseRows=[],uploaded=[];let awardCalls=0,onlineCalls=0,onlineMismatch=false,migrationAvailable=true,memberMigration=true,memberDeletes=0;const two={user_id:B,nickname:'Branco (teste)',active:true,shares:2,due:10000,confirmed:5000,submitted:2000};
  const summary=(user,g,pool)=>{
   const arr=pools.filter(p=>p.group_id===g).map(p=>{const combinations=p.games.reduce((sum,g)=>sum+[1,7,28,84,210,462,924,1716,3003,5005,8008,12376,18564,27132,38760][g.length-6],0),expenses=expenseRows.filter(e=>e.pool_id===p.id&&!e.voided_at);return {...p,games:p.games.length,combinations,estimated_cost:p.reference_price_cents===null?null:combinations*p.reference_price_cents,shares:p.id===P?3:1,due:p.id===P?10000:3000,confirmed:p.id===P?5000:3000,submitted:p.id===P?2000:0,allocated_members:1,paid_members:p.id===P?0:1,expenses:expenses.reduce((n,e)=>n+e.amount_cents,0),expense_count:expenses.length,expense_proof_count:expenses.filter(e=>e.proof_state==='stored').length}});
+  const second=arr.find(item=>item.id===Q),credits=payments.filter(r=>r.pool_id===Q&&r.status==='confirmed');
+  if(second&&credits.length){
+   const quota=allocations.find(r=>r.pool_id===Q);
+   Object.assign(second,{due:quota.due_cents,shares:quota.shares,confirmed:credits.reduce((n,r)=>n+r.amount_cents,0),paid_members:0});
+  }
   const sum=k=>arr.reduce((n,p)=>n+(p[k]||0),0);
   return {can_finance:own(user,g),group:{pools:arr.length,games:sum('games'),combinations:sum('combinations'),due:sum('due'),confirmed:sum('confirmed'),submitted:sum('submitted'),expenses:sum('expenses'),known_estimated_cost:sum('estimated_cost'),missing_price:arr.filter(p=>p.reference_price_cents==null).length,active_members:2},pools:arr,my:user===B&&pool===P?{shares:2,due:10000,confirmed:5000,submitted:2000}:null,expense_list:expenseRows.filter(e=>e.pool_id===pool&&!e.voided_at).map(({proof_path,proof_mime,...rest})=>rest),participants:own(user,g)&&pool===P?[two]:[]};
  };
@@ -116,7 +122,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     if(!member(user,d.p_group)||d.p_pool&&p?.group_id!==d.p_group)return bad();
     if(url.pathname.endsWith('transparency')){
      const data=summary(user,d.p_group,d.p_pool);
-     for(const pool of data.pools){pool.balance=pool.id===P?10000:0;pool.excess=pool.id===P?1000:0;pool.credited=pool.due-pool.balance;pool.unpaid_members=pool.id===P?1:0;}
+     for(const pool of data.pools){pool.balance=pool.id===P?10000:Math.max(0,pool.due-pool.confirmed);pool.excess=pool.id===P?1000:0;pool.credited=pool.due-pool.balance;pool.unpaid_members=pool.balance?1:0;}
      data.group.balance=data.pools.reduce((n,p)=>n+p.balance,0);
      data.group.excess=data.pools.reduce((n,p)=>n+p.excess,0);
      return ok(data);
@@ -176,7 +182,27 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     if(t==='permission_groups')return ok(own(user,g)?profiles.filter(p=>p.group_id===g):[]);
     if(t==='members')return ok(member(user,g)?members.filter(m=>m.group_id===g&&(can(user,g,'members')||can(user,g,'finance')||can(user,g,'audit')||m.user_id===user)):[]);
     if(t==='pools')return ok(member(user,g)?pools.filter(p=>p.group_id===g):[]);
-    if(t==='invites')return ok(inviteRows.filter(i=>i.group_id===g));if(t==='allocations'||t==='payments'){const pool=pools.find(p=>p.id===url.searchParams.get('pool_id')?.slice(3));if(!pool||!member(user,pool.group_id))return ok([]);return ok((t==='allocations'?allocations:payments).filter(r=>r.pool_id===pool.id&&(can(user,pool.group_id,'finance')||r.user_id===user)))}if(['events','pool_views'].includes(t))return ok([]);
+    if(t==='invites')return ok(inviteRows.filter(i=>i.group_id===g));
+    if(t==='allocations'||t==='payments'){
+     const pool=pools.find(p=>p.id===url.searchParams.get('pool_id')?.slice(3));
+     if(!pool||!member(user,pool.group_id))return ok([]);
+     const rows=(t==='allocations'?allocations:payments).filter(r=>r.pool_id===pool.id&&(can(user,pool.group_id,'finance')||r.user_id===user));
+     const offset=Number(url.searchParams.get('offset')||0),limit=Math.min(1000,Number(url.searchParams.get('limit')||1000));
+     if(t==='payments'){
+      if(pool.id===Q&&user===A)paymentPages.push({offset,order:url.searchParams.get('order')});
+      rows.sort((l,r)=>r.created_at.localeCompare(l.created_at)||r.id.localeCompare(l.id));
+     }
+     if(t==='payments'&&pool.id===Q&&user===A&&paymentFault){
+      if(offset>0&&paymentFault==='network')return route.abort('internetdisconnected');
+      const start=paymentFault==='repeat'?0:offset;
+      const data=rows.slice(start,start+Math.min(limit,400));
+      const total=rows.length+(offset&&paymentFault==='changed'?1:0);
+      return route.fulfill({status:206,headers:{...headers,'access-control-expose-headers':'Content-Range',
+        'content-range':start+'-'+(start+data.length-1)+'/'+total},json:data});
+     }
+     return ok(rows.slice(offset,offset+limit));
+    }
+    if(['events','pool_views'].includes(t))return ok([]);
    }
    return route.fulfill({status:404,headers});
   });
@@ -212,6 +238,53 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await a.locator('#opsShortcuts [data-ops-pane=finance]').click();
  await a.waitForSelector('#mgFinanceRoster',{state:'visible'});
  assert.match(await a.locator('#mgFinanceTotals').innerText(),/150,00/);
+ // 8.7.5 — duas páginas com a mesma data. O pagamento de menor ID fica sozinho na segunda.
+ const before=payments.length;
+ for(let i=0;i<1001;i++)payments.push({id:profileId(1000+i),pool_id:Q,user_id:A,status:'confirmed',amount_cents:i?1:2,created_at:'2026-12-28T10:00:00Z'});
+ await a.waitForFunction(()=>!mgBusy);
+ await a.selectOption('#mgFinancePool',Q);
+ await a.waitForFunction(id=>!mgBusy&&mgPoolId===id,Q);
+ assert.deepEqual(paymentPages.map(x=>x.offset),[0,1000]);
+ assert.ok(paymentPages.every(x=>x.order==='created_at.desc,id.desc'));
+ const financeValue=async label=>(await a.locator('#mgFinanceTotals .mg-finance-kpi').filter({hasText:label}).locator('strong').innerText()).replace(/\s/g,'');
+ assert.equal(await financeValue('Confirmado'),'R$10,02');
+ assert.equal(await financeValue('Saldo a receber'),'R$139,98');
+ // A seleção deve acompanhar a navegação entre abas, inclusive no resumo e na despesa.
+ await a.click('#mgTabTransparency');await a.waitForFunction(()=>!mgBusy&&frData);
+ assert.equal(await a.inputValue('#tpPool'),Q);
+ assert.deepEqual(await a.evaluate(()=>[frQuery.p_pool,frData.total,frData.confirmed]),[Q,1001,1002]);
+ const report=(await a.evaluate(()=>tpReportText())).replace(/\u00a0/g,' ');
+ assert.equal(report.split('\n')[1],pools.find(p=>p.id===Q).name);
+ assert.match(report,/Arrecadado confirmado: R\$ 10,02/);
+ assert.match(report,/Saldo a arrecadar: R\$ 139,98/);
+ await a.fill('#tpDescription','Despesa de teste da segunda edição');
+ await a.fill('#tpAmount','6,00');await a.click('#tpExpenseSave');
+ await a.waitForFunction(()=>!mgBusy);
+ assert.equal(expenseRows.at(-1)?.pool_id,Q);
+ await a.selectOption('#tpPool',P);await a.waitForFunction(id=>!mgBusy&&frQuery?.p_pool===id,P);
+ await a.click('#mgTabFinance');await a.waitForFunction(()=>!mgBusy);
+ assert.equal(await a.inputValue('#mgFinancePool'),P);
+ assert.equal(await a.inputValue('#mgPool'),P);
+ assert.equal(await financeValue('Confirmado'),'R$50,00');
+ assert.equal(await financeValue('Saldo a receber'),'R$100,00');
+ // Um erro em página intermediária, uma duplicação ou uma contagem alterada não pode produzir saldo parcial.
+ for(const mode of ['network','repeat','changed']){
+  paymentFault=mode;
+  await a.selectOption('#mgFinancePool',Q);
+  await a.waitForFunction(id=>!mgBusy&&mgPoolId===id,Q);
+  assert.equal(await a.locator('#mgFinanceTotals').count(),0);
+  assert.match(await a.innerText('#mgFinanceDetail'),/incompletos/);
+  assert.equal(await a.evaluate(()=>mgPayments.length),0);
+  assert.ok(await a.isEnabled('#mgRefreshFinance'));
+ }
+ // Se o servidor limitar a resposta a 400 registros, usar a contagem entregue no cabeçalho.
+ paymentFault='small';paymentPages.length=0;
+ await a.click('#mgRefreshFinance');await a.waitForFunction(()=>!mgBusy);
+ assert.deepEqual(paymentPages.map(x=>x.offset),[0,400,800]);
+ assert.equal(await financeValue('Confirmado'),'R$10,02');
+ paymentFault='';await a.selectOption('#mgFinancePool',P);await a.waitForFunction(()=>!mgBusy);
+ payments.splice(before);expenseRows.pop();
+ console.log('OK 8.7.5 — 1.001 pagamentos, saldo, troca de bolão entre as abas, extrato, resumo e destino da despesa.');
  await a.locator('[data-page="central"]').click();await a.waitForFunction(()=>document.querySelector('#opsSync').textContent.includes('Atualizado'));
  await a.locator('[data-page="generator"]').click();await a.click('#generateBtn');await a.waitForFunction(()=>window.document.querySelector('#generationReport').textContent.includes('Combinações simples distintas'));
  await a.click('#gotoSave');await a.click('#saveBtn');await a.waitForSelector('#savedCriteriaExport',{state:'visible'});

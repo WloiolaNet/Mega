@@ -72,6 +72,28 @@ async function stats(page,count){
   assert.deepEqual(values.slice(0,2),[String(count),String(count*6)]);
 }
 
+async function checkViradaTarget(page,available){
+  const state=await page.evaluate(sample=>{
+    const pool={kind:'virada',target:2026};
+    const result=Lab5.targetResult(pool,fullRows,viradaRows);
+    const oldGames=games;
+    try{
+      games=[sample];
+      document.getElementById('saveCurrent').onclick();
+      document.getElementById('mgUseGames').onclick();
+      return {
+        contest:result?.contest??null,year:result?.year??null,
+        hits:result?Lab5.against(games,result)[0].hits:null,
+        wallet:document.getElementById('saveTarget').value,
+        group:document.getElementById('mgPoolTarget').value
+      };
+    }finally{games=oldGames}
+  },sample);
+  const target=available?'2027':'2026';
+  assert.deepEqual(state,{contest:available?3100:null,year:available?2026:null,
+    hits:available?6:null,wallet:target,group:target});
+}
+
 async function checkWidth(page,width){
   const overflow=await page.evaluate(()=>{
     const problems=[];
@@ -124,6 +146,7 @@ async function inspect(browser,width){
   assert.match(await pending.innerText(),/aguardando (?:o )?resultado oficial/i);
   await latest(page,'Mega da Virada 2025',2955,'01/01/2026',[9,13,21,32,33,59]);
   await stats(page,17);
+  await checkViradaTarget(page,false);
   await checkWidth(page,width);
   if(width===1440||width===390){
     const general=width===390;
@@ -135,6 +158,16 @@ async function inspect(browser,width){
     assert.ok(await pending.isHidden());
     await latest(page,'Mega da Virada 2026',3100,'01/01/2027',sample);
     await stats(page,general?17:18);
+    await checkViradaTarget(page,true);
+    if(general){
+      const checks=await page.evaluate(()=>{
+        const row=fullRows.find(r=>r.contest===3100),target={kind:'virada',target:2026};
+        const resolve=(extra,known=[])=>Lab5.targetResult(target,[{...row,...extra}],known)?.nums??null;
+        return [row.year,resolve({contest:3101}),resolve({date:'2027-01-08'}),resolve({nums:[1,1,1,1,1,1]}),
+          resolve({},[{...row,year:2026,nums:[7,8,9,10,11,12]}])];
+      });
+      assert.deepEqual(checks,[2027,null,null,null,[7,8,9,10,11,12]]);
+    }
     await checkWidth(page,width);
   }
   await context.close();
@@ -169,6 +202,13 @@ async function inspectLookup(browser){
     assert.ok(await page.locator('#viradaUpcoming').isHidden());
     await latest(page,'Mega da Virada 2026',3100,'01/01/2027',sample);
     await stats(page,17);
+    await checkViradaTarget(page,true);
+    const preferred=await page.evaluate(()=>{
+      const row={contest:3100,date:'2027-01-01',year:2026,nums:[7,8,9,10,11,12]};
+      return Lab5.targetResult({kind:'virada',target:2026},[row],[row]);
+    });
+    assert.ok(preferred.central);
+    assert.deepEqual(preferred.nums,sample);
     await context.close();
     await inspectLookup(browser);
     assert.deepEqual(errors,[]);

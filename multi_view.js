@@ -92,23 +92,25 @@ $('mgLogout').onclick=()=>{$('cloudLogout').click()};
 // Limites só para as leituras e o ingresso por convite. Nunca repetir uma escrita por falha na rede.
 const mgSyncRPC=new Set(['lab770_allowed','lab770_is_admin','lab7_can_create_group','lab7_claim_email_invites','lab7_join',
  'lab770_delivery_status','lab872_invite_progress','lab872_prepare_resend','lab75_can_edit_results',
- 'lab83_transparency','lab76_transparency','lab800_inbox','lab765_preview']);
-async function mgFetch(session,path,method='GET',body,contentType='application/json',binary=false){
+ 'lab82_inbox','lab82_tracking','lab82_reminder_candidates','lab86_inbox','lab86_directory','lab86_history','lab86_preview',
+ 'lab83_transparency','lab83_statement','lab76_expenses_private','lab76_transparency','lab800_inbox','lab765_preview']);
+async function mgFetch(session,path,method='GET',body,contentType='application/json',binary=false,page=null){
  const bound=(method==='GET'&&path.startsWith('/rest/v1/'))||
   (path.startsWith('/rest/v1/rpc/')&&mgSyncRPC.has(path.split('/').pop()));
  if(!bound)return mgRequest(session,path,method,body,contentType,binary);
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),10000);
- try{return await mgRequest(session,path,method,body,contentType,binary,controller.signal)}
+ try{return await mgRequest(session,path,method,body,contentType,binary,controller.signal,page)}
  catch(e){
   mgRequireSession(session);
   if(controller.signal.aborted)throw Error('A conexão demorou mais de 10 segundos. Atualize para consultar novamente.');
   throw e;
  }finally{clearTimeout(timer)}
 }
-async function mgRequest(session,path,method,body,contentType,binary,signal){
+async function mgRequest(session,path,method,body,contentType,binary,signal,page){
  mgRequireSession(session);const cfg=cloudConfig;if(!cfg)throw Error('Servidor não configurado.');
  const headers={apikey:cfg.key,Authorization:'Bearer '+session.access_token,'Content-Type':contentType};
+ if(page)headers.Prefer='count=exact';
  if(path.startsWith('/storage/v1/object/')&&method==='POST')headers['x-upsert']='false';
  const response=await fetch(cfg.url+path,{method,headers,signal,body:body===undefined?undefined:(contentType==='application/json'&&!binary?JSON.stringify(body):body),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
  mgRequireSession(session);
@@ -118,6 +120,10 @@ async function mgRequest(session,path,method,body,contentType,binary,signal){
   if(path.startsWith('/rest/v1/rpc/')){try{const detail=await response.json();if(detail.code==='P0001'&&typeof detail.message==='string')message=detail.message.slice(0,300)}catch(_){}}
   throw Error(message);
  }
+ if(page){
+  const range=response.headers.get('Content-Range')?.match(/\/(\d+)$/);
+  if(range)page.total=Number(range[1]);
+ }
  if(binary&&method==='GET')return response.blob();
  const t=await response.text();mgRequireSession(session);return t?JSON.parse(t):null;
 }
@@ -126,6 +132,33 @@ const mgList=async(s,table,query='')=>{
  const a=await mgFetch(s,'/rest/v1/lab7_'+table+'?select=*'+query);
  if(!Array.isArray(a))throw Error('Resposta do banco inválida.');return a;
 };
+// Uma página incompleta ou repetida nunca deve virar um total financeiro.
+async function mgPoolRows(s,table,pool){
+ const payments=table==='payments',key=payments?'id':'user_id';
+ const order=payments?'created_at.desc,id.desc':'user_id.asc';
+ const path='/rest/v1/lab7_'+table+'?select=*&pool_id=eq.'+mgId(pool)+'&order='+order+'&limit=1000&offset=';
+ const rows=[],seen=new Set();
+ let expected=null;
+ const failure='Os registros do bolão mudaram ou estão incompletos. Atualize para conferir os totais.';
+ for(;;){
+  const page={};
+  const batch=await mgFetch(s,path+rows.length,'GET',undefined,'application/json',false,page);
+  mgRequireSession(s);
+  if(mgPoolId!==pool||!Array.isArray(batch))throw Error(failure);
+  if(page.total!=null){
+   if(expected!==null&&page.total!==expected)throw Error(failure);
+   expected=page.total;
+  }
+  for(const row of batch){
+   const id=row?.[key];
+   if(!id||seen.has(id)||(row.pool_id&&row.pool_id!==pool))throw Error(failure);
+   seen.add(id);rows.push(row);
+  }
+  if(expected===null){if(batch.length<1000)return rows}
+  else if(rows.length===expected)return rows;
+  else if(!batch.length||rows.length>expected)throw Error(failure);
+ }
+}
 function mgAct(action){
  if(mgBusy)return Promise.resolve();
  if(!cloudSession){goCloudLogin();return Promise.resolve()}
@@ -209,7 +242,8 @@ async function mgLoadGroup(s,dashboard=false){
  if(mgPendingPool){if(typeof mgUiSelect==='function')mgUiSelect('pools');if(pools.some(p=>p.id===mgPendingPool))mgPoolId=mgPendingPool;mgPendingPool=null}
  if(!pools.some(p=>p.id===mgPoolId))mgPoolId=pools.find(p=>!p.deleting_at)?.id||pools[0]?.id||'';
  $('mgPool').innerHTML=mgOptions(pools,'Selecione um bolão',mgPoolId,p=>p.name+' · '+(Array.isArray(p.games)?p.games.length:0)+' jogo(s)'+(p.deleting_at?' · EXCLUSÃO PENDENTE':p.lab81_archived_at?' · Arquivado':p.lab81_closed_at?' · Encerrado':p.created_at?' · '+mgDate(p.created_at):''));
- $('mgFinancePool').innerHTML=$('mgPool').innerHTML;$('mgFinancePool').value=mgPoolId;
+ $('mgFinancePool').innerHTML=$('mgPool').innerHTML;
+ mgSyncPoolSelectors();
  // O Dashboard usa o resumo autorizado. O detalhamento pertence à tela Meus grupos.
  if(dashboard){mgStatus('Grupo selecionado.');return}
  if(mgCan('members')){
@@ -226,7 +260,8 @@ async function mgLoadGroup(s,dashboard=false){
  }
  await Promise.all([mgLoadPool(s),typeof wfLoad==='function'?wfLoad(s):null]);
  mgRequireSession(s);if(version!==mgLoadVersion||mgGroupId!==g.id)return;
- if(typeof tpGroupLoaded==='function')await tpGroupLoaded(s);if(typeof lcLoaded==='function')await lcLoaded(s);
+ if($('mgTabTransparency').getAttribute('aria-selected')==='true')await tpLoad(s);
+ if(typeof lcLoaded==='function')await lcLoaded(s);
 }
 function mgInviteURL(code){return 'https://wloiolanet.github.io/Mega/#convite='+encodeURIComponent(mgId(code))}
 async function mgSendInvite(s,code){
@@ -297,10 +332,19 @@ function mgInviteProgress(i,r){
  const first=r.first_access_at?'Primeiro acesso registrado no aplicativo em '+mgInviteTime(r.first_access_at):'Primeiro acesso ao aplicativo ainda sem registro.';
  return '<ol class="mi-steps" aria-label="Progresso do convite">'+steps.join('')+'</ol><p class="hint mi-first">'+first+'</p>';
 }
+function mgResendHint(r){
+ if(!r?.account_created_at||r.email_confirmed_at||r.joined_at)return '';
+ const sent=Date.parse(r.confirmation_sent_at);
+ if(!Number.isFinite(sent))return 'Não há registro de envio da confirmação. Confira o endereço cadastrado e verifique o envio no serviço de autenticação.';
+ const elapsed=Date.now()-sent;
+ if(elapsed>=0&&elapsed<60000)return 'Aguarde um minuto após o último envio e atualize os convites.';
+ return 'O reenvio está indisponível para esta conta. Atualize os convites e confira a situação do cadastro.';
+}
 function mgPendingInvite(i,r){
  const code=mgId(i.code),email=i.invited_email;
  const basic=({accepted:'Aceito pelo serviço de e-mail',processing:'Envio em processamento',failed:'Falha no envio',uncertain:'Envio sem confirmação'})[mgDelivery[code]]||'Envio não confirmado';
- const resend=r&&r.can_resend===true&&!!r.account_created_at&&!r.email_confirmed_at&&!r.joined_at;
+ const resend=r?.can_resend===true&&!!r.account_created_at&&Number.isFinite(Date.parse(r.confirmation_sent_at))&&!r.email_confirmed_at&&!r.joined_at;
+ const hint=resend?'':mgResendHint(r);
  const summary=!r?'':r.email_confirmed_at?'Aguardando entrada':r.account_created_at?'Aguardando confirmação':'Aguardando cadastro';
  return '<div class="mg-item mi-card"><div class="mi-title"><strong>'+(email?'Convite para '+esc(email):'Convite individual por link')+'</strong>'+
   (summary?'<span class="mi-badge">'+summary+'</span>':'')+'</div>'+
@@ -312,7 +356,7 @@ function mgPendingInvite(i,r){
   '<button class="btn secondary" data-mg-copy="'+code+'">Copiar link</button><button class="btn secondary" data-mg-share="'+code+'">WhatsApp</button>'+
   (email&&!['accepted','uncertain','processing'].includes(mgDelivery[code])&&!r?.invite_sent_at&&!mgArchived()?'<button class="btn secondary" data-mg-send-email="'+code+'">Enviar e-mail do convite</button>':'')+
   '<button class="btn secondary" data-mg-invrevoke="'+code+'">Revogar</button></div>'+
-  (r&&r.account_created_at&&!r.email_confirmed_at&&!resend?'<p class="hint mi-warning">Reenvio indisponível no momento. Aguarde pelo menos um minuto após o último envio e atualize os convites.</p>':'')+
+  (hint?'<p class="hint mi-warning">'+esc(hint)+'</p>':'')+
   '<p class="mi-feedback" role="status" aria-live="polite" hidden></p></div>';
 }
 function mgStartInvites(s,group){
@@ -354,7 +398,7 @@ function mgInviteFeedback(code,kind,message){
 async function mgResendConfirmation(s,group,invite,previous){
  const code=mgId(invite.code);
  const canAct=()=>s===cloudSession&&group===mgGroupId&&mgInviteAdmin();
- if(!canAct()||!invite.invited_email||previous?.can_resend!==true||previous.email_confirmed_at||previous.joined_at)return;
+ if(!canAct()||!invite.invited_email||previous?.can_resend!==true||!Number.isFinite(Date.parse(previous.confirmation_sent_at))||previous.email_confirmed_at||previous.joined_at)return;
  if(!confirm('Reenviar o e-mail de confirmação da conta para '+invite.invited_email+'?\n\nO convite de '+mgGroup().name+' continua o mesmo.')){mgStatus('Reenvio cancelado.');return}
  let requested=false,accepted=false,details='';
  try{
@@ -442,8 +486,18 @@ async function mgLoadPool(s){
   mgBind('mgDeletePool',s=>mgOpenDelete(s,p));
 mgStatus('Exclusão pendente.');return;
  }
- const q='&pool_id=eq.'+mgId(p.id);
- const [alloc,payments,views]=await Promise.all([mgList(s,'allocations',q+'&limit=1000'),mgList(s,'payments',q+'&order=created_at.desc&limit=1000'),mgList(s,'pool_views',q+'&limit=1000'),typeof resSync==='function'?resSync(s):null]);mgRequireSession(s);mgAlloc=mgCan('finance')?alloc:alloc.filter(a=>a.user_id===mgMe());mgPayments=mgCan('finance')?payments:payments.filter(p=>p.user_id===mgMe());mgViewRows=views;
+ let data;
+ try{
+  data=await Promise.all([mgPoolRows(s,'allocations',p.id),mgPoolRows(s,'payments',p.id),mgPoolRows(s,'pool_views',p.id),typeof resSync==='function'?resSync(s):null]);
+ }catch(e){
+  if(cloudSession===s&&mgPoolId===p.id){
+   for(const id of ['mgPoolDetail','mgFinanceDetail'])$(id).textContent='Dados do bolão incompletos. Atualize para consultar novamente.';
+  }
+  throw e;
+ }
+ mgRequireSession(s);if(mgPoolId!==p.id)return;
+ const [alloc,payments,views]=data;
+ mgAlloc=mgCan('finance')?alloc:alloc.filter(a=>a.user_id===mgMe());mgPayments=mgCan('finance')?payments:payments.filter(p=>p.user_id===mgMe());mgViewRows=views;
  mgRenderPool(p);if(typeof wfRenderDirectory==='function')wfRenderDirectory();mgStatus('Bolão e registros autorizados carregados.');
 }
 function mgPaySum(user,status='confirmed'){return mgPayments.filter(p=>p.user_id===user&&p.status===status).reduce((a,x)=>a+Number(x.amount_cents),0)}
@@ -599,7 +653,7 @@ function mgRenderTracking(p){
 async function mgMarkViewed(p,ack){
  const session=cloudSession;if(!session||mgArchived()||mgPoolId!==p.id)return;
  if(ack&&!confirm('Confirmar que você tomou ciência deste bolão?'))return;
- try{await mgRpc(session,'mark_view',{p_pool:mgId(p.id),p_ack:ack});if(cloudSession!==session||mgPoolId!==p.id)return;mgViewRows=await mgList(session,'pool_views','&pool_id=eq.'+mgId(p.id)+'&limit=1000');if(cloudSession!==session||mgPoolId!==p.id)return;mgRenderTracking(p);mgStatus(ack?'Ciência confirmada.':'Visualização registrada.')}
+ try{await mgRpc(session,'mark_view',{p_pool:mgId(p.id),p_ack:ack});if(cloudSession!==session||mgPoolId!==p.id)return;mgViewRows=await mgPoolRows(session,'pool_views',p.id);if(cloudSession!==session||mgPoolId!==p.id)return;mgRenderTracking(p);mgStatus(ack?'Ciência confirmada.':'Visualização registrada.')}
  catch(e){if(cloudSession===session&&mgPoolId===p.id)mgStatus('Não foi possível registrar a visualização: '+e.message)}
 }
 async function mgValidateFile(file,mime){
@@ -639,7 +693,26 @@ async function mgDownload(s,p){
 }
 mgBind('mgRefresh',mgLoadGroups);
 $('mgGroup').onchange=()=>{mgResetInvitePanel();mgCloseReceipt();mgGroupId=$('mgGroup').value;mgPoolId='';$('mgMemberNotice').textContent='';$('mgMemberFilter').value='all';if(typeof tpReset==='function')tpReset();mgMembers=[];if(typeof mgUiReset==='function')mgUiReset();$('mgGroupPanel').hidden=true;mgApplyMenus();mgAct(mgLoadGroup)};
-function mgSelectPool(id){if(mgBusy)return;mgCloseReceipt();mgPoolId=id;$('mgPool').value=id;$('mgFinancePool').value=id;mgClearPoolDetails();mgAct(mgLoadPool)}
+function mgSyncPoolSelectors(){
+ $('mgPool').value=$('mgFinancePool').value=mgPoolId;
+ tpPopulate();
+}
+function mgSelectPool(id){
+ if(mgBusy||(id&&!mgPools.some(p=>p.id===id))){
+  $('mgPool').value=$('mgFinancePool').value=mgPoolId;
+  $('tpPool').value=tpPoolId;
+  return;
+ }
+ mgCloseReceipt();mgPoolId=id;mgClearPoolDetails();mgSyncPoolSelectors();
+ mgAct(async s=>{
+  const portal=$('mgTabTransparency').getAttribute('aria-selected')==='true';
+  // Só liberar os seletores quando as duas abas terminarem, inclusive em caso de erro.
+  const tasks=[mgLoadPool(s)];if(portal)tasks.push(tpLoad(s));
+  const results=await Promise.allSettled(tasks);
+  const failed=results.find(result=>result.status==='rejected');
+  if(failed)throw failed.reason;
+ });
+}
 $('mgPool').onchange=()=>mgSelectPool($('mgPool').value);
 $('mgFinancePool').onchange=()=>mgSelectPool($('mgFinancePool').value);
 mgBind('mgRefreshPool',mgLoadGroup);
@@ -659,7 +732,7 @@ mgBind('mgMakeEmailInvite',async s=>{
  $('mgInviteEmail').value='';$('mgInviteName').value='';const note=await mgSendInvite(s,code);await mgLoadGroup(s);mgStatus(note);
 });
 mgBind('mgMakeInvite',async s=>{await mgRpc(s,'make_invite',{p_group:mgId(mgGroupId)});await mgLoadGroup(s);mgStatus('Convite individual criado.')});
-$('mgUseGames').onclick=()=>{mgSourceRecord=null;if(!games.length){mgStatus('Gere uma carteira primeiro.');return}$('mgPoolGames').value=gameText(games);$('mgPoolKind').value=activeBase;$('mgPoolTarget').value=activeBase==='virada'?Math.max(...viradaRows.map(r=>r.year))+1:(fullRows.at(-1)?.contest||0)+1;mgFillPoolPrice(gameContext?.price??$('unitPrice').value);mgStatus('Palpites copiados. Confirme o concurso e publique.')};
+$('mgUseGames').onclick=()=>{mgSourceRecord=null;if(!games.length){mgStatus('Gere uma carteira primeiro.');return}$('mgPoolGames').value=gameText(games);$('mgPoolKind').value=activeBase;$('mgPoolTarget').value=activeBase==='virada'?nextViradaYear():(fullRows.at(-1)?.contest||0)+1;mgFillPoolPrice(gameContext?.price??$('unitPrice').value);mgStatus('Palpites copiados. Confirme o concurso e publique.')};
 mgBind('mgCreatePool',async s=>{
  if(typeof wfPublish==='function'&&wfAvailable!==false)return wfPublish(s);
  const name=mgReadText('mgPoolName',100),kind=$('mgPoolKind').value,target=mgPositive($('mgPoolTarget').value,100000),games=parseGamesText($('mgPoolGames').value);
