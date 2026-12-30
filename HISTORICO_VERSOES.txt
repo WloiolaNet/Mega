@@ -152,3 +152,7 @@ VERSÃO 6.0 EXPERT - 28/12/2026
 8.7.3
 - Visão geral separa a Mega da Virada 2026 do último resultado registrado. A contagem segue o horário de Brasília e dá lugar à espera pelo resultado.
 - A consulta do concurso 3100 identifica a edição de 2026 em janeiro de 2027. A base central pode atualizar o cartão sem alterar o histórico usado nas estatísticas.
+
+8.7.4
+- O painel carrega a lista de grupos uma vez ao entrar e libera a seleção sem esperar pelos convites, pela auditoria ou pelo resumo financeiro.
+- O aplicativo limita o tempo de espera das consultas e ignora respostas atrasadas de grupos anteriores. O botão Atualizar painel permite tentar novamente.

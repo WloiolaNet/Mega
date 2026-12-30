@@ -1,6 +1,6 @@
 'use strict';
 // Read-only operational dashboard. All protected information is obtained through the same RLS/RPCs as the group workspace.
-let opsData=null,opsVersion=0,opsStamp=null,opsReady=false,opsError='',opsInbox=null;
+let opsPending=0,opsViewed=null,opsData=null,opsVersion=0,opsStamp=null,opsReady=false,opsError='',opsInbox=null;
 const opsHTML=(id,html)=>{$(id).innerHTML=html};
 const opsNum=n=>Number.isSafeInteger(Number(n))&&Number(n)>=0?Number(n):0;
 const opsMoney=n=>mgMoney(Number(n)||0);
@@ -10,7 +10,7 @@ const opsMetric=(label,value,detail,ico)=>'<div class="ops-metric"><div class="o
 const opsMini=(label,val,negative=false)=>'<div class="ops-mini'+(negative?' negative':'')+'"><span>'+esc(label)+'</span><strong>'+esc(val)+'</strong></div>';
 const opsEmpty=msg=>'<div class="empty">'+esc(msg)+'</div>';
 function opsClear(){
- opsVersion++;opsReady=false;opsData=null;opsStamp=null;opsError='';opsInbox=null;
+ opsVersion++;opsPending=0;opsViewed=null;opsReady=false;opsData=null;opsStamp=null;opsError='';opsInbox=null;
  for(const id of ['opsMetrics','opsShortcuts','opsWorkflow','opsNotices','opsFinance','opsMine','opsPools','opsHealth','opsInbox'])$(id).replaceChildren();
  $('opsWelcome').textContent='Seu painel de operações';$('opsRole').textContent='Selecione um grupo autorizado.';
  $('opsWorkspace').hidden=true;$('opsEmpty').hidden=false;$('opsEmpty').textContent='Aguardando sincronização.';
@@ -45,7 +45,7 @@ function opsRenderInbox(){
   return '<div class="ops-notice"><div class="ops-step-icon '+(n.seen_at?'done':'pending')+'" data-icon="'+(n.seen_at?'check-circle':'bell')+'"></div><div class="ops-step-copy"><strong>'+esc(opsNoticeNames[n.kind])+'</strong><small>'+esc([pool?.name,when,n.seen_at?'Visualizada':'Nova'].filter(Boolean).join(' · '))+'</small></div>'+(!n.seen_at?'<button class="btn secondary" data-ops-seen="'+esc(n.id)+'">Marcar como lida</button>':'')+'</div>';
  }).join('')+'<p class="hint">Até 100 avisos recentes. Marcação individual, sincronizada entre dispositivos.</p>':opsEmpty('Nenhuma notificação armazenada desde a ativação.'));
 }
-function opsRender(){
+function opsRender(loading=false){
  const group=mgGroup(),data=opsData,active=mgPools.filter(p=>!p.deleting_at),pool=active.find(p=>p.id===mgPoolId),p=data?.pools.find(x=>x.id===pool?.id),me=data?.my,g=data?.group,finance=!!data?.can_finance&&mgCan('finance'),manages=mgCan('members'),publishes=mgCan('publish')&&!mgArchived(),own=mgOwner();
  $('opsGroup').innerHTML=mgOptions(mgGroups,'Selecione um grupo',mgGroupId,x=>x.name+(x.archived_at?' · Arquivado':''));$('opsGroup').disabled=!mgGroups.length;
  $('opsPool').innerHTML=mgOptions(active,'Selecione um bolão',pool?.id||'',x=>x.name+' · '+x.games.length+' jogo(s)');$('opsPool').disabled=!active.length;
@@ -53,13 +53,22 @@ function opsRender(){
  $('opsRole').textContent=group?(mgArchived()?'Grupo arquivado · somente consulta':own?'Proprietário do grupo':mgProfile()==='administrator'?'Acesso delegado · ações autorizadas':mgProfile()==='participant'?'Participante':'Visualizador · somente consulta')+' · '+mgGroups.length+' grupo(s) autorizado(s)':'Nenhum grupo autorizado';
  opsHealth();$('opsWorkspace').hidden=!group;$('opsEmpty').hidden=!!group;
  $('opsEmpty').textContent=mgCanCreate?'Nenhum grupo selecionado. Abra Meus grupos para criar ou consultar um grupo.':'Nenhum grupo disponível. Solicite um convite ao administrador.';
- if(!group)return;
- opsRenderInbox();
+ if(!group){$('opsSync').textContent='Consulta concluída.';return}
  $('opsShortcuts').innerHTML=opsButton('pools','Meus bolões','ticket')+opsButton('finance','Cotas e pagamentos','wallet')+opsButton('transparency','Transparência','shield-check')+(manages&&!mgArchived()?opsButton('members','Integrantes','users-round'):'')+(publishes?opsButton('publish','Novo bolão','plus-circle'):'')+(mgCan('audit')?opsButton('audit','Auditoria','clipboard-list'):'');
+ if(loading){
+  $('opsSync').textContent='Atualizando resumo…';
+  $('opsExport').disabled=true;
+  $('opsWorkflowSub').textContent=pool?.name||'';
+  $('opsUnread').textContent='—';$('opsNoticeCount').textContent='—';
+  $('opsMetrics').replaceChildren();
+  for(const id of ['opsWorkflow','opsNotices','opsFinance','opsMine','opsPools','opsInbox'])$(id).textContent='Carregando…';
+  return;
+ }
+ opsRenderInbox();
  $('opsMetrics').innerHTML=opsMetric('Grupos autorizados',intFmt(mgGroups.length),'Conta atual','users-round')+opsMetric('Bolões publicados',intFmt(active.length),'Grupo selecionado','ticket')+opsMetric('Arrecadação confirmada',g?opsMoney(g.confirmed):'—','Conferência manual · grupo','wallet')+opsMetric(finance?'Em conferência no grupo':'Meu saldo neste bolão',g?(finance?opsMoney(g.submitted):me?opsMoney(Math.max(0,me.due-me.confirmed)):'Sem cotas'):'—',finance?'Valores ainda não confirmados':'Registro individual','clock');
  $('opsWorkflowSub').textContent=pool?pool.name+' · '+(pool.kind==='virada'?'Mega da Virada '+pool.target:'Concurso '+pool.target):'Selecione um bolão para acompanhar o fluxo.';
  const notices=[];
- if(manages){const pending=mgInvites.filter(i=>!i.used_at&&!i.revoked_at&&new Date(i.expires_at)>new Date());if(pending.length)notices.push(opsNotice(pending.length+' convite(s) aguardando cadastro','Convites válidos ainda não utilizados.','members'))}
+ if(manages&&opsPending)notices.push(opsNotice(opsPending+' convite(s) aguardando cadastro','Convites válidos ainda não utilizados.','members'));
  if(finance&&g&&Number(g.submitted)>0)notices.push(opsNotice('Pagamentos em conferência',opsMoney(g.submitted)+' registrados e ainda não confirmados no grupo.','finance'));
  if(finance&&p&&(p.balance??Math.max(0,p.due-p.confirmed))>0)notices.push(opsNotice('Saldo a receber neste bolão',opsMoney(p.balance??Math.max(0,p.due-p.confirmed))+' ainda não confirmado.','finance'));
  if(me&&me.due>me.confirmed)notices.push(opsNotice('Meu pagamento pendente',opsMoney(Math.max(0,me.due-me.confirmed))+' de saldo registrado.','finance'));
@@ -69,8 +78,7 @@ function opsRender(){
   const result=Lab5.targetResult(pool,fullRows,viradaRows),proofs=(data?.expense_list||[]).filter(e=>e.category==='aposta'&&e.proof_state==='stored').length;
   const bets=(data?.expense_list||[]).filter(e=>e.category==='aposta');
   const realProof=bets.some(e=>e.proof_state==='stored');
-  const seen=mgViewRows.some(v=>v.user_id===mgMe());
-  if(!seen)notices.push(opsNotice('Bolão disponível para consulta','Abra a lista de jogos para registrar a visualização.','pools',true));
+  if(opsViewed===false)notices.push(opsNotice('Bolão disponível para consulta','Abra a lista de jogos para registrar a visualização.','pools',true));
   if(result)notices.push(opsNotice('Resultado disponível na base','Consulte a conferência do concurso e os registros de premiação.','pools',true));
   if(finance&&p&&p.expense_count>p.expense_proof_count)notices.push(opsNotice('Despesas sem comprovante',String(p.expense_count-p.expense_proof_count)+' registro(s) sem arquivo privado armazenado.','transparency'));
   const steps=[opsStep('Criação e publicação',pool.games.length+' jogo(s) publicados no grupo.','done','pools'),
@@ -91,35 +99,81 @@ function opsRender(){
  $('opsExport').disabled=!g||!opsReady;
  $('opsSync').textContent=opsError||(!opsStamp?'Dados ainda não sincronizados.':'Atualizado às '+opsStamp.toLocaleTimeString('pt-BR'));
 }
-async function opsLoad(s){
- const nonce=++opsVersion,group=mgGroupId,pool=mgPools.some(p=>p.id===mgPoolId&&!p.deleting_at)?mgPoolId:null;opsReady=false;opsError='';opsData=null;opsStamp=null;opsInbox=null;
- if(!cloudSession||cloudSession!==s)return;
- if(!group){opsRender();return}
- $('opsSync').textContent='Consultando dados autorizados…';
- try{
-  const d=opsSafe(await tpSummaryRPC(s,{p_group:mgId(group),p_pool:pool?mgId(pool):null}));
-  mgRequireSession(s);if(nonce!==opsVersion||group!==mgGroupId||pool!==(mgPools.some(p=>p.id===mgPoolId&&!p.deleting_at)?mgPoolId:null))return;
-  opsData=d;opsStamp=new Date();opsReady=true;
- }catch(e){if(nonce!==opsVersion||cloudSession!==s||group!==mgGroupId)return;opsError='Consulta financeira indisponível. Atualize o painel.'}
- try{
-  const notices=await mgFetch(s,'/rest/v1/rpc/lab800_inbox','POST',{p_group:mgId(group)});
-  mgRequireSession(s);if(nonce!==opsVersion||group!==mgGroupId)return;
-  if(Array.isArray(notices))opsInbox=notices.filter(n=>n&&Object.hasOwn(opsNoticeNames,n.kind)&&/^[0-9a-f-]{36}$/i.test(n.id)).slice(0,100);
- }catch(e){if(nonce!==opsVersion||cloudSession!==s||group!==mgGroupId)return}
- if(opsActive())opsRender();
+function opsFailure(s,error){
+ if(s!==cloudSession||!opsActive())return;
+ opsClear();
+ const timedOut=error?.message?.includes('10 segundos');
+ const noMember=error?.message?.startsWith('Vínculo ativo');
+ opsError=timedOut?'Tempo de espera esgotado.':noMember?'Vínculo ativo não encontrado.':'Não foi possível abrir o grupo.';
+ $('opsSync').textContent=opsError;
+ $('opsEmpty').textContent=opsError+' '+(mgGroups.length?'Selecione outro grupo ou clique em Atualizar painel.':'Confira a conexão e clique em Atualizar painel.');
+ if(mgGroups.length){
+  $('opsGroup').innerHTML=mgOptions(mgGroups,'Selecione um grupo','',g=>g.name);
+  $('opsGroup').disabled=false;
+ }
+ opsHealth();
 }
-async function opsRefresh(s){opsClear();try{await mgLoadGroups(s);if(cloudSession===s&&!mgSuspended)await opsLoad(s)}catch(e){if(cloudSession===s){opsClear();opsError='Não foi possível consultar o grupo. Atualize o painel.';$('opsSync').textContent=opsError;$('opsEmpty').textContent=opsError;opsHealth()}}}
-function opsOpen(){if(!cloudSession){opsClear();$('opsEmpty').textContent='Modo local: consulte os módulos de análise ou entre em sua conta para acessar grupos.';opsHealth();return}if(mgBusy){mgQueuedRefresh=true;return}mgAct(opsRefresh)}
+async function opsLoad(s){
+ const nonce=++opsVersion,group=mgGroupId,pool=mgPools.some(p=>p.id===mgPoolId&&!p.deleting_at)?mgPoolId:null;
+ const current=()=>nonce===opsVersion&&cloudSession===s&&opsActive()&&group===mgGroupId&&
+  pool===(mgPools.some(p=>p.id===mgPoolId&&!p.deleting_at)?mgPoolId:null);
+ if(!current()||mgSuspended)return;
+ opsReady=false;opsError='';opsData=null;opsStamp=null;opsInbox=null;opsPending=0;opsViewed=null;
+ if(!group){opsRender();return}
+ // O acesso ao grupo já foi conferido. Liberar o seletor e os atalhos antes das leituras auxiliares.
+ opsRender(true);
+ const params={p_group:mgId(group)};
+ const [summary,inbox,invites,views]=await Promise.allSettled([
+  tpSummaryRPC(s,{...params,p_pool:pool?mgId(pool):null}).then(opsSafe),
+  mgFetch(s,'/rest/v1/rpc/lab800_inbox','POST',params),
+  mgCan('members')&&!mgArchived()?mgFetch(s,'/rest/v1/lab7_invites?select=expires_at&group_id=eq.'+group+
+    '&revoked_at=is.null&used_at=is.null&expires_at=gt.'+encodeURIComponent(new Date().toISOString())+'&limit=100'):[],
+  pool?mgFetch(s,'/rest/v1/lab7_pool_views?select=user_id&pool_id=eq.'+pool+'&user_id=eq.'+mgId(mgMe())+'&limit=1'):[]
+ ]);
+ if(!current())return;
+ if(summary.status==='fulfilled'){opsData=summary.value;opsStamp=new Date();opsReady=true}
+ else opsError='Consulta financeira indisponível. Atualize o painel.';
+ if(Array.isArray(inbox.value))opsInbox=inbox.value.filter(n=>n&&Object.hasOwn(opsNoticeNames,n.kind)&&/^[0-9a-f-]{36}$/i.test(n.id)).slice(0,100);
+ if(Array.isArray(invites.value))opsPending=invites.value.filter(i=>i&&!i.revoked_at&&!i.used_at&&Date.parse(i.expires_at)>Date.now()).length;
+ if(Array.isArray(views.value))opsViewed=views.value.some(v=>v.user_id===mgMe());
+ if(!opsError&&(!opsInbox||!Array.isArray(invites.value)||opsViewed===null))opsError='Dados parciais. Atualize o painel.';
+ opsRender();
+}
+function opsStart(s){
+ const task=opsLoad(s),version=opsVersion;
+ void task.catch(e=>{if(version===opsVersion)opsFailure(s,e)});
+}
+async function opsRefresh(s){
+ opsClear();
+ try{await mgLoadGroups(s,true);if(cloudSession===s&&!mgSuspended&&opsActive())opsStart(s)}
+ catch(e){opsFailure(s,e)}
+}
+function opsOpen(){
+ if(!cloudSession){opsClear();$('opsEmpty').textContent='Entre em sua conta para acessar os grupos.';opsHealth();return}
+ if(mgBusy){mgQueuedRefresh=true;$('opsSync').textContent='Finalizando a operação anterior…';return}
+ mgAct(opsRefresh);
+}
 function opsGo(pane){
  if(!cloudSession||mgBusy||!mgGroup())return;
  if(!mgUiAllowed(pane))return;
  mgUiRequest(pane);mgUiSelect(pane);setPage('multigroup');
 }
 $('opsRefresh').onclick=()=>{opsOpen();if(typeof alDashboardLoad==='function')void alDashboardLoad();};
-$('opsGroup').onchange=()=>{const id=$('opsGroup').value;if(mgBusy||!mgGroups.some(g=>g.id===id))return;mgAct(async s=>{opsClear();mgGroupId=id;mgPoolId='';mgMembers=[];mgUiReset();tpReset();await mgLoadGroup(s);await opsLoad(s)})};
-$('opsPool').onchange=()=>{const id=$('opsPool').value;if(mgBusy||!mgPools.some(p=>p.id===id&&!p.deleting_at))return;mgAct(async s=>{opsData=null;opsReady=false;mgPoolId=id;$('mgPool').value=id;$('mgFinancePool').value=id;await mgLoadPool(s);await opsLoad(s)})};
+$('opsGroup').onchange=()=>{
+ const id=$('opsGroup').value;
+ if(mgBusy||!mgGroups.some(g=>g.id===id)){$('opsGroup').value=mgGroupId;return}
+ mgAct(async s=>{
+  opsClear();mgGroupId=id;$('mgGroup').value=id;mgPoolId='';mgMembers=[];mgPools=[];mgUiReset();tpReset();
+  try{await mgLoadGroup(s,true);if(opsActive())opsStart(s)}catch(e){opsFailure(s,e)}
+ });
+};
+$('opsPool').onchange=()=>{
+ const id=$('opsPool').value;
+ if(mgBusy||!mgPools.some(p=>p.id===id&&!p.deleting_at)){$('opsPool').value=mgPoolId;return}
+ mgAct(s=>{mgPoolId=id;$('mgPool').value=id;$('mgFinancePool').value=id;mgClearPoolDetails();opsStart(s)});
+};
 $('central').addEventListener('click',e=>{const target=e.target.closest('button');if(!target||target.disabled)return;if(target.dataset.opsSeen&&opsInbox?.some(n=>n.id===target.dataset.opsSeen&&!n.seen_at)){
-  const id=target.dataset.opsSeen;target.disabled=true;mgAct(async s=>{try{const ok=await mgFetch(s,'/rest/v1/rpc/lab800_seen','POST',{p_id:id});if(!ok)throw Error('Aviso indisponível.');await opsLoad(s)}catch(e){if(cloudSession===s){target.disabled=false;$('opsSync').textContent='Não foi possível marcar o aviso. Atualize o painel.'}}});
+  const id=target.dataset.opsSeen;target.disabled=true;mgAct(async s=>{try{const ok=await mgFetch(s,'/rest/v1/rpc/lab800_seen','POST',{p_id:id});if(!ok)throw Error('Aviso indisponível.');opsStart(s)}catch(e){if(cloudSession===s){target.disabled=false;$('opsSync').textContent='Não foi possível marcar o aviso. Atualize o painel.'}}});
  }else if(target.dataset.opsPane){opsGo(target.dataset.opsPane)}else if(target.dataset.opsPool&&mgPools.some(p=>p.id===target.dataset.opsPool&&!p.deleting_at)){mgPendingPool=target.dataset.opsPool;opsGo('pools')}});
 $('opsMail').onclick=()=>{if(multiCanPage('platformadmin'))setPage('platformadmin')};
 $('opsAccess').onclick=()=>{if(multiCanPage('access'))setPage('access')};

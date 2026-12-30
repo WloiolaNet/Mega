@@ -1,4 +1,6 @@
-# MegaSena Lab 8.7.3
+# MegaSena Lab 8.7.4
+
+- **Abertura dos grupos** — o painel libera a seleção de grupo enquanto carrega o resumo. Se a conexão demorar, use **Atualizar painel** para tentar novamente.
 
 - [Mega da Virada na Visão geral](README_8_7_3.md) — próximo sorteio, prêmio estimado, contagem regressiva e último resultado.
 
