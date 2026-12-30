@@ -172,3 +172,69 @@
  .hc-table td:nth-child(5)::before{content:"Dezenas coincidentes"}
  .hc-table .ball{width:27px;height:27px;font-size:11px}
 }
+
+/* Visão geral — agenda da Virada e resultado registrado */
+#overviewDraws{min-width:0;margin:0 0 var(--ds-gap)}
+#overviewDraws.has-upcoming{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,395px),1fr));gap:var(--ds-gap)}
+#overviewDraws #latestDraw{margin:0}
+#viradaUpcoming[hidden],#viradaCountdown[hidden],#viradaWaiting[hidden]{display:none}
+#viradaUpcoming,#overviewDraws.has-upcoming #latestDraw{
+ display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;
+ align-items:start;gap:18px 14px;position:relative;isolation:isolate;overflow:hidden;
+ min-width:0;padding:clamp(19px,1.7vw,27px);border-radius:var(--ds-card-radius);container-type:inline-size;
+}
+#viradaUpcoming{color:#fff;background:linear-gradient(117deg,#0c3b32,#056855 86%);border:1px solid #115e4f;box-shadow:0 5px 16px #163e2817}
+#viradaUpcoming .vd-sparks{position:absolute;z-index:-1;right:0;top:0;width:min(26%,144px);color:#f8df98;opacity:.54;pointer-events:none}
+#overviewDraws.has-upcoming #latestDraw{background:linear-gradient(115deg,#f5faff,#fff);color:#142f40;border:1px solid #d3e3ef;box-shadow:var(--ds-card-shadow)}
+#viradaUpcoming .vd-clock,#overviewDraws.has-upcoming .ds-hero-icon{display:grid;place-items:center;width:45px;height:45px;border-radius:13px}
+#viradaUpcoming .vd-clock{border:1px solid #ffffff30;color:#ffdf91;background:#ffffff12}
+#viradaUpcoming .vd-clock svg,#overviewDraws.has-upcoming .ds-hero-icon svg{width:24px;height:24px}
+#overviewDraws.has-upcoming .ds-hero-icon{background:#e4f0fc;color:#205e95;border:1px solid #d2e3f5}
+#overviewDraws.has-upcoming .kicker{color:#bae9d7;letter-spacing:1.1px;text-transform:uppercase;font-size:10px;font-weight:750;margin:0 0 5px;line-height:1.35}
+#overviewDraws.has-upcoming #latestLabel{color:#29638d}
+#overviewDraws.has-upcoming h2{margin:0;font-size:clamp(22px,1.95vw,30px);line-height:1.18;letter-spacing:-.6px;color:inherit;font-weight:750}
+#overviewDraws.has-upcoming .sub{font-size:13px;line-height:1.5;color:#d4efe5;margin:6px 0 0}
+#overviewDraws.has-upcoming #latestDate{color:#45647a}
+#overviewDraws.has-upcoming .hero-right,#viradaUpcoming .vd-info{grid-column:1/-1;width:100%;min-width:0;margin:0;align-self:end}
+#viradaUpcoming .vd-info{display:flex;align-self:stretch;justify-content:space-between;align-items:center;border-top:1px solid #ffffff30;padding-top:15px;gap:10px}
+#viradaUpcoming .vd-prize span{display:block;color:#d4efe5;font-size:11px;line-height:1.45}
+#viradaPrize{display:block;color:#ffe099;font-size:clamp(17px,3.7cqi,22px);font-weight:740;letter-spacing:-.4px;line-height:1.2;margin-top:4px}
+#viradaCountdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:none;font-variant-numeric:tabular-nums}
+#viradaCountdown div{display:grid;place-content:center;text-align:center;min-width:clamp(41px,9.5cqi,55px);padding:7px 3px;background:#ffffff10;border:1px solid #ffffff30;border-radius:10px}
+#viradaCountdown strong{color:white;font-size:clamp(19px,4.1cqi,24px);line-height:1.12;font-weight:720}
+#viradaCountdown span{color:#d4efe5;font-size:10px;line-height:1.3;margin-top:2px}
+#viradaWaiting{color:white;max-width:47%;font-size:14px;font-weight:650;text-align:right;line-height:1.5}
+#overviewDraws.has-upcoming .hero-right{align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-top:15px;border-top:1px solid #d7e5f1}
+#overviewDraws.has-upcoming #latestBalls{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:clamp(5px,2cqi,12px)}
+#overviewDraws.has-upcoming #latestBalls .ball{width:clamp(28px,12cqi,50px);height:clamp(28px,12cqi,50px);min-width:0;font-size:clamp(14px,4.2cqi,20px);box-shadow:0 2px 5px #39492214;border:1px solid #edc96f}
+#overviewDraws #latestOrigin{font-size:11px;line-height:1.4}
+#overviewDraws.has-upcoming #latestOrigin{margin:7px 0 0;color:#49667f}
+@container (max-width:448px){
+ #viradaUpcoming .vd-sparks{width:21%;opacity:.3}
+}
+@container (max-width:365px){
+ #viradaUpcoming .vd-info{flex-direction:column;align-items:stretch;gap:12px}
+ #viradaUpcoming .vd-prize{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ #viradaUpcoming .vd-prize span{max-width:90px}
+ #viradaPrize{margin:0;text-align:right;font-size:16px}
+ #viradaWaiting{text-align:left;max-width:none}
+ #viradaUpcoming .vd-sparks{width:18%;opacity:.22}
+ #overviewDraws.has-upcoming #latestBalls{justify-content:space-between;width:100%}
+}
+@container (max-width:290px){
+ #viradaUpcoming .vd-sparks{display:none}
+}
+@media(max-width:520px){
+ #overviewDraws.has-upcoming{gap:12px}
+ #overviewDraws.has-upcoming #latestDraw,#viradaUpcoming{padding:16px;gap:14px 10px}
+ #viradaUpcoming .vd-clock,#overviewDraws.has-upcoming .ds-hero-icon{width:36px;height:36px;border-radius:10px}
+ #viradaUpcoming .vd-clock svg,#overviewDraws.has-upcoming .ds-hero-icon svg{width:20px;height:20px}
+ #overviewDraws.has-upcoming h2{font-size:clamp(18px,5.5vw,22px)}
+ #overviewDraws.has-upcoming .sub{font-size:12px;margin-left:-46px;margin-top:10px}
+ #overviewDraws.has-upcoming .hero-right,#viradaUpcoming .vd-info{padding-top:12px}
+}
+@media print{
+ #viradaUpcoming{color:#18342e;background:white;box-shadow:none;break-inside:avoid}
+ #viradaUpcoming :is(.kicker,.sub,.vd-clock,.vd-prize span,strong,#viradaCountdown span,#viradaWaiting){color:#18342e}
+ #viradaUpcoming .vd-sparks{display:none}
+}

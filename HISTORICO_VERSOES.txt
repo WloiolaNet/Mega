@@ -148,3 +148,7 @@ VERSÃO 6.0 EXPERT - 28/12/2026
 8.7.2
 - Os convites por e-mail mostram as etapas do cadastro, a confirmação do endereço e a entrada no grupo para administradores autorizados.
 - Atualização dos convites, histórico dos aceites e reenvio manual da confirmação da conta com nova verificação de permissão e destinatário.
+
+8.7.3
+- Visão geral separa a Mega da Virada 2026 do último resultado registrado. A contagem segue o horário de Brasília e dá lugar à espera pelo resultado.
+- A consulta do concurso 3100 identifica a edição de 2026 em janeiro de 2027. A base central pode atualizar o cartão sem alterar o histórico usado nas estatísticas.

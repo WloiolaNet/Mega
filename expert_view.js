@@ -55,7 +55,8 @@ $('dashUpdate').onclick=async()=>{
   const additions=[];for(let n=last.contest+1;n<=latest.contest;n++){const r=n===latest.contest?latest:await official(n);if(r.date<(additions.at(-1)||last).date)throw Error('Datas fora de sequência.');additions.push(r);status5('dashUpdateStatus','Validando concurso '+n+' de '+latest.contest+'...')}
   const next=[...fullRows,...additions.map(({contest,date,year,nums})=>({contest,date,year,nums}))],verified=Lab4.integrity(next,viradaRows);if(!verified.complete||verified.mismatches.length)throw Error('Integridade não aprovada.');
   if(fullRows.at(-1).contest!==last.contest)throw Error('A base foi alterada durante a consulta. Tente novamente.');
-  fullRows=next;if(activeBase==='all'){rows=fullRows;render();clearGenerated()}$('exportAll').disabled=false;status5('allStatus',next.length+' concursos · atualização oficial até '+dateFmt(latest.date));const saved=await proSaveBase();renderDashboard();status5('dashUpdateStatus',additions.length+' novo(s) concurso(s) incorporado(s); '+(saved?'salvos no navegador.':'somente nesta sessão; exporte a base.')+' Confirme e importe a Virada separadamente quando necessário.')
+  fullRows=next;if(activeBase==='all'){rows=fullRows;render();clearGenerated()}else{renderOverviewDraws()}
+  $('exportAll').disabled=false;status5('allStatus',next.length+' concursos · atualização oficial até '+dateFmt(latest.date));const saved=await proSaveBase();renderDashboard();status5('dashUpdateStatus',additions.length+' novo(s) concurso(s) incorporado(s); '+(saved?'salvos no navegador.':'somente nesta sessão; exporte a base.')+' Confirme e importe a Virada separadamente quando necessário.')
  }catch(e){status5('dashUpdateStatus','Consulta não concluída: '+e.message+'. A base anterior foi preservada. Use importação oficial ou GitHub Actions.')}finally{$('dashUpdate').disabled=false}
 };
 function setExact(g,label){

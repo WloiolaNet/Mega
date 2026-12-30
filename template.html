@@ -177,7 +177,36 @@ __ALERT_STYLE__
 __OPERATIONS_SECTION__
 __NOTICES_SECTION__
 <section class="section active" id="overview">
-<div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
+<div id="overviewDraws">
+  <article id="viradaUpcoming" hidden aria-labelledby="viradaUpcomingTitle">
+    <svg class="vd-sparks" aria-hidden="true" viewBox="0 0 168 118" fill="none" stroke="currentColor" stroke-linecap="round">
+      <g stroke-width="2"><path d="M100 34V16m0 48v19m15-34h22m-52 0H65m46-11 13-13M89 60 76 73m35-13 13 13M89 38 76 25"/>
+      <path opacity=".55" d="m110 24 6-14m-27 63-6 15m41-29 14 6M76 39l-14-6m62 6 15-6M76 59l-14 6m48 9 6 14M90 24l-6-14"/></g>
+      <path fill="currentColor" stroke="none" d="m42 32 2 7 7 2-7 2-2 7-2-7-7-2 7-2zm101 44 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM52 82l3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/>
+      <g fill="currentColor"><circle cx="128" cy="13" r="1.8"/><circle cx="151" cy="52" r="2"/><circle cx="19" cy="72" r="2"/><circle cx="132" cy="105" r="1.75"/><circle cx="58" cy="17" r="1.5"/></g>
+    </svg>
+    <span class="vd-clock" data-icon="clock" aria-hidden="true"></span>
+    <div class="vd-heading">
+      <div class="kicker" id="viradaPhase">Próximo sorteio</div>
+      <h2 id="viradaUpcomingTitle"></h2>
+      <p class="sub" id="viradaSchedule"></p>
+    </div>
+    <div class="vd-info">
+      <div class="vd-prize"><span>Prêmio estimado pela CAIXA</span><strong id="viradaPrize"></strong></div>
+      <div id="viradaCountdown" role="timer" aria-label="Tempo até o sorteio">
+        <div><strong id="viradaDays"></strong><span>dias</span></div>
+        <div><strong id="viradaHours"></strong><span>horas</span></div>
+        <div><strong id="viradaMinutes"></strong><span>min</span></div>
+        <div><strong id="viradaSeconds"></strong><span>seg</span></div>
+      </div>
+      <span id="viradaWaiting" role="status" hidden>Aguardando resultado oficial</span>
+    </div>
+  </article>
+  <article id="latestDraw" class="hero" aria-labelledby="latestTitle">
+    <div><div id="latestLabel" class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div>
+    <div class="hero-right"><div id="latestBalls" class="balls" aria-label="Dezenas sorteadas"></div><small id="latestOrigin">Resultado registrado na base histórica</small></div>
+  </article>
+</div>
 <div id="metrics" class="grid4"></div>
 <div class="grid2">
 <div class="card"><div class="card-head"><div><h2>Mapa de frequências</h2><div class="hint">Ocorrências por dezena no período selecionado.</div></div></div><div id="heatmap" class="heatmap"></div><div class="legend"><span>Menos</span><i style="background:#edf2ee"></i><i style="background:#bfdac7"></i><i style="background:#71bb92"></i><i style="background:#086446"></i><span>Mais</span></div></div>

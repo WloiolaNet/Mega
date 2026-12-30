@@ -1,4 +1,6 @@
-# MegaSena Lab 8.7.2
+# MegaSena Lab 8.7.3
+
+- [Mega da Virada na Visão geral](README_8_7_3.md) — próximo sorteio, prêmio estimado, contagem regressiva e último resultado.
 
 - [Acompanhamento dos convites](README_8_7_2.md) — cadastro, confirmação do e-mail, entrada no grupo e reenvio manual.
 

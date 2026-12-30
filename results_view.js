@@ -14,7 +14,7 @@ function resNormalize(r){
  return {...r,date:r.draw_date,year:r.virada_year,central:true,rates:r.rates.map(n=>n===null?null:Number(n))};
 }
 function resReset(){
- $('resForm').reset();resLoaded=null;resFromLookup=null;$('resDate').max=resDateLimit();
+ $('resForm').reset();resLoaded=null;resFromLookup=null;
  resFormState();
 }
 function resAuthRefresh(s){
@@ -44,6 +44,7 @@ async function resSync(s){
  try{return await task}finally{if(resSyncPromise===task)resSyncPromise=null}
 }
 function resRenderHistory(){
+ renderOverviewDraws();
  $('resCount').textContent=resReady?intFmt(resRows.length):'—';
  $('resHistory').innerHTML=resRows.length?'<div class="tablewrap"><table><thead><tr><th>Concurso / edição</th><th>Data</th><th>Dezenas</th><th>Origem</th><th>Revisão</th><th></th></tr></thead><tbody>'+[...resRows].reverse().map(r=>'<tr><td><strong>'+r.contest+'</strong><div class="hint">'+(r.year?'Mega da Virada '+r.year:'Mega-Sena')+'</div></td><td>'+dateFmt(r.date)+'</td><td><div class="balls">'+balls(r.nums)+'</div></td><td>'+esc(resSourceLabel(r))+'</td><td>'+r.revision+'</td><td><button type="button" class="btn secondary" data-res-edit="'+r.contest+'">Editar</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">'+(resReady?'Nenhum resultado publicado na base central.':'Base central ainda não sincronizada.')+'</div>';
  $('resHistory').querySelectorAll('[data-res-edit]').forEach(b=>b.onclick=()=>{const r=resRows.find(x=>x.contest===Number(b.dataset.resEdit));if(!resCanEdit||!r)return;resFill(r);$('resFormCard').scrollIntoView({behavior:'smooth',block:'start'});});
@@ -59,6 +60,7 @@ function resPrize(value){
  const n=Math.round(Number(t)*100);if(!Number.isSafeInteger(n)||n>100000000000000)throw Error('Rateio fora do limite.');return n;
 }
 function resFormState(){
+ $('resDate').max=resDateLimit();
  const special=$('resType').value==='virada';$('resEditionField').hidden=!special;$('resEdition').required=special;
  const nums=resIds.map(id=>Number($(id).value));const counts=nums.filter(n=>Number.isInteger(n)&&n>=1&&n<=60);
  $('resPreview').textContent=Lab.valid(nums)?'Dezenas válidas · '+nums.slice().sort((a,b)=>a-b).map(n=>String(n).padStart(2,'0')).join('  ·  '):new Set(counts).size!==counts.length?'Há dezenas repetidas.':'Dezenas preenchidas: '+counts.length+' de 6';
@@ -87,7 +89,7 @@ $('resLookup').onclick=async()=>{
   const special=$('resType').value==='virada',year=$('resEdition').value;
   resStatus('Consultando a CAIXA...');const r=await official(n);mgRequireSession(s);
   const known=resRows.find(x=>x.contest===r.contest)||viradaRows.find(x=>x.contest===r.contest);
-  const resolvedYear=known?.year||(special&&year?Number(year):null);
+  const resolvedYear=scheduledVirada(r)?viradaSchedule.year:known?.year||(special&&year?Number(year):null);
   resFill({...r,year:resolvedYear});resLoaded=resRows.find(x=>x.contest===r.contest)||null;resFromLookup=r;resFormState();
   resStatus('Dados consultados. Confira a modalidade, o ano da edição e os valores antes de publicar.');
  }catch(e){resStatus('Consulta não concluída: '+e.message+'. Você pode cadastrar manualmente após conferir o resultado oficial.')}finally{resControls(false)}

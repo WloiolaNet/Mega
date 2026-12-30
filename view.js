@@ -25,11 +25,78 @@ function renderHistory(){
  }).join('');
  $('historyPage').textContent='Página '+(historyPage+1)+' de '+Math.max(1,Math.ceil(filtered.length/per));$('historyPrev').disabled=historyPage===0;$('historyNext').disabled=(historyPage+1)*per>=filtered.length;
 }
+// Edição e data do sorteio são independentes. Não criar resultados a partir do calendário.
+// https://caixanoticias.caixa.gov.br/Paginas/Not%C3%ADcias/2026/11-NOVEMBRO/Premio-da-Mega-da-Virada-2026-deve-ultrapassar-R-1-bilhao.aspx
+const viradaSchedule=Object.freeze({
+ year:2026,contest:3100,drawAt:'2027-01-01T11:00:00-03:00',estimate:'Mais de R$ 1 bilhão'
+});
+const viradaDrawTime=Date.parse(viradaSchedule.drawAt);
+const scheduledVirada=r=>r.contest===viradaSchedule.contest&&r.date>=viradaSchedule.year+'-12-31'&&r.date<=(viradaSchedule.year+1)+'-01-07';
+let viradaTimer=null;
+function refreshViradaClock(){
+ clearTimeout(viradaTimer);viradaTimer=null;
+ if($('viradaUpcoming').hidden)return;
+ const ms=viradaDrawTime-Date.now(),waiting=ms<=0;
+ if($('viradaCountdown').hidden!==waiting||$('viradaWaiting').hidden===waiting){
+  $('viradaPhase').textContent=waiting?'Horário programado':'Próximo sorteio';
+  $('viradaCountdown').hidden=waiting;
+  $('viradaWaiting').hidden=!waiting;
+ }
+ if(waiting)return;
+ const seconds=Math.ceil(ms/1000);
+ const values=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
+ ['viradaDays','viradaHours','viradaMinutes','viradaSeconds'].forEach((id,i)=>{
+  const field=$(id),value=String(values[i]).padStart(2,'0');
+  if(field.textContent!==value){
+   field.textContent=value;
+   if(i<2)field.nextElementSibling.textContent=(i?'hora':'dia')+(values[i]===1?'':'s');
+  }
+ });
+ if(!document.hidden&&!$('appShell').hidden&&$('overview').classList.contains('active')){
+  viradaTimer=setTimeout(refreshViradaClock,ms%1000||1000);
+ }
+}
+const viradaVisibility=new MutationObserver(refreshViradaClock);
+viradaVisibility.observe($('overview'),{attributes:true,attributeFilter:['class']});
+viradaVisibility.observe($('appShell'),{attributes:true,attributeFilter:['hidden']});
+document.addEventListener('visibilitychange',refreshViradaClock);
+window.addEventListener('pageshow',refreshViradaClock);
+function renderOverviewDraws(){
+ const special=activeBase==='virada',local=rows.at(-1);
+ let latest=local,source='';
+ // As bases da tela de análise continuam intactas. A base central só está disponível após o login.
+ if(special){
+  const general=fullRows.find(scheduledVirada);
+  if(general&&local.year<viradaSchedule.year){
+   latest={...general,year:viradaSchedule.year};source='Histórico geral';
+  }
+  const central=typeof resRows==='undefined'?[]:resRows;
+  for(const row of central){
+   const year=scheduledVirada(row)?viradaSchedule.year:row.year;
+   if(!Number.isInteger(year)||year<latest.year||!Lab.valid(row.nums))continue;
+   latest={...row,year};source='Base central';
+  }
+ }
+ const upcoming=special&&latest.year<viradaSchedule.year;
+ $('overviewDraws').classList.toggle('has-upcoming',upcoming);
+ $('viradaUpcoming').hidden=!upcoming;
+ if(upcoming){
+  const {year,contest,drawAt,estimate}=viradaSchedule;
+  $('viradaUpcomingTitle').textContent='Mega da Virada '+year;
+  $('viradaSchedule').textContent='Concurso '+contest+' · '+dateFmt(drawAt.slice(0,10))+' às '+drawAt.slice(11,13)+'h (Brasília)';
+  $('viradaPrize').textContent=estimate;
+ }
+ refreshViradaClock();
+ $('latestLabel').textContent=special?'Último resultado':'Último resultado da base';
+ $('latestTitle').textContent=special?'Mega da Virada '+latest.year:'Mega-Sena · '+latest.contest;
+ $('latestDate').textContent='Concurso '+latest.contest+' · '+dateFmt(latest.date);
+ $('latestBalls').innerHTML=balls(latest.nums);
+ const reference=latest.year!==local.year?' · Estatísticas até '+local.year:'';
+ $('latestOrigin').textContent=source?source+reference:'Resultado registrado na base histórica';
+}
 function render(){
-  const r=chosen(),f=Lab.freq(r), latest=rows.at(-1), top=N.slice().sort((a,b)=>f[b]-f[a]||a-b), max=f[top[0]],never=N.filter(n=>!f[n]);
-  $('latestTitle').textContent=activeBase==='all'?'Mega-Sena · '+latest.contest:'Mega da Virada '+latest.year;
-  $('latestDate').textContent='Concurso '+latest.contest+' · '+dateFmt(latest.date);
-  $('latestBalls').innerHTML=balls(latest.nums);
+  const r=chosen(),f=Lab.freq(r), top=N.slice().sort((a,b)=>f[b]-f[a]||a-b), max=f[top[0]],never=N.filter(n=>!f[n]);
+  renderOverviewDraws();
   $('metrics').innerHTML=metric(activeBase==='all'?'Concursos no período':'Edições no período',r.length,periodLabel(r))+metric('Dezenas registradas',r.length*6,'6 por edição')+metric('Mais frequente',fmt(top[0]),max+' ocorrência(s)'+(top.filter(n=>f[n]===max).length>1?' · há empate':''))+metric('Ainda não apareceram',never.length,'No período selecionado');
   const palette=['#edf2ee','#c9e2cf','#9bd0ad','#6ab88e','#32936a','#086446'];
   $('heatmap').innerHTML=N.map(n=>{const i=max?Math.round(f[n]/max*5):0;return '<div class="heat" style="background:'+palette[i]+';color:'+(i>=4?'white':'#174c34')+'" title="Dezena '+fmt(n)+': '+f[n]+' ocorrências">'+fmt(n)+'<small>'+f[n]+'x</small></div>'}).join('');

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MegaSena Lab 8.7.2 MultiGroup</title>
-<meta name="megasena-version" content="8.7.2">
+<title>MegaSena Lab 8.7.3 MultiGroup</title>
+<meta name="megasena-version" content="8.7.3">
 <script id="deploymentCloud" type="application/json">{"url": "https://nnjvhfbmtljetkcrijem.supabase.co", "key": "sb_publishable_Q6s2-ImK9uzG-WWTsWEVQw_4PgsuPZ2"}</script>
 <meta name="theme-color" content="#092c27">
 <link rel="manifest" href="manifest.webmanifest">
@@ -818,6 +818,72 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
  .hc-table .ball{width:27px;height:27px;font-size:11px}
 }
 
+/* Visão geral — agenda da Virada e resultado registrado */
+#overviewDraws{min-width:0;margin:0 0 var(--ds-gap)}
+#overviewDraws.has-upcoming{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,395px),1fr));gap:var(--ds-gap)}
+#overviewDraws #latestDraw{margin:0}
+#viradaUpcoming[hidden],#viradaCountdown[hidden],#viradaWaiting[hidden]{display:none}
+#viradaUpcoming,#overviewDraws.has-upcoming #latestDraw{
+ display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;
+ align-items:start;gap:18px 14px;position:relative;isolation:isolate;overflow:hidden;
+ min-width:0;padding:clamp(19px,1.7vw,27px);border-radius:var(--ds-card-radius);container-type:inline-size;
+}
+#viradaUpcoming{color:#fff;background:linear-gradient(117deg,#0c3b32,#056855 86%);border:1px solid #115e4f;box-shadow:0 5px 16px #163e2817}
+#viradaUpcoming .vd-sparks{position:absolute;z-index:-1;right:0;top:0;width:min(26%,144px);color:#f8df98;opacity:.54;pointer-events:none}
+#overviewDraws.has-upcoming #latestDraw{background:linear-gradient(115deg,#f5faff,#fff);color:#142f40;border:1px solid #d3e3ef;box-shadow:var(--ds-card-shadow)}
+#viradaUpcoming .vd-clock,#overviewDraws.has-upcoming .ds-hero-icon{display:grid;place-items:center;width:45px;height:45px;border-radius:13px}
+#viradaUpcoming .vd-clock{border:1px solid #ffffff30;color:#ffdf91;background:#ffffff12}
+#viradaUpcoming .vd-clock svg,#overviewDraws.has-upcoming .ds-hero-icon svg{width:24px;height:24px}
+#overviewDraws.has-upcoming .ds-hero-icon{background:#e4f0fc;color:#205e95;border:1px solid #d2e3f5}
+#overviewDraws.has-upcoming .kicker{color:#bae9d7;letter-spacing:1.1px;text-transform:uppercase;font-size:10px;font-weight:750;margin:0 0 5px;line-height:1.35}
+#overviewDraws.has-upcoming #latestLabel{color:#29638d}
+#overviewDraws.has-upcoming h2{margin:0;font-size:clamp(22px,1.95vw,30px);line-height:1.18;letter-spacing:-.6px;color:inherit;font-weight:750}
+#overviewDraws.has-upcoming .sub{font-size:13px;line-height:1.5;color:#d4efe5;margin:6px 0 0}
+#overviewDraws.has-upcoming #latestDate{color:#45647a}
+#overviewDraws.has-upcoming .hero-right,#viradaUpcoming .vd-info{grid-column:1/-1;width:100%;min-width:0;margin:0;align-self:end}
+#viradaUpcoming .vd-info{display:flex;align-self:stretch;justify-content:space-between;align-items:center;border-top:1px solid #ffffff30;padding-top:15px;gap:10px}
+#viradaUpcoming .vd-prize span{display:block;color:#d4efe5;font-size:11px;line-height:1.45}
+#viradaPrize{display:block;color:#ffe099;font-size:clamp(17px,3.7cqi,22px);font-weight:740;letter-spacing:-.4px;line-height:1.2;margin-top:4px}
+#viradaCountdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:none;font-variant-numeric:tabular-nums}
+#viradaCountdown div{display:grid;place-content:center;text-align:center;min-width:clamp(41px,9.5cqi,55px);padding:7px 3px;background:#ffffff10;border:1px solid #ffffff30;border-radius:10px}
+#viradaCountdown strong{color:white;font-size:clamp(19px,4.1cqi,24px);line-height:1.12;font-weight:720}
+#viradaCountdown span{color:#d4efe5;font-size:10px;line-height:1.3;margin-top:2px}
+#viradaWaiting{color:white;max-width:47%;font-size:14px;font-weight:650;text-align:right;line-height:1.5}
+#overviewDraws.has-upcoming .hero-right{align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-top:15px;border-top:1px solid #d7e5f1}
+#overviewDraws.has-upcoming #latestBalls{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:clamp(5px,2cqi,12px)}
+#overviewDraws.has-upcoming #latestBalls .ball{width:clamp(28px,12cqi,50px);height:clamp(28px,12cqi,50px);min-width:0;font-size:clamp(14px,4.2cqi,20px);box-shadow:0 2px 5px #39492214;border:1px solid #edc96f}
+#overviewDraws #latestOrigin{font-size:11px;line-height:1.4}
+#overviewDraws.has-upcoming #latestOrigin{margin:7px 0 0;color:#49667f}
+@container (max-width:448px){
+ #viradaUpcoming .vd-sparks{width:21%;opacity:.3}
+}
+@container (max-width:365px){
+ #viradaUpcoming .vd-info{flex-direction:column;align-items:stretch;gap:12px}
+ #viradaUpcoming .vd-prize{display:flex;align-items:center;justify-content:space-between;gap:8px}
+ #viradaUpcoming .vd-prize span{max-width:90px}
+ #viradaPrize{margin:0;text-align:right;font-size:16px}
+ #viradaWaiting{text-align:left;max-width:none}
+ #viradaUpcoming .vd-sparks{width:18%;opacity:.22}
+ #overviewDraws.has-upcoming #latestBalls{justify-content:space-between;width:100%}
+}
+@container (max-width:290px){
+ #viradaUpcoming .vd-sparks{display:none}
+}
+@media(max-width:520px){
+ #overviewDraws.has-upcoming{gap:12px}
+ #overviewDraws.has-upcoming #latestDraw,#viradaUpcoming{padding:16px;gap:14px 10px}
+ #viradaUpcoming .vd-clock,#overviewDraws.has-upcoming .ds-hero-icon{width:36px;height:36px;border-radius:10px}
+ #viradaUpcoming .vd-clock svg,#overviewDraws.has-upcoming .ds-hero-icon svg{width:20px;height:20px}
+ #overviewDraws.has-upcoming h2{font-size:clamp(18px,5.5vw,22px)}
+ #overviewDraws.has-upcoming .sub{font-size:12px;margin-left:-46px;margin-top:10px}
+ #overviewDraws.has-upcoming .hero-right,#viradaUpcoming .vd-info{padding-top:12px}
+}
+@media print{
+ #viradaUpcoming{color:#18342e;background:white;box-shadow:none;break-inside:avoid}
+ #viradaUpcoming :is(.kicker,.sub,.vd-clock,.vd-prize span,strong,#viradaCountdown span,#viradaWaiting){color:#18342e}
+ #viradaUpcoming .vd-sparks{display:none}
+}
+
 /* 7.5 · Official results, consistent with the group's cards and responsive design. */
 .res-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;background:linear-gradient(115deg,#123f35,#09664e)!important;color:#fff!important;padding:30px!important;border:0!important}
 .res-heading h2{font-size:clamp(25px,3vw,34px)!important;color:white;margin:10px 0!important}.res-heading .hint{color:#c6e7d9!important;margin:0}.res-eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;color:#b6efdb;font-weight:750;text-transform:uppercase;letter-spacing:.04em}.res-count{border:1px solid #ffffff30;border-radius:14px;background:#ffffff0b;display:flex;align-items:center;gap:14px;padding:18px 22px;flex-shrink:0}.res-count span{color:#d3ede2;font-size:13px}.res-count strong{font-size:30px;display:block;line-height:1.1}.res-card-title{display:flex;align-items:center;gap:14px;margin-bottom:22px}.res-card-title h2{margin:0!important;font-size:21px!important}.res-card-title .hint{margin:4px 0 0}.res-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:#e5f3ed;color:#087b60;flex:none}.res-icon svg{width:24px;height:24px}.res-grid{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.2fr);gap:20px}.res-box{background:#f5f9f7;border:1px solid #e1e9e4;border-radius:16px;padding:22px;min-width:0}.res-box h3{margin:0 0 16px;font-size:17px}.res-box .field{margin-bottom:14px;min-width:0}.res-box input,.res-box select{width:100%;box-sizing:border-box}.res-lookup{width:100%;justify-content:center}.res-balls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:440px;margin:24px auto 20px}.res-balls input{min-width:0;width:100%;aspect-ratio:1;border:1.5px solid #a2cbb8!important;background:#e6f5ed!important;color:#07563f;text-align:center;font-size:clamp(16px,2.7vw,26px);font-weight:800;border-radius:50%!important;padding:0!important;appearance:textfield;-moz-appearance:textfield}.res-balls input::-webkit-inner-spin-button,.res-balls input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.res-balls input:focus{outline:3px solid #e5bd69;outline-offset:2px}.res-preview{text-align:center;color:#276b56;font-weight:650;padding:10px;min-height:38px;border-radius:9px;background:#eaf3ef;font-size:14px}.res-rate-title{margin-top:28px;margin-bottom:12px}.res-rate-title h3{margin-bottom:3px}.res-rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.res-rates label{font-size:13px}.res-publication{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:#edf6f1;border-radius:12px;margin-top:20px;padding:16px}.res-publication [data-icon]{color:#087b60;margin-right:8px;vertical-align:middle}.res-publication p{margin:5px 0 0}.res-revision{font-weight:700;color:#075640}.res-actions{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin:20px 0 12px}.res-history-title>button{margin-left:auto}.res-pool-summary{padding:16px;background:#eef7f2;border:1px solid #dcece3;border-radius:12px;margin:12px 0 16px}.res-pool-summary .balls{margin-top:10px}.res-hit-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}.res-hit-counts>div{padding:12px;background:white;border:1px solid #dcece3;border-radius:10px}.res-hit-counts strong{font-size:21px;display:block;color:#08533f}.res-hit-counts small{display:block;color:#476a5c;font-size:12px}.res-status-warning{color:#795d13!important}.res-field-error{border-color:#bb483e!important}
@@ -1294,7 +1360,7 @@ body:has(#notifications.active) .data-controls{display:none!important}
     <div class="card" id="recoveryPanel" style="margin-top:18px" hidden><h2>Redefinir senha</h2><p id="recoveryAccount" class="hint">Validando link de recuperação...</p><div class="controls"><div class="field"><label for="recoveryPassword">Nova senha</label><input id="recoveryPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="recoveryConfirm">Confirmar nova senha</label><input id="recoveryConfirm" type="password" autocomplete="new-password" minlength="8"></div><button class="btn" id="recoverySave" disabled>Salvar nova senha</button><button class="btn secondary" id="recoveryCancel">Cancelar</button></div><p id="recoveryStatus" class="notice" role="status">Validando acesso de recuperação...</p></div>
 
     <div id="cloudStatus" class="notice auth-status" role="status" aria-live="polite">Preparando acesso...</div>
-    <p class="auth-footer">Versão 8.7.2 MultiGroup · Acesso privado</p>
+    <p class="auth-footer">Versão 8.7.3 MultiGroup · Acesso privado</p>
   </div>
 </div>
 <noscript><p class="notice">Ative o JavaScript para acessar o MegaSena Lab.</p></noscript>
@@ -1327,10 +1393,10 @@ body:has(#notifications.active) .data-controls{display:none!important}
 <button data-page="settings"><span>⚙</span>Configurações</button>
 </nav>
 <p id="modernNoResults" class="modern-no-results" hidden>Nenhum módulo encontrado.</p>
-<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.7.2 MultiGroup</div>
+<div class="sidebar-footer"><div class="status"><i class="dot"></i>Modo local / nuvem</div>Análise exploratória<br>Versão 8.7.3 MultiGroup</div>
 </aside>
 <main class="main">
-<header class="top"><div><div class="kicker">MegaSena Lab 8.7.2 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
+<header class="top"><div><div class="kicker">MegaSena Lab 8.7.3 · MultiGroup</div><h1 id="pageTitle">Visão geral</h1></div><div class="period data-controls"><div class="field"><label for="baseType">Base analisada</label><select id="baseType"><option value="virada" selected>Mega da Virada</option><option value="all">Todos os concursos</option></select></div><div class="field"><label for="window">Período</label><select id="window"><option value="5">Últimos 5</option><option value="10">Últimos 10</option><option value="20">Últimos 20</option><option value="50">Últimos 50</option><option value="100">Últimos 100</option><option value="500">Últimos 500</option><option value="all" selected>Todo o histórico</option></select></div></div></header>
 <section class="section" id="central">
  <div class="ops-hero"><div class="ops-hero-main"><span class="ops-hero-icon" data-icon="layout-dashboard"></span><div><p class="ops-overline">Central de gerenciamento</p><h2 id="opsWelcome">Seu painel de operações</h2><p id="opsRole">Selecione um grupo autorizado.</p></div></div><button class="btn secondary ops-refresh" id="opsRefresh" data-icon="refresh-cw">Atualizar painel</button></div>
  <div class="card al-dashboard" id="alDashboard" hidden><div class="ops-heading"><span class="ops-icon" data-icon="bell"></span><div><h2>Comunicados administrativos</h2><p id="alDashboardText"></p></div></div><button class="btn secondary" id="alDashboardOpen" data-icon="arrow-right">Abrir notificações</button></div>
@@ -1470,7 +1536,36 @@ body:has(#notifications.active) .data-controls{display:none!important}
 </section>
 
 <section class="section active" id="overview">
-<div class="hero"><div><div class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div><div class="hero-right"><div id="latestBalls" class="balls"></div><small>Resultado registrado, não uma previsão</small></div></div>
+<div id="overviewDraws">
+  <article id="viradaUpcoming" hidden aria-labelledby="viradaUpcomingTitle">
+    <svg class="vd-sparks" aria-hidden="true" viewBox="0 0 168 118" fill="none" stroke="currentColor" stroke-linecap="round">
+      <g stroke-width="2"><path d="M100 34V16m0 48v19m15-34h22m-52 0H65m46-11 13-13M89 60 76 73m35-13 13 13M89 38 76 25"/>
+      <path opacity=".55" d="m110 24 6-14m-27 63-6 15m41-29 14 6M76 39l-14-6m62 6 15-6M76 59l-14 6m48 9 6 14M90 24l-6-14"/></g>
+      <path fill="currentColor" stroke="none" d="m42 32 2 7 7 2-7 2-2 7-2-7-7-2 7-2zm101 44 2 6 6 2-6 2-2 6-2-6-6-2 6-2zM52 82l3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/>
+      <g fill="currentColor"><circle cx="128" cy="13" r="1.8"/><circle cx="151" cy="52" r="2"/><circle cx="19" cy="72" r="2"/><circle cx="132" cy="105" r="1.75"/><circle cx="58" cy="17" r="1.5"/></g>
+    </svg>
+    <span class="vd-clock" data-icon="clock" aria-hidden="true"></span>
+    <div class="vd-heading">
+      <div class="kicker" id="viradaPhase">Próximo sorteio</div>
+      <h2 id="viradaUpcomingTitle"></h2>
+      <p class="sub" id="viradaSchedule"></p>
+    </div>
+    <div class="vd-info">
+      <div class="vd-prize"><span>Prêmio estimado pela CAIXA</span><strong id="viradaPrize"></strong></div>
+      <div id="viradaCountdown" role="timer" aria-label="Tempo até o sorteio">
+        <div><strong id="viradaDays"></strong><span>dias</span></div>
+        <div><strong id="viradaHours"></strong><span>horas</span></div>
+        <div><strong id="viradaMinutes"></strong><span>min</span></div>
+        <div><strong id="viradaSeconds"></strong><span>seg</span></div>
+      </div>
+      <span id="viradaWaiting" role="status" hidden>Aguardando resultado oficial</span>
+    </div>
+  </article>
+  <article id="latestDraw" class="hero" aria-labelledby="latestTitle">
+    <div><div id="latestLabel" class="kicker">Último resultado da base</div><h2 id="latestTitle"></h2><p class="sub" id="latestDate"></p></div>
+    <div class="hero-right"><div id="latestBalls" class="balls" aria-label="Dezenas sorteadas"></div><small id="latestOrigin">Resultado registrado na base histórica</small></div>
+  </article>
+</div>
 <div id="metrics" class="grid4"></div>
 <div class="grid2">
 <div class="card"><div class="card-head"><div><h2>Mapa de frequências</h2><div class="hint">Ocorrências por dezena no período selecionado.</div></div></div><div id="heatmap" class="heatmap"></div><div class="legend"><span>Menos</span><i style="background:#edf2ee"></i><i style="background:#bfdac7"></i><i style="background:#71bb92"></i><i style="background:#086446"></i><span>Mais</span></div></div>
@@ -5978,11 +6073,78 @@ function renderHistory(){
  }).join('');
  $('historyPage').textContent='Página '+(historyPage+1)+' de '+Math.max(1,Math.ceil(filtered.length/per));$('historyPrev').disabled=historyPage===0;$('historyNext').disabled=(historyPage+1)*per>=filtered.length;
 }
+// Edição e data do sorteio são independentes. Não criar resultados a partir do calendário.
+// https://caixanoticias.caixa.gov.br/Paginas/Not%C3%ADcias/2026/11-NOVEMBRO/Premio-da-Mega-da-Virada-2026-deve-ultrapassar-R-1-bilhao.aspx
+const viradaSchedule=Object.freeze({
+ year:2026,contest:3100,drawAt:'2027-01-01T11:00:00-03:00',estimate:'Mais de R$ 1 bilhão'
+});
+const viradaDrawTime=Date.parse(viradaSchedule.drawAt);
+const scheduledVirada=r=>r.contest===viradaSchedule.contest&&r.date>=viradaSchedule.year+'-12-31'&&r.date<=(viradaSchedule.year+1)+'-01-07';
+let viradaTimer=null;
+function refreshViradaClock(){
+ clearTimeout(viradaTimer);viradaTimer=null;
+ if($('viradaUpcoming').hidden)return;
+ const ms=viradaDrawTime-Date.now(),waiting=ms<=0;
+ if($('viradaCountdown').hidden!==waiting||$('viradaWaiting').hidden===waiting){
+  $('viradaPhase').textContent=waiting?'Horário programado':'Próximo sorteio';
+  $('viradaCountdown').hidden=waiting;
+  $('viradaWaiting').hidden=!waiting;
+ }
+ if(waiting)return;
+ const seconds=Math.ceil(ms/1000);
+ const values=[Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
+ ['viradaDays','viradaHours','viradaMinutes','viradaSeconds'].forEach((id,i)=>{
+  const field=$(id),value=String(values[i]).padStart(2,'0');
+  if(field.textContent!==value){
+   field.textContent=value;
+   if(i<2)field.nextElementSibling.textContent=(i?'hora':'dia')+(values[i]===1?'':'s');
+  }
+ });
+ if(!document.hidden&&!$('appShell').hidden&&$('overview').classList.contains('active')){
+  viradaTimer=setTimeout(refreshViradaClock,ms%1000||1000);
+ }
+}
+const viradaVisibility=new MutationObserver(refreshViradaClock);
+viradaVisibility.observe($('overview'),{attributes:true,attributeFilter:['class']});
+viradaVisibility.observe($('appShell'),{attributes:true,attributeFilter:['hidden']});
+document.addEventListener('visibilitychange',refreshViradaClock);
+window.addEventListener('pageshow',refreshViradaClock);
+function renderOverviewDraws(){
+ const special=activeBase==='virada',local=rows.at(-1);
+ let latest=local,source='';
+ // As bases da tela de análise continuam intactas. A base central só está disponível após o login.
+ if(special){
+  const general=fullRows.find(scheduledVirada);
+  if(general&&local.year<viradaSchedule.year){
+   latest={...general,year:viradaSchedule.year};source='Histórico geral';
+  }
+  const central=typeof resRows==='undefined'?[]:resRows;
+  for(const row of central){
+   const year=scheduledVirada(row)?viradaSchedule.year:row.year;
+   if(!Number.isInteger(year)||year<latest.year||!Lab.valid(row.nums))continue;
+   latest={...row,year};source='Base central';
+  }
+ }
+ const upcoming=special&&latest.year<viradaSchedule.year;
+ $('overviewDraws').classList.toggle('has-upcoming',upcoming);
+ $('viradaUpcoming').hidden=!upcoming;
+ if(upcoming){
+  const {year,contest,drawAt,estimate}=viradaSchedule;
+  $('viradaUpcomingTitle').textContent='Mega da Virada '+year;
+  $('viradaSchedule').textContent='Concurso '+contest+' · '+dateFmt(drawAt.slice(0,10))+' às '+drawAt.slice(11,13)+'h (Brasília)';
+  $('viradaPrize').textContent=estimate;
+ }
+ refreshViradaClock();
+ $('latestLabel').textContent=special?'Último resultado':'Último resultado da base';
+ $('latestTitle').textContent=special?'Mega da Virada '+latest.year:'Mega-Sena · '+latest.contest;
+ $('latestDate').textContent='Concurso '+latest.contest+' · '+dateFmt(latest.date);
+ $('latestBalls').innerHTML=balls(latest.nums);
+ const reference=latest.year!==local.year?' · Estatísticas até '+local.year:'';
+ $('latestOrigin').textContent=source?source+reference:'Resultado registrado na base histórica';
+}
 function render(){
-  const r=chosen(),f=Lab.freq(r), latest=rows.at(-1), top=N.slice().sort((a,b)=>f[b]-f[a]||a-b), max=f[top[0]],never=N.filter(n=>!f[n]);
-  $('latestTitle').textContent=activeBase==='all'?'Mega-Sena · '+latest.contest:'Mega da Virada '+latest.year;
-  $('latestDate').textContent='Concurso '+latest.contest+' · '+dateFmt(latest.date);
-  $('latestBalls').innerHTML=balls(latest.nums);
+  const r=chosen(),f=Lab.freq(r), top=N.slice().sort((a,b)=>f[b]-f[a]||a-b), max=f[top[0]],never=N.filter(n=>!f[n]);
+  renderOverviewDraws();
   $('metrics').innerHTML=metric(activeBase==='all'?'Concursos no período':'Edições no período',r.length,periodLabel(r))+metric('Dezenas registradas',r.length*6,'6 por edição')+metric('Mais frequente',fmt(top[0]),max+' ocorrência(s)'+(top.filter(n=>f[n]===max).length>1?' · há empate':''))+metric('Ainda não apareceram',never.length,'No período selecionado');
   const palette=['#edf2ee','#c9e2cf','#9bd0ad','#6ab88e','#32936a','#086446'];
   $('heatmap').innerHTML=N.map(n=>{const i=max?Math.round(f[n]/max*5):0;return '<div class="heat" style="background:'+palette[i]+';color:'+(i>=4?'white':'#174c34')+'" title="Dezena '+fmt(n)+': '+f[n]+' ocorrências">'+fmt(n)+'<small>'+f[n]+'x</small></div>'}).join('');
@@ -6089,7 +6251,7 @@ function captureCriteriaAudit(cfg,provenance){
  const c=Lab.generationCriteria(cfg.r,cfg.options),uses=Array(61).fill(0);
  games.forEach(g=>g.forEach(n=>uses[n]++));
  // Historical summary is already calculated against this same selected dataset.
- criteriaAudit={version:'8.7.2',created:new Date().toISOString(),base:gameContext.scope,period:periodLabel(cfg.r),
+ criteriaAudit={version:'8.7.3',created:new Date().toISOString(),base:gameContext.scope,period:periodLabel(cfg.r),
   records:cfg.r.length,firstContest:cfg.r[0].contest,lastContest:cfg.r.at(-1).contest,
   settings:{...cfg.options,price:cfg.price},provenance,
   coverage:{nominal:games.length*gameContext.simple,unique:gameContext.covered,duplicates:games.length*gameContext.simple-gameContext.covered,probabilitySena:gameContext.covered/Lab.T,costEstimate:games.length*gameContext.simple*cfg.price},
@@ -6851,7 +7013,8 @@ $('dashUpdate').onclick=async()=>{
   const additions=[];for(let n=last.contest+1;n<=latest.contest;n++){const r=n===latest.contest?latest:await official(n);if(r.date<(additions.at(-1)||last).date)throw Error('Datas fora de sequência.');additions.push(r);status5('dashUpdateStatus','Validando concurso '+n+' de '+latest.contest+'...')}
   const next=[...fullRows,...additions.map(({contest,date,year,nums})=>({contest,date,year,nums}))],verified=Lab4.integrity(next,viradaRows);if(!verified.complete||verified.mismatches.length)throw Error('Integridade não aprovada.');
   if(fullRows.at(-1).contest!==last.contest)throw Error('A base foi alterada durante a consulta. Tente novamente.');
-  fullRows=next;if(activeBase==='all'){rows=fullRows;render();clearGenerated()}$('exportAll').disabled=false;status5('allStatus',next.length+' concursos · atualização oficial até '+dateFmt(latest.date));const saved=await proSaveBase();renderDashboard();status5('dashUpdateStatus',additions.length+' novo(s) concurso(s) incorporado(s); '+(saved?'salvos no navegador.':'somente nesta sessão; exporte a base.')+' Confirme e importe a Virada separadamente quando necessário.')
+  fullRows=next;if(activeBase==='all'){rows=fullRows;render();clearGenerated()}else{renderOverviewDraws()}
+  $('exportAll').disabled=false;status5('allStatus',next.length+' concursos · atualização oficial até '+dateFmt(latest.date));const saved=await proSaveBase();renderDashboard();status5('dashUpdateStatus',additions.length+' novo(s) concurso(s) incorporado(s); '+(saved?'salvos no navegador.':'somente nesta sessão; exporte a base.')+' Confirme e importe a Virada separadamente quando necessário.')
  }catch(e){status5('dashUpdateStatus','Consulta não concluída: '+e.message+'. A base anterior foi preservada. Use importação oficial ou GitHub Actions.')}finally{$('dashUpdate').disabled=false}
 };
 function setExact(g,label){
@@ -7949,7 +8112,7 @@ function resNormalize(r){
  return {...r,date:r.draw_date,year:r.virada_year,central:true,rates:r.rates.map(n=>n===null?null:Number(n))};
 }
 function resReset(){
- $('resForm').reset();resLoaded=null;resFromLookup=null;$('resDate').max=resDateLimit();
+ $('resForm').reset();resLoaded=null;resFromLookup=null;
  resFormState();
 }
 function resAuthRefresh(s){
@@ -7979,6 +8142,7 @@ async function resSync(s){
  try{return await task}finally{if(resSyncPromise===task)resSyncPromise=null}
 }
 function resRenderHistory(){
+ renderOverviewDraws();
  $('resCount').textContent=resReady?intFmt(resRows.length):'—';
  $('resHistory').innerHTML=resRows.length?'<div class="tablewrap"><table><thead><tr><th>Concurso / edição</th><th>Data</th><th>Dezenas</th><th>Origem</th><th>Revisão</th><th></th></tr></thead><tbody>'+[...resRows].reverse().map(r=>'<tr><td><strong>'+r.contest+'</strong><div class="hint">'+(r.year?'Mega da Virada '+r.year:'Mega-Sena')+'</div></td><td>'+dateFmt(r.date)+'</td><td><div class="balls">'+balls(r.nums)+'</div></td><td>'+esc(resSourceLabel(r))+'</td><td>'+r.revision+'</td><td><button type="button" class="btn secondary" data-res-edit="'+r.contest+'">Editar</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">'+(resReady?'Nenhum resultado publicado na base central.':'Base central ainda não sincronizada.')+'</div>';
  $('resHistory').querySelectorAll('[data-res-edit]').forEach(b=>b.onclick=()=>{const r=resRows.find(x=>x.contest===Number(b.dataset.resEdit));if(!resCanEdit||!r)return;resFill(r);$('resFormCard').scrollIntoView({behavior:'smooth',block:'start'});});
@@ -7994,6 +8158,7 @@ function resPrize(value){
  const n=Math.round(Number(t)*100);if(!Number.isSafeInteger(n)||n>100000000000000)throw Error('Rateio fora do limite.');return n;
 }
 function resFormState(){
+ $('resDate').max=resDateLimit();
  const special=$('resType').value==='virada';$('resEditionField').hidden=!special;$('resEdition').required=special;
  const nums=resIds.map(id=>Number($(id).value));const counts=nums.filter(n=>Number.isInteger(n)&&n>=1&&n<=60);
  $('resPreview').textContent=Lab.valid(nums)?'Dezenas válidas · '+nums.slice().sort((a,b)=>a-b).map(n=>String(n).padStart(2,'0')).join('  ·  '):new Set(counts).size!==counts.length?'Há dezenas repetidas.':'Dezenas preenchidas: '+counts.length+' de 6';
@@ -8022,7 +8187,7 @@ $('resLookup').onclick=async()=>{
   const special=$('resType').value==='virada',year=$('resEdition').value;
   resStatus('Consultando a CAIXA...');const r=await official(n);mgRequireSession(s);
   const known=resRows.find(x=>x.contest===r.contest)||viradaRows.find(x=>x.contest===r.contest);
-  const resolvedYear=known?.year||(special&&year?Number(year):null);
+  const resolvedYear=scheduledVirada(r)?viradaSchedule.year:known?.year||(special&&year?Number(year):null);
   resFill({...r,year:resolvedYear});resLoaded=resRows.find(x=>x.contest===r.contest)||null;resFromLookup=r;resFormState();
   resStatus('Dados consultados. Confira a modalidade, o ano da edição e os valores antes de publicar.');
  }catch(e){resStatus('Consulta não concluída: '+e.message+'. Você pode cadastrar manualmente após conferir o resultado oficial.')}finally{resControls(false)}
@@ -9657,7 +9822,7 @@ function secRender(){
  const backupTotal=Object.keys(secKinds).length,backupDone=Object.values(backups).filter(Boolean).length,backupPending=backupTotal-backupDone;
  $('secMetrics').innerHTML=secTile('Banco de dados','Respondendo',secLatency+' ms · ida e volta')+secTile('Controles estruturais',passed+' / '+total,passed===total?'Itens presentes':'Requer revisão',passed!==total)+secTile('E-mails com falha',d.mail.failed,'Últimos 7 dias')+secTile('Backup · verificações declaradas',backupDone+' / '+backupTotal,backupPending?backupPending+' pendente(s) de declaração':'Todas as declarações registradas',backupPending>0);
  $('secChecks').innerHTML=secLine('Bucket de comprovantes','Configuração de acesso público',''+(d.private_bucket?'Privado':'Revisar'),d.private_bucket?'ok':'warn')+secLine('RLS do Storage','Proteção de linhas habilitada',d.storage_rls?'Ativa':'Revisar',d.storage_rls?'ok':'warn')+secLine('Políticas restritivas de arquivos','Presença de duas políticas esperadas',d.private_guards?'Presentes':'Revisar',d.private_guards?'ok':'warn')+'<details class="sec-rls" '+(d.rls.some(x=>!x.ok)?'open':'')+'><summary>RLS das tabelas · '+d.rls.filter(x=>x.ok).length+' / '+d.rls.length+' ativas</summary>'+d.rls.map(x=>secLine(x.name,'RLS no banco',x.ok?'Ativa':'Revisar',x.ok?'ok':'warn')).join('')+'</details>';
- $('secServices').innerHTML=secLine('Supabase / API','Resposta da consulta administrativa','Respondendo','ok')+secLine('Versão do aplicativo','Código carregado neste navegador','8.7.2','neutral')+secLine('Envios de e-mail · 7 dias',d.mail.accepted+' aceitos pelo provedor · '+d.mail.failed+' falhas · '+d.mail.uncertain+' incertos · '+d.mail.processing+' em processamento',d.mail.failed||d.mail.uncertain?'Revisar':'Histórico',''+(d.mail.failed||d.mail.uncertain?'warn':'neutral'))+secLine('Último envio aceito',d.mail.last_accepted?mgDate(d.mail.last_accepted):'Nenhum no período','Entrega não verificada','neutral')+'<div id="secGithubStatus">'+secLine('GitHub Actions · validação',secGithub?.detail||'Consultando última validação pública...',secGithub?.label||'Consultando',secGithub?.state||'neutral')+'</div>';
+ $('secServices').innerHTML=secLine('Supabase / API','Resposta da consulta administrativa','Respondendo','ok')+secLine('Versão do aplicativo','Código carregado neste navegador','8.7.3','neutral')+secLine('Envios de e-mail · 7 dias',d.mail.accepted+' aceitos pelo provedor · '+d.mail.failed+' falhas · '+d.mail.uncertain+' incertos · '+d.mail.processing+' em processamento',d.mail.failed||d.mail.uncertain?'Revisar':'Histórico',''+(d.mail.failed||d.mail.uncertain?'warn':'neutral'))+secLine('Último envio aceito',d.mail.last_accepted?mgDate(d.mail.last_accepted):'Nenhum no período','Entrega não verificada','neutral')+'<div id="secGithubStatus">'+secLine('GitHub Actions · validação',secGithub?.detail||'Consultando última validação pública...',secGithub?.label||'Consultando',secGithub?.state||'neutral')+'</div>';
  $('secInventory').innerHTML=Object.entries(secInventoryNames).map(([k,name])=>secTile(name,intFmt(d.inventory[k]))).join('');
  $('secBackupSummary').classList.toggle('pending',backupPending>0);
  $('secBackupSummary').innerHTML='<div><strong>'+esc(backupDone+' de '+backupTotal+' verificações declaradas')+'</strong><p class="hint">'+(backupPending?esc(backupPending+' item(ns) ainda não declarado(s). Não significa que as cópias não existam.'):'As quatro declarações estão registradas. Confira as datas e a política de retenção.')+'</p></div><span class="sec-mark '+(backupPending?'warn':'')+'">'+(backupPending?'Verificação pendente':'Declarações registradas')+'</span>';
@@ -9720,8 +9885,8 @@ $('secBackups').onclick=async e=>{
 };
 $('secExport').onclick=()=>{
  if(!secAuthorized()||!secData||!$('security').classList.contains('active'))return;
- const d=secData;const report={version:'8.7.2',description:'Diagnóstico estrutural; não é backup nem auditoria completa.',checked_at:d.checked_at,inventory:Object.fromEntries(Object.keys(secInventoryNames).map(k=>[k,d.inventory[k]])),rls:d.rls.map(x=>({name:x.name,ok:x.ok})),private_bucket:d.private_bucket,storage_rls:d.storage_rls,private_guards:d.private_guards,backups:d.backups.map(x=>({kind:x.kind,created_at:x.created_at})),mail:Object.fromEntries(['accepted','failed','uncertain','processing','last_accepted'].map(k=>[k,d.mail[k]]))};
- const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='MegaSena-diagnostico-8.7.2.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ const d=secData;const report={version:'8.7.3',description:'Diagnóstico estrutural; não é backup nem auditoria completa.',checked_at:d.checked_at,inventory:Object.fromEntries(Object.keys(secInventoryNames).map(k=>[k,d.inventory[k]])),rls:d.rls.map(x=>({name:x.name,ok:x.ok})),private_bucket:d.private_bucket,storage_rls:d.storage_rls,private_guards:d.private_guards,backups:d.backups.map(x=>({kind:x.kind,created_at:x.created_at})),mail:Object.fromEntries(['accepted','failed','uncertain','processing','last_accepted'].map(k=>[k,d.mail[k]]))};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='MegaSena-diagnostico-8.7.3.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 </script>
 <script>// 8.5: local, descriptive validation and coverage audit. No remote calls.
@@ -9818,7 +9983,7 @@ $('secExport').onclick=()=>{
  el('statRun').onclick=()=>{
   reset();try{
    const s=source(),analysis=Lab85.chronology(s.rows,{window:Number(el('statWindow').value),maxTests:Number(el('statTests').value)});
-   result={schema:1,version:'8.7.2',base:s.base,period:s.period,analysis};const d=analysis,better=d.models.slice(1).filter(m=>m.brierSkill>1e-10&&m.logSkill>1e-10).length;
+   result={schema:1,version:'8.7.3',base:s.base,period:s.period,analysis};const d=analysis,better=d.models.slice(1).filter(m=>m.brierSkill>1e-10&&m.logSkill>1e-10).length;
    el('statOutcome').innerHTML='<div class="stat-grid">'+kpi('Concursos testados',n(d.n),'Alvos '+d.first+'–'+d.last)+kpi('Treino inicial',n(d.initialTrainCount),'Até o concurso '+d.initialTrain)+kpi('Referência uniforme','10%','Por dezena em sorteio justo')+'</div><div class="stat-inline-note"><strong>Leitura:</strong> '+(better?better+' de 3 modelos tiveram erro menor nos dois indicadores neste recorte. Isso não comprova vantagem preditiva.':'Nenhum dos três modelos exploratórios reduziu simultaneamente os dois erros neste recorte.')+(d.n<30?' A amostra é pequena: interprete com cautela.':'')+' Não há recomendação de dezenas ou método de aposta.</div>';
    el('statResults').hidden=false;el('statReport').disabled=false;el('statCsv').disabled=false;renderScore();renderCalibration();
   }catch(e){el('statOutcome').textContent=e.message}
@@ -9840,7 +10005,7 @@ $('secExport').onclick=()=>{
    el('statAuditExport').disabled=false;
   }catch(e){el('statAuditOutput').textContent=e.message}
  };
- el('statAuditExport').onclick=()=>{if(audit)json('auditoria_cobertura_8_5.json',{version:'8.7.2',...audit})};
+ el('statAuditExport').onclick=()=>{if(audit)json('auditoria_cobertura_8_5.json',{version:'8.7.3',...audit})};
  // Clear on selected base/period changes (including reloading a historical base).
  const oldRender=render;render=function(){oldRender();refresh()};
  // Clear on authentication changes; the local audit must not be carried to the next account.
@@ -9854,7 +10019,7 @@ $('secExport').onclick=()=>{
  renderSimulation=function(data){oldSim(data);const rows=Lab85.monteSummary(data),model=Object.assign(document.createElement('div'),{className:'card stat-monte-card'});model.innerHTML='<div class="card-head"><div><h2>Precisão da simulação e eventos raros</h2><p class="hint">A sena por sorteio é comparada com a probabilidade exata da carteira. Valores esperados podem ser fracionários.</p></div><button id="statMonteExport" class="btn secondary">Relatório JSON</button></div>'+table(['Método','Senas observadas','Senas esperadas','Taxa observada','Taxa exata','IC 95% da taxa'],rows.map(s=>[names[s.mode],n(s.hits),f(s.expected,4),p(s.observed,6),p(s.exact,8),p(s.interval[0],6)+' – '+p(s.interval[1],6)]))+'<p class="hint">Zero ocorrência não significa chance zero. Intervalos referem-se aos sorteios fictícios e às carteiras fixas desta execução.</p><div class="stat-subhead"><div><h3>Evolução cumulativa · 4 ou mais acertos</h3><p class="hint">Dez pontos de acompanhamento, usando os mesmos sorteios e carteiras da simulação. Pontos cumulativos dependem uns dos outros.</p></div><div class="field"><label for="statMonteModel">Método</label><select id="statMonteModel">'+data.strategies.map(s=>'<option value="'+s.mode+'">'+names[s.mode]+'</option>').join('')+'</select></div></div><div id="statConvergence"></div>';
   el('simResults').append(model);
   const draw=()=>{const method=el('statMonteModel').value,points=data.checkpoints||[];const max=Math.max(.001,...points.flatMap(c=>Object.values(c.rates)));el('statConvergence').innerHTML='<div class="stat-convergence">'+points.map(c=>'<div class="stat-bar-row"><span>'+n(c.draws)+' sorteios</span>'+fill(c.rates[method]/max)+'<strong>'+p(c.rates[method],3)+'</strong></div>').join('')+'</div><p class="hint">Escala das barras: 0 a '+p(max,3)+'. Oscilações não demonstram tendência futura.</p>';};
-  el('statMonteModel').onchange=draw;draw();el('statMonteExport').onclick=()=>json('monte_carlo_precisao_8_5.json',{version:'8.7.2',draws:data.draws,count:data.count,size:data.size,seed:data.seed,period:data.period,contestPeriod:data.contestPeriod,observedOnly:data.observedOnly,summary:rows,checkpoints:data.checkpoints});
+  el('statMonteModel').onchange=draw;draw();el('statMonteExport').onclick=()=>json('monte_carlo_precisao_8_5.json',{version:'8.7.3',draws:data.draws,count:data.count,size:data.size,seed:data.seed,period:data.period,contestPeriod:data.contestPeriod,observedOnly:data.observedOnly,summary:rows,checkpoints:data.checkpoints});
  };
  refresh();
 })();
@@ -10057,7 +10222,7 @@ function mgUiReset() { mgUiActive = 'pools'; mgUiPending = null; mgUiRefresh(); 
             continue;
         page.classList.add('ds-page');
         page.dataset.moduleIcon = config.icon;
-        let hero = page.querySelector(':scope > .hero,:scope > .pro-hero,:scope > .sim-hero,:scope > .expert-hero');
+        let hero = page.querySelector(':scope > .hero,:scope > #overviewDraws > .hero,:scope > .pro-hero,:scope > .sim-hero,:scope > .expert-hero');
         if (!hero && config.header) {
             hero = element('div', 'ds-hero');
             const copy = element('div', 'ds-hero-copy');
@@ -10075,7 +10240,7 @@ function mgUiReset() { mgUiActive = 'pools'; mgUiPending = null; mgUiRefresh(); 
             const copy = hero.firstElementChild;
             if (copy instanceof HTMLElement)
                 copy.classList.add('ds-hero-copy');
-            hero.prepend(icon(config.icon, 'ds-hero-icon'));
+            hero.prepend(icon(pageId === 'overview' ? 'history' : config.icon, 'ds-hero-icon'));
         }
         if (pageId === 'history') {
             // Results are the primary action. Keep import controls accessible underneath.
@@ -10124,7 +10289,7 @@ function mgUiReset() { mgUiActive = 'pools'; mgUiPending = null; mgUiRefresh(); 
                 nav.append(button);
             });
             if (nav.children.length > 1)
-                hero.after(nav);
+                (hero.closest('#overviewDraws') || hero).after(nav);
         }
     }
     // Design tokens also apply to the original group screen without altering its existing layout or ACL tabs.

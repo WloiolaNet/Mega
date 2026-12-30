@@ -196,7 +196,7 @@ function mgUiReset() { mgUiActive = 'pools'; mgUiPending = null; mgUiRefresh(); 
             continue;
         page.classList.add('ds-page');
         page.dataset.moduleIcon = config.icon;
-        let hero = page.querySelector(':scope > .hero,:scope > .pro-hero,:scope > .sim-hero,:scope > .expert-hero');
+        let hero = page.querySelector(':scope > .hero,:scope > #overviewDraws > .hero,:scope > .pro-hero,:scope > .sim-hero,:scope > .expert-hero');
         if (!hero && config.header) {
             hero = element('div', 'ds-hero');
             const copy = element('div', 'ds-hero-copy');
@@ -214,7 +214,7 @@ function mgUiReset() { mgUiActive = 'pools'; mgUiPending = null; mgUiRefresh(); 
             const copy = hero.firstElementChild;
             if (copy instanceof HTMLElement)
                 copy.classList.add('ds-hero-copy');
-            hero.prepend(icon(config.icon, 'ds-hero-icon'));
+            hero.prepend(icon(pageId === 'overview' ? 'history' : config.icon, 'ds-hero-icon'));
         }
         if (pageId === 'history') {
             // Results are the primary action. Keep import controls accessible underneath.
@@ -263,7 +263,7 @@ function mgUiReset() { mgUiActive = 'pools'; mgUiPending = null; mgUiRefresh(); 
                 nav.append(button);
             });
             if (nav.children.length > 1)
-                hero.after(nav);
+                (hero.closest('#overviewDraws') || hero).after(nav);
         }
     }
     // Design tokens also apply to the original group screen without altering its existing layout or ACL tabs.
