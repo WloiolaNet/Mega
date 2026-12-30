@@ -144,3 +144,7 @@ VERSÃO 6.0 EXPERT - 28/12/2026
 8.7.1
 - Grupo de destino visível no editor e na prévia, selecionado inicialmente pelo filtro ou pelo grupo atual, com troca pelo diretório existente.
 - Nome do grupo nas mensagens recebidas e filtro conjunto de eventos e comunicados. Marcações em massa respeitam o grupo selecionado.
+
+8.7.2
+- Os convites por e-mail mostram as etapas do cadastro, a confirmação do endereço e a entrada no grupo para administradores autorizados.
+- Atualização dos convites, histórico dos aceites e reenvio manual da confirmação da conta com nova verificação de permissão e destinatário.

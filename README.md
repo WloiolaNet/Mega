@@ -1,4 +1,6 @@
-# MegaSena Lab 8.7.1
+# MegaSena Lab 8.7.2
+
+- [Acompanhamento dos convites](README_8_7_2.md) — cadastro, confirmação do e-mail, entrada no grupo e reenvio manual.
 
 - [Grupo de destino nas notificações](README_8_7_1.md) — seleção do grupo atual, troca de destinatários e filtro por grupo em Recebidas.
 

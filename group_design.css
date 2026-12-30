@@ -239,3 +239,52 @@ input[type=file]::file-selector-button:hover{background:#d9eee1}
 .mg-finance-link{justify-content:flex-end;margin-top:-3px;margin-bottom:14px}
 @media(max-width:650px){.mg-finance-roster{padding:13px}.mg-finance-filters{grid-template-columns:1fr}.mg-finance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mg-finance-kpi{padding:11px}.mg-finance-kpi:last-child{grid-column:1/-1}}
 
+
+/* Convites e andamento do cadastro */
+#multigroup .mg-invite-heading{flex-wrap:wrap;gap:10px 12px}
+#multigroup .mg-invite-heading>div{flex:1 1 260px;min-width:0}
+#multigroup .mg-invite-heading>div p{font-size:13px;line-height:1.5;max-width:76ch}
+#mgInviteCount,#multigroup .mi-badge{display:inline-flex;align-items:center;justify-content:center;border-radius:50px;font-weight:700;font-size:12px;line-height:1.4;padding:5px 10px}
+#mgInviteCount{background:#def4ea;color:#095948;min-width:26px;margin-left:5px;vertical-align:middle}
+#multigroup .mi-badge{background:#fff1cf;color:#734804}
+#multigroup .mi-card{container-type:inline-size;min-width:0;margin:16px 0 0;padding:18px;border:1px solid #d5e6de;border-radius:15px;box-shadow:0 3px 9px #103f2e05;background:white}
+#multigroup .mi-title{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+#multigroup .mi-title strong{font-size:16px;overflow-wrap:anywhere;min-width:0}
+#multigroup .mi-expiry{margin:6px 0 12px;font-size:13px}
+#multigroup .mi-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0;list-style:none;gap:1px;border-radius:12px;background:#dfe9e5;border:1px solid #dfe9e5;overflow:hidden;margin:14px 0 0}
+#multigroup .mi-step{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:15px 12px;background:#f7faf9;font-size:13px;line-height:1.4;min-width:0}
+#multigroup .mi-step-name{font-weight:600;color:#415a52;line-height:1.35}
+#multigroup .mi-step strong{display:flex;align-items:flex-start;gap:6px;font-size:14px;font-weight:700;color:#765000}
+#multigroup .mi-step strong::before{flex:none;content:'';height:8px;width:8px;border-radius:50%;margin-top:6px;background:#dd9f19}
+#multigroup .mi-step time{font-size:12px;line-height:1.4;color:#415951;font-variant-numeric:tabular-nums}
+#multigroup .mi-step.mi-ok{background:#edfaf4}
+#multigroup .mi-ok strong{color:#00614a}
+#multigroup .mi-ok strong::before{background:#0e8967}
+#multigroup .mi-error{background:#fff2f0}
+#multigroup .mi-error strong{color:#93271d}
+#multigroup .mi-error strong::before{background:#cc392d}
+#multigroup .mi-first{margin:10px 0 13px;font-size:13px}
+#multigroup .mi-warning{font-size:13px;color:#774902;margin:11px 0}
+#multigroup .mi-card input[readonly]{font-size:13px;color:#364f46;padding:10px 11px;min-width:0;text-overflow:ellipsis}
+#multigroup .mi-card .controls{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+#multigroup .mi-card .btn{white-space:normal;line-height:1.35;min-height:42px;overflow-wrap:normal}
+#mgInviteHistory{border:0;padding:0;background:white;margin:18px 0 0}
+#mgInviteHistory summary{font-weight:700;font-size:15px;padding:12px 14px;background:#f0f7f4;border-radius:10px;color:#154b3c;cursor:pointer}
+#mgInviteHistory .mi-card:last-child{margin-bottom:8px}
+#mgInviteStatus:not([hidden]),#multigroup .mi-feedback:not([hidden]){padding:12px 14px;margin:12px 0 4px;background:#e8f7f1;border-radius:9px;color:#075945;font-size:14px;line-height:1.5}
+#mgInviteStatus[data-kind=error]:not([hidden]),#multigroup .mi-feedback[data-kind=error]:not([hidden]){background:#fff2eb;color:#8e2a14}
+@container (max-width:820px){
+ #multigroup .mi-steps{grid-template-columns:minmax(0,1fr)}
+ #multigroup .mi-step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 8px;padding:11px 12px;align-items:center}
+ #multigroup .mi-step strong{justify-self:end;text-align:right}
+ #multigroup .mi-step time{grid-column:1/-1;justify-self:end}
+}
+@media(max-width:600px){
+ #multigroup .mg-invite-heading>div{flex-basis:calc(100% - 65px)}
+ #multigroup .mi-card{padding:12px}
+ #multigroup .mi-card .btn[data-mg-confirm-resend],#mgInviteRefresh{width:100%}
+ #multigroup .mi-card .controls{gap:8px}
+ #multigroup .mi-card .controls .btn{flex:1 1 auto;justify-content:center}
+ #multigroup .mi-card .mi-step{padding:10px 9px}
+ #multigroup .mi-card .mi-step strong{font-size:13px}
+}

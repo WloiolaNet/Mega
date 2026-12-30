@@ -72,7 +72,8 @@ function mgClear(){
  if(typeof lcReset==='function')lcReset();$('mgPaneLifecycle').hidden=true;$('mgArchivedBadge').hidden=true;
  mgPlatformAdmin=false;mgSuspended=false;mgDelivery={};if(typeof paClear==='function')paClear();
  mgCanCreate=false;mgViewRows=[];mgSourceRecord=null;mgPendingRecord=null;mgGroups=[];mgMembers=[];mgPools=[];mgAlloc=[];mgPayments=[];mgInvites=[];mgGroupId='';mgPoolId='';
- for(const id of ['mgInviteList','mgMembers','mgPoolDetail','mgFinanceDetail','mgAuditList','mgMemberNotice'])$(id).replaceChildren();$('mgMemberFilter').value='all';
+ mgResetInvitePanel();
+ for(const id of ['mgMembers','mgPoolDetail','mgFinanceDetail','mgAuditList','mgMemberNotice'])$(id).replaceChildren();$('mgMemberFilter').value='all';
  $('mgGroup').innerHTML='<option value="">Selecione um grupo</option>';$('mgPool').innerHTML='<option value="">Selecione um bolão</option>';$('mgFinancePool').innerHTML=$('mgPool').innerHTML;
  $('mgGroupPanel').hidden=true;$('mgOwnerPanel').hidden=true;$('mgCreateCard').hidden=true;$('mgJoinCard').hidden=true;$('mgAccessPanel').hidden=true;$('mgManageMembers').hidden=true;$('mgPublishPanel').hidden=true;$('mgAuditPanel').hidden=true;$('mgGroupName').textContent='Grupo';$('mgRole').textContent='';$('mgMemberCount').textContent='';$('mgPoolCount').textContent='0';$('mgGameCount').textContent='0';if(typeof mgUiReset==='function')mgUiReset();
  for(const id of ['mgNewName','mgNewNick','mgJoinNick','mgInviteEmail','mgInviteName','mgPoolName','mgPoolTarget','mgPoolGames','mgPoolPrice'])$(id).value='';
@@ -143,6 +144,7 @@ async function mgLoadGroups(s){
 async function mgLoadGroup(s){
  mgRequireSession(s);
  const g=mgGroup();
+ mgResetInvitePanel();
  if(typeof wfScope==='function')wfScope(g?.id||'');
  mgClearPoolDetails();
  if(!g){$('mgGroupPanel').hidden=true;mgStatus('Selecione um grupo.');return}
@@ -150,15 +152,15 @@ async function mgLoadGroup(s){
  const [members,pools]=await Promise.all([mgList(s,'members',q+'&order=joined_at.asc&limit=1000'),mgList(s,'pools',q+'&order=created_at.desc&limit=500')]);mgRequireSession(s);
  if(!members.some(m=>m.user_id===mgMe()&&m.active)){mgGroupId='';mgPoolId='';mgMembers=[];$('mgGroupPanel').hidden=true;mgApplyMenus();await mgLoadGroups(s);return}
  mgMembers=members;mgPools=pools;
- mgInvites=mgCan('members')?await mgList(s,'invites',q+'&order=created_at.desc&limit=100'):[];
- mgRequireSession(s);mgDelivery={};if(mgCan('members'))try{mgDelivery=await mgFetch(s,'/rest/v1/rpc/lab770_delivery_status','POST',{p_group:mgId(g.id)})||{};mgRequireSession(s)}catch(e){mgRequireSession(s);mgDelivery={}}
+ const invites=mgCan('members')&&!mgArchived()?await mgReadInvites(s,g.id):null;
+ mgRequireSession(s);if(mgGroupId!==g.id)return;
  mgApplyMenus();
  $('mgGroupPanel').hidden=false;$('mgGroupName').textContent=g.name;$('mgRole').textContent=mgArchived()?'Grupo arquivado · somente consulta':mgOwner()?'Proprietário · controle completo deste grupo':mgProfile()==='administrator'?'Administrador delegado · funções autorizadas':mgProfile()==='participant'?'Participante · consulta, ciência e próprio comprovante':'Visualizador · somente consulta';
  $('mgMemberCount').textContent=mgCan('members')||mgCan('audit')||mgCan('finance')?members.filter(m=>m.active).length+' integrantes ativos':'Acesso autorizado';
  $('mgArchivedBadge').hidden=!mgArchived();$('mgPaneLifecycle').hidden=!mgOwner();if(typeof lcReset==='function')lcReset();
  $('mgOwnerPanel').hidden=mgArchived()||!(mgOwner()||mgCan('members')||mgCan('publish'));
  $('mgManageMembers').hidden=!mgCan('members');$('mgAccessPanel').hidden=!mgOwner();$('mgPublishPanel').hidden=!mgCan('publish');$('mgPoolPriceArea').hidden=!(mgCan('publish')&&mgCan('finance'));$('mgAuditPanel').hidden=!mgCan('audit');$('mgPoolCount').textContent=String(pools.filter(p=>!p.deleting_at).length);$('mgGameCount').textContent=String(pools.filter(p=>!p.deleting_at).reduce((n,p)=>n+(Array.isArray(p.games)?p.games.length:0),0));if(typeof mgUiRefresh==='function')mgUiRefresh();
- if(mgCan('members'))mgRenderOwner();else{$('mgInviteList').replaceChildren();$('mgMembers').replaceChildren()}
+ if(mgCan('members')){if(invites)mgRenderInvites(invites);mgRenderMembers()}else $('mgMembers').replaceChildren();
  
  if(!mgArchived()&&mgCan('publish')){mgSavedOptions();if(mgPendingRecord){const rec=mgPendingRecord;mgPendingRecord=null;mgFillSaved(rec)}}else{mgSourceRecord=null;mgPendingRecord=null;for(const id of ['mgPoolName','mgPoolTarget','mgPoolGames','mgPoolPrice'])$(id).value=''}
  if(mgCan('audit')){const events=await mgList(s,'events',q+'&order=created_at.desc&limit=100');mgRequireSession(s);mgRenderAudit(events)}else $('mgAuditList').replaceChildren();
@@ -175,10 +177,154 @@ async function mgSendInvite(s,code){
  let result;try{result=await mgFetch(s,'/functions/v1/send-group-invite','POST',{code:mgId(code)})}catch(e){mgRequireSession(s);return 'Convite registrado; serviço de e-mail indisponível. Copie o link ou envie pelo WhatsApp.'}
  return result?.status==='accepted'?'Convite aceito pelo serviço de e-mail. A entrega na caixa de entrada ainda não é confirmada.':result?.status==='not_configured'?'Convite cadastrado; serviço de e-mail ainda não configurado. Copie o link ou use WhatsApp.':result?.status==='uncertain'?'Envio sem confirmação. Confira com o destinatário ou compartilhe o link individual.': 'Convite registrado; e-mail não confirmado. Verifique a configuração ou tente novamente mais tarde.';
 }
-function mgRenderOwner(){
- const live=mgInvites.filter(i=>!i.used_at&&!i.revoked_at&&new Date(i.expires_at)>new Date());
- $('mgInviteList').innerHTML=live.length?live.map(i=>'<div class="mg-item"><strong>'+(i.invited_email?'Convite para '+esc(i.invited_email):'Convite individual por link')+'</strong><p class="hint">Expira em '+esc(mgDate(i.expires_at))+(i.invited_email?' · '+esc(({accepted:'Aceito pelo serviço de e-mail',processing:'Envio em processamento',failed:'Falha no envio',uncertain:'Envio sem confirmação'})[mgDelivery[i.code]]||'Envio não confirmado'):'')+'</p><input readonly aria-label="Link de convite" value="'+esc(mgInviteURL(i.code))+'"><div class="controls"><button class="btn secondary" data-mg-copy="'+mgId(i.code)+'">Copiar link</button><button class="btn secondary" data-mg-share="'+mgId(i.code)+ '">WhatsApp</button>'+(i.invited_email&&!['accepted','uncertain','processing'].includes(mgDelivery[i.code])&&!mgArchived()?'<button class="btn secondary" data-mg-send-email="'+mgId(i.code)+'">Enviar e-mail</button>':'')+'<button class="btn secondary" data-mg-invrevoke="'+mgId(i.code)+'">Revogar</button></div></div>').join(''):'<p class="hint">Nenhum convite disponível.</p>';
- mgRenderMembers();
+// Convite de grupo e confirmação da conta são operações independentes.
+// Os dados de autenticação só ficam no painel em memória durante esta sessão.
+function mgResetInvitePanel(){
+ mgInvites=[];mgDelivery={};
+ for(const id of ['mgInviteList','mgInviteDone','mgInviteStatus','mgInviteCount','mgInviteHistoryCount'])$(id).replaceChildren();
+ $('mgInviteStatus').hidden=true;$('mgInviteHistory').hidden=true;$('mgInviteHistory').open=false;$('mgInviteHint').hidden=true;
+}
+function mgInviteNote(message,kind='info'){
+ const box=$('mgInviteStatus');box.hidden=!message;box.textContent=message;box.dataset.kind=kind;
+}
+function mgInviteAdmin(){
+ return mgPlatformAdmin&&mgCan('members')&&!mgSuspended&&!mgArchived();
+}
+function mgCheckInviteScope(s,group){
+ mgRequireSession(s);
+ if(!group||group!==mgGroupId||mgArchived()||!mgCan('members')||mgSuspended)throw Error('Selecione o grupo novamente.');
+}
+async function mgReadInvites(s,group){
+ mgCheckInviteScope(s,group);
+ const params={p_group:mgId(group)};
+ const filter='&group_id=eq.'+group+'&revoked_at=is.null&limit=100';
+ const [pending,history]=await Promise.all([
+  mgList(s,'invites',filter+'&used_at=is.null&expires_at=gt.'+encodeURIComponent(new Date().toISOString())+'&order=created_at.desc,code.asc'),
+  mgInviteAdmin()?mgList(s,'invites',filter+'&used_at=not.is.null&invited_email=not.is.null&order=used_at.desc,code.asc'):[]
+ ]);
+ const historyRows=history.filter(i=>i?.used_at);
+ const completed=new Set(historyRows.map(i=>i.code));
+ const rows=[...pending.filter(i=>i&&!i.used_at&&!completed.has(i.code)),...historyRows];
+ mgCheckInviteScope(s,group);
+ const invites=rows.filter(i=>i&&isUUID(i.code)&&(!i.group_id||i.group_id===group));
+ const inspect=mgInviteAdmin()&&invites.some(i=>i.invited_email&&!i.revoked_at);
+ const [delivery,progress]=await Promise.all([
+  mgFetch(s,'/rest/v1/rpc/lab770_delivery_status','POST',params).catch(()=>null),
+  inspect?mgFetch(s,'/rest/v1/rpc/lab872_invite_progress','POST',params).catch(()=>null):[]
+ ]);
+ mgCheckInviteScope(s,group);
+ const tracking=mgInviteAdmin()&&Array.isArray(progress)?new Map(progress.filter(r=>r&&isUUID(r.code)).map(r=>[r.code,r])):new Map();
+ return {group,invites,delivery:delivery||{},tracking,unavailable:inspect&&!Array.isArray(progress)};
+}
+function mgInviteTime(value){
+ return value&&Number.isFinite(Date.parse(value))?esc(mgDate(value)):'';
+}
+function mgInviteStep(label,value,state,time){
+ const when=mgInviteTime(time);
+ return '<li class="mi-step mi-'+state+'"><span class="mi-step-name">'+label+'</span><strong>'+value+'</strong>'+(when?'<time>'+when+'</time>':'')+'</li>';
+}
+function mgInviteProgress(i,r){
+ const status=mgDelivery[i.code], sent=!!r.invite_sent_at||status==='accepted';
+ const delivery=({accepted:'Aceito pelo provedor',processing:'Em processamento',failed:'Falha no envio',uncertain:'Sem confirmação'})[status]||(sent?'Aceito pelo provedor':'Sem registro');
+ const hasAccount=!!r.account_created_at,verified=!!r.email_confirmed_at,joined=!!r.joined_at;
+ const step=mgInviteStep;
+ const steps=[
+  step('Convite por e-mail',delivery,status==='failed'?'error':sent?'ok':'wait',r.invite_sent_at),
+  step('Conta',hasAccount?'Criada':'Aguardando cadastro',hasAccount?'ok':'wait',r.account_created_at),
+  step('E-mail de confirmação',r.confirmation_sent_at?'Enviado':hasAccount?'Sem registro':'Aguardando cadastro',r.confirmation_sent_at?'ok':'wait',r.confirmation_sent_at),
+  step('Endereço de e-mail',verified?'Confirmado':hasAccount?'Pendente':'Aguardando cadastro',verified?'ok':'wait',r.email_confirmed_at),
+  step('Entrada no grupo',joined?'Participante ativo':verified?'Aguardando entrada':'Pendente',joined?'ok':'wait',r.joined_at)
+ ];
+ const first=r.first_access_at?'Primeiro acesso registrado no aplicativo em '+mgInviteTime(r.first_access_at):'Primeiro acesso ao aplicativo ainda sem registro.';
+ return '<ol class="mi-steps" aria-label="Progresso do convite">'+steps.join('')+'</ol><p class="hint mi-first">'+first+'</p>';
+}
+function mgPendingInvite(i,r){
+ const code=mgId(i.code),email=i.invited_email;
+ const basic=({accepted:'Aceito pelo serviço de e-mail',processing:'Envio em processamento',failed:'Falha no envio',uncertain:'Envio sem confirmação'})[mgDelivery[code]]||'Envio não confirmado';
+ const resend=r&&r.can_resend===true&&!!r.account_created_at&&!r.email_confirmed_at&&!r.joined_at;
+ const summary=!r?'':r.email_confirmed_at?'Aguardando entrada':r.account_created_at?'Aguardando confirmação':'Aguardando cadastro';
+ return '<div class="mg-item mi-card"><div class="mi-title"><strong>'+(email?'Convite para '+esc(email):'Convite individual por link')+'</strong>'+
+  (summary?'<span class="mi-badge">'+summary+'</span>':'')+'</div>'+
+  '<p class="hint mi-expiry">Expira em '+mgInviteTime(i.expires_at)+(email&&!r?' · '+esc(basic):'')+'</p>'+
+  (r?mgInviteProgress(i,r):'')+
+  (email&&!r&&mgInviteAdmin()?'<p class="hint mi-warning">Acompanhamento do cadastro indisponível. Atualize os convites.</p>':'')+
+  '<input readonly aria-label="Link de convite" value="'+esc(mgInviteURL(code))+'"><div class="controls">'+
+  (resend?'<button type="button" class="btn" data-icon="mail" data-mg-confirm-resend="'+code+'">Reenviar e-mail de confirmação</button>':'')+
+  '<button class="btn secondary" data-mg-copy="'+code+'">Copiar link</button><button class="btn secondary" data-mg-share="'+code+'">WhatsApp</button>'+
+  (email&&!['accepted','uncertain','processing'].includes(mgDelivery[code])&&!r?.invite_sent_at&&!mgArchived()?'<button class="btn secondary" data-mg-send-email="'+code+'">Enviar e-mail do convite</button>':'')+
+  '<button class="btn secondary" data-mg-invrevoke="'+code+'">Revogar</button></div>'+
+  (r&&r.account_created_at&&!r.email_confirmed_at&&!resend?'<p class="hint mi-warning">Reenvio indisponível no momento. Aguarde pelo menos um minuto após o último envio e atualize os convites.</p>':'')+
+  '<p class="mi-feedback" role="status" aria-live="polite" hidden></p></div>';
+}
+async function mgRefreshInvites(s,group){
+ mgCheckInviteScope(s,group);
+ const next=await mgReadInvites(s,group);
+ mgCheckInviteScope(s,group);
+ mgRenderInvites(next);
+ return next;
+}
+mgBind('mgInviteRefresh',async s=>{
+ const group=mgGroupId;
+ mgInviteNote('Atualizando convites…');
+ try{
+  const next=await mgRefreshInvites(s,group);
+  if(!next.unavailable)mgInviteNote('Convites atualizados.');mgStatus('Consulta de convites concluída.');
+ }catch(e){
+  if(s===cloudSession&&group===mgGroupId){
+   mgResetInvitePanel();mgInviteNote('Não foi possível atualizar. Consulte os convites novamente.','error');
+  }
+  throw e;
+ }
+});
+function mgInviteFeedback(code,kind,message){
+ const el=$('mgInviteList').querySelector('[data-mg-copy="'+mgId(code)+'"]')?.closest('.mi-card')?.querySelector('.mi-feedback');
+ if(!el){mgInviteNote(message,kind);return}
+ el.hidden=false;el.dataset.kind=kind;el.textContent=message;
+}
+async function mgResendConfirmation(s,group,invite,previous){
+ const code=mgId(invite.code);
+ const canAct=()=>s===cloudSession&&group===mgGroupId&&mgInviteAdmin();
+ if(!canAct()||!invite.invited_email||previous?.can_resend!==true||previous.email_confirmed_at||previous.joined_at)return;
+ if(!confirm('Reenviar o e-mail de confirmação da conta para '+invite.invited_email+'?\n\nO convite de '+mgGroup().name+' continua o mesmo.')){mgStatus('Reenvio cancelado.');return}
+ let requested=false,accepted=false,details='';
+ try{
+  const email=await mgFetch(s,'/rest/v1/rpc/lab872_prepare_resend','POST',{p_group:mgId(group),p_code:code});
+  if(!canAct())return;
+  if(!email||typeof email!=='string'||email!==invite.invited_email)throw Error('Destinatário indisponível. Atualize o convite.');
+  requested=true;
+  await cloudRequest('/auth/v1/resend?redirect_to='+encodeURIComponent('https://wloiolanet.github.io/Mega/'),'POST',{type:'signup',email},false);
+  accepted=true;
+ }catch(e){
+  if(!canAct())return;
+  details=requested?(e instanceof TypeError?'Sem resposta do serviço. Verifique o horário do envio antes de tentar novamente.':e.message):'Reenvio não autorizado ou indisponível. '+e.message;
+ }
+ if(!canAct())return;
+ let now;
+ try{now=(await mgRefreshInvites(s,group)).tracking.get(code)}catch(_){/* A consulta falhou. Não repetir o envio. */}
+ if(!canAct())return;
+ const recorded=now?.confirmation_sent_at&&(!previous.confirmation_sent_at||Date.parse(now.confirmation_sent_at)>Date.parse(previous.confirmation_sent_at));
+ const message=now?.email_confirmed_at?'O e-mail desta conta já foi confirmado.':
+  accepted?(recorded?'Novo envio de confirmação registrado. Peça ao participante que confira o e-mail e o spam.':'Solicitação recebida. Atualize os convites para verificar o novo horário de envio.'):
+  'Não foi possível confirmar o reenvio. '+details;
+ mgInviteFeedback(code,accepted||now?.email_confirmed_at?'info':'error',message);mgStatus(message);
+}
+function mgRenderInvites({group,invites,delivery,tracking,unavailable}){
+ if(group!==mgGroupId||!mgCan('members')||mgArchived())return;
+ mgInvites=invites;mgDelivery=delivery;
+ const live=invites.filter(i=>!i.used_at&&!i.revoked_at&&Date.parse(i.expires_at)>Date.now());
+ const progress=i=>mgInviteAdmin()&&i.invited_email?tracking.get(i.code):null;
+ $('mgInviteCount').textContent=String(live.length);
+ $('mgInviteHint').hidden=!mgInviteAdmin();
+ mgInviteNote(unavailable?'A consulta de cadastros falhou. Os convites continuam disponíveis.':'',unavailable?'error':'info');
+ $('mgInviteList').innerHTML=live.length?live.map(i=>mgPendingInvite(i,progress(i))).join(''):'<p class="hint">Nenhum convite pendente.</p>';
+ const done=invites.filter(i=>i.used_at&&!i.revoked_at&&progress(i)?.joined_at);
+ $('mgInviteHistory').hidden=!done.length;
+ $('mgInviteHistoryCount').textContent='('+done.length+')';
+ $('mgInviteDone').innerHTML=done.map(i=>'<div class="mg-item mi-card"><strong>'+esc(i.invited_email)+'</strong>'+mgInviteProgress(i,progress(i))+'</div>').join('');
+ for(const b of $('mgInviteList').querySelectorAll('[data-mg-confirm-resend]')){
+  const invite=live.find(i=>i.code===b.dataset.mgConfirmResend);
+  b.onclick=()=>mgAct(s=>mgResendConfirmation(s,group,invite,progress(invite)));
+ }
  $('mgInviteList').querySelectorAll('[data-mg-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(mgInviteURL(b.dataset.mgCopy));mgStatus('Link copiado. Envie apenas à pessoa convidada.')}catch(_){mgStatus('Selecione e copie o link no campo do convite.')}});
  $('mgInviteList').querySelectorAll('[data-mg-share]').forEach(b=>b.onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent('Convite individual para '+mgGroup().name+' no MegaSena Lab: '+mgInviteURL(b.dataset.mgShare)),'_blank','noopener,noreferrer'));
  $('mgInviteList').querySelectorAll('[data-mg-send-email]').forEach(b=>b.onclick=()=>mgAct(async s=>{const note=await mgSendInvite(s,b.dataset.mgSendEmail);await mgLoadGroup(s);mgStatus(note)}));
@@ -422,7 +568,7 @@ async function mgDownload(s,p){
  const blob=await mgGetReceipt(s,p);mgRequireSession(s);const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=mgReceiptFilename(p);a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 mgBind('mgRefresh',mgLoadGroups);
-$('mgGroup').onchange=()=>{mgCloseReceipt();mgGroupId=$('mgGroup').value;mgPoolId='';$('mgMemberNotice').textContent='';$('mgMemberFilter').value='all';if(typeof tpReset==='function')tpReset();mgMembers=[];if(typeof mgUiReset==='function')mgUiReset();$('mgGroupPanel').hidden=true;mgApplyMenus();mgAct(mgLoadGroup)};
+$('mgGroup').onchange=()=>{mgResetInvitePanel();mgCloseReceipt();mgGroupId=$('mgGroup').value;mgPoolId='';$('mgMemberNotice').textContent='';$('mgMemberFilter').value='all';if(typeof tpReset==='function')tpReset();mgMembers=[];if(typeof mgUiReset==='function')mgUiReset();$('mgGroupPanel').hidden=true;mgApplyMenus();mgAct(mgLoadGroup)};
 function mgSelectPool(id){if(mgBusy)return;mgCloseReceipt();mgPoolId=id;$('mgPool').value=id;$('mgFinancePool').value=id;mgClearPoolDetails();mgAct(mgLoadPool)}
 $('mgPool').onchange=()=>mgSelectPool($('mgPool').value);
 $('mgFinancePool').onchange=()=>mgSelectPool($('mgFinancePool').value);

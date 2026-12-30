@@ -34,7 +34,16 @@
        </div>
        <div class="card mg-roster-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="users-round" aria-hidden="true"></span><div><h3>Integrantes do grupo</h3><p class="hint">Acessos e situação dos integrantes.</p></div></div><div class="mg-roster-toolbar"><label for="mgMemberFilter">Situação</label><select id="mgMemberFilter"><option value="all">Todos</option><option value="active">Ativos</option><option value="revoked">Revogados</option></select></div><div id="mgMembers"></div><p id="mgMemberNotice" class="hint" role="status" aria-live="polite"></p></div>
       </div>
-      <div class="card mg-invites-card"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="mail" aria-hidden="true"></span><div><h3>Convites pendentes</h3></div></div><div id="mgInviteList"></div></div>
+      <div class="card mg-invites-card">
+       <div class="mg-section-heading mg-invite-heading">
+        <span class="mg-section-icon" data-icon="mail" aria-hidden="true"></span>
+        <div><h3>Convites pendentes <span id="mgInviteCount"></span></h3><p id="mgInviteHint" class="hint" hidden>O e-mail de convite e a confirmação da conta são mensagens diferentes. A entrega na caixa de entrada depende do provedor.</p></div>
+        <button type="button" class="btn secondary" data-icon="refresh-cw" id="mgInviteRefresh">Atualizar convites</button>
+       </div>
+       <p id="mgInviteStatus" role="status" aria-live="polite" hidden></p>
+       <div id="mgInviteList"></div>
+       <details id="mgInviteHistory" hidden><summary>Convites concluídos <span id="mgInviteHistoryCount"></span></summary><div id="mgInviteDone"></div></details>
+      </div>
      </div>
      <div id="mgAccessPanel" hidden class="card mg-access-shortcut"><div class="mg-section-heading"><span class="mg-section-icon" data-icon="shield-check" aria-hidden="true"></span><div><h3>Grupos de permissões</h3><p class="hint">Defina perfis e associe os usuários.</p></div></div><button id="mgOpenAccess" class="btn secondary" type="button" data-icon="settings-2">Administrar acessos</button></div>
     </div>
